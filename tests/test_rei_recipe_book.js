@@ -1,11 +1,12 @@
 // Run with node tests/test_rei_recipe_book.js. Simulate the two NeoForge callbacks.
 const assert = require('node:assert/strict')
-class InventoryScreen {
+class RecipeBookScreen {
     getRecipeBookComponent() { return { isVisible: () => this.open } }
     getGuiLeft() { return 100 }
     getXSize() { return 176 }
 }
-class CraftingScreen extends InventoryScreen {}
+class InventoryScreen extends RecipeBookScreen {}
+class CraftingScreen extends RecipeBookScreen {}
 const handlers = {}
 global.Java = { loadClass: name => ({ InventoryScreen, CraftingScreen })[name.split('.').pop()] }
 global.Client = {}

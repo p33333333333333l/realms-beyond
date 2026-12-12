@@ -3,7 +3,10 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.invoke.MethodHandles;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.jar.JarFile;
 
 import cpw.mods.modlauncher.api.ITransformer;
@@ -22,11 +25,18 @@ public final class SeaBunnyCoremodTest {
     private static final String PRESTIGE = "org/hanyu/kaleidoscope_prestige/mixin/LivingEntityTravelMixin";
     private static final String ENTITY = "net/minecraft/world/entity/LivingEntity";
     private static final String REDIRECT = "Lorg/spongepowered/asm/mixin/injection/Redirect;";
+    private static final String AT = "Lorg/spongepowered/asm/mixin/injection/At;";
     private static final String HANDLER = "prestige$lavaCountsAsWater";
+    private static final String FLUID_HANDLER = "prestige$useWaterMovementInLava";
+    private static final String TRAVEL_DESC = "(Lnet/minecraft/world/phys/Vec3;)V";
+    private static final String WATER_CALL = "isInWater()Z";
+    private static final String FLUID_DESC = "(Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/phys/Vec3;D)Z";
+    private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] args) throws Exception {
-        try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2]);
-             var client = new JarFile(args[3]); var server = new JarFile(args[4])) {
+        check(args.length == 4 || args.length == 5,
+            "Expected Wanzi Compat, Critters, Prestige and one or two patched NeoForge JARs");
+        try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             var engine = new CoreModScriptingEngine();
             engine.loadCoreMod(new ICoreModScriptSource() {
                 public String getOwnerId() { return "wanzi_compat"; }
@@ -41,30 +51,30 @@ public final class SeaBunnyCoremodTest {
             var c = read(critters, CRITTERS);
             var p = read(prestige, PRESTIGE);
             byte[] cExpected = cBytesWithOrdinal(critters);
-            var pAnnotations = redirects(p);
-            check(!crittersAt(c).values.contains("ordinal") && pAnnotations.contains(HANDLER), "Conflict not present in inputs");
+            check(annotationValue(crittersAt(c), "ordinal") == null, "Critters already selects an ordinal");
+            checkPrestigeRedirects(p, "original");
+            byte[] pMetadata = withoutCode(p);
             apply(transforms, c);
             apply(transforms, p);
-            check(crittersAt(c).values.getLast().equals(1) && java.util.Arrays.equals(cExpected, bytes(c)),
+            check(Integer.valueOf(1).equals(annotationValue(crittersAt(c), "ordinal")) && Arrays.equals(cExpected, bytes(c)),
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
-            check(pAnnotations.equals(redirects(p)), "Prestige redirect annotations changed");
-            for (var jar : List.of(client, server)) {
-                var travel = read(jar, ENTITY).methods.stream()
-                    .filter(m -> m.name.equals("travel") && m.desc.equals("(Lnet/minecraft/world/phys/Vec3;)V"))
-                    .findFirst().orElseThrow();
-                long water = calls(travel, ENTITY, "isInWater", "()Z");
-                long move = calls(travel, ENTITY, "moveInFluid", "(Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/phys/Vec3;D)Z");
-                check(water == 2 && move == 1, "Unexpected travel calls in " + jar.getName() + ": " + water + "/" + move);
+            checkPrestigeRedirects(p, "transformed");
+            check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
+            for (int i = 3; i < args.length; i++) {
+                try (var jar = new JarFile(args[i])) {
+                    checkTravelAnchors(jar);
+                }
             }
             runPredicate(p);
-            System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; client/server travel anchors; 16 predicate combinations and short-circuit order");
+            System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
+                + (args.length - 3) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
     }
 
     private static AnnotationNode crittersAt(ClassNode critters) {
         var handler = critters.methods.stream().filter(m -> m.name.equals("redirectIsInWater")).findFirst().orElseThrow();
         var redirect = handler.visibleAnnotations.stream().filter(a -> a.desc.equals(REDIRECT)).findFirst().orElseThrow();
-        return (AnnotationNode) redirect.values.get(redirect.values.indexOf("at") + 1);
+        return (AnnotationNode) annotationValue(redirect, "at");
     }
 
     private static byte[] cBytesWithOrdinal(JarFile critters) throws IOException {
@@ -79,9 +89,69 @@ public final class SeaBunnyCoremodTest {
         return writer.toByteArray();
     }
 
-    private static List<String> redirects(ClassNode node) {
-        return node.methods.stream().filter(m -> m.visibleAnnotations != null &&
-                m.visibleAnnotations.stream().anyMatch(a -> a.desc.equals(REDIRECT))).map(m -> m.name).toList();
+    private static byte[] withoutCode(ClassNode node) {
+        var writer = new ClassWriter(0);
+        new ClassReader(bytes(node)).accept(writer, ClassReader.SKIP_CODE);
+        return writer.toByteArray();
+    }
+
+    private static Object annotationValue(AnnotationNode annotation, String key) {
+        if (annotation.values != null) {
+            for (int i = 0; i < annotation.values.size(); i += 2) {
+                if (key.equals(annotation.values.get(i))) {
+                    return annotation.values.get(i + 1);
+                }
+            }
+        }
+        return null;
+    }
+
+    private static void checkPrestigeRedirects(ClassNode prestige, String phase) {
+        var handlers = prestige.methods.stream().filter(m -> m.visibleAnnotations != null
+            && m.visibleAnnotations.stream().anyMatch(a -> a.desc.equals(REDIRECT))).toList();
+        check(handlers.size() == 2, "Expected two " + phase + " Prestige @Redirect handlers");
+        checkPrestigeRedirect(handlers, phase, HANDLER, WATER_CALL, 0);
+        checkPrestigeRedirect(handlers, phase, FLUID_HANDLER, FLUID_CALL, null);
+    }
+
+    private static void checkPrestigeRedirect(List<MethodNode> handlers, String phase, String name, String call, Integer ordinal) {
+        String label = phase + " Prestige " + name;
+        String handlerDesc = "(L" + ENTITY + ";" + call.substring(call.indexOf('(') + 1);
+        var handler = handlers.stream().filter(m -> m.name.equals(name) && m.desc.equals(handlerDesc)).findFirst()
+            .orElseThrow(() -> new AssertionError("Missing " + label + handlerDesc));
+        var redirects = handler.visibleAnnotations.stream().filter(a -> a.desc.equals(REDIRECT)).toList();
+        check(redirects.size() == 1, "Expected one @Redirect on " + label);
+        var redirect = redirects.getFirst();
+        check(redirect.values != null && redirect.values.size() == 4 && List.of("travel").equals(annotationValue(redirect, "method")),
+            "Unexpected @Redirect method selector on " + label);
+        var atValue = annotationValue(redirect, "at");
+        check(atValue instanceof AnnotationNode, "Missing @At on " + label);
+        var at = (AnnotationNode) atValue;
+        check(AT.equals(at.desc) && at.values != null && at.values.size() == (ordinal == null ? 4 : 6)
+                && "INVOKE".equals(annotationValue(at, "value"))
+                && ("L" + ENTITY + ";" + call).equals(annotationValue(at, "target"))
+                && Objects.equals(ordinal, annotationValue(at, "ordinal")),
+            "Unexpected @At on " + label + ": " + at.values);
+    }
+
+    private static void checkTravelAnchors(JarFile jar) throws IOException {
+        var methods = read(jar, ENTITY).methods.stream().filter(m -> m.name.equals("travel")).toList();
+        check(methods.size() == 1 && methods.getFirst().desc.equals(TRAVEL_DESC),
+            "Expected one LivingEntity.travel" + TRAVEL_DESC + " in " + jar.getName());
+        var anchors = new ArrayList<String>();
+        for (var instruction : methods.getFirst().instructions) {
+            if (instruction instanceof MethodInsnNode call && call.owner.equals(ENTITY)) {
+                String signature = call.name + call.desc;
+                if (signature.equals(WATER_CALL) || signature.equals(FLUID_CALL)) {
+                    check(call.getOpcode() == Opcodes.INVOKEVIRTUAL, "Unexpected opcode for " + signature + " in " + jar.getName());
+                    anchors.add(signature);
+                }
+            }
+        }
+        // Prestige uses the first water call and the sole moveInFluid call. Critters keeps the second water call.
+        check(anchors.equals(List.of(WATER_CALL, WATER_CALL, FLUID_CALL)),
+            "Unexpected LivingEntity.travel anchors in " + jar.getName() + ": " + anchors);
+        System.out.println("Checked travel anchors in " + jar.getName());
     }
 
     @SuppressWarnings("unchecked")
@@ -100,7 +170,7 @@ public final class SeaBunnyCoremodTest {
     }
 
     private static long calls(MethodNode method, String owner, String name, String desc) {
-        return java.util.Arrays.stream(method.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
+        return Arrays.stream(method.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
                 && call.owner.equals(owner) && call.name.equals(name) && call.desc.equals(desc)).count();
     }
 

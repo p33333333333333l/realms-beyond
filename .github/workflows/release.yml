@@ -18,8 +18,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: pack-release-${{ github.ref }}
+  group: pack-release-refs/heads/main
   cancel-in-progress: false
+  queue: max
 
 jobs:
   release:
@@ -33,6 +34,7 @@ jobs:
         run: |
           python3 -B -m unittest discover -s tests
           node tests/test_country_roads.js
+          node tests/test_rei_recipe_book.js
       - name: Build both packs and verify the server bundle with Java 21
         shell: bash
         run: |
@@ -44,6 +46,7 @@ jobs:
           python3 -B -c 'from pathlib import Path; import sys; from tools.install_server import install_neoforge; from verify_pack import BASELINE; install_neoforge(Path(sys.argv[1]), BASELINE["neoforge"])' "$work/server"
           python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$work/server/libraries" --side server
           python3 -B tools/build_release.py
+          python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$work/server/libraries"
           cp dist/wanzi-compat-*.jar "$work/server/mods/"
           unzip -q dist/*-server-*.zip -d "$work/bundle"
           python3 -B "$work/bundle/install_server.py" "$work/server" --skip-neoforge
@@ -55,78 +58,4 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          shopt -s nullglob
-          client=(dist/*.mrpack)
-          server=(dist/*-server-*.zip)
-          [[ ${#client[@]} -eq 1 && ${#server[@]} -eq 1 ]]
-          notes=dist/RELEASE_NOTES.md
-          # RELEASE_NOTES.md becomes the release body, not an asset.
-          extras=(dist/*.jar)
-          assets=("${client[0]}" "${server[0]}" "${extras[@]}")
-          commit=$(git rev-parse HEAD)
-
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            # Both installers use immutable JAR filenames under latest, even for version tags.
-            python3 -B - <<'PY'
-          from pathlib import Path
-          from tempfile import TemporaryDirectory
-          from tools.install_server import fetch_mods
-          from verify_pack import load_lock
-          with TemporaryDirectory() as tmp:
-              locked = load_lock(Path('pack.lock.json'))['server'].values()
-              built = [e for e in locked if (e['source'] or {}).get('build_tool')]
-              fetch_mods(built, lambda e: Path(tmp) / Path(e['path']).name)
-          PY
-            tag="$GITHUB_REF_NAME"
-            title="Pack $tag"
-            create_options=(--verify-tag --latest=false)
-            edit_options=()
-          else
-            tag=latest
-            title="Latest pack build"
-            create_options=(--target "$commit" --latest)
-            edit_options=(--latest)
-            client_alias=dist/modpack-neoforge-1.21.1.mrpack
-            cp -- "${client[0]}" "$client_alias"
-            assets+=("$client_alias")
-          fi
-
-          if ! gh release view "$tag" > /dev/null; then
-            gh release create "$tag" "${assets[@]}" --title "$title" --notes-file "$notes" "${create_options[@]}"
-            exit
-          fi
-
-          # A published patch JAR URL may be used by previously imported packs.
-          release_assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets[] | [.name, (.digest // "unknown")] | @tsv')
-          declare -A published=()
-          while IFS=$'\t' read -r name digest; do
-            if [[ -n "$name" ]]; then published["$name"]="$digest"; fi
-          done <<< "$release_assets"
-          uploads=()
-          for asset in "${assets[@]}"; do
-            name=${asset##*/}
-            if [[ "$name" == *.jar && -n "${published[$name]:-}" ]]; then
-              digest=$(sha256sum "$asset")
-              if [[ "${published[$name]}" != "sha256:${digest%% *}" ]]; then
-                printf 'Published patch differs: %s. Use a new filename for new content.\n' "$name" >&2
-                exit 1
-              fi
-            else
-              uploads+=("$asset")
-            fi
-          done
-          gh release upload "$tag" "${uploads[@]}" --clobber
-          if [[ "$tag" == latest ]]; then
-            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/latest" -f sha="$commit" -F force=true > /dev/null
-          fi
-          gh release edit "$tag" --title "$title" --notes-file "$notes" "${edit_options[@]}"
-
-          # Retain URLs used by older packs and server configurations.
-          declare -A keep=()
-          for asset in "${assets[@]}"; do keep["${asset##*/}"]=1; done
-          asset_names=$(gh release view "$tag" --json assets --jq '.assets[].name')
-          while IFS= read -r name; do
-            [[ -z "$name" || "$name" == *.jar || "$name" == *-zh_cn-*.zip || -n "${keep[$name]:-}" ]] || gh release delete-asset "$tag" "$name" --yes
-          done <<< "$asset_names"
+        run: python3 -B tools/publish_release.py

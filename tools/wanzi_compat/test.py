@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Run the Sea Bunny compatibility test against the locked release artifacts."""
+
+import argparse
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+ROOT = Path(__file__).resolve().parents[2]
+TOOL = ROOT / "tools/wanzi_compat"
+sys.path.insert(0, str(ROOT))
+
+from tools.build_release import CACHE, DIST
+from tools.install_server import fetch_mods, mod_hashes
+from verify_pack import BASELINE, load_lock, sha256_of
+
+
+DEPENDENCIES = (
+    "net/neoforged/coremods/7.0.3/coremods-7.0.3.jar",
+    "cpw/mods/modlauncher/11.0.5/modlauncher-11.0.5.jar",
+    "cpw/mods/securejarhandler/3.0.8/securejarhandler-3.0.8.jar",
+    "org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar",
+    "org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar",
+    "org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar",
+    *(f"org/ow2/asm/{artifact}/9.10.1/{artifact}-9.10.1.jar"
+      for artifact in ("asm", "asm-tree", "asm-commons", "asm-analysis", "asm-util")),
+)
+INPUTS = (("modrinth", "Yd4wb5wZ"), ("curseforge", 1750394))
+
+
+def patched_jar(libraries, side):
+    version = BASELINE["neoforge"]
+    return libraries / f"net/neoforged/neoforge/{version}/neoforge-{version}-{side}.jar"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--java-home", type=Path, required=True, help="JDK 21 home")
+    parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge server libraries root")
+    parser.add_argument("--client-libraries", type=Path, help="Also check the NeoForge client travel anchors")
+    args = parser.parse_args()
+
+    java_home = args.java_home.resolve()
+    libraries = args.libraries.resolve()
+    javac = java_home / "bin/javac"
+    java = java_home / "bin/java"
+    dependencies = [libraries / artifact for artifact in DEPENDENCIES]
+    anchors = [patched_jar(libraries, "server")]
+    if args.client_libraries is not None:
+        anchors.append(patched_jar(args.client_libraries.resolve(), "client"))
+
+    locked = load_lock(ROOT / "pack.lock.json")["server"].values()
+    patch = [entry for entry in locked if (entry["source"] or {}).get("build_tool") == "tools/wanzi_compat/build.py"]
+    if len(patch) != 1:
+        parser.error("expected one locked Wanzi Compat artifact")
+    mod = DIST / Path(patch[0]["path"]).name
+    for path in (javac, java, mod, *dependencies, *anchors):
+        if not path.is_file():
+            parser.error(f"missing required file: {path}")
+    if sha256_of(mod) != mod_hashes(patch[0])["sha256"]:
+        parser.error(f"built artifact does not match pack.lock.json: {mod}")
+
+    inputs = []
+    for provider, project in INPUTS:
+        matches = [entry for entry in locked if entry["side"] == "both"
+                   and (entry["source"] or {}).get("provider") == provider
+                   and entry["source"].get("project_id") == project]
+        if len(matches) != 1:
+            parser.error(f"expected one locked dual-side artifact for {provider}/{project}")
+        inputs.append(matches[0])
+
+    def cache_path(entry):
+        return CACHE / entry["sha256"].lower()
+
+    CACHE.mkdir(exist_ok=True)
+    fetch_mods(inputs, cache_path, strict_cache=True)
+    with tempfile.TemporaryDirectory(prefix="wanzi-compat-test-") as temporary:
+        work = Path(temporary).resolve()
+        classes = work / "classes"
+        source = TOOL / "src/test/java/SeaBunnyCoremodTest.java"
+        compile_path = os.pathsep.join(map(os.fspath, dependencies))
+        runtime_path = os.pathsep.join(map(os.fspath, (classes, *dependencies)))
+        subprocess.run([javac, "--release", "21", "-proc:none", "-encoding", "UTF-8",
+                        "-classpath", compile_path, "-d", classes, source], cwd=work, check=True)
+        subprocess.run([java, "-classpath", runtime_path, "SeaBunnyCoremodTest",
+                        mod, *map(cache_path, inputs), *anchors], cwd=work, check=True)
+
+
+if __name__ == "__main__":
+    main()

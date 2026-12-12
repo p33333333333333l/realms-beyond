@@ -33,6 +33,17 @@ SOURCE_HOSTS = {
 }
 # Self-hosted patched JARs may only come from this repository's release assets.
 GITHUB_PREFIX = "/p33333333333333l/modpack-neoforge-1.21.1/releases/download/"
+TERRAIN_PRESET = Path("world/datapacks/reterraforged-preset-1.21.1.zip")
+# Published server overrides from before Super Powers was removed in 82f54d5.
+RETIRED_OVERRIDES = {
+    Path("kubejs/data/minecraft/tags/function/load.json"):
+        b'{\n  "values": ["wanzi:command_feedback"]\n}\n',
+    Path("kubejs/data/wanzi/function/command_feedback.mcfunction"):
+        b"# Initialize the Super Powers toggle regardless of which load function runs first.\n"
+        b"scoreboard objectives add svm_ep.gamerule dummy\n"
+        b"execute unless score sendCommandFeedback svm_ep.gamerule matches 0..1 run gamerule sendCommandFeedback true\n"
+        b"execute unless score sendCommandFeedback svm_ep.gamerule matches 0..1 run scoreboard players set sendCommandFeedback svm_ep.gamerule 1\n",
+}
 
 
 def source_url(entry):
@@ -234,8 +245,15 @@ def plan_overrides(instance):
     for source in sorted(overrides.rglob("*")):
         if stat.S_ISDIR(source.lstat().st_mode):
             continue
-        regular_file_mode(source)
         relative = source.relative_to(overrides)
+        if relative in RETIRED_OVERRIDES:
+            continue
+        regular_file_mode(source)
+        if relative == TERRAIN_PRESET:
+            world = configured_world(instance)
+            if world_initialized(instance / world):
+                continue
+            relative = world / "datapacks" / TERRAIN_PRESET.name
         target = instance_path(instance, relative)
         for parent in relative.parents:
             directory = instance / parent
@@ -261,6 +279,8 @@ def atomic_output(target, mode):
 
 def apply_overrides(instance, files, force):
     for source, target in files:
+        if source == BUNDLE / "overrides" / "server" / TERRAIN_PRESET and world_initialized(target.parent.parent):
+            continue
         target = instance_path(instance, target.relative_to(instance))
         mode = regular_file_mode(target)
         if mode is not None and not force:
@@ -271,6 +291,27 @@ def apply_overrides(instance, files, force):
             shutil.copyfileobj(stream, output)
 
 
+def remove_retired_overrides(instance):
+    targets = []
+    # The tag calls the function. Keep both if either file is custom or missing.
+    for relative, published in RETIRED_OVERRIDES.items():
+        try:
+            target = instance_path(instance, relative)
+            if not stat.S_ISREG(target.lstat().st_mode):
+                return
+            with target.open("rb") as stream:
+                if stream.read(len(published) + 1) != published:
+                    return
+        except (FileNotFoundError, NotADirectoryError, ValueError):
+            return
+        targets.append(target)
+
+    # Remove the tag first so an interrupted cleanup cannot leave a dangling reference.
+    for target in targets:
+        target.unlink()
+        print(f"Removed retired {target.relative_to(instance)}")
+
+
 DEFAULT_SERVER_PROPERTIES = b"level-type=minecraft:normal\nlevel-name=world\ndifficulty=normal\n"
 LEGACY_TRANSLATION_URL = re.compile(
     rf"https://github\.com{re.escape(GITHUB_PREFIX)}[A-Za-z0-9][A-Za-z0-9._-]*/"
@@ -279,15 +320,22 @@ LEGACY_TRANSLATION_URL = re.compile(
 LEGACY_TRANSLATION_KEYS = {"resource-pack", "resource-pack-sha1", "require-resource-pack", "resource-pack-prompt"}
 
 
-def unescape_property(value):
+def unescape_property(value, encoding):
     escapes = {"t": "\t", "n": "\n", "r": "\r", "f": "\f", "u": "\0"}
     return re.sub(r"\\(?:u([0-9a-fA-F]{4})|(.))",
                   lambda item: chr(int(item[1], 16)) if item[1] else escapes.get(item[2], item[2]),
-                  value.decode("latin-1"))
+                  value.decode(encoding))
 
 
 def property_records(text):
     """Yield raw bytes and the logical key and value of each property."""
+    # Minecraft loads UTF-8 properties and falls back to ISO-8859-1 for older files.
+    try:
+        text.decode("utf-8")
+    except UnicodeDecodeError:
+        encoding = "latin-1"
+    else:
+        encoding = "utf-8"
     lines = iter(re.findall(rb"([^\r\n]*)(\r\n|\r|\n)|([^\r\n]+)\Z", text))
     for body, ending, tail in lines:
         body = body or tail
@@ -308,9 +356,33 @@ def property_records(text):
             logical += body.lstrip(b" \t\f")
             continued = (len(body) - len(body.rstrip(b"\\"))) % 2
         match = re.match(rb"((?:\\.|[^\\ \t\f:=])+)[ \t\f]*[:=]?[ \t\f]*(.*)", logical)
-        key = unescape_property(match[1]) if match else None
-        value = unescape_property(match[2]) if key == "resource-pack" else None
+        key = unescape_property(match[1], encoding) if match else None
+        value = unescape_property(match[2], encoding) if key in {"resource-pack", "level-name"} else None
         yield b"".join(raw), key, value
+
+
+def configured_world(instance):
+    properties = instance_path(instance, "server.properties")
+    name = "world"
+    if regular_file_mode(properties) is not None:
+        for _, key, value in property_records(properties.read_bytes()):
+            if key == "level-name":
+                name = value
+    # Java properties encode supplemental characters as pairs of UTF-16 escapes.
+    world = Path(name.encode("utf-16", "surrogatepass").decode("utf-16"))
+    if world.anchor or ".." in world.parts or "\0" in name:
+        raise ValueError(f"level-name must identify a world within the instance: {name!r}")
+    return world
+
+
+def world_initialized(world):
+    for filename in ("level.dat", "level.dat_old"):
+        try:
+            (world / filename).lstat()
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        return True
+    return False
 
 
 def update_server_properties(path):
@@ -433,18 +505,19 @@ def install(args):
         staged = run_mod_jobs(expected.values(), lambda pool, entry: pool.submit(stage_mod, entry, mods, staging))
         changes = [change for change in staged.values() if change is not None]
         print(f"Checked {len(staged)} downloadable server JAR(s)")
-        apply_overrides(instance, overrides, args.force)
-        ensure_jvm_args(instance_path(instance, "user_jvm_args.txt"))
-        update_server_properties(instance_path(instance, "server.properties"))
 
         with publish_mods(changes, mods) as commit:
             errors = verify(instance, expected)
             report_mod_errors(instance, manual, errors, allowed)
             if any(error not in allowed for error in errors):
                 return 1
+            apply_overrides(instance, overrides, args.force)
+            ensure_jvm_args(instance_path(instance, "user_jvm_args.txt"))
+            update_server_properties(instance_path(instance, "server.properties"))
             if args.accept_eula:
                 instance_path(instance, "eula.txt").write_text("eula=true\n", encoding="utf-8")
             commit()
+    remove_retired_overrides(instance)
     print(f"server: verified {len(expected) - len(errors)} of {len(expected)} locked JAR(s)")
     return 0
 
@@ -453,7 +526,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", type=Path, help="NeoForge instance directory")
     parser.add_argument("--skip-neoforge", action="store_true", help="skip NeoForge installation")
-    parser.add_argument("--force", action="store_true", help="replace existing files covered by overrides")
+    parser.add_argument("--force", action="store_true",
+                        help="replace existing override files except the terrain preset of an initialized world")
     parser.add_argument("--accept-eula", action="store_true", help="accept the Minecraft EULA and write eula.txt")
     parser.add_argument("--allow-missing", action="store_true", help="allow missing source=null JARs only")
     try:

@@ -14,6 +14,16 @@ import verify_pack
 
 LEGACY_PACK_URL = (f"https://github.com{install_server.GITHUB_PREFIX}v1.0.0/"
                    "modpack-neoforge-1.21.1-zh_cn-012345abcdef.zip").encode("ascii")
+TERRAIN_PRESET_NAME = "reterraforged-preset-1.21.1.zip"
+RETIRED_LOAD_TAG = "kubejs/data/minecraft/tags/function/load.json"
+RETIRED_FUNCTION = "kubejs/data/wanzi/function/command_feedback.mcfunction"
+PUBLISHED_LOAD_TAG = b'{\n  "values": ["wanzi:command_feedback"]\n}\n'
+PUBLISHED_FUNCTION = (
+    b"# Initialize the Super Powers toggle regardless of which load function runs first.\n"
+    b"scoreboard objectives add svm_ep.gamerule dummy\n"
+    b"execute unless score sendCommandFeedback svm_ep.gamerule matches 0..1 run gamerule sendCommandFeedback true\n"
+    b"execute unless score sendCommandFeedback svm_ep.gamerule matches 0..1 run scoreboard players set sendCommandFeedback svm_ep.gamerule 1\n"
+)
 
 
 class JarResponse(io.BytesIO):
@@ -85,6 +95,94 @@ class InstallServerTests(unittest.TestCase):
 
         install_server.apply_overrides(self.instance, files, force=True)
         self.assertEqual(self.target.read_bytes(), b"bundled preset")
+
+    def bundle_terrain_preset(self):
+        source = self.bundle / "overrides" / "server" / "world" / "datapacks" / TERRAIN_PRESET_NAME
+        source.parent.mkdir(parents=True)
+        source.write_bytes(b"new terrain")
+
+    def test_install_preserves_initialized_world_terrain_with_force(self):
+        self.bundle_terrain_preset()
+        world = self.instance / "world"
+        preset = world / "datapacks" / TERRAIN_PRESET_NAME
+        preset.parent.mkdir(parents=True)
+        preset.write_bytes(b"old terrain")
+        (world / "level.dat").write_bytes(b"existing world")
+        self.assertEqual(self.install_jars([], force=True), 0)
+        self.assertEqual(preset.read_bytes(), b"old terrain")
+        self.assertEqual(self.target.read_bytes(), b"bundled preset")
+
+    def test_install_skips_missing_preset_in_configured_existing_world(self):
+        self.bundle_terrain_preset()
+        world = self.instance / "custom map"
+        world.mkdir(parents=True)
+        (world / "level.dat").write_bytes(b"existing world")
+        (self.instance / "server.properties").write_bytes(
+            b"level-name=world\r\nlevel\\u002dname : custom\\\r\n    \\ map\r\n")
+        self.assertEqual(self.install_jars([], force=True), 0)
+        self.assertFalse((world / "datapacks").exists())
+        self.assertFalse((self.instance / "world").exists())
+
+    def test_install_seeds_new_custom_world_even_if_default_world_exists(self):
+        self.bundle_terrain_preset()
+        default_world = self.instance / "world"
+        default_world.mkdir(parents=True)
+        (default_world / "level.dat").write_bytes(b"unrelated world")
+        (self.instance / "server.properties").write_text("level-name=自定义\n", encoding="utf-8")
+        self.assertEqual(self.install_jars([]), 0)
+        self.assertEqual((self.instance / "自定义" / "datapacks" / TERRAIN_PRESET_NAME).read_bytes(), b"new terrain")
+        self.assertFalse((default_world / "datapacks").exists())
+
+    def test_install_seeds_new_default_world(self):
+        self.bundle_terrain_preset()
+        self.assertEqual(self.install_jars([]), 0)
+        preset = self.instance / "world" / "datapacks" / TERRAIN_PRESET_NAME
+        self.assertEqual(preset.read_bytes(), b"new terrain")
+
+    def test_install_preserves_world_with_only_recovery_metadata(self):
+        self.bundle_terrain_preset()
+        world = self.instance / "world"
+        world.mkdir(parents=True)
+        (world / "level.dat_old").write_bytes(b"recoverable world")
+        self.assertEqual(self.install_jars([], force=True), 0)
+        self.assertFalse((world / "datapacks").exists())
+
+    def test_install_removes_exact_retired_files_and_ignores_stale_bundle_copies(self):
+        retired = {RETIRED_LOAD_TAG: PUBLISHED_LOAD_TAG, RETIRED_FUNCTION: PUBLISHED_FUNCTION}
+        for relative, published in retired.items():
+            for root in (self.instance, self.bundle / "overrides" / "server"):
+                path = root / relative
+                path.parent.mkdir(parents=True)
+                path.write_bytes(published)
+        for _ in range(2):
+            self.assertEqual(self.install_jars([], force=True), 0)
+            for relative in retired:
+                self.assertFalse((self.instance / relative).exists())
+
+    def test_install_preserves_retired_pair_if_either_file_is_custom_or_missing(self):
+        tag = self.instance / RETIRED_LOAD_TAG
+        function = self.instance / RETIRED_FUNCTION
+        for path in (tag, function):
+            path.parent.mkdir(parents=True)
+        for tag_bytes, function_bytes in (
+            (PUBLISHED_LOAD_TAG + b"\n", PUBLISHED_FUNCTION),
+            (PUBLISHED_LOAD_TAG, PUBLISHED_FUNCTION.replace(b"\n", b"\r\n")),
+            (None, PUBLISHED_FUNCTION),
+            (PUBLISHED_LOAD_TAG, None),
+        ):
+            with self.subTest(tag_bytes=tag_bytes, function_bytes=function_bytes):
+                pair = ((tag, tag_bytes), (function, function_bytes))
+                for path, contents in pair:
+                    if contents is None:
+                        path.unlink(missing_ok=True)
+                    else:
+                        path.write_bytes(contents)
+                self.assertEqual(self.install_jars([], force=True), 0)
+                for path, contents in pair:
+                    if contents is None:
+                        self.assertFalse(path.exists())
+                    else:
+                        self.assertEqual(path.read_bytes(), contents)
 
     def assert_install_stops_before_writes(self, message, *, force, accept_eula=False):
         args = Namespace(target=self.instance, skip_neoforge=False, force=force,
@@ -304,8 +402,8 @@ class InstallServerTests(unittest.TestCase):
         return {"side": "server", "path": f"mods/{name}", "source": source,
                 "sha256": hashlib.sha256(contents).hexdigest()}
 
-    def install_jars(self, entries, *, allow_missing=False, skip_neoforge=True):
-        args = Namespace(target=self.instance, skip_neoforge=skip_neoforge, force=False,
+    def install_jars(self, entries, *, allow_missing=False, skip_neoforge=True, force=False):
+        args = Namespace(target=self.instance, skip_neoforge=skip_neoforge, force=force,
                          allow_missing=allow_missing, accept_eula=False)
         with patch("verify_pack.load_lock", return_value={"server": {entry["path"]: entry for entry in entries}}), \
                 patch("sys.stdout", io.StringIO()):
@@ -401,6 +499,11 @@ class InstallServerTests(unittest.TestCase):
         old.parent.mkdir(parents=True)
         old.write_bytes(b"old")
         (self.instance / manual["path"]).write_bytes(b"manual")
+        retired = {self.instance / RETIRED_LOAD_TAG: PUBLISHED_LOAD_TAG,
+                   self.instance / RETIRED_FUNCTION: PUBLISHED_FUNCTION}
+        for path, contents in retired.items():
+            path.parent.mkdir(parents=True)
+            path.write_bytes(contents)
         real_verify = verify_pack.verify
 
         def reject_installed(instance, expected):
@@ -416,6 +519,9 @@ class InstallServerTests(unittest.TestCase):
         verify.assert_called_once()
         self.assertIn("SHA256 mismatch: mods/manual.jar", errors.getvalue())
         self.assertEqual(old.read_bytes(), b"old")
+        for path, contents in retired.items():
+            self.assertEqual(path.read_bytes(), contents)
+        self.assertFalse(self.target.exists())
         self.assertCountEqual([path.name for path in old.parent.iterdir()], ["replaced.jar", "manual.jar"])
 
     def test_failed_second_replace_restores_first_jar(self):

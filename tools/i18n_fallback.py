@@ -19,14 +19,14 @@ def _read_regular_file(root, path):
     return path.read_bytes()
 
 
-def _write_entry(archive, name, content, compression=ZIP_DEFLATED):
+def write_resource_entry(archive, name, content, compression=ZIP_DEFLATED):
     info = ZipInfo(name, (1980, 1, 1, 0, 0, 0))
     info.create_system = 3
     info.external_attr = 0o100644 << 16
     archive.writestr(info, content, compress_type=compression)
 
 
-def _json_bytes(data):
+def resource_json(data):
     return json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
@@ -48,8 +48,8 @@ def add_client_i18n_fallback(archive, source):
     credits = _read_regular_file(root, root / "CREDITS.md")
     output = io.BytesIO()
     with ZipFile(output, "w") as resource_pack:
-        _write_entry(resource_pack, "pack.mcmeta", _json_bytes(PACK_METADATA))
-        _write_entry(resource_pack, "CREDITS.md", credits)
+        write_resource_entry(resource_pack, "pack.mcmeta", resource_json(PACK_METADATA))
+        write_resource_entry(resource_pack, "CREDITS.md", credits)
         for path in languages:
             name = path.relative_to(root).as_posix()
             if LANGUAGE_PATH.fullmatch(name) is None:
@@ -57,5 +57,5 @@ def add_client_i18n_fallback(archive, source):
             data = json.loads(_read_regular_file(root, path))
             if not isinstance(data, dict) or not data or any(not isinstance(value, str) for value in data.values()):
                 raise ValueError(f"{name}: expected a nonempty JSON object of string values")
-            _write_entry(resource_pack, name, _json_bytes(data))
-    _write_entry(archive, OVERRIDE_PATH, output.getvalue(), compression=ZIP_STORED)
+            write_resource_entry(resource_pack, name, resource_json(data))
+    write_resource_entry(archive, OVERRIDE_PATH, output.getvalue(), compression=ZIP_STORED)

@@ -25,18 +25,28 @@ const loaded = new Map([
     ['0,0', spawn], ['-17,9', missing], ['-16,9', { handled: true }],
     ['-15,9', { getPos: () => ({ deferred: true }) }]
 ])
-let reads = 0
+const reads = []
 const level = {
     getSharedSpawnPos: () => pos(0, 0),
     players: { size: () => 1, get: () => pos(-256.1, 145) },
-    getChunkSource: () => ({ getChunkNow: (x, z) => { reads++; return loaded.get(`${x},${z}`) } })
+    getChunkSource: () => ({ getChunkNow: (x, z) => {
+        reads.push(`${x},${z}`)
+        return loaded.get(`${x},${z}`)
+    } })
 }
-function scan() {
+function scan(enabled = false) {
     for (let t = 1; t <= 90; t++) {
-        const before = reads
+        const before = reads.length
         tick({ server: { getTickCount: () => t, overworld: () => level } })
-        assert.ok(reads - before <= 9)
+        assert.equal(reads.length - before, enabled && t % 5 === 0 ? 9 : 0)
     }
+}
+function neighborhood(cx, cz) {
+    const chunks = []
+    for (let z = cz - 4; z <= cz + 4; z++) {
+        for (let x = cx - 4; x <= cx + 4; x++) chunks.push(`${x},${z}`)
+    }
+    return chunks
 }
 config.roadsInOldChunks = false
 scan()
@@ -47,9 +57,9 @@ classes.Retrofit.paused = false
 classes.RoadGate.stopping = true
 scan()
 classes.RoadGate.stopping = false
-assert.equal(reads, 0)
-scan()
-assert.equal(reads, 162)
+assert.equal(reads.length, 0)
+scan(true)
+assert.deepEqual(reads.slice().sort(), [...neighborhood(0, 0), ...neighborhood(-17, 9)].sort())
 assert.deepEqual(queued, [spawn, missing])
-scan()
+scan(true)
 assert.equal(queued.length, 2)

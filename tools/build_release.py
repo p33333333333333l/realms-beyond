@@ -11,14 +11,14 @@ import sys
 import tempfile
 import shutil
 from urllib.parse import urlsplit
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZIP_DEFLATED, ZipFile
 
 if __package__:
     from .install_server import fetch_mods
-    from .i18n_fallback import add_client_i18n_fallback
+    from .i18n_fallback import add_client_i18n_fallback, resource_json, write_resource_entry
 else:
     from install_server import fetch_mods
-    from i18n_fallback import add_client_i18n_fallback
+    from i18n_fallback import add_client_i18n_fallback, resource_json, write_resource_entry
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -119,14 +119,11 @@ def add_client_translations(archive, root):
             data = json.loads(path.read_text(encoding="utf-8"))
             if not isinstance(data, dict) or any(not isinstance(value, str) for value in data.values()):
                 raise ValueError(f"{relative}: expected a JSON object of string values")
-            content = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            content = resource_json(data)
         target = f"overrides/kubejs/{name}"
         if target in archive.namelist():
             raise ValueError(f"duplicate client resource: {target}")
-        info = ZipInfo(target, (1980, 1, 1, 0, 0, 0))
-        info.create_system = 3
-        info.external_attr = 0o100644 << 16
-        archive.writestr(info, content, compress_type=ZIP_DEFLATED)
+        write_resource_entry(archive, target, content)
 
 
 def make_index(entries, downloads, baseline, version):
@@ -210,7 +207,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         f"1. 安装 Python 3.8+ 和 Java 21，将 `{server_asset}` 解压到独立目录。",
         "2. 把服务端需要手动安装的 JAR 放进目标实例的 `mods/`。",
         "3. 在解压目录运行 `python3 -B install_server.py /path/to/server`。确认接受 Minecraft EULA 后可加 `--accept-eula`。已有对应版本 NeoForge 的实例可加 `--skip-neoforge`。",
-        f"4. 首次启动前确认 `server.properties` 使用 `level-type=minecraft:normal`、`level-name=world` 和 `difficulty=normal`，并且 `{SERVER_PRESET}` 已就位。若新世界使用其他目录名，首次启动前将数据包放到该目录的 `datapacks/`。升级已有实例前先停服并备份。`--force` 会替换同名预置配置或数据包。",
+        f"4. 新服首次启动前，核对 `level-type=minecraft:normal`、`difficulty=normal` 和地形包 `{SERVER_PRESET}`。自定义 `level-name` 请在运行安装器前设置，安装器会将地形包放到该世界的 `datapacks/`。升级已有实例前先停服并备份。`--force` 会替换同名预置文件，已建档世界的 FTA 地形包保留原样。",
         "5. 安装脚本会在目标实例的 `user_jvm_args.txt` 补上 `-Dcountryroads.scanThreads=3` 和 `-Dcountryroads.deferAll=true`，已有的行保留不动。前者限制 Country Roads 的扫描线程数，后者让铁路等后台加载的区块不必等道路规划就生成，道路随后补画。用自己的启动命令开服时，把这两项加进 Java 参数。",
         "6. 进入目标实例目录运行 `./run.sh`（Linux）或 `run.bat`（Windows）。", "",
         "测试安装可以加 `--allow-missing`，它仅允许缺少手动安装项。实际开服前请补齐，并从解压目录运行 `python3 -B verify_pack.py pack.lock.json server /path/to/server`。", "",

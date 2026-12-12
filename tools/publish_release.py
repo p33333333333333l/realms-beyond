@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Publish verified assets before changing the public pack selection."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+from urllib.parse import quote
+
+
+SLUG = "modpack-neoforge-1.21.1"
+POINTER = "wanzi-pack-release:"
+SHA = r"[0-9a-f]{40}"
+
+
+class GitHub:
+    def __init__(self, repository):
+        self.repo = f"repos/{repository}"
+        self.downloads = f"https://github.com/{repository}/releases/download"
+
+    def api(self, endpoint, *, method="GET", data=None, paginate=False):
+        args = ["gh", "api", endpoint, "--method", method]
+        if paginate:
+            args += ["--paginate", "--slurp"]
+        payload = None
+        if data is not None:
+            args += ["--input", "-", "-H", "Content-Type: application/json"]
+            payload = json.dumps(data)
+        response = subprocess.run(args, input=payload, capture_output=True, text=True, check=True)
+        return json.loads(response.stdout) if response.stdout else None
+
+    def release(self, tag):
+        pages = self.api(f"{self.repo}/releases?per_page=100", paginate=True)
+        return next((item for page in pages for item in page if item["tag_name"] == tag), None)
+
+    def assets(self, release):
+        pages = self.api(f"{self.repo}/releases/{release['id']}/assets?per_page=100", paginate=True)
+        return {item["name"]: item for page in pages for item in page}
+
+    def edit(self, release, **data):
+        self.api(f"{self.repo}/releases/{release['id']}", method="PATCH", data=data)
+
+    def upload(self, release, path, name):
+        url = release["upload_url"].split("{", 1)[0]
+        subprocess.run(["gh", "api", f"{url}?name={quote(name, safe='')}", "--method", "POST",
+                        "--input", str(path), "-H", "Content-Type: application/octet-stream", "--silent"],
+                       capture_output=True, text=True, check=True)
+
+    def public_url(self, tag, name):
+        return f"{self.downloads}/{quote(tag, safe='')}/{quote(name, safe='')}"
+
+    def check_public(self, tag, name, size):
+        # GitHub can take a moment to serve a freshly uploaded asset on its public CDN.
+        result = subprocess.run([
+            "curl", "--silent", "--show-error", "--fail", "--location", "--head", "--max-time", "20",
+            "--retry", "3", "--retry-all-errors", "--write-out", "%{http_code}",
+            self.public_url(tag, name),
+        ], capture_output=True, text=True, check=True)
+        headers, status = result.stdout[:-3], result.stdout[-3:]
+        last_headers = headers.strip().split("\n\n")[-1]
+        if (status != "200" or not re.search(r"^content-disposition:\s*attachment\b", last_headers, re.I | re.M)
+                or not re.search(rf"^content-length:[ \t]*{size}[ \t]*$", last_headers, re.I | re.M)):
+            raise ValueError(f"Public download did not return the expected attachment: {tag}/{name}")
+
+
+def current_commit(release):
+    lines = [line for line in (release["body"] or "").splitlines() if line.startswith(f"<!-- {POINTER}")]
+    if not lines:
+        return None
+    if len(lines) == 1:
+        match = re.fullmatch(rf"<!-- {POINTER} ({SHA}) [A-Za-z0-9._-]+\.mrpack -->", lines[0])
+        if match:
+            return match[1]
+    raise ValueError("The current release pointer is malformed")
+
+
+def on_main(github, commit):
+    head = github.api(f"{github.repo}/git/ref/heads/main")["object"]["sha"]
+    if head == commit or github.api(f"{github.repo}/compare/{commit}...{head}")["status"] == "ahead":
+        return True
+    print(f"Skipping {commit}: it is no longer in current main history ({head})")
+    return False
+
+
+def tagged_commit(github, git_object):
+    while git_object["type"] == "tag":
+        git_object = github.api(f"{github.repo}/git/tags/{git_object['sha']}")["object"]
+    if git_object["type"] != "commit":
+        raise ValueError("Release tag does not point at a commit")
+    return git_object["sha"]
+
+
+def verify_version_tag(github, tag, commit):
+    git_object = github.api(f"{github.repo}/git/ref/tags/{quote(tag, safe='')}")["object"]
+    if tagged_commit(github, git_object) != commit:
+        raise ValueError(f"Tag {tag} no longer identifies the checked-out commit")
+
+
+def asset_identity(path):
+    with path.open("rb") as stream:
+        digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+    return (digest, path.stat().st_size)
+
+
+def check_asset(assets, name, identity):
+    digest, size = identity
+    asset = assets.get(name, {})
+    if asset.get("state") != "uploaded" or asset.get("digest") != digest or asset.get("size") != size:
+        raise ValueError(f"Published digest, size or state differs for {name}. Use a new filename for new content.")
+
+
+def ensure_assets(github, release, files):
+    expected = {name: asset_identity(path) for path, name in files}
+    existing = github.assets(release)
+    for name, asset in existing.items():
+        if name in expected and asset["state"] != "starter":
+            check_asset(existing, name, expected[name])
+    for path, name in files:
+        asset = existing.get(name)
+        if asset and asset["state"] == "starter" and asset["size"] == 0:
+            # GitHub can leave an empty asset after a failed upload. No published file is removed.
+            github.api(f"{github.repo}/releases/assets/{asset['id']}", method="DELETE")
+            asset = None
+        if not asset:
+            github.upload(release, path, name)
+
+    uploaded = github.assets(release)
+    for name, identity in expected.items():
+        check_asset(uploaded, name, identity)
+    return expected
+
+
+def publish(github, tag, commit, run, directory=Path("dist")):
+    rolling = tag == "latest"
+    if rolling and not on_main(github, commit):
+        return
+    if not rolling:
+        verify_version_tag(github, tag, commit)
+
+    release = github.release(tag)
+    if rolling:
+        public = release is not None and not release["draft"]
+        previous = current_commit(release) if public else None
+        if previous == commit:
+            print(f"Already published: {commit}")
+            return
+        # The tag is only a migration baseline. From the first pointer onward, use its commit.
+        if public and not previous:
+            previous = tagged_commit(github, github.api(f"{github.repo}/git/ref/tags/latest")["object"])
+        if not public:
+            refs = github.api(f"{github.repo}/git/matching-refs/tags/latest")
+            legacy = next((ref for ref in refs if ref["ref"] == "refs/tags/latest"), None)
+            if legacy:
+                previous = tagged_commit(github, legacy["object"])
+        if previous:
+            comparison = github.api(f"{github.repo}/compare/{previous}...{commit}")
+            if comparison["status"] not in ("ahead", "identical"):
+                print(f"Skipping {commit}: does not descend from the current release")
+                return
+    if not rolling and release and not release["draft"]:
+        print(f"Already published: {tag}")
+        return
+
+    clients = list(directory.glob("*.mrpack"))
+    servers = list(directory.glob("*-server-*.zip"))
+    if len(clients) != 1 or len(servers) != 1:
+        raise ValueError("Expected exactly one client and one server pack in dist/")
+    client, = clients
+    server, = servers
+    notes = (directory / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+    # Build archives contain timestamps. An attempt can stage a fresh pair without replacing the previous one.
+    client_name = f"{client.stem}-{run}{client.suffix}"
+    server_name = f"{server.stem}-{run}{server.suffix}"
+    title = "Latest pack build" if rolling else f"Pack {tag}"
+    heading = (f"[下载客户端 `{client_name}`]({github.public_url(tag, client_name)}) · "
+               f"[下载服务端 `{server_name}`]({github.public_url(tag, server_name)})")
+    body = f"{heading}\n\n" + notes.replace(client.name, client_name).replace(server.name, server_name)
+    if rolling:
+        body = f"<!-- {POINTER} {commit} {client_name} -->\n\n{body}"
+
+    jars = sorted(directory.glob("*.jar"))
+    if not rolling:
+        # Both installers resolve locked patch JARs through the stable latest tag.
+        latest = github.api(f"{github.repo}/releases/tags/latest")
+        published = github.assets(latest)
+        for path in jars:
+            check_asset(published, path.name, asset_identity(path))
+            github.check_public("latest", path.name, path.stat().st_size)
+    if not release:
+        payload = {"tag_name": tag, "name": title, "draft": True, "target_commitish": commit}
+        release = github.api(f"{github.repo}/releases", method="POST", data=payload)
+
+    expected = ensure_assets(github, release, [(client, client_name), (server, server_name),
+                                              *((path, path.name) for path in jars)])
+    if not release["draft"]:
+        for name, (_, size) in expected.items():
+            github.check_public(tag, name, size)
+    if rolling and not on_main(github, commit):
+        return
+    if not rolling:
+        verify_version_tag(github, tag, commit)
+
+    # One write publishes a verified draft or changes the selection on the existing public release.
+    draft_target = {"target_commitish": commit} if release["draft"] else {}
+    github.edit(release, name=title, body=body, draft=False, make_latest="true" if rolling else "false", **draft_target)
+
+
+if __name__ == "__main__":
+    try:
+        tag = os.environ["GITHUB_REF_NAME"] if os.environ["GITHUB_REF_TYPE"] == "tag" else "latest"
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        run = f"{os.environ['GITHUB_RUN_ID']}.{os.environ['GITHUB_RUN_ATTEMPT']}"
+        publish(GitHub(os.environ["GITHUB_REPOSITORY"]), tag, commit, run)
+    except subprocess.CalledProcessError as exc:
+        sys.exit(exc.stderr or str(exc))
+    except (OSError, ValueError) as exc:
+        sys.exit(f"error: {exc}")
