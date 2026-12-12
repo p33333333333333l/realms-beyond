@@ -11,7 +11,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**。原版风格的�
 - **手册汉化**：客户端已内置[《海灵物语》和《翠绿魔典》](#汉化)的中文指南。书页排版和游戏内跳转待实测。
 - **REI 查铁板**：官网客户端和内测服已加入 RCIF 1.1.0。单人实测对铁板按 `R` 能看到「冲压」页，原料是铁锭。实际加工待复测。
 - **REI 联机标签**：[客户端补丁](#客户端显示和输入)修复 `No tag data`。隔离专服首次进服和重连后均能看到不死图腾的标签树。图腾本身没有合成配方，右键点 REI 列表里的图腾可查用途。
-- **兼容修复已上线**：官网客户端和内测服已同步到 `20261212-33c2fb6`。内测服启动时不再报[海兔移动冲突、配方和战利品表解析错误](#启动日志)。隔离客户端已验证[主菜单和模型加载](#客户端显示和输入)。实际移动、合成、酿造和掉落待联测。
+- 官网下载已更新到 `20261213-566325f`。内测服已验证 `20261212-33c2fb6` 的兼容修复，实际移动、合成、酿造和掉落待联测。[启动日志](#启动日志) · [客户端验证](#客户端显示和输入)
 - **待联测**：本机 Axolotl 实例已通过文件校验。请优先[实测](#首测清单)进服、重连、藏宝图、旧物品和农场归属。
 
 ## 安装
@@ -55,7 +55,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**。原版风格的�
 
 ### 安装服务端
 
-解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。新服默认普通难度，地形包放在世界目录的 `datapacks/`。若使用自定义世界目录，请在安装前设置 `server.properties` 的 `level-name`。升级前先按[服务器维护](#服务器维护)停服备份。`--force` 会覆盖同名预置文件，已建档世界的 FTA 地形包保留原样。
+解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。新服默认普通难度，地形包放在世界目录的 `datapacks/`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。
+
+升级前先停服备份。`--force` 会覆盖同名预置文件，已建档世界的 FTA 地形包保留原样。[服务器维护](#服务器维护)
 
 ### 按键和画面
 
@@ -129,17 +131,19 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 ## 构建与发布
 
-- 首次发布或修改[双端兼容模组](tools/wanzi_compat/)时，先用 JDK 21 和已安装的 NeoForge 21.1.268 运行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server`。构建器优先校验 `dist/` 下的同名产物。新文件先随 `main` 发布到 `latest`，确认能按清单下载后再发版本标签；不可覆盖已发布的同名 JAR。
-- 本地运行 `python3 -B tools/build_release.py`，产物在 `dist/`。两端预置文件按实例相对路径分别放入 `overrides/client/`、`overrides/server/`。铁路配置、FTA 预设、Promaid 配置、道路脚本、矩阵附魔台配方和 Easy Magic 排除标签必须是普通文件，不能用符号链接。
-- 推送到 `main` 时，修改 `pack.lock.json`、`overrides/`、`translations/`、`licenses/`、`tools/`、`verify_pack.py` 或 `.github/workflows/release.yml` 会更新 `latest`。推送 `v*` 标签发布对应版本，也可手动触发。
-- 发布前运行 `python3 -B -m unittest discover -s tests`、`node tests/test_country_roads.js` 和 `node tests/test_rei_recipe_book.js`。构建核对 SHA-256 和已有的 SHA-512，再计算客户端索引的 SHA-1、SHA-512。用 Java 21 运行海兔移动补丁测试，再从 ZIP 临时安装专服，核对 JAR、FTA 预设和道路脚本。任一步失败即停止发布。
-- [丸子星下载入口](https://mc.p3l.me/downloads/latest.mrpack)读取 `latest` Release 指定的客户端附件。[GitHub 发行页](https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/tag/latest)顶部同时列出该次发布的客户端与服务端。先上传带版本号的文件并验证，再一次切换正文里的下载入口，保留之前发布的附件。迁移时先部署官网的下载入口，再发布采用新流程的整合包。重新发布请运行新版工作流，迁移前的历史任务仍会使用当时的覆盖逻辑。
-- 构建从 `latest` 下载并校验 Heracles 和 REI 补丁，补丁内容变更时使用新文件名。误删 `latest` 时先恢复 Release 和补丁，再构建。补充汉化和署名只随客户端发布。含 CurseForge 下载链接的包不能上传到 Modrinth 网站。CurseForge CDN 优先用 `edge.forgecdn.net`，Spice of Life: Carrot Edition 的路径用 `/files/7374/98/`，补零曾报 403。
+向 `main` 推送构建相关改动会更新 `latest`，推送 `v*` 标签会发布对应版本。重新发布时，从当前 `main` 手动运行工作流。旧任务重跑会沿用原来的发布逻辑。[触发路径与 CI 校验](.github/workflows/release.yml)
+
+CI 校验文件摘要，运行 Python、道路、REI 和 Java 21 兼容测试，再用服务端 ZIP 临时安装专服校验文件。通过后先上传并验证新附件，再切换发行页的双端链接。旧附件继续可用。[当前发行页](https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/tag/latest)
+
+- 本地运行 `python3 -B tools/build_release.py`，产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。
+- 兼容 JAR 首次构建或变更时，使用 JDK 21 和 NeoForge 21.1.268 执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server`。构建优先验证 `dist/` 中的同名 JAR。补丁变更时换文件名，先发布到 `latest` 并确认能按锁定清单下载，再发版本标签。
+- 构建依赖 `latest` 中的 Heracles 和 REI 补丁。若误删 Release，先恢复它和补丁。补充汉化及署名只随客户端发布，含 CurseForge 下载链接的包无法上传到 Modrinth 网站。CurseForge 优先用 `edge.forgecdn.net`，Spice of Life: Carrot Edition 的路径用 `/files/7374/98/`。
 
 ## 服务器维护
 
 1. **停服冷备**世界、Vouch 数据、配置和原配装。移出清单外的旧 JAR，标准服包括 `bluemap-5.7-neoforge.jar`。需要网页地图时，先在副本里验证[重启和存档](#网页地图)。
-2. 运行[服务端安装器](#安装服务端)。安装器核对手动安装项和 NeoForge 安装器，整批 JAR 校验通过后才替换。升级成功后，若旧版 Super Powers 的命令回显函数和加载标签都与原发布一致，安装器会清理这两份文件。若任一文件有修改或缺失，请按[旧客户端升级说明](#升级旧客户端)检查残留。替换或最终校验失败时只尝试恢复 JAR。若要回退，还需恢复原版 NeoForge、配置和存档。
+2. 运行服务端安装器。整批 JAR 校验通过后才替换。替换或最终校验失败时，安装器只尝试恢复 JAR。完整回退还需恢复原 NeoForge、配置和存档。[安装命令](#安装服务端)
+   - 升级成功后，安装器只在两份 Super Powers 残留文件都和原版一致时删除它们。若文件有修改或缺失，按旧客户端说明检查。[清理步骤](#升级旧客户端)
 3. 核对 `server.properties` 的 `difficulty=normal` 和 `user_jvm_args.txt`。安装器只补缺少的 Country Roads 参数，保留自定义值（含引号），旧脚本写入的重复默认值需手动删除。移除 Moonlight 后，睡眠比例、戍民巡逻队和殉道坛生成沿用各自默认值，已有世界保留存档值。
 4. [校验文件](#校验已有实例)后启动。打印 `Done` 后进程应持续存活，游戏列表可查询。执行 `stop` 后各维度应保存，退出码为 `0`，`level.dat` 非空。对照[已知问题](#已知问题与补丁)检查新增 `ERROR`、`FATAL`。RCON 仅在需要时开启，用完关闭并重启。
 
