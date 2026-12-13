@@ -163,20 +163,6 @@
   },
   {
    "side": "both",
-   "path": "mods/basicweapons-neoforge-2.1.5+1.21.1.jar",
-   "sha256": "05f30bbe16b720751af95af294e9668dbbd5c068265580deb44c657a08ad068c",
-   "version": "2.1.5+1.21.1",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "sc2Pektv",
-    "version_id": "fv6Hstr7",
-    "url": "https://cdn.modrinth.com/data/sc2Pektv/versions/fv6Hstr7/basicweapons-neoforge-2.1.5%2B1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/sc2Pektv/version/fv6Hstr7",
-    "sha512": "8c471decaaa89fd18e56dc783432443f1d21ebdaa00d75c1ebbf0aa764ad12f187e27315edba3c9859dc44585617d5f7dfcccd00d80bc15190cc3e864a990068"
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/better-advanced-tooltips-2101.1.0-build.5.jar",
    "sha256": "0f76d46f2f18eb67e67c7974170d7b27deb66473396461c8dc50d6949de1449b",
    "version": "2101.1.0-build.5",
