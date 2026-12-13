@@ -1,0 +1,31 @@
+{
+  "loot_table": "lootintegrations:chests/village",
+  "max_result_itemcount": 8,
+  "integrated_loot_tables": {
+    "hopo:chests/food": 2,
+    "hopo:chests/mineshaft/base/bedroom": 1,
+    "hopo:chests/mineshaft/base/brown_mushroom": 1,
+    "hopo:chests/mineshaft/base/crafting": 1,
+    "hopo:chests/mineshaft/base/food": 2,
+    "hopo:chests/mineshaft/base/fossils": 1,
+    "hopo:chests/mineshaft/base/gold": 1,
+    "hopo:chests/mineshaft/base/iron": 1,
+    "hopo:chests/mineshaft/base/lapis": 1,
+    "hopo:chests/mineshaft/base/redstone": 1,
+    "hopo:chests/mineshaft/base/red_mushroom": 1,
+    "hopo:chests/mineshaft/base/rip": 1,
+    "hopo:chests/mineshaft/big_rooms/farm_beetroot": 1,
+    "hopo:chests/mineshaft/big_rooms/farm_carrot": 1,
+    "hopo:chests/mineshaft/big_rooms/farm_melon": 1,
+    "hopo:chests/mineshaft/big_rooms/farm_potato": 1,
+    "hopo:chests/mineshaft/big_rooms/farm_pumpkin": 1,
+    "hopo:chests/mineshaft/big_rooms/farm_wheat": 1,
+    "hopo:chests/mineshaft/big_rooms/iron_golem": 1,
+    "hopo:chests/mineshaft/big_rooms/map": 1,
+    "hopo:chests/mineshaft/big_rooms/music": 1,
+    "hopo:chests/mineshaft/big_rooms/stews": 1,
+    "hopo:chests/mineshaft/deepslate/lapis": 1,
+    "hopo:chests/mineshaft/deepslate/redstone": 1,
+    "hopo:chests/mineshaft/abandoned_miners_stuff": 1
+  }
+}

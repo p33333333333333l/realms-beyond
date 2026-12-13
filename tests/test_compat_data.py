@@ -44,6 +44,25 @@ class CompatDataTests(unittest.TestCase):
                          ["bosa:hidey_hole_top"])
         self.assertFalse((DATA / "bosa/worldgen/template_pool/hidey_hole.json").exists())
 
+    def test_hopo_mineshaft_loot_targets_are_unique_and_keep_original_limits(self):
+        seen = set()
+        double_rolls = {"minecart/connector", "base/armor", "base/tools", "base/weapons", "base/food"}
+        prefix = "hopo:chests/mineshaft/"
+        for group, limit, count in (("easy", 10, 17), ("medium", 6, 4), ("village", 8, 25)):
+            rule = self.load("loot", f"lootintegrations:loot_hopo_{group}")
+            self.assertEqual(rule["loot_table"], f"lootintegrations:chests/{group}")
+            self.assertEqual(rule["max_result_itemcount"], limit)
+            targets = rule["integrated_loot_tables"]
+            self.assertEqual(len(targets), count)
+            if group == "village":
+                self.assertEqual(targets.pop("hopo:chests/food"), 2)
+            for target, amount in targets.items():
+                self.assertTrue(target.startswith(prefix), target)
+                self.assertNotIn("/villager_", target)
+                self.assertNotIn(target, seen)
+                seen.add(target)
+                self.assertEqual(amount, 2 if target.removeprefix(prefix) in double_rolls else 1, target)
+
     def test_caramel_recipes_preserve_optional_filling(self):
         for product, base in (
             ("apple", "minecraft:apple"),

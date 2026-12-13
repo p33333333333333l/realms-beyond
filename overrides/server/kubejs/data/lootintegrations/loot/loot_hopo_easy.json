@@ -1,0 +1,23 @@
+{
+  "loot_table": "lootintegrations:chests/easy",
+  "max_result_itemcount": 10,
+  "integrated_loot_tables": {
+    "hopo:chests/mineshaft/base/amethyst": 1,
+    "hopo:chests/mineshaft/base/archer": 1,
+    "hopo:chests/mineshaft/base/copper": 1,
+    "hopo:chests/mineshaft/base/diamond": 1,
+    "hopo:chests/mineshaft/base/emerald": 1,
+    "hopo:chests/mineshaft/base/prison": 1,
+    "hopo:chests/mineshaft/base/smelting": 1,
+    "hopo:chests/mineshaft/base/tnt": 1,
+    "hopo:chests/mineshaft/big_rooms/archer": 1,
+    "hopo:chests/mineshaft/big_rooms/copper": 1,
+    "hopo:chests/mineshaft/big_rooms/prison": 1,
+    "hopo:chests/mineshaft/deepslate/copper": 1,
+    "hopo:chests/mineshaft/deepslate/diamond": 1,
+    "hopo:chests/mineshaft/deepslate/emerald": 1,
+    "hopo:chests/mineshaft/deepslate/gold": 1,
+    "hopo:chests/mineshaft/deepslate/iron": 1,
+    "hopo:chests/mineshaft/minecart/connector": 2
+  }
+}
