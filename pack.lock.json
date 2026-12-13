@@ -469,16 +469,20 @@
   },
   {
    "side": "both",
-   "path": "mods/cloth-config-15.0.140-neoforge.jar",
-   "sha256": "65e722e0d98431a07c45f8bdd8d529a217cc8c175fde1740248bd5c1b4f3c0d4",
-   "version": "15.0.140",
+   "path": "mods/cloth-config-15.0.166-neoforge.jar",
+   "sha256": "a9e5a11956b9e1600a7a11565987e2903cf20ef1208554c2daf8e6bba73c130f",
+   "version": "15.0.166+neoforge",
    "source": {
     "provider": "modrinth",
     "project_id": "9s6osm5g",
-    "version_id": "izKINKFg",
-    "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/izKINKFg/cloth-config-15.0.140-neoforge.jar",
-    "release_url": "https://modrinth.com/mod/9s6osm5g/version/izKINKFg",
-    "sha512": "aaf9b010955b8cd294e5a92f069985b18729fd5e2cf22d351f1dff9680f15488688803ec41e77e941cbde130ceb535014ca4c868047d80ab69c2d508e216654d"
+    "version_id": "hKRoaPL6",
+    "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/hKRoaPL6/cloth-config-15.0.166-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/9s6osm5g/version/hKRoaPL6",
+    "sha512": "4060291c22073df88e5f79e5f458dc9f3b98ac70d4ea4f13f18bf774a8b18edba7e4c2cb7d9a6ecde28e688164fac9d4e61296f1fc1df28ac80576337392e1ac",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
    }
   },
   {
@@ -497,16 +501,16 @@
   },
   {
    "side": "both",
-   "path": "mods/collective-1.21.1-8.94.jar",
-   "sha256": "e67f281cb2f7a807b3fc2c7264c02e148b87d9f5015bc48e7e428240006dc581",
-   "version": "1.21.1-8.94-fabric+forge+neo",
+   "path": "mods/collective-1.21.1-8.97.jar",
+   "sha256": "79b72939248f8e7f913c96ac2d55503f7785fc5bba274a6e8843a65cb71699d6",
+   "version": "1.21.1-8.97-fabric+forge+neo",
    "source": {
     "provider": "modrinth",
     "project_id": "e0M1UDsY",
-    "version_id": "7oEEUI6d",
-    "url": "https://cdn.modrinth.com/data/e0M1UDsY/versions/7oEEUI6d/collective-1.21.1-8.94.jar",
-    "release_url": "https://modrinth.com/mod/e0M1UDsY/version/7oEEUI6d",
-    "sha512": "46190196a1839ad8a030cc0bc920279e3d29a06d2b989f0b182e9c176e535c7c1e8a9418a90fe8ef37ddecb97a678c70d8ad1316586f0f211d1ff8b6d323a300",
+    "version_id": "WeB7PDiq",
+    "url": "https://cdn.modrinth.com/data/e0M1UDsY/versions/WeB7PDiq/collective-1.21.1-8.97.jar",
+    "release_url": "https://modrinth.com/mod/e0M1UDsY/version/WeB7PDiq",
+    "sha512": "a896c7c7c5af697e47de5c5f7b544b12e300c1cc922bc62bfb5ca61a075cf4e1e489a55aa407f9ceb62f9ee91abc4a8890e6fbce3fd0af1856e4d090f40a96dd",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -1059,16 +1063,16 @@
   },
   {
    "side": "client",
-   "path": "mods/diorama-0.13.0+neoforge-1.21.1.jar",
-   "sha256": "79f7f36d30c83686754903f9859d159e063ce02c0ec00a10fe3da3a10b8d699c",
-   "version": "0.13.0+neoforge-1.21.1",
+   "path": "mods/diorama-0.14.0+neoforge-1.21.1.jar",
+   "sha256": "8464a5ec3273538c0182cc7570c55b4dcfec9b958cf6b707f2b62d19a13f4222",
+   "version": "0.14.0+neoforge-1.21.1",
    "source": {
     "provider": "modrinth",
     "project_id": "kwpTgbCk",
-    "version_id": "z0hfNJpM",
-    "url": "https://cdn.modrinth.com/data/kwpTgbCk/versions/z0hfNJpM/diorama-0.13.0%2Bneoforge-1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/kwpTgbCk/version/z0hfNJpM",
-    "sha512": "ace5743727a3840adcc6b796a8efc7f0d0be0ae6ec739ad4e1f4f7260bdb7544419e23547bc8ca9a701d033f476b5f08e65e295735343040c7e800284b6400b6",
+    "version_id": "Yy4C9tjR",
+    "url": "https://cdn.modrinth.com/data/kwpTgbCk/versions/Yy4C9tjR/diorama-0.14.0%2Bneoforge-1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/kwpTgbCk/version/Yy4C9tjR",
+    "sha512": "c9467e855560f3c2ceb3630fb254b4fc9828b7c866fb9c4ecf0e9f5fb4e3b230029812edb20ab630b56dcdd0028f54dc26da9f1c076ab2e3836a878339e55f83",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -2756,16 +2760,16 @@
   },
   {
    "side": "both",
-   "path": "mods/rejei-1.1.0.jar",
-   "sha256": "d99f8d74b90720fc3dcce98a274a99f75736dfaa7fff9985d2a76e7a6b91357d",
-   "version": "1.1.0",
+   "path": "mods/rejei-1.2.0.jar",
+   "sha256": "aecd46f577356eab2693f187181cb7cb2a75a37c6e23dcfc8e3e134b7c8566e3",
+   "version": "1.2.0",
    "source": {
     "provider": "modrinth",
     "project_id": "7wEDGkiK",
-    "version_id": "L8myjqHL",
-    "url": "https://cdn.modrinth.com/data/7wEDGkiK/versions/L8myjqHL/rejei-1.1.0.jar",
-    "release_url": "https://modrinth.com/mod/7wEDGkiK/version/L8myjqHL",
-    "sha512": "487c54ab58fd593f37e8e2521e41188adc573e89c131d6a200c35a30789e4b8c00abf33a7b63b738c07683abb7e0bb1bc6ae9c1914761ede14a97c9f7c3eb1d9",
+    "version_id": "dJvweSUq",
+    "url": "https://cdn.modrinth.com/data/7wEDGkiK/versions/dJvweSUq/rejei-1.2.0.jar",
+    "release_url": "https://modrinth.com/mod/7wEDGkiK/version/dJvweSUq",
+    "sha512": "9a62f178d793064fa36966bd9254bd4349e7e3a20613c6dc059fc452d7ced98d74ecc249d111f19696b85d96a388dfed64ace71f060320d164990e8155bef0eb",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -3336,18 +3340,18 @@
   },
   {
    "side": "both",
-   "path": "mods/travelers_lantern-0.4.29-1.21.1-neoforge.jar",
-   "sha256": "86a64489a59239a3c86d308d53a05d76d8f227430c86b8cb4c56949eb5d08340",
-   "version": "0.4.29",
+   "path": "mods/travelers_lantern-0.4.30-1.21.1-neoforge.jar",
+   "sha256": "b41d1118a08f21622128201e8f74b158646557e331462838859a5445ff06dd9b",
+   "version": "0.4.30",
    "source": {
     "provider": "curseforge",
     "project_id": 1717907,
-    "file_id": 10214063,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/travelers-lantern/files/10214063",
-    "filename": "travelers_lantern-0.4.29-1.21.1-neoforge.jar",
-    "download_url": "https://edge.forgecdn.net/files/10214/63/travelers_lantern-0.4.29-1.21.1-neoforge.jar",
-    "sha512": "5d582bd469c0fd4682d103ff41648b707607483a00ea03834fd10baec92c170a878910ab8d1c04a847756d8616eb8d3af73359df30a08282176a937a6c73cdea",
-    "sha1": "fe012073906839563bea3514ed6416c785e79c1f",
+    "file_id": 10271814,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/travelers-lantern/files/10271814",
+    "filename": "travelers_lantern-0.4.30-1.21.1-neoforge.jar",
+    "download_url": "https://edge.forgecdn.net/files/10271/814/travelers_lantern-0.4.30-1.21.1-neoforge.jar",
+    "sha512": "205effb4c6f5b5423c06df28bcc4ad5c9e24a390b81b5e96100729991c454256924b0dc6b20f1460e7f2ee115a11ce23c0f2ce567a9ccfbc8366008867c0e0ff",
+    "sha1": "3fcab8739a89211b997a415e38315fa93a8d202c",
     "modrinth_cross_check": null
    }
   },
@@ -3951,16 +3955,17 @@
   {
    "side": "client",
    "path": "resourcepacks/SodiumTranslations.zip",
-   "sha256": "0c0c7321b39d6cfdb6bb633fd2aa0eb9f4f4aef4c6a6b9d06bb161e4c6771fb9",
-   "version": "v9.3.0",
+   "sha256": "902ad9ce90eb5f2add0c65466f012e2b481ad827f969153437a85f5e859e5764",
+   "version": "v9.4.0",
    "source": {
     "provider": "modrinth",
     "project_id": "yfDziwn1",
-    "version_id": "TIpF6VOz",
-    "url": "https://cdn.modrinth.com/data/yfDziwn1/versions/TIpF6VOz/SodiumTranslations.zip",
-    "release_url": "https://modrinth.com/project/yfDziwn1/version/TIpF6VOz",
-    "sha512": "09a6605c3fa09aa0d3746d008d4dd8fb461a14f6dd68c4adfa94434abf3d6db532b82fe4accf9923ea260b29f2e799684ec5f97a082f70f6844363ab6c43a7d8",
+    "version_id": "12lpQkRG",
+    "url": "https://cdn.modrinth.com/data/yfDziwn1/versions/12lpQkRG/SodiumTranslations.zip",
+    "release_url": "https://modrinth.com/project/yfDziwn1/version/12lpQkRG",
+    "sha512": "463e455dfb339c0f061d76e4ff4c4f318977bd8f0b818c15b9a62e5e54ce8bb4d68cf810bbe1de0258af1753fb4de9ca0249f0beebe4cc1f521ad54b46b6327e",
     "official_hashes_verified": [
+     "sha1",
      "sha512"
     ]
    }
@@ -3985,16 +3990,17 @@
   {
    "side": "client",
    "path": "resourcepacks/Create Chinese Translation.zip",
-   "sha256": "76f53290845b8dd3e6aa62b2d23f57ec8af4440819f686e8dfcc893fd98224b5",
-   "version": "2.0.1",
+   "sha256": "ee5d1281ec19de388292e62af21b5b6faf87a780ac52f3266da003e74c39dc41",
+   "version": "2.1.0",
    "source": {
     "provider": "modrinth",
     "project_id": "b1AN6IrD",
-    "version_id": "6IpPawOQ",
-    "url": "https://cdn.modrinth.com/data/b1AN6IrD/versions/6IpPawOQ/Create%20Chinese%20Translation.zip",
-    "release_url": "https://modrinth.com/project/b1AN6IrD/version/6IpPawOQ",
-    "sha512": "4ece28bc89fb739e34eb24935239c809d0177cbf64f5dae1acd7abff7c6b399600a006fe3d770fcbdd312589dcd96e4a3b7ef9deaaefccdd301b920c224c12f6",
+    "version_id": "ELKQ2bes",
+    "url": "https://cdn.modrinth.com/data/b1AN6IrD/versions/ELKQ2bes/Create%20Chinese%20Translation.zip",
+    "release_url": "https://modrinth.com/project/b1AN6IrD/version/ELKQ2bes",
+    "sha512": "7ee0ef0246bbd18846900fc541d843f7b9fce109095b45e55fc2a309a8a42d779b05469b0a8f70b76800bf230fa77fa38f860bbb9bd6e5187330798f37f3fdf3",
     "official_hashes_verified": [
+     "sha1",
      "sha512"
     ]
    }
@@ -4350,21 +4356,18 @@
   },
   {
    "side": "both",
-   "path": "mods/LivingWind-NeoForge-1.21.1-v1.4.2.jar",
-   "sha256": "128f6ace6788ec2f029cd0161e5e8a1f35ab9f50de78e4f3c8784702cbf49788",
-   "version": "1.4.2",
+   "path": "mods/LivingWind-NeoForge-1.21.1-v1.5.0.jar",
+   "sha256": "18e1293ff9f56d9adeb4025bdbbda49fa7646272a16a11a311998a862e286fe4",
+   "version": "1.5.0",
    "source": {
     "provider": "curseforge",
     "project_id": 1743716,
-    "file_id": 9974590,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/living-wind/files/9974590",
-    "filename": "LivingWind-NeoForge-1.21.1-v1.4.2.jar",
-    "download_url": "https://edge.forgecdn.net/files/9974/590/LivingWind-NeoForge-1.21.1-v1.4.2.jar",
-    "sha512": "7ce26012e236a2c8c8f7ffef51b5b24b613a353590fdbbc8c9ec8f266164dd3f03e78fed1c271539641fd9a39befc3b9880d148218f846b628cbe537b4fa11e0",
-    "sha1": "b146d92e4526d2433fbc135b077e65c156009e0b",
-    "official_hashes_verified": [
-     "sha1"
-    ]
+    "file_id": 10279136,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/living-wind/files/10279136",
+    "filename": "LivingWind-NeoForge-1.21.1-v1.5.0.jar",
+    "download_url": "https://edge.forgecdn.net/files/10279/136/LivingWind-NeoForge-1.21.1-v1.5.0.jar",
+    "sha512": "d9a34d8d66013062be706fb1052868d219fe5b385b6f7adadfd830f871cc8a8a646cb1a6b66b0c2280051b856b7355fb4edc699695d1b15eee104cea43bb3054",
+    "sha1": "202d01476bd0c74f2c4bdee63498e65e6afc4bbc"
    }
   },
   {

@@ -1,4 +1,4 @@
-"""Static contracts for same-ID recipe and loot overrides (no game or JARs needed)."""
+"""Static contracts for data overrides (no game or JARs needed)."""
 
 import json
 from pathlib import Path
@@ -35,6 +35,14 @@ class CompatDataTests(unittest.TestCase):
         namespace, path = resource_id.split(":", 1)
         with (DATA / namespace / kind / f"{path}.json").open(encoding="utf-8") as stream:
             return json.load(stream, object_pairs_hook=unique_keys)
+
+    def test_hidey_hole_starts_only_at_the_surface_piece(self):
+        structure = self.load("worldgen/structure", "bosa:hidey_hole")
+        pool = self.load("worldgen/template_pool", structure["start_pool"])
+        self.assertEqual(structure["start_jigsaw_name"], "bosa:hidey_hole_top")
+        self.assertEqual([entry["element"]["location"] for entry in pool["elements"]],
+                         ["bosa:hidey_hole_top"])
+        self.assertFalse((DATA / "bosa/worldgen/template_pool/hidey_hole.json").exists())
 
     def test_caramel_recipes_preserve_optional_filling(self):
         for product, base in (
