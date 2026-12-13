@@ -29,6 +29,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**。原版风格的�
 **兼容版升级**：从新版客户端合并 `overrides/`，把 [wanzi-compat-1.0.0.jar](https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/download/latest/wanzi-compat-1.0.0.jar) 放入 `mods/`。保留个人 `options.txt` 和存档。已有配置还需手动处理：
 
 - 在资源包已选列表最底部启用 `Wanzi-I18n-Fallback-1.21.1.zip`，将 I18n 自动生成的包放在它上面。核对 `config/i18nupdatemod.json` 的检查间隔和排除项，已有自定义设置可保留。
+- 已有实例会保留个人地图设置。要跟随新版小地图预设，在 `diorama/config.json` 中将 `minimapPixelsPerBlock` 改为 `0.75`，`minimapTextSize` 改为 `83`。
 - 若 `configureddefaults/packmenu/resources/` 和 `packmenu/resources/` 只有旧版 `supporters.txt`，退出游戏后备份并移出这两个目录，再启动让 PackMenu 解包。自定义菜单先单独备份，保留自己的贴图和按钮。默认 `config/packmenu.cfg` 开启 `Draw Panorama`、关闭 `Enable Logo`。
 - 单人和专服均按[远景说明](#启动日志)合并 `config/DistantHorizons.toml` 的两个生成选项，保留原来的线程数和画面设置。
 - 从曾安装 Super Powers 的版本升级时，在实例的 `kubejs/data/` 中移出旧版 `wanzi/function/command_feedback.mcfunction`，并从 `minecraft/tags/function/load.json` 的 `values` 中移除 `wanzi:command_feedback`。如果它是唯一一项，可以移出整份标签。保留自己添加的其他加载项。
@@ -73,7 +74,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**。原版风格的�
 <summary>画面、地图和资源包的默认值及版本</summary>
 
 - 简体中文，帧率不限，视场角 100，界面尺寸 5（窗口不足时自动调低）。渲染距离 10，模拟距离 8，粒子减少，生物群系过渡 1，关闭实体阴影，云为快速。
-- Diorama 左上角 96 像素方形小地图，锁定北向，显示指南针、坐标、群系、玩家、生物、掉落物、死亡点、床和路点。
+- [Diorama 小地图](overrides/client/configureddefaults/diorama/config.json)默认在左上角，边长 96 像素，北向朝上。每格 0.75 像素，文字大小 83%。显示指南针、坐标、群系、玩家、生物、掉落物、死亡点、床和路点。
 - 光影用 LabPBR（`RP_MODE=3`），关闭 POM，阴影距离 32，`SUN_MOON_STYLE_DEFINE=1`。预设在 `configureddefaults/config/iris.properties` 和 `configureddefaults/shaderpacks/ComplementaryUnbound_r5.10.1.zip.txt`。
 - [资源包顺序](overrides/client/configureddefaults/options.txt)从下到上为 Serilum 翻译、模组自带包、Vanilla Ultra、Create Ultra、机械动力附属汉化、模组剑、Hyper Punchy、游泳修复、灯笼、药水、风弹、末影水晶、箭、Waystones、I18n、钠汉化、结构汉化。游泳修复仅含动作文件，标注 1.21.9 以上格式；它和结构汉化均预设为「不兼容仍启用」。
 
