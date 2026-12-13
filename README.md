@@ -13,12 +13,12 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - **手册汉化**：客户端已内置[《海灵物语》和《翠绿魔典》](#汉化)的中文指南。书页排版和游戏内跳转待实测。
 - **REI 查铁板**：官网客户端和内测服已加入 RCIF 1.1.0。单人实测对铁板按 `R` 能看到「冲压」页，原料是铁锭。实际加工待复测。
 - **REI 联机标签**：[客户端补丁](#客户端显示和输入)修复 `No tag data`。隔离专服首次进服和重连后均能看到不死图腾的标签树。图腾本身没有合成配方，右键点 REI 列表里的图腾可查用途。
-- **当前版本 `20261213-d99f349`**：官网客户端与发行附件一致，保留自定义女仆动画。内测服已冷备并去除 ItemPhysic 配置中的重复项，双端模组清单不变。重启后两条线路均通过游戏列表查询，网页地图正常。实际进服、移动、合成、酿造和掉落待联测。[启动日志](#启动日志) · [客户端验证](#客户端显示和输入)
+- **当前版本 `20261213-0832868`** 与 `20261213-d99f349` 的模组和预置配置相同，已安装上一版的玩家无需重装。官网客户端与 GitHub 发行附件一致，原有 18 个附件的旧链接均已通过下载和 SHA-256 校验。实际进服、移动、合成、酿造和掉落待联测。[启动日志](#启动日志) · [客户端验证](#客户端显示和输入)
 - **待联测**：本机 Axolotl 实例已通过文件校验。请优先[实测](#首测清单)进服、重连、藏宝图、旧物品和农场归属。
 
 ## 安装
 
-启动器会下载模组和 Heracles、REI 的客户端补丁。若下载中断，先检查启动器是否限制 CurseForge 下载。客户端和服务端附件均见 [Releases](https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/tag/latest)。
+启动器会下载模组和 Heracles、REI 的客户端补丁。若下载中断，先检查启动器是否限制 CurseForge 下载。客户端和服务端附件均见 [Releases](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)。
 
 ### 单人开图
 
@@ -28,7 +28,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 退出游戏，备份存档和配置。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
-**兼容版升级**：从新版客户端合并 `overrides/`，把 [wanzi-compat-1.0.0.jar](https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/download/latest/wanzi-compat-1.0.0.jar) 放入 `mods/`。保留个人 `options.txt` 和存档。已有配置还需手动处理：
+**兼容版升级**：从新版客户端合并 `overrides/`，把 [wanzi-compat-1.0.0.jar](https://github.com/p33333333333333l/realms-beyond/releases/download/latest/wanzi-compat-1.0.0.jar) 放入 `mods/`。保留个人 `options.txt` 和存档。已有配置还需手动处理：
 
 - 在资源包已选列表最底部启用 `Wanzi-I18n-Fallback-1.21.1.zip`，将 I18n 自动生成的包放在它上面。核对 `config/i18nupdatemod.json` 的检查间隔和排除项，已有自定义设置可保留。
 - 已有实例会保留个人地图设置。要跟随新版小地图预设，在 `diorama/config.json` 中将 `minimapPixelsPerBlock` 改为 `0.75`，`minimapTextSize` 改为 `83`。
@@ -36,7 +36,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - 单人和专服均按[远景说明](#启动日志)合并 `config/DistantHorizons.toml` 的两个生成选项，保留原来的线程数和画面设置。
 - 从曾安装 Super Powers 的版本升级时，在实例的 `kubejs/data/` 中移出旧版 `wanzi/function/command_feedback.mcfunction`，并从 `minecraft/tags/function/load.json` 的 `values` 中移除 `wanzi:command_feedback`。如果它是唯一一项，可以移出整份标签。保留自己添加的其他加载项。
 
-**REI 16.0.799 的版本号和安装文件名没有变化。** 如果已有机械动力加工页，只需用[标签补丁](https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/download/latest/RoughlyEnoughItems-16.0.799-neoforge-tagfix1.jar)替换客户端 `mods/RoughlyEnoughItems-16.0.799-neoforge.jar`，保留这个安装文件名，不要同时放两份。服务端继续用官方版。
+**REI 16.0.799 的版本号和安装文件名没有变化。** 如果已有机械动力加工页，只需用[标签补丁](https://github.com/p33333333333333l/realms-beyond/releases/download/latest/RoughlyEnoughItems-16.0.799-neoforge-tagfix1.jar)替换客户端 `mods/RoughlyEnoughItems-16.0.799-neoforge.jar`，保留这个安装文件名，不要同时放两份。服务端继续用官方版。
 
 <details>
 <summary>检查旧文件、资源包和自定义设置</summary>
@@ -134,11 +134,13 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 ## 构建与发布
 
+[未至之境仓库](https://github.com/p33333333333333l/realms-beyond)的客户端附件名为 `realms-beyond-<版本>-<构建号>.mrpack`，服务端附件名为 `realms-beyond-server-<版本>-<构建号>.zip`。已有克隆可运行 `git remote set-url origin https://github.com/p33333333333333l/realms-beyond.git` 更新远程地址。
+
 向 `main` 推送构建相关改动会更新 `latest`。若双端下载附件丢失，从当前 `main` 手动运行[发布工作流](.github/workflows/release.yml)。同一提交重发时会检查双端下载和补丁 JAR，附件齐全且可下载就跳过上传，缺件时重新发布。旧任务重跑会沿用原来的发布逻辑。
 
 推送 `v*` 标签会发布对应版本并记录完整提交号。若标签已移到其他提交，或旧发行页无法核实原提交，工作流会报错。要发布新内容，请使用新标签。
 
-CI 校验文件摘要，运行 Python、道路、REI 和 Java 21 兼容测试，再用服务端 ZIP 临时安装专服校验文件。通过后先上传并验证新附件，再切换发行页的双端链接。旧附件继续可用。[当前发行页](https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/tag/latest)
+CI 校验文件摘要，运行 Python、道路、REI 和 Java 21 兼容测试，再用服务端 ZIP 临时安装专服校验文件。通过后先上传并验证新附件，再切换发行页的双端链接。旧附件继续可用。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
 
 - 本地运行 `python3 -B tools/build_release.py`，产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。
 - 兼容 JAR 首次构建或变更时，使用 JDK 21 和 NeoForge 21.1.268 执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server`。构建优先验证 `dist/` 中的同名 JAR。补丁变更时换文件名，先发布到 `latest` 并确认能按锁定清单下载，再发版本标签。
