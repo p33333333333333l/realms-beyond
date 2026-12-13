@@ -1,6 +1,6 @@
 {
   "caves": {
-    "caveCarverProbability": 0.07,
+    "caveCarverProbability": 0.0,
     "cheeseCaveDepthOffset": 1.5625,
     "cheeseCaveProbability": 1.0,
     "deepCaveCarverProbability": 0.07,
@@ -8,7 +8,7 @@
     "largeOreVeins": true,
     "legacyCarverDistribution": false,
     "noodleCaveProbability": 1.0,
-    "ravineCarverProbability": 0.005,
+    "ravineCarverProbability": 0.0,
     "spaghettiCaveProbability": 1.0
   },
   "climate": {
@@ -61,8 +61,8 @@
       "legacyMinCapacity": false
     },
     "smoothing": {
-      "iterations": 1,
-      "smoothingRadius": 1.8,
+      "iterations": 3,
+      "smoothingRadius": 3.5,
       "smoothingRate": 0.9
     }
   },
