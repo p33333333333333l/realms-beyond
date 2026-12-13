@@ -619,24 +619,6 @@
   },
   {
    "side": "both",
-   "path": "mods/create-bitterballen-villager-breeding-compatibility-1.21.1-neoforge-1.0.0.jar",
-   "sha256": "84a8d377fc08c6db15fc60aeee42fa00b2b59a36e18a0eaeec9a492c0897cb55",
-   "version": "1.0.0",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "2Ppz15f2",
-    "version_id": "xuzTGukF",
-    "url": "https://cdn.modrinth.com/data/2Ppz15f2/versions/xuzTGukF/create-bitterballen-villager-breeding-compatibility-1.21.1-neoforge-1.0.0.jar",
-    "release_url": "https://modrinth.com/mod/2Ppz15f2/version/xuzTGukF",
-    "sha512": "1feabc3c19f7ad5d720739c6922bd10066715ef13e645a901588f0e42ba07a8d93e463ab72ad5e762975afb0879920d31a7d2a613f5399822662ce928be02154",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/create-central-kitchen-2.6.2b.jar",
    "sha256": "5b9ad4df5b53a6c2450f52dfacd58ad51d77ca5ca562547aeec7601c9f9ec192",
    "version": "2.6.2b",
@@ -737,24 +719,6 @@
     "url": "https://cdn.modrinth.com/data/9SyaPzp7/versions/DoI3PpXj/create_aquatic_ambitions-1.21.1-2.0.4.jar",
     "release_url": "https://modrinth.com/mod/9SyaPzp7/version/DoI3PpXj",
     "sha512": "2150402262c8aefed2e4ce2dbf193fddcac61837983ebb7fe0a78d035c33229015033a63ff568fc1cfcf3914b4c5a3b511ebd8b1a8dc6e824a7a1d1639166c12",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/create_bitterballen+1.21.1-1.0.4-terra7.jar",
-   "sha256": "5a3e467b8341ad16eb4fbc2bccf6f503e9603c1a4d8af08dd713664b3e251121",
-   "version": "1.0.4-terra7",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "16DuAG4k",
-    "version_id": "7jdKkCeO",
-    "url": "https://cdn.modrinth.com/data/16DuAG4k/versions/7jdKkCeO/create_bitterballen%2B1.21.1-1.0.4-terra7.jar",
-    "release_url": "https://modrinth.com/mod/16DuAG4k/version/7jdKkCeO",
-    "sha512": "467b69c8f4dd00794e8946a3f512eaec6d76601cd32b497ec9290c0c2371c4a4390f02659c607c9f0f2c37cd558f47e6be248ce1e80be4188fc79d9124087092",
     "official_hashes_verified": [
      "sha1",
      "sha512"
