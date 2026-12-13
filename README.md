@@ -6,14 +6,15 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-be0a81b`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
+**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-99249b8`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
 
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
 - **只在丸子星联机无需改模组配置**。新单人实例与新服共用五份玩法预设。玩[单人世界](#单人开图)还需在启动器添加道路参数，旧实例按表核对已有配置。
 - **12 月 14 日已开新档**。登录信息沿用，旧建筑、背包和进度随原世界归档。出生村附近有连片平地，适合盖屋开田。[地形对照](#地形)和[模组更新](#模组更新核查)已列出实测范围。
 - **国内、海外线路**升级后各两次返回游戏列表和 Pong。国内线路此前出现的[进服后超时](#卡顿)仍待复测，掉线时可先试海外线路。
-- **[简中汉化](#汉化)** 新增 889 条，覆盖风力设置、战斗提示、驿车界面等。客户端已内置[《海灵物语》和《翠绿魔典》](#汉化)的中文指南。书页排版和游戏内跳转待实测。
-- **REI 查铁板**可对铁板按 `R` 看「冲压」页。RCIF 1.2.0 新增机械炸锅配方，联机显示和实际加工待复测。
+- **[简中汉化](#汉化)** 新增 879 条，覆盖风力设置、战斗提示、驿车界面等。客户端已内置[《海灵物语》和《翠绿魔典》](#汉化)的中文指南。书页排版和游戏内跳转待实测。
+- **双端已移除 5 个模组**，包括 Basic Weapons、荷兰小炸球、线性轴承及相关附属。联机请用新客户端，旧单人世界请保留原实例，先看[升级说明](#升级旧客户端)。
+- **REI 查铁板**可对铁板按 `R` 看「冲压」页。联机显示和实际加工待复测。
 - **REI 联机标签**：[客户端补丁](#客户端显示和输入)修复 `No tag data`。隔离专服首次进服和重连后均能看到不死图腾的标签树。图腾本身没有合成配方，右键点 REI 列表里的图腾可查用途。
 - **新增玩法**包括丛林竞技场、雪屋、驿站、猫咪互动和风。客户端还加入鱼线、吊牌、血条和闪电效果。[本轮取舍与实测](#选装取舍)
 - **待联测**包括公网进服、重连、甲板上的动作同步、甘蔗种植、甲板栅栏、藏宝图和农场归属。[首测清单](#首测清单)
@@ -42,13 +43,17 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 退出游戏，备份存档和配置。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
-从 `20261214-99a8017` 升级无需换模组。要关闭右上角的新手引导，在实例根目录的 `options.txt` 中设置 `tutorialStep:none` 和 `joinedFirstServer:true`，在 `heracles_options.json` 中将 `showTutorial` 设为 `false`。缺少该文件时可直接复制[任务引导预设](overrides/client/configureddefaults/heracles_options.json)到实例根目录。保留其余个人设置。
+**旧单人世界请保留原实例和存档。** 测试用旧档中查到 Basic Weapons 附魔和荷兰小炸球的流体。新版加载后可能丢失这些内容，只用副本试迁移。
+
+原地升级时，从 `mods/` 移出下表中 Basic Weapons、荷兰小炸球和线性轴承对应的 5 个旧文件，并移出 `kubejs/server_scripts/fight_club.js`。在 `kubejs/assets/` 下移出 `basicweapons`、`create_bic_bit`、`linearbearing`、`linearbearingsfix` 的旧补译。
+
+要关闭右上角的新手引导，在实例根目录的 `options.txt` 中设置 `tutorialStep:none` 和 `joinedFirstServer:true`，在 `heracles_options.json` 中将 `showTutorial` 设为 `false`。缺少该文件时可直接复制[任务引导预设](overrides/client/configureddefaults/heracles_options.json)到实例根目录。保留其余个人设置。
 
 从 `20261214-20a4851` 升级还需把新版 `.mrpack` 中的 `overrides/kubejs/assets/` 合并到实例的 `kubejs/assets/`，保留个人设置和存档。更早的版本还需完成下方对应步骤。
 
 从 `20261214-3f4ee8d` 升级时，替换[六个模组和两个汉化包](#模组更新核查)。从新包的 `overrides/` 复制 `kubejs/data/bosa/worldgen/structure/hidey_hole.json`、`kubejs/data/wanzi/worldgen/template_pool/hidey_hole_entrance.json` 和 `datapacks/reterraforged-preset-1.21.1.zip` 到实例对应位置。旧单人存档内的地形包保持原样。
 
-**从 `20261213-0832868` 升级**时，移出下表中的 Better Combat 和四个附属，补齐[这次新增的 10 项](#选装取舍)。从新版 `overrides/` 复制 `kubejs/server_scripts/fight_club.js` 和 `configureddefaults/options.txt` 到实例的对应路径。保留个人 `options.txt`，也请保留 Basic Weapons 2.1.5，旧存档仍有它的物品和附魔。
+**从 `20261213-0832868` 升级**时，移出下表中的 Better Combat 和四个附属，补齐[这次新增的 10 项](#选装取舍)。从新版 `overrides/` 复制 `configureddefaults/options.txt` 到实例的对应路径，保留个人 `options.txt`。
 
 **兼容版升级**：从新版客户端合并 `overrides/`，把 [wanzi-compat-1.0.0.jar](https://github.com/p33333333333333l/realms-beyond/releases/download/latest/wanzi-compat-1.0.0.jar) 放入 `mods/`。保留个人 `options.txt` 和存档。已有配置还需手动处理：
 
@@ -67,6 +72,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 | 变更 | 移出的文件 |
 |---|---|
+| 移除 Basic Weapons | `basicweapons-neoforge-2.1.5+1.21.1.jar` |
+| 移除荷兰小炸球和村民繁育兼容模组 | `create_bitterballen+1.21.1-1.0.4-terra7.jar`、`create-bitterballen-villager-breeding-compatibility-1.21.1-neoforge-1.0.0.jar` |
+| 移除线性轴承和配套修复 | `linearbearing-1.3.5.jar`、`linearbearingsfix-1.0.3.jar` |
 | 改用 Fight Club | `bettercombat-neoforge-2.4.0+1.21.1.jar`、`better_mob_combat_reimagined-1.1.22.jar`、`bettercombat-aeronautics-compat-1.0.0.jar`、`heavier_weapons-1.21.1-NeoForge-1.4.0.jar`、`bettercombat-punchy-fix-1.0.1.jar` |
 | 修复藏宝图闪退 | `dummmmmmy-1.21-2.1.2-neoforge.jar`、`target_dummy_dependency_fix-1.21.1-neoforge-1.5.jar` |
 | 移除女仆布娃娃效果 | `sablemaidragdoll-2.3.3-beta-hotfix.jar`、`sableragdolllib-1.6-beta.jar` |
@@ -136,10 +144,10 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 <details>
 <summary>翻译范围、许可和维护</summary>
 
-- 154 个命名空间，10,814 个非下划线开头的键。约 2,400 条来自 CFPA 等公开汉化，其余自行翻译。许可为 CC BY-NC-SA 4.0，见[来源和署名](translations/zh_cn/CREDITS.md)。保留模组原译（含「群组：stone」），不另译调试字段、内部 ID、条件名和命令参数。
-- 已核对模组自带简中、I18n、CFPA、作者仓库和现有资源包。Diorama 和 Animated Hearts 沿用自带简中，RCIF 的「油炸」沿用荷兰小炸球提供的同名键。
-- 未找到覆盖当前版本的维护译包，已补译[灵动之风](translations/zh_cn/assets/livingwind/lang/zh_cn.json)及其气球和仪表 362 条、[搏击俱乐部](translations/zh_cn/assets/fight_club/lang/zh_cn.json) 212 条、[驿车](translations/zh_cn/assets/stagecoach/lang/zh_cn.json) 200 条。另补 115 条，涵盖烂泥巨怪字幕、旅人灯笼快捷键、悬挂式告示牌、Punchy 姿势配置、下界遗构进度和 9 个指南针结构名等。
-- 用简体中文进入隔离专服后，从游戏语言表逐条读取 889 条新增内容和既有的「打开地图」「油炸」，891 条均与预期一致。各界面的换行和截断仍需实测。
+- 150 个命名空间，10,779 个非下划线开头的键。约 2,400 条来自 CFPA 等公开汉化，其余自行翻译。许可为 CC BY-NC-SA 4.0，见[来源和署名](translations/zh_cn/CREDITS.md)。保留模组原译（含「群组：stone」），不另译调试字段、内部 ID、条件名和命令参数。
+- 已核对模组自带简中、I18n、CFPA、作者仓库和现有资源包。Diorama 和 Animated Hearts 沿用自带简中。
+- 未找到覆盖当前版本的维护译包，已补译[灵动之风](translations/zh_cn/assets/livingwind/lang/zh_cn.json)及其气球和仪表 362 条、[搏击俱乐部](translations/zh_cn/assets/fight_club/lang/zh_cn.json) 212 条、[驿车](translations/zh_cn/assets/stagecoach/lang/zh_cn.json) 200 条。另补 105 条，涵盖烂泥巨怪字幕、旅人灯笼快捷键、悬挂式告示牌、Punchy 姿势配置、下界遗构进度和 9 个指南针结构名等。
+- 此前在隔离专服逐条核对过保留的 879 条新增译文和「打开地图」，均与预期一致。各界面的换行和截断仍需实测。
 - 迁移时按模组核对 `assets/<命名空间>/lang/zh_cn.json`，上游已有合适译文时移除对应补译。构建会把这些文件放入客户端的 `kubejs/assets/`，无需改模组 JAR。
 - [海灵物语](overrides/client/kubejs/assets/mcgguide_aquamirae/mcg_guide/guide-7-2-zh.json)：未找到适配 7.2 的维护版中文指南，沿用模组译名，按第 14 次修订补译 12 步入门、23 篇专题和 77 个物品条目。用 MCG Core 1.1.0 的加载器验证，7.2.13 有无现有英文缓存都选中中文；保留联网更新。指南按模组版本而非游戏语言选择，7.2.x 切换语言后仍读中文版。更新指南或模组时需复核版本范围和修订号。`Contents`、`Search` 等界面文字由模组直接写死，仍为英文。
 - [翠绿魔典](overrides/client/kubejs/assets/hexalia/patchouli_books/verdant_grimoire/zh_cn/)：CFPA 旧版与 Hexalia 1.3.8.3 的玩法和章节不同，沿用已有译名，按现版补齐 5 个分类、25 个条目和 177 页正文。已核对 60 处书内跳转和 61 页配方编号。
@@ -151,7 +159,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ### 校验已有实例
 
-[锁定清单](pack.lock.json)共 270 项，双端 198 个 JAR，仅客户端 51 个，仅服务端 3 个（Vouch、官方 Heracles 和官方 REI），另有 18 个客户端外置包。客户端应有 249 个 JAR 和 18 个包，标准服务端应有 201 个 JAR，不含内测服另装的 BlueMap。构建时生成的离线译文包不单独计入下载项。
+[锁定清单](pack.lock.json)共 265 项，双端 193 个 JAR，仅客户端 51 个，仅服务端 3 个（Vouch、官方 Heracles 和官方 REI），另有 18 个客户端外置包。客户端应有 244 个 JAR 和 18 个包，标准服务端应有 196 个 JAR，不含内测服另装的 BlueMap。构建时生成的离线译文包不单独计入下载项。
 
 在仓库根目录运行，把参数换成实例目录。脚本只读核对 `mods/` 顶层 JAR 的文件名和 SHA-256，客户端也核对清单内的资源包、光影包和数据包。为兼容不区分大小写的文件系统，同一端的锁定路径不能仅大小写不同。随包复制的 FTA 预设是预置文件，独立于锁定清单。
 
@@ -179,7 +187,7 @@ CI 校验文件摘要，运行 Python、道路、REI 和 Java 21 兼容测试，
 丸子星的国内、海外线路在游戏列表中都显示「丸子星 · 未至之境 | 1.21.1」和[官网](https://mc.p3l.me/)的丸子行星图标。两条线路已各复测两次，返回的 64 × 64 图标与原图逐像素一致。
 
 1. **停服冷备**世界、Vouch 数据、配置和原配装。移出清单外的旧 JAR，标准服包括 `bluemap-5.7-neoforge.jar`。需要网页地图时，先在副本里验证[重启和存档](#网页地图)。
-2. 运行服务端安装器。整批 JAR 校验通过后才替换。替换或最终校验失败时，安装器只尝试恢复 JAR。完整回退还需恢复原 NeoForge、配置和存档。[安装命令](#安装服务端)
+2. 若旧服有本包的 `kubejs/server_scripts/fight_club.js`，先备份并移出。运行服务端安装器。整批 JAR 校验通过后才替换。替换或最终校验失败时，安装器只尝试恢复 JAR。完整回退还需恢复原 NeoForge、配置和存档。[安装命令](#安装服务端)
    - 升级成功后，安装器只在两份 Super Powers 残留文件都和原版一致时删除它们。清理失败会提示 `warning: installation succeeded` 和文件路径，已装 JAR 保留。若收到警告、文件有修改或缺失，请按[清理步骤](#升级旧客户端)手动核对。
 3. 核对 `server.properties` 的 `difficulty=normal` 和 `user_jvm_args.txt`。安装器只补缺少的 Country Roads 参数，保留自定义值（含引号），旧脚本写入的重复默认值需手动删除。移除 Moonlight 后，睡眠比例、戍民巡逻队和殉道坛生成沿用各自默认值，已有世界保留存档值。
 4. [校验文件](#校验已有实例)后启动。打印 `Done` 后进程应持续存活，游戏列表可查询。执行 `stop` 后各维度应保存，退出码为 `0`，`level.dat` 非空。对照[已知问题](#已知问题与补丁)检查新增 `ERROR`、`FATAL`。RCON 仅在需要时开启，用完关闭并重启。
@@ -265,21 +273,24 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 - **按水槽整合包选型。** 丸子星偏好原版风格和多人休闲生活，《未至之境》也欢迎机械自动化、探索、战斗和首领挑战。仅与服务器风格不同的模组可以加入。有其他顾虑时，先核实对联机、旧存档、性能和玩法平衡的具体影响，再决定是否加入。
 - **功能重叠时也考虑替换。** 先查两者能否共存，再比较各自提供的玩法、依赖它们的附属和迁移成本。已有模组不自动优先。
 - 沿用已定方案：地形 FTA，地图 Diorama 0.14.0，配方查看 REI 16.0.799，机械 Create 6.0.10，航空 Sable 2.0.6 及其附属。渲染用 Sodium 0.8.13、Iris 1.8.14-beta.1 和 Sodium Extra 0.9.5，三者的版本要求只在 Sodium 0.8.13 上重合。
-- 优先从用户收藏中选装。端别、版本和前置以平台发行和 JAR 里的声明为准，问题查公开 issue 和发行说明。
+- 选装以 Axolotl 已分组收藏为准。未采用的模组取消收藏，未分组项目保留原状，不安装。端别、版本和前置以平台发行和 JAR 里的声明为准，问题查公开 issue 和发行说明。
 - 单人玩家也要能玩到几乎全部内容。改地形、结构、战利品和玩法的模组装双端。Vouch 只用于专服，Heracles 和 REI 在专服用官方版、客户端用补丁版。平台标为「客户端不支持」的世界生成或数据类模组，联机时由专服运行，单人时由内置服务端运行。
 
 ### 选装取舍
 
+**收藏与配装已双向核对。** 263 个已分组项目均在使用，含内测服另装的 BlueMap。Heracles 和 REI 的客户端补丁按原项目核对，自制的 `wanzi-compat` 没有对应收藏。3 个未分组项目保持原样。这次取消收藏的 22 项包括 Better Combat 和 4 个附属、下表未采用的 14 项，以及 Spatial GUI、Craft Spawn Eggs 和 Ding。
+
+**双端移除** Basic Weapons 2.1.5、Create: Bitterballen 1.0.4-terra7 及村民繁育兼容模组 1.0.0、Create: Linear Bearing 1.3.5 和 Linear Bearings Fix 1.0.3。未发现保留的模组硬依赖这五项。RCIF 对荷兰小炸球的支持可选。停服扫描当前世界只找到配方书记录，旧单人存档另有[迁移风险](#升级旧客户端)。
+
 <details>
-<summary>收藏中 24 个候选的取舍，已安装 10 个</summary>
+<summary>24 个候选中采用 10 个，其余已取消收藏</summary>
 
 双端加入 Fight Club、THE SLOPSTROSITY、Epic Structures: Igloo、PlayfulCats、Feelix's Stagecoach 和 Living Wind。仅客户端加入 Enchanted Fishing Line、Swinging Hanging Signs、Animated Hearts 和 Tempestra REFORGED。核查依据为 1.21.1 发行文件、依赖声明、公开反馈和隔离测试。部分 CurseForge 项目未能核实完整更新说明或公开问题记录。
 
 **[Fight Club 1.1.1](https://modrinth.com/mod/hfawgVIF/version/iXGyvSXt) 替换 Better Combat 2.4.0。** [作者说明](https://modrinth.com/mod/fight-club)支持共存，本包只保留一套战斗系统。同步移除依赖旧系统的 Better Mob Combat: Reimagined、Heavier Weapons、Better Combat Aeronautics Compatibility 和客户端的 Better Combat Punchy Fix。保留 Punchy、Vintage Animations 和后者所需的 Player Animator。
 
-- **保留旧物品。** Basic Weapons 2.1.5 已移出收藏，但内测世界的玩家数据和实体里仍有它的物品，单人旧世界也查到它的附魔。两端继续加载这个模组。
-- **配方互斥。** 木、石、铁、金、钻石五种材质的匕首和矛共有 10 对配方输入相同、产物不同。默认的 `hide_replaced_weapons = true` 仍会注册全部 20 条。[单人和专服共用脚本](overrides/server/kubejs/server_scripts/fight_club.js)只在 Fight Club 已加载时停用 10 条旧配方。隔离服逐条查询确认，10 条旧配方均未注册，Fight Club 的 10 条均在。工作台和 REI 实际产物待测。
-- **隔离联机**用单人旧世界的副本开专服，关闭光影、移出 Vouch。一个客户端首次进入、退出、重连均成功。再用两个客户端同时在线约 42 秒，画面可见另一位玩家和四颗金心。两轮都保存了全部维度，服务端正常退出。另一份测试存档曾[等待区块至少 70 秒](#卡顿)，移出当时测试的七项也能复现。
+- **配方**保留 Fight Club，随 Basic Weapons 一并移除处理重复配方的脚本。
+- **移除前的隔离联机测试**用单人旧世界的副本开专服，关闭光影、移出 Vouch。一个客户端首次进入、退出、重连均成功。再用两个客户端同时在线约 42 秒，画面可见另一位玩家和四颗金心。两轮都保存了全部维度，服务端正常退出。另一份测试存档曾[等待区块至少 70 秒](#卡顿)，移出当时测试的七项也能复现。
 - **动画仍需实测。** GeckoLib 4.9.6 加载 `fight_club:animations/poses.json` 和 `playfulcats:animations/transforms.json` 时提示缺少 `animations` 字段。两个模组也会自行读取这些文件。客户端能进世界，具体动作见[首测清单](#首测清单)。
 - **世界生成。** 隔离服能定位丛林竞技场和大小两种雪屋。旧世界需要探索新区块，地基和地下室仍待检查。
 
@@ -318,8 +329,8 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 
 | 项目 | 建议 | 核查结果 |
 |---|---|---|
-| [Spatial GUI 1.13.2](https://modrinth.com/mod/zLBn2IE4/version/5SylsRsc) | 优先单独试用，仅客户端 | 把背包和容器界面放进 3D 场景。1.13.2 修复了线程安全和鼠标坐标问题。1.21.1 NeoForge 玩家反馈，1.13.1 在第三人称开界面时镜头会穿过 Sable 移动结构（[#223](https://github.com/tastytrash/Spatial-GUI/issues/223)）。本包尚未复现。 |
-| [Craft Spawn Eggs 1.0.0](https://modrinth.com/mod/craft-spawn-eggs/version/gFSZZUvg) | 建议先限制配方 | 新增 80 种刷怪蛋配方，村民和监守者默认可合成。村民蛋只需 4 颗绿宝石、书、木锄、鸡蛋、玻璃瓶和小麦，可跳过村民繁育。配置关闭时会撤回配方书条目，手摆和机械合成能否受限待测。 |
+| [Spatial GUI 1.13.2](https://modrinth.com/mod/zLBn2IE4/version/5SylsRsc) | 已移出收藏，仅客户端 | 把背包和容器界面放进 3D 场景。1.13.2 修复了线程安全和鼠标坐标问题。1.21.1 NeoForge 玩家反馈，1.13.1 在第三人称开界面时镜头会穿过 Sable 移动结构（[#223](https://github.com/tastytrash/Spatial-GUI/issues/223)）。本包尚未复现。 |
+| [Craft Spawn Eggs 1.0.0](https://modrinth.com/mod/craft-spawn-eggs/version/gFSZZUvg) | 已移出收藏 | 新增 80 种刷怪蛋配方，村民和监守者默认可合成。村民蛋只需 4 颗绿宝石、书、木锄、鸡蛋、玻璃瓶和小麦，可跳过村民繁育。配置关闭时会撤回配方书条目，手摆和机械合成能否受限待测。 |
 | [Icy's Better Horses 2.1.8](https://modrinth.com/mod/XlUm5I57/version/hIDmOrOO) | 已移出收藏 | 会自动转换旧马。2.1.8 已修正 Quark 排序和 Jade 遮挡，但仍有单人同步马匹数据时断线（[#83](https://github.com/Icywhenhot/Icy-s-Better-Horses/issues/83)）和主菜单按马匹背包切换键崩溃（[#87](https://github.com/Icywhenhot/Icy-s-Better-Horses/issues/87)）的报告。隔离专服启动成功，复现了手册 `stable_handbook/theme` 无法识别的警告，未测客户端。 |
 | [Mineable Spawner 2.4.2](https://modrinth.com/mod/mineable-spawner/version/THxndNro) | 已移出收藏 | 1.21.1 的掉落表要求同一个计分项同时为 1 和 0。隔离服用 `/loot … mine` 分别按默认模式用钻石镐、精准采集模式用精准采集钻石镐，刷怪笼均掉落 0 件，对照石头均掉落 1 件。默认还会清除挖笼玩家 10 格内的经验球。未测玩家手挖和刷怪蛋掉落。 |
 
@@ -498,7 +509,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **REI「标签」页显示 `Failed to resolve tags! No tag data`**：隔离专服复现了 [1.21.1 NeoForge 的联机问题](https://github.com/shedaniel/RoughlyEnoughItems/issues/1811)。REI 16.0.799 专服发送标签时加了分帧头，客户端漏了解帧，读取 `request_tags_s2c` 请求编号时只有 3 字节可读。首次查询失败后，铁板、原木和图腾都读不到共用的物品标签。单人直接读本地标签。
     - [本地补丁](tools/PatchReiTags.java)只给 `TagNodes$Client` 的接收器补上 `SplitPacketTransformer`，专服保留官方版。隔离联机首次进服和重连后，连续查询 `curios:charm`、`c:plates/iron`、`minecraft:logs` 均成功，图腾显示标签树。两次都能查到铁板冲压、黄铜混合搅拌、铁矿粉碎和箱子合成。内测服实际加工和配方填入待验证。[上游修复](https://github.com/shedaniel/RoughlyEnoughItems/pull/1979)针对 1.21.9，未包含在 16.0.799 中。
     - 复现构建：用 JDK 21 执行 `java -cp asm-9.10.1.jar tools/PatchReiTags.java RoughlyEnoughItems-16.0.799-neoforge.jar rei-tagfix1.jar`。输入必须是锁定的官方原包，输出路径必须不存在。测试时仅在客户端副本替换原包，不要同时加载两个 REI。
-- **机械动力加工页**。双端已装 [REI Create Integration Fix 1.2.0（RCIF）](https://modrinth.com/mod/7wEDGkiK/version/dJvweSUq)，复用 Create 6.0.10（要求 ≥ 6.0.0）和 REI 16.0.799（要求 ≥ 15.0.0）。重连日志确认 REI 加载了 Create 插件。1.1.0 单人实测铁板能查冲压、黄铜锭能查混合搅拌、粉碎铁矿石能查粉碎。升级后复测这三页和机械炸锅，核对输入、输出和实际加工结果。RCIF 不修复[加载失败的配方](#启动日志)。
+- **机械动力加工页**。双端已装 [REI Create Integration Fix 1.2.0（RCIF）](https://modrinth.com/mod/7wEDGkiK/version/dJvweSUq)，复用 Create 6.0.10（要求 ≥ 6.0.0）和 REI 16.0.799（要求 ≥ 15.0.0）。重连日志确认 REI 加载了 Create 插件。1.1.0 单人实测铁板能查冲压、黄铜锭能查混合搅拌、粉碎铁矿石能查粉碎。升级后复测这三页，核对输入、输出和实际加工结果。RCIF 不修复[加载失败的配方](#启动日志)。
 - **替换查看器的对照测试**：隔离客户端移除 REI 和专用提示脚本，改用 [JEI 19.76.1.484](https://modrinth.com/mod/jei/version/Eynzc0hl) 和 [MezzConfig 0.7.3](https://modrinth.com/mod/mezzconfig/version/20M07wi0) 后能进入单人世界。Create 主插件完成配方注册，但中央厨房 2.6.2b 的 `CCKJeiPlugin` 提交了空分类列表，触发 `recipeCategories must not be empty`。未验证 JEI 铁板页，不据此认定所有机械动力配方都受影响。暂不切换。
 
 ### 联机和玩法
@@ -547,24 +558,25 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-- **发布包** `20261214-99a8017` 的官网客户端和服务端 ZIP 均通过发行记录的 SHA-256 校验。客户端索引 267 项与本机 SHA-512 逐项一致。双端的地形包和两份结构补丁相同。
-- **客户端**实装 249 个 JAR 和 18 个外置包。更新的 8 项都在 Axolotl 已分组收藏中，未分组的 3 项保持原状。
-- **内测服**有 201 个标准 JAR，仅额外安装 BlueMap 5.7。启动加载 7,538 条配方。到 `Done` 为止的 12 条错误仍涉及客户端类、Curios 槽位、酒馆提示和数据映射。首刻约停顿 10 秒后恢复，网页地图已切换到新出生点。
-- **隔离测试**中，完整专服预生成后正常保存全部维度，退出码为 0。另用关闭登录验证、移出 Vouch 的副本测试首次进服、手动放置大型结构和重连，两次均进入游戏画面。在未预生成的试验档中，放置曾等区块约 5 分钟。预生成后的副本同秒完成，位置和高度不同，远处新区块仍可能卡顿。
+- **发布包** `20261214-99249b8` 的官网客户端和服务端 ZIP 均通过发行记录的 SHA-256 校验。客户端索引 262 项与本机 SHA-512 逐项一致。双端的地形包和两份结构补丁相同。
+- **客户端**实装 244 个 JAR 和 18 个外置包，均通过[实例校验](#校验已有实例)。[收藏核对](#选装取舍)覆盖两端和内测服。
+- **内测服**有 196 个标准 JAR，仅额外安装 BlueMap 5.7。启动加载 7,398 条配方。到 `Done` 为止的 12 条错误仍涉及客户端类、Curios 槽位、酒馆提示和数据映射。首刻约停顿 10 秒后恢复，网页地图已切换到新出生点。
+- **移除五项后**，隔离专服启动、重载、列表查询和保存全部维度均通过。公网两条线路各两次返回列表和 Pong，实际进服与重连待测。
+- **此前的隔离测试**中，完整专服预生成后正常保存全部维度，退出码为 0。另用关闭登录验证、移出 Vouch 的副本测试首次进服、手动放置大型结构和重连，两次均进入游戏画面。在未预生成的试验档中，放置曾等区块约 5 分钟。预生成后的副本同秒完成，位置和高度不同，远处新区块仍可能卡顿。
 
 12 月 14 日升级六个模组和两份汉化。下载来源及摘要见[锁定清单](pack.lock.json)。
 
 - **双端**更新 Cloth Config 15.0.166、Collective 8.97、RCIF 1.2.0、Living Wind 1.5.0 和 Traveler's Lantern 0.4.30 beta。Living Wind 要求 NeoForge ≥ 21.1.230，现有版本满足。后两项按发行文件和 JAR 核对，未能读取 CurseForge 详情页。待联机检查手持灯笼照明、光影下的风和粒子，重连后应无闪烁和重复效果。
 - **客户端**更新 Diorama 0.14.0、机械动力附属汉化 2.1.0 和钠汉化 9.4.0。Diorama 的发行说明提到修复 GPU 资源泄漏，长时间跑图后需复查显存和地图标记。
 
-12 月 12 日按 Minecraft 1.21.1 和 NeoForge 核对 Modrinth、CurseForge（CFWidget 交叉核对）和 Heracles 补丁。31 项有新版，采用 22 个正式版和 7 个测试版，新增双端前置 TxniLib。版本、地址和摘要见[锁定清单](pack.lock.json)。
+12 月 12 日按 Minecraft 1.21.1 和 NeoForge 核对 Modrinth、CurseForge（CFWidget 交叉核对）和 Heracles 补丁。其中仍在使用的更新有 22 个正式版和 6 个测试版，新增双端前置 TxniLib。版本、地址和摘要见[锁定清单](pack.lock.json)。
 
 - **客户端**：[Iceberg 1.3.3](https://modrinth.com/mod/5faXoLqX/version/fp4uVyPx) 修复部分堆叠数量超过 99 时的崩溃。同步更新 Punchy、3D Skin Layers、Satisfying Buttons 和 [Snappy Blocks 0.0.90](https://github.com/ProfetGit/snappy-blocks/blob/main/CHANGELOG.md)。
-- **物品与交互**：[Quark 4.1-490](https://modrinth.com/mod/qnQsVE2z/version/EAcIW3dC) 修复[多附魔书丢出再捡起时提示失效](https://github.com/VazkiiMods/Quark/issues/5716)，沿用 Zeta、Quark Ponders 和 Lootr。内嵌 Biolith 3.0.14 仍有[连续换图后保留旧群系数据的报告](https://github.com/TerraformersMC/Biolith/issues/73)。[Critters and Companions 2.7.1](https://modrinth.com/mod/Yd4wb5wZ/version/zEJAY7PW) 允许未命名的水獭自然消失。同步更新 Glowing Torchflower、[Traveler's Lantern](https://github.com/ProfetGit/travelers-lantern/blob/main/CHANGELOG.md)、Jade、Waystones Sable 和 Create: Bitterballen。
+- **物品与交互**：[Quark 4.1-490](https://modrinth.com/mod/qnQsVE2z/version/EAcIW3dC) 修复[多附魔书丢出再捡起时提示失效](https://github.com/VazkiiMods/Quark/issues/5716)，沿用 Zeta、Quark Ponders 和 Lootr。内嵌 Biolith 3.0.14 仍有[连续换图后保留旧群系数据的报告](https://github.com/TerraformersMC/Biolith/issues/73)。[Critters and Companions 2.7.1](https://modrinth.com/mod/Yd4wb5wZ/version/zEJAY7PW) 允许未命名的水獭自然消失。同步更新 Glowing Torchflower、[Traveler's Lantern](https://github.com/ProfetGit/travelers-lantern/blob/main/CHANGELOG.md)、Jade 和 Waystones Sable。
 - **世界生成**：[FTA 0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-1.21.1) 的作者报告 Chunky 预生成快 2%～5%，本包未测提速。Moog's 结构库和 6 个内容包一起更新。[下界结构 3.2.1](https://modrinth.com/mod/nGUXvjTa/version/heY9ASA2) 自行生成的 `replace_nether_fortress` 实测为 `true`。双端[预设](overrides/server/config/moogs_structures.json)和丸子星用 `false`，保留原版下界要塞。
 - **农场与酒馆**：[星野牧歌 0.7.0fix4](https://modrinth.com/mod/starfield-pastoral/version/NEKjyv3o) 修复配偶前往无门农舍导致的服务端崩溃。0.7 系列调整背包和共享农场，旧存档的物品和归属待核对。Kaleidoscope Adventure、Lib 和 Mellow 的完整发行说明未能核实。JAR 显示 Mellow 原名 Tavern Decor，保留 `cocktail_decor` 标识，但移除了旧网络通道，客户端和服务端要一起升级。现有 Tavern 1.2.0 满足 `[1.2.0,1.3)`，Lib 1.4.0 满足两项附属共同要求的 ≥ 1.3.0。另更新 Collective、CreativeCore、Rhino、Ponderer 和 Ponderer Lib。
 
-**测试版风险**：Waystones Sable 2.0.0-SNAPSHOT 更换了船上传送点的存档格式，未找到直接读取旧快照的代码。内测世界未发现旧快照文件，有船上传送点的其他存档可能需要重新绑定。Rhino 2101.2.8 改动了脚本引擎，启动和服务端脚本加载通过，仍要实测道路补绘。Jade 15.11.0 修复了 Create 蓝图提示报错。Create: Bitterballen 1.0.4-terra7 是活动用 alpha，进度根节点已改名。其余三个 beta 是 Mellow、Snappy Blocks 和 Traveler's Lantern。
+**测试版风险**：Waystones Sable 2.0.0-SNAPSHOT 更换了船上传送点的存档格式，未找到直接读取旧快照的代码。内测世界未发现旧快照文件，有船上传送点的其他存档可能需要重新绑定。Rhino 2101.2.8 改动了脚本引擎，启动和服务端脚本加载通过，仍要实测道路补绘。Jade 15.11.0 修复了 Create 蓝图提示报错。其余三个 beta 是 Mellow、Snappy Blocks 和 Traveler's Lantern。
 
 **暂缓两项**：[Sodium 0.8.15](https://modrinth.com/mod/AANobbMI/version/npJ9iftz) 要求 Iceberg ≥ 1.3.3、Veil ≥ 4.5.3。Iceberg 已满足要求，但 [Sable 2.0.6 内嵌的 Veil 4.3.2](https://github.com/ryanhcode/sable/issues/1709) 仍会阻止启动。[Sodium Extra 0.9.7](https://modrinth.com/mod/PtjYWJkn/version/EFEzBx1v) 只接受 Sodium 0.8.15，因此保留 Sodium 0.8.13 和 Extra 0.9.5。
 
@@ -574,7 +586,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 1. **卡顿**：沿曾卡顿的路线探索，比较首次生成和再次经过时的 `Can't keep up` 与看门狗报告。
 2. **铁路**：核对[铁路配置](#infinite-railways)，同机、同种子分别用新旧单人 FTA 预设开图。首次规划应更快、卡顿不增加。检查车站、轨道、斜向石桥完整，初始列车能到相邻站。
-3. **两人联测**：已有玩家重连，打开普通地图和藏宝图，两人均不掉线。在 Sable 移动结构上按权限使用 Waystones，重连后目标正确。核对星野牧歌背包、共享农场归属、酒馆旧家具和 Bitterballen 配方，无丢失或重复。探索奖励箱附近不触发看门狗。
+3. **两人联测**：已有玩家重连，打开普通地图和藏宝图，两人均不掉线。在 Sable 移动结构上按权限使用 Waystones，重连后目标正确。核对星野牧歌背包、共享农场归属和酒馆旧家具，无丢失或重复。探索奖励箱附近不触发看门狗。
 4. **地图和配方**：Diorama 能新建并显示路点；REI 能查找并填入箱子配方。工作台展开配方书，悬停右侧「压缩盒」，提示跨过分类标签和绿色按钮时完整且只出现一次。收起后检查 REI 和背包提示，移开鼠标即消失。
     - 对照[已恢复的配方](#启动日志)，用 REI 核对三种帆和两种桶酿的材料。三种帆每次各产出两张，飞天茅台和獺祭用各自原料酿成，不产出占位物。
     - 加工页：用官网新版客户端进服、重连，对铁板按 `R` 应显示「冲压」和铁锭输入，再实际用动力冲压机压出铁板。抽查粉碎、混合搅拌和箱子配方填入。
@@ -608,7 +620,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
     - 普通台和矩阵台分别完成附魔，材料只扣一次，矩阵台内的物品[读档后仍在](https://github.com/VazkiiMods/Quark/issues/5520)。
     - 用板条箱、铜管道和磁铁存取、输送和移动物品，数量不变。放置并交互小土豆，重连后仍在。按第 8 项测试图腾，离开区块再返回仍能取物。
 20. **本次新增项目与暂缓项目，未安装的模组只在隔离实例测试**
-    - 在旧存档副本核对背包和容器中的 Basic Weapons 物品和附魔。检查铁砧界面、REI 填入和工作台手摆的产物。两人分别在岸上和移动的 Sable 甲板上测试，确认双方看到的动作和判定一致，Punchy 与 Vintage Animations 不重叠，重连后物品不丢失、不重复。
+    - 迁移旧档只用副本。对照原实例检查背包、容器、附魔、流体和机械结构，若有内容缺失，保留原档并继续用旧实例。检查铁砧界面、REI 填入和工作台手摆的产物。两人分别在岸上和移动的 Sable 甲板上测试，确认双方看到的动作和判定一致，Punchy 与 Vintage Animations 不重叠，重连后物品不丢失、不重复。
     - 两名玩家在驿站和传送石之间往返，确认费用各扣一次、落点安全，重登后地点仍在。风向变化时检查风铃、粒子和光影，两端天气一致，粒子不持续堆积。
     - 在 FTA 丛林和竹林检查竞技场，地基不悬空、入口不被掩埋，附近树木正常。另开隔离世界测试凋灵，比较启用和关闭时间、引火选项的结果，核对其他玩家睡眠、星野牧歌日历和 Having a Blast 方块处理。战斗结束或重启后昼夜要能正常推进。
     - Spatial GUI 配合 REI、Punchy、Fight Club，开关光影，在岸上和 Sable 船上分别用第一、第三人称查配方、拖动物品和切换界面。镜头不穿船，光标对准槽位，提示完整，重开配置不崩溃。
