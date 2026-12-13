@@ -221,6 +221,7 @@ class BuildReleaseTests(unittest.TestCase):
                                  server.read("overrides/server/config/promaid-common.toml"))
                 for shared in (
                     "kubejs/server_scripts/country_roads.js",
+                    "kubejs/server_scripts/fight_club.js",
                     "kubejs/data/wanzi/recipe/matrix_enchanter.json",
                     "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
                 ):

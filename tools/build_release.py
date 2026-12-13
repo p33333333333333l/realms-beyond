@@ -32,6 +32,7 @@ CLIENT_SHARED_FROM_SERVER = (
     (SERVER_PRESET, f"datapacks/{Path(SERVER_PRESET).name}"),
     ("config/promaid-common.toml", "configureddefaults/config/promaid-common.toml"),
     ("kubejs/server_scripts/country_roads.js", "kubejs/server_scripts/country_roads.js"),
+    ("kubejs/server_scripts/fight_club.js", "kubejs/server_scripts/fight_club.js"),
     ("kubejs/data", "kubejs/data"),
 )
 REQUIRED_OVERRIDES = {
@@ -39,7 +40,8 @@ REQUIRED_OVERRIDES = {
     "server": ("config/infiniterailways-common.toml", SERVER_PRESET, "config/DistantHorizons.toml",
                "kubejs/data/wanzi/recipe/matrix_enchanter.json",
                "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
-               "config/promaid-common.toml", "kubejs/server_scripts/country_roads.js"),
+               "config/promaid-common.toml", "kubejs/server_scripts/country_roads.js",
+               "kubejs/server_scripts/fight_club.js"),
 }
 SIDE_NAMES = {"client": "仅客户端", "server": "仅服务端", "both": "双端"}
 

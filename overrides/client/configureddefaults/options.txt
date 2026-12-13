@@ -63,8 +63,6 @@ key_key.mcgcore.open:key.keyboard.h
 key_key.mcgcore.lookup:key.keyboard.g
 key_key.heracles.open_quests:key.keyboard.keypad.enter
 key_key.trade_cycling.cycle_trades:key.keyboard.unknown
-key_keybinds.bettercombat.feint:key.keyboard.unknown
-key_keybinds.bettercombat.toggle_mine_with_weapons:key.keyboard.unknown
 key_create_lnl.keyinfo.raise_lift:key.keyboard.up
 key_create_lnl.keyinfo.lower_lift:key.keyboard.down
 key_create_lnl.keyinfo.c_lift:key.keyboard.right

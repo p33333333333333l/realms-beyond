@@ -227,74 +227,6 @@
   },
   {
    "side": "both",
-   "path": "mods/better_mob_combat_reimagined-1.1.22.jar",
-   "sha256": "51715388f906a84e1334900ad32feb4dea18aeb857c08537264bcd715fd83ff0",
-   "version": "1.1.22",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "ZMyutZkx",
-    "version_id": "K621pNoE",
-    "url": "https://cdn.modrinth.com/data/ZMyutZkx/versions/K621pNoE/better_mob_combat_reimagined-1.1.22.jar",
-    "release_url": "https://modrinth.com/mod/ZMyutZkx/version/K621pNoE",
-    "sha512": "d4a3c9ac69a5b69ea86da2f39465927daa05917c8c35ae60f4459527bd9fb2481d0ba70e3dbc2d349d8031b0d42a8e2520a9ae0148ba37f4037a05735f5accc2",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/bettercombat-aeronautics-compat-1.0.0.jar",
-   "sha256": "3486f2cae8ea7177d0a2e7a2b116586958b2c0a1500bdb7d3ce3b1545c10aa8b",
-   "version": "1.0.0",
-   "source": {
-    "provider": "curseforge",
-    "project_id": 1827708,
-    "file_id": 9786816,
-    "download_url": "https://mediafilez.forgecdn.net/files/9786/816/bettercombat-aeronautics-compat-1.0.0.jar",
-    "sha512": "ffacb89f5e54854576590d5f09d3b5d7de9878b7ea0e6a109829885705758114b6d64c83635479a3ed442fbda15ea51679031119dd629c2a876376064dc45114",
-    "official_hashes_verified": []
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/bettercombat-neoforge-2.4.0+1.21.1.jar",
-   "sha256": "0446e9faa98b764ba010ac31e337d14ac96bbb2fbfeff9b599e1efd510dfde5a",
-   "version": "2.4.0+1.21.1",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "5sy6g3kz",
-    "version_id": "VhIOvcXP",
-    "url": "https://cdn.modrinth.com/data/5sy6g3kz/versions/VhIOvcXP/bettercombat-neoforge-2.4.0%2B1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/5sy6g3kz/version/VhIOvcXP",
-    "sha512": "db24730a42ae7e2dd546ee031d2f5e0dd6f9896418417a529fa21a44121761ebb29c8b8299db8f20500f7497f7b60a7d793b66c93abf37a8ea0aa3edafd80eb6",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "client",
-   "path": "mods/bettercombat-punchy-fix-1.0.1.jar",
-   "sha256": "c225ef9dd1e61f93afce34b184f904bb6222c9c7f1cbf283ae0d9a1cd60babbc",
-   "version": "1.0.1",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "lMVNnVJw",
-    "version_id": "EYLy5ekm",
-    "url": "https://cdn.modrinth.com/data/lMVNnVJw/versions/EYLy5ekm/bettercombat-punchy-fix-1.0.1.jar",
-    "release_url": "https://modrinth.com/mod/lMVNnVJw/version/EYLy5ekm",
-    "sha512": "1e8f82434ae8d9b1a183aa2b5b92f29bd8ba3f1075b5335975f8cbf4c55fa2fb8afdd2f980b83b02f4f36ce1a0643e67baa9071d69cb3c63e162f30b2bad160a",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/biggerbetterstatue-1.0.0.jar",
    "sha256": "59596e579517f7a1bd9f0cec926be314b5582ebca8227e575b862c15206eb347",
    "version": "biggerbetterstatue-1.0.0.jar",
@@ -1584,20 +1516,6 @@
     "official_hashes_verified": [
      "sha1"
     ]
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/heavier_weapons-1.21.1-NeoForge-1.4.0.jar",
-   "sha256": "a9d5b71539deb901f63a1d1e586d143d18eb09e09a53fc02204601808255b2a3",
-   "version": "1.4.0",
-   "source": {
-    "provider": "curseforge",
-    "project_id": 1487841,
-    "file_id": 9334123,
-    "download_url": "https://mediafilez.forgecdn.net/files/9334/123/heavier_weapons-1.21.1-NeoForge-1.4.0.jar",
-    "sha512": "d093b5d4c50f18c2cfff6558ded05fb2fdc034c5e0f09a4ee49b32f7fa5dbc48ce5eb6ca05766399ec9890e04fb18623cc4f4b6e4e2e39d9acf3e971127d5f73",
-    "official_hashes_verified": []
    }
   },
   {
@@ -4338,6 +4256,186 @@
      "sha1",
      "sha512"
     ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/slopstrocity-1.0.0.jar",
+   "sha256": "c8245775166d689800ed82c62888f871451345735122dea68e3fc1e885b42825",
+   "version": "1.0.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "2LzatVny",
+    "version_id": "9SwCdIkS",
+    "url": "https://cdn.modrinth.com/data/2LzatVny/versions/9SwCdIkS/slopstrocity-1.0.0.jar",
+    "release_url": "https://modrinth.com/mod/2LzatVny/version/9SwCdIkS",
+    "sha512": "dba5ff3b3d0ceb7c01611f985e4fea1a97a91cffa407a78d33fac6dafc5fe7eabed77c517e4d837a8fd645805149e51ebfaf8bcb21f1ef80b1f6fac42e5bb47b",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/fight_club-neoforge-1.21.1-1.1.1.jar",
+   "sha256": "d4ba66758742733215922d50cdf9c9262999258aa985f0684eb346b8c2261bc6",
+   "version": "1.1.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "hfawgVIF",
+    "version_id": "iXGyvSXt",
+    "url": "https://cdn.modrinth.com/data/hfawgVIF/versions/iXGyvSXt/fight_club-neoforge-1.21.1-1.1.1.jar",
+    "release_url": "https://modrinth.com/mod/hfawgVIF/version/iXGyvSXt",
+    "sha512": "cf68fe1cb5da01242dd183738b00d74a5438f66f9ff33d25d13b75b700cc3e1b5a58cb5e18001ac9d9c748db3765de227cc1dedc33c06894c1e7cc1ab6e51956",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/epic-structures-igloo-1.0.5.jar",
+   "sha256": "beb8a8e3ef6c36dbc1d997371ff0087a023a2db340901b8fce4f24ef96b5e080",
+   "version": "1.0.5+mod",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "r5cwIwhb",
+    "version_id": "nXW1eymX",
+    "url": "https://cdn.modrinth.com/data/r5cwIwhb/versions/nXW1eymX/epic-structures-igloo-1.0.5.jar",
+    "release_url": "https://modrinth.com/mod/r5cwIwhb/version/nXW1eymX",
+    "sha512": "cc97d47b48917d36744ebd1b6e7fb9249eeb950780ed21c1b4580e0fbd954d9369fe2bd43ef57db1d0b3209ad8ebc28ee88f6c14bc19d0feb6b9af7b22b55575",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/PlayfulCats-NeoForge-1.21.1.jar",
+   "sha256": "5f38c3ab9067bd5dd7d77ab2e6a0342149156b701f5f8703753d2a9e19ffcbed",
+   "version": "1.1.1",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 1810038,
+    "file_id": 9826040,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/playfulcats-mod/files/9826040",
+    "filename": "PlayfulCats-NeoForge-1.21.1.jar",
+    "download_url": "https://edge.forgecdn.net/files/9826/40/PlayfulCats-NeoForge-1.21.1.jar",
+    "sha512": "3d966281ddee4bbe50f7226ce61463c27a9bc7f511cbaa30c94ba50b4e0086716d1919a95aa46ab6afe02b5218cca4f1343b616fb0e0f31af4d2878f15fd0c38",
+    "sha1": "c7433faa09cbabd5d316975b799f2d13b53b1276",
+    "official_hashes_verified": [
+     "sha1"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/Stagecoach-neoforge-1.21.1-1.5.0.jar",
+   "sha256": "0ad3ccf69bc066d8f5c3e18e592b4eeb46b7524800e3fa6e8ace8634ae1efe7f",
+   "version": "1.5.0",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 1711971,
+    "file_id": 10132839,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/stagecoach/files/10132839",
+    "filename": "Stagecoach-neoforge-1.21.1-1.5.0.jar",
+    "download_url": "https://edge.forgecdn.net/files/10132/839/Stagecoach-neoforge-1.21.1-1.5.0.jar",
+    "sha512": "2343b69bfc617d2ed06199213e53c71c8350388affeff851dee685483ac300fca06e5f72db188de74db0049298a828188782b20a46ffb63514c192dce5cc16ff",
+    "sha1": "78ba3690e309536c8b6817a611a0d50a01e1b2f1",
+    "official_hashes_verified": []
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/LivingWind-NeoForge-1.21.1-v1.4.2.jar",
+   "sha256": "128f6ace6788ec2f029cd0161e5e8a1f35ab9f50de78e4f3c8784702cbf49788",
+   "version": "1.4.2",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 1743716,
+    "file_id": 9974590,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/living-wind/files/9974590",
+    "filename": "LivingWind-NeoForge-1.21.1-v1.4.2.jar",
+    "download_url": "https://edge.forgecdn.net/files/9974/590/LivingWind-NeoForge-1.21.1-v1.4.2.jar",
+    "sha512": "7ce26012e236a2c8c8f7ffef51b5b24b613a353590fdbbc8c9ec8f266164dd3f03e78fed1c271539641fd9a39befc3b9880d148218f846b628cbe537b4fa11e0",
+    "sha1": "b146d92e4526d2433fbc135b077e65c156009e0b",
+    "official_hashes_verified": [
+     "sha1"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/enchanted_fishing_line-1.1.1-neoforge-1.21.1.jar",
+   "sha256": "d14e7cc142316c70742a7fa65794894be0af1269ee0be9adc787c7f1b12e5f8e",
+   "version": "1.1.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "FtXZNeim",
+    "version_id": "HNRIgUFH",
+    "url": "https://cdn.modrinth.com/data/FtXZNeim/versions/HNRIgUFH/enchanted_fishing_line-1.1.1-neoforge-1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/FtXZNeim/version/HNRIgUFH",
+    "sha512": "7da03ad5f821caa38e75cbd3020befa3791ce9c8504b56b5757d3a08744ea175c632dc329c4767e22791167d7ba5ea4f435c77951d8082ba10f1291abe2995ca",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/AnimatedHearts-2.4.0-NeoForge.jar",
+   "sha256": "5fa98f69df996cd0263c02afb6a25606601648c193f7640983add672eed6f659",
+   "version": "2.4.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "r6I4V7U1",
+    "version_id": "gJ87dcUQ",
+    "url": "https://cdn.modrinth.com/data/r6I4V7U1/versions/gJ87dcUQ/AnimatedHearts-2.4.0-NeoForge.jar",
+    "release_url": "https://modrinth.com/mod/r6I4V7U1/version/gJ87dcUQ",
+    "sha512": "4072ab0ab7da1cea787e2f2eb18a6152ca10e3dbb8b429e2da4872771819af2b91f0b121959250fd265567f45031b2b13692aa5bfc2227fe04ade058a5cd4608",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/tempestra-2.0.0+1.21.1-neoforge.jar",
+   "sha256": "45a81ec7a5bcefd107b49c84be3326c3072168f7f189e476cdbaed0594e5d8a0",
+   "version": "2.0.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "ZnygqLuV",
+    "version_id": "2TOXKxnB",
+    "url": "https://cdn.modrinth.com/data/ZnygqLuV/versions/2TOXKxnB/tempestra-2.0.0%2B1.21.1-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/ZnygqLuV/version/2TOXKxnB",
+    "sha512": "36c86ca31739d1df1a2c23aeb0a660b131161c2d4f0a141fed747a7b18a0bbe93cd9d38058c27ec1769eea2885569b2de4589679e26f79fe37b25e86f28ffe10",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/swingingsigns-neoforge-1.0.1-mc1.21.1.jar",
+   "sha256": "15bbece14a113e3708c8e452c1da3bdb1160f8dbc85971b95dea3f100ffeb2d3",
+   "version": "1.0.1",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 1747756,
+    "file_id": 9421286,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/swinging-hanging-signs/files/9421286",
+    "filename": "swingingsigns-neoforge-1.0.1-mc1.21.1.jar",
+    "download_url": "https://edge.forgecdn.net/files/9421/286/swingingsigns-neoforge-1.0.1-mc1.21.1.jar",
+    "sha512": "ada81f237df8bb1f408da2573a374486a8d823c1252a758e03c207c4f6f97ef9952b3def1dbc3cd85d66e99f46d446a07509aa52711807aac1a5e6f25698c271",
+    "sha1": "c554104a4145d0ac2687101940257dcb9db7b15e",
+    "official_hashes_verified": []
    }
   }
  ]
