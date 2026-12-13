@@ -246,6 +246,10 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIn(f"overrides/resourcepacks/{fallback}", client.namelist())
                 self.assertNotIn(f"overrides/server/resourcepacks/{fallback}", server.namelist())
                 options = client.read("overrides/configureddefaults/options.txt").decode().splitlines()
+                self.assertIn("tutorialStep:none", options)
+                self.assertIn("joinedFirstServer:true", options)
+                heracles = json.loads(client.read("overrides/configureddefaults/heracles_options.json"))
+                self.assertIs(heracles["showTutorial"], False)
                 packs = json.loads(next(line.split(":", 1)[1] for line in options if line.startswith("resourcePacks:")))
                 self.assertEqual(packs[0], f"file/{fallback}")
 
