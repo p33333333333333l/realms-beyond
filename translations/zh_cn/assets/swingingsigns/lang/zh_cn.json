@@ -1,0 +1,15 @@
+{
+  "swingingsigns.options.enabled": "告示牌摆动",
+  "swingingsigns.options.enabled.tooltip": "控制所有告示牌的摆动。关闭后，悬挂式告示牌会和原版一样静止不动。",
+  "swingingsigns.options.push": "推力",
+  "swingingsigns.options.push.tooltip": "玩家、生物、物品和矿车经过时，推动告示牌的力度。",
+  "swingingsigns.options.reset": "恢复默认设置",
+  "swingingsigns.options.reset.tooltip": "将所有选项恢复为初次安装时的设置。",
+  "swingingsigns.options.title": "摇曳的悬挂式告示牌",
+  "swingingsigns.options.wall": "墙上的告示牌",
+  "swingingsigns.options.wall.tooltip": "让挂在墙面支架上的告示牌也能摆动。关闭后，这些告示牌会保持静止。",
+  "swingingsigns.options.weather": "天气影响",
+  "swingingsigns.options.weather.tooltip": "下雨时告示牌会摆得更厉害，雷暴时摆幅更大。",
+  "swingingsigns.options.wind": "风力",
+  "swingingsigns.options.wind.tooltip": "告示牌自行摆动的幅度。设为 0% 时，只有受到推动才会摆动。"
+}

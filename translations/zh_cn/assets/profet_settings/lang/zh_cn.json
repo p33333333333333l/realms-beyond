@@ -57,6 +57,7 @@
   "profet_settings.ui.noChanged.desc": "此模组的所有选项均为默认值。",
   "profet_settings.ui.preset.off": "关闭 %s",
   "profet_settings.ui.preset.on": "开启 %s",
+  "profet_settings.ui.pressKey": "请按下按键",
   "profet_settings.ui.preview": "预览",
   "profet_settings.ui.preview.hint": "将鼠标悬停在某些选项上，即可在此查看实时预览。",
   "profet_settings.ui.preview.note": "实时预览会随你的设置更新。",

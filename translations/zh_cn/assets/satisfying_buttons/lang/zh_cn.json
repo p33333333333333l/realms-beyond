@@ -8,5 +8,6 @@
   "satisfying_buttons.configuration.DarkenButtonOnHoverTime": "悬停时颜色加深时长",
   "satisfying_buttons.configuration.FadeInVanillaWidgetTexture": "淡入原版纹理",
   "satisfying_buttons.configuration.FadeInVanillaWidgetTextureOnHoverTime": "原版纹理淡入时长",
-  "satisfying_buttons.configuration.SoundEnabled": "启用音效"
+  "satisfying_buttons.configuration.SoundEnabled": "启用音效",
+  "satisfying_buttons.name": "悦动按钮"
 }

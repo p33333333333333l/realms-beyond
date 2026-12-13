@@ -1,4 +1,14 @@
 {
+  "advancement.create_bic_bit.cheese": "酪在其中",
+  "advancement.create_bic_bit.cheese.desc": "放下奶酪，让它陈化",
+  "advancement.create_bic_bit.enderball": "这颗球可不能用来思索",
+  "advancement.create_bic_bit.enderball.desc": "吃下一颗末影球，解除锚定",
+  "advancement.create_bic_bit.lawn_defender": "草坪卫士",
+  "advancement.create_bic_bit.lawn_defender.desc": "瞧我一个顶一支步兵团！",
+  "advancement.create_bic_bit.root": "欢迎品尝荷兰小炸球！",
+  "advancement.create_bic_bit.root.desc": "小炸球，滚起来！",
+  "advancement.create_bic_bit.sweet_dough": "甜蜜蜜",
+  "advancement.create_bic_bit.sweet_dough.desc": "用注液器往面团上浇蜂蜜",
   "advancements.welcome.title": "欢迎品尝荷兰小炸球！",
   "create_bic_bit.group.main": "机械动力：荷兰小炸球",
   "item_group.create_bic_bit.tabs": "机械动力：荷兰小炸球"
