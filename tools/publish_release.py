@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 SLUG = "modpack-neoforge-1.21.1"
 POINTER = "wanzi-pack-release:"
+VERSION = "wanzi-pack-version:"
 SHA = r"[0-9a-f]{40}"
 
 
@@ -66,14 +67,14 @@ class GitHub:
             raise ValueError(f"Public download did not return the expected attachment: {tag}/{name}")
 
 
-def current_commit(release):
+def current_selection(release):
     lines = [line for line in (release["body"] or "").splitlines() if line.startswith(f"<!-- {POINTER}")]
     if not lines:
-        return None
+        return None, None
     if len(lines) == 1:
-        match = re.fullmatch(rf"<!-- {POINTER} ({SHA}) [A-Za-z0-9._-]+\.mrpack -->", lines[0])
+        match = re.fullmatch(rf"<!-- {POINTER} ({SHA}) ([A-Za-z0-9._-]+\.mrpack) -->", lines[0])
         if match:
-            return match[1]
+            return match.groups()
     raise ValueError("The current release pointer is malformed")
 
 
@@ -97,6 +98,20 @@ def verify_version_tag(github, tag, commit):
     git_object = github.api(f"{github.repo}/git/ref/tags/{quote(tag, safe='')}")["object"]
     if tagged_commit(github, git_object) != commit:
         raise ValueError(f"Tag {tag} no longer identifies the checked-out commit")
+
+
+def published_version_commit(release):
+    markers = [line for line in (release["body"] or "").splitlines() if VERSION in line]
+    if markers:
+        match = re.fullmatch(rf"<!-- {VERSION} ({SHA}) -->", markers[0])
+        if len(markers) == 1 and match:
+            return match[1]
+        raise ValueError("Malformed published version commit")
+    # A legacy branch name cannot establish where the tag pointed at publication.
+    target = release.get("target_commitish") or ""
+    if not re.fullmatch(SHA, target):
+        raise ValueError("Cannot verify the published version commit")
+    return target
 
 
 def asset_identity(path):
@@ -133,6 +148,31 @@ def ensure_assets(github, release, files):
     return expected
 
 
+def download_heading(github, tag, client_name, server_name):
+    return (f"[下载客户端 `{client_name}`]({github.public_url(tag, client_name)}) · "
+            f"[下载服务端 `{server_name}`]({github.public_url(tag, server_name)})")
+
+
+def selection_available(github, release, client_name, jars):
+    body = release["body"]
+    server = re.search(r"\[下载服务端 `([A-Za-z0-9._-]+\.zip)`\]", body)
+    if not server or download_heading(github, "latest", client_name, server[1]) not in body.splitlines():
+        return False
+    assets = github.assets(release)
+    # Rebuilt archives can differ in timestamps. Check the selected uploads, not the rebuilds.
+    for name in (client_name, server[1]):
+        asset = assets.get(name, {})
+        if asset.get("state") != "uploaded" or not asset.get("size"):
+            return False
+    for path in jars:
+        if path.name not in assets or assets[path.name]["state"] == "starter":
+            return False
+        check_asset(assets, path.name, asset_identity(path))
+    for name in (client_name, server[1], *(path.name for path in jars)):
+        github.check_public("latest", name, assets[name]["size"])
+    return True
+
+
 def publish(github, tag, commit, run, directory=Path("dist")):
     rolling = tag == "latest"
     if rolling and not on_main(github, commit):
@@ -141,10 +181,11 @@ def publish(github, tag, commit, run, directory=Path("dist")):
         verify_version_tag(github, tag, commit)
 
     release = github.release(tag)
+    jars = sorted(directory.glob("*.jar"))
     if rolling:
         public = release is not None and not release["draft"]
-        previous = current_commit(release) if public else None
-        if previous == commit:
+        previous, selected = current_selection(release) if public else (None, None)
+        if previous == commit and selection_available(github, release, selected, jars):
             print(f"Already published: {commit}")
             return
         # The tag is only a migration baseline. From the first pointer onward, use its commit.
@@ -155,12 +196,14 @@ def publish(github, tag, commit, run, directory=Path("dist")):
             legacy = next((ref for ref in refs if ref["ref"] == "refs/tags/latest"), None)
             if legacy:
                 previous = tagged_commit(github, legacy["object"])
-        if previous:
+        if previous and previous != commit:
             comparison = github.api(f"{github.repo}/compare/{previous}...{commit}")
             if comparison["status"] not in ("ahead", "identical"):
                 print(f"Skipping {commit}: does not descend from the current release")
                 return
     if not rolling and release and not release["draft"]:
+        if published_version_commit(release) != commit:
+            raise ValueError(f"Tag {tag} no longer identifies the published commit")
         print(f"Already published: {tag}")
         return
 
@@ -175,14 +218,13 @@ def publish(github, tag, commit, run, directory=Path("dist")):
     client_name = f"{client.stem}-{run}{client.suffix}"
     server_name = f"{server.stem}-{run}{server.suffix}"
     title = "Latest pack build" if rolling else f"Pack {tag}"
-    heading = (f"[下载客户端 `{client_name}`]({github.public_url(tag, client_name)}) · "
-               f"[下载服务端 `{server_name}`]({github.public_url(tag, server_name)})")
+    heading = download_heading(github, tag, client_name, server_name)
     body = f"{heading}\n\n" + notes.replace(client.name, client_name).replace(server.name, server_name)
     if rolling:
         body = f"<!-- {POINTER} {commit} {client_name} -->\n\n{body}"
 
-    jars = sorted(directory.glob("*.jar"))
-    if not rolling:
+    else:
+        body = f"<!-- {VERSION} {commit} -->\n\n{body}"
         # Both installers resolve locked patch JARs through the stable latest tag.
         latest = github.api(f"{github.repo}/releases/tags/latest")
         published = github.assets(latest)

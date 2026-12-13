@@ -117,9 +117,11 @@ class InstallServerTests(unittest.TestCase):
         world = self.instance / "custom map"
         world.mkdir(parents=True)
         (world / "level.dat").write_bytes(b"existing world")
-        (self.instance / "server.properties").write_bytes(
-            b"level-name=world\r\nlevel\\u002dname : custom\\\r\n    \\ map\r\n")
+        properties = self.instance / "server.properties"
+        original = b"level-name=world\r\nlevel\\u002dname : custom\\\r\n    \\ map\r\n"
+        properties.write_bytes(original)
         self.assertEqual(self.install_jars([], force=True), 0)
+        self.assertEqual(properties.read_bytes(), original)
         self.assertFalse((world / "datapacks").exists())
         self.assertFalse((self.instance / "world").exists())
 
@@ -128,8 +130,10 @@ class InstallServerTests(unittest.TestCase):
         default_world = self.instance / "world"
         default_world.mkdir(parents=True)
         (default_world / "level.dat").write_bytes(b"unrelated world")
-        (self.instance / "server.properties").write_text("level-name=自定义\n", encoding="utf-8")
+        properties = self.instance / "server.properties"
+        properties.write_bytes("level-name=自定义\n".encode())
         self.assertEqual(self.install_jars([]), 0)
+        self.assertEqual(properties.read_bytes(), "difficulty=normal\nlevel-name=自定义\n".encode())
         self.assertEqual((self.instance / "自定义" / "datapacks" / TERRAIN_PRESET_NAME).read_bytes(), b"new terrain")
         self.assertFalse((default_world / "datapacks").exists())
 
@@ -145,7 +149,26 @@ class InstallServerTests(unittest.TestCase):
         world.mkdir(parents=True)
         (world / "level.dat_old").write_bytes(b"recoverable world")
         self.assertEqual(self.install_jars([], force=True), 0)
+        self.assertNotIn(b"difficulty", (self.instance / "server.properties").read_bytes())
         self.assertFalse((world / "datapacks").exists())
+
+    def test_new_world_preserves_explicit_difficulty(self):
+        self.instance.mkdir()
+        path = self.instance / "server.properties"
+        for original in (b"difficulty=hard", b"difficulty", b"  diff\\u0069cul\\\r\n ty : easy\r\n"):
+            with self.subTest(original=original):
+                path.write_bytes(original)
+                self.assertEqual(self.install_jars([], force=True), 0)
+                self.assertEqual(path.read_bytes(), original)
+
+    def test_new_world_adds_difficulty_once_without_changing_custom_properties(self):
+        self.instance.mkdir()
+        path = self.instance / "server.properties"
+        original = b"!difficulty=hard\rresource-pack=https://example.com/custom.zip\rmotd=\xff\\"
+        path.write_bytes(original)
+        for _ in range(2):
+            self.assertEqual(self.install_jars([]), 0)
+            self.assertEqual(path.read_bytes(), b"difficulty=normal\r" + original)
 
     def test_install_removes_exact_retired_files_and_ignores_stale_bundle_copies(self):
         retired = {RETIRED_LOAD_TAG: PUBLISHED_LOAD_TAG, RETIRED_FUNCTION: PUBLISHED_FUNCTION}
@@ -158,6 +181,57 @@ class InstallServerTests(unittest.TestCase):
             self.assertEqual(self.install_jars([], force=True), 0)
             for relative in retired:
                 self.assertFalse((self.instance / relative).exists())
+
+    def test_unreadable_retired_function_warns_and_preserves_pair(self):
+        tag = self.instance / RETIRED_LOAD_TAG
+        function = self.instance / RETIRED_FUNCTION
+        for path, contents in ((tag, PUBLISHED_LOAD_TAG), (function, PUBLISHED_FUNCTION)):
+            path.parent.mkdir(parents=True)
+            path.write_bytes(contents)
+        original_open = Path.open
+
+        def fail_open(path, *args, **kwargs):
+            if path == function:
+                raise PermissionError("unreadable file")
+            return original_open(path, *args, **kwargs)
+
+        with patch.object(Path, "open", fail_open), patch("sys.stderr", io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([]), 0)
+        self.assertIn(str(function.relative_to(self.instance)), stderr.getvalue())
+        self.assertEqual(tag.read_bytes(), PUBLISHED_LOAD_TAG)
+        self.assertEqual(function.read_bytes(), PUBLISHED_FUNCTION)
+
+    def test_retired_cleanup_failure_warns_and_keeps_committed_jar(self):
+        tag = self.instance / RETIRED_LOAD_TAG
+        function = self.instance / RETIRED_FUNCTION
+        entry = self.jar_entry("updated.jar", b"new")
+        jar = self.instance / entry["path"]
+        for path in (tag, function, jar):
+            path.parent.mkdir(parents=True)
+        unlink = Path.unlink
+
+        def fail_unlink(path, *args, **kwargs):
+            if path == blocked:
+                raise PermissionError("read-only file")
+            return unlink(path, *args, **kwargs)
+
+        for blocked in (tag, function):
+            with self.subTest(blocked=blocked):
+                tag.write_bytes(PUBLISHED_LOAD_TAG)
+                function.write_bytes(PUBLISHED_FUNCTION)
+                jar.write_bytes(b"old")
+                with patch.object(Path, "unlink", fail_unlink), \
+                        patch.object(install_server, "urlopen", return_value=JarResponse(b"new")), \
+                        patch("sys.stderr", io.StringIO()) as stderr:
+                    self.assertEqual(self.install_jars([entry]), 0)
+                self.assertIn("warning: installation succeeded", stderr.getvalue())
+                self.assertIn(str(blocked.relative_to(self.instance)), stderr.getvalue())
+                self.assertIn("read-only file", stderr.getvalue())
+                self.assertEqual(jar.read_bytes(), b"new")
+                self.assertEqual(tag.exists(), blocked == tag)
+                self.assertEqual(function.read_bytes(), PUBLISHED_FUNCTION)
+        self.assertEqual(self.install_jars([entry]), 0)
+        self.assertEqual(function.read_bytes(), PUBLISHED_FUNCTION)
 
     def test_install_preserves_retired_pair_if_either_file_is_custom_or_missing(self):
         tag = self.instance / RETIRED_LOAD_TAG
@@ -282,7 +356,7 @@ class InstallServerTests(unittest.TestCase):
         if os.name == "posix":
             path.chmod(0o640)
         self.assertEqual(self.install_jars([]), 0)
-        expected = (b"# resource-pack=comment\\\r\nmotd=Test server\r\nlevel-name=custom\\\r\n"
+        expected = (b"difficulty=normal\r\n# resource-pack=comment\\\r\nmotd=Test server\r\nlevel-name=custom\\\r\n"
                     b"    world\nresource-pack-id=local\r# keep this line")
         self.assertEqual(path.read_bytes(), expected)
         if os.name == "posix":
@@ -315,7 +389,7 @@ class InstallServerTests(unittest.TestCase):
             (b"https://example.com/custom.zip", LEGACY_PACK_URL),
         ):
             with self.subTest(urls=urls):
-                original = (b"# resource-pack=" + LEGACY_PACK_URL + b"\r\n"
+                original = (b"difficulty=easy\r\n# resource-pack=" + LEGACY_PACK_URL + b"\r\n"
                             + b"".join(b"resource-pack=" + url + b"\r\n" for url in urls)
                             + b"resource-pack-sha1=custom\r\nrequire-resource-pack=true\r\n"
                               b"resource-pack-prompt=custom")

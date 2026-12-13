@@ -17,6 +17,8 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -24,6 +26,8 @@ public final class SeaBunnyCoremodTest {
     private static final String CRITTERS = "io/github/bonsaistudi0s/crittersandcompanions/common/mixin/LivingEntityMixin";
     private static final String PRESTIGE = "org/hanyu/kaleidoscope_prestige/mixin/LivingEntityTravelMixin";
     private static final String ENTITY = "net/minecraft/world/entity/LivingEntity";
+    private static final String HELPER = "wanzi/compat/SeaBunnyTravel";
+    private static final String SLIME_DESC = "(L" + ENTITY + ";)Z";
     private static final String REDIRECT = "Lorg/spongepowered/asm/mixin/injection/Redirect;";
     private static final String AT = "Lorg/spongepowered/asm/mixin/injection/At;";
     private static final String HANDLER = "prestige$lavaCountsAsWater";
@@ -37,6 +41,7 @@ public final class SeaBunnyCoremodTest {
         check(args.length == 4 || args.length == 5,
             "Expected Wanzi Compat, Critters, Prestige and one or two patched NeoForge JARs");
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
+            checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
             engine.loadCoreMod(new ICoreModScriptSource() {
                 public String getOwnerId() { return "wanzi_compat"; }
@@ -163,7 +168,9 @@ public final class SeaBunnyCoremodTest {
 
     private static ClassNode read(JarFile jar, String name) throws IOException {
         var node = new ClassNode();
-        try (var in = jar.getInputStream(jar.getJarEntry(name + ".class"))) {
+        var entry = jar.getJarEntry(name + ".class");
+        check(entry != null, "Missing class: " + name);
+        try (var in = jar.getInputStream(entry)) {
             new ClassReader(in).accept(node, 0);
         }
         return node;
@@ -172,6 +179,26 @@ public final class SeaBunnyCoremodTest {
     private static long calls(MethodNode method, String owner, String name, String desc) {
         return Arrays.stream(method.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
                 && call.owner.equals(owner) && call.name.equals(name) && call.desc.equals(desc)).count();
+    }
+
+    private static void checkSlimeHelper(JarFile mod) throws IOException {
+        var helper = read(mod, HELPER);
+        var init = helper.methods.stream().filter(m -> m.name.equals("<clinit>")).findFirst().orElseThrow();
+        var id = Arrays.stream(init.instructions.toArray()).filter(i -> i instanceof LdcInsnNode)
+            .map(i -> ((LdcInsnNode) i).cst).toList();
+        check(id.equals(List.of("crittersandcompanions", "sea_bunny_slime_block")), "Wrong slime block ID: " + id);
+
+        var method = helper.methods.stream().filter(m -> m.name.equals("isOnSeaBunnySlime") && m.desc.equals(SLIME_DESC))
+            .findFirst().orElseThrow();
+        String state = "net/minecraft/world/level/block/state/BlockState";
+        var code = Arrays.stream(method.instructions.toArray()).filter(i -> i.getOpcode() >= 0).toList();
+        check(method.access == (Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC) && code.size() == 5
+            && code.get(0).getOpcode() == Opcodes.ALOAD
+            && calls(method, ENTITY, "getBlockStateOn", "()L" + state + ";") == 1
+            && code.get(2) instanceof FieldInsnNode key && key.getOpcode() == Opcodes.GETSTATIC
+            && key.owner.equals(HELPER) && key.name.equals("SEA_BUNNY_SLIME")
+            && calls(method, state, "is", "(Lnet/minecraft/resources/ResourceKey;)Z") == 1
+            && code.get(4).getOpcode() == Opcodes.IRETURN, "Unexpected SeaBunnyTravel block check");
     }
 
     public static final class Probe {
@@ -185,7 +212,7 @@ public final class SeaBunnyCoremodTest {
 
     private static void runPredicate(ClassNode prestige) throws Exception {
         var method = prestige.methods.stream().filter(m -> m.name.equals(HANDLER)).findFirst().orElseThrow();
-        check(calls(method, "wanzi/compat/SeaBunnyTravel", "isOnSeaBunnySlime", "(L" + ENTITY + ";)Z") == 1,
+        check(calls(method, HELPER, "isOnSeaBunnySlime", SLIME_DESC) == 1,
             "Transformed handler must use exactly one slime fallback");
 
         // Run the real rewritten control flow with probe calls instead of game objects.

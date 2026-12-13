@@ -58,7 +58,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ### 安装服务端
 
-解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。新服默认普通难度，地形包放在世界目录的 `datapacks/`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。
+解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为未设置难度的新世界补上 `difficulty=normal`，保留已有存档和显式难度设置。
 
 升级前先停服备份。`--force` 会覆盖同名预置文件，已建档世界的 FTA 地形包保留原样。[服务器维护](#服务器维护)
 
@@ -134,7 +134,9 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 ## 构建与发布
 
-向 `main` 推送构建相关改动会更新 `latest`，推送 `v*` 标签会发布对应版本。重新发布时，从当前 `main` 手动运行工作流。旧任务重跑会沿用原来的发布逻辑。[触发路径与 CI 校验](.github/workflows/release.yml)
+向 `main` 推送构建相关改动会更新 `latest`。若双端下载附件丢失，从当前 `main` 手动运行[发布工作流](.github/workflows/release.yml)。同一提交重发时会检查双端下载和补丁 JAR，附件齐全且可下载就跳过上传，缺件时重新发布。旧任务重跑会沿用原来的发布逻辑。
+
+推送 `v*` 标签会发布对应版本并记录完整提交号。若标签已移到其他提交，或旧发行页无法核实原提交，工作流会报错。要发布新内容，请使用新标签。
 
 CI 校验文件摘要，运行 Python、道路、REI 和 Java 21 兼容测试，再用服务端 ZIP 临时安装专服校验文件。通过后先上传并验证新附件，再切换发行页的双端链接。旧附件继续可用。[当前发行页](https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/tag/latest)
 
@@ -148,7 +150,7 @@ CI 校验文件摘要，运行 Python、道路、REI 和 Java 21 兼容测试，
 
 1. **停服冷备**世界、Vouch 数据、配置和原配装。移出清单外的旧 JAR，标准服包括 `bluemap-5.7-neoforge.jar`。需要网页地图时，先在副本里验证[重启和存档](#网页地图)。
 2. 运行服务端安装器。整批 JAR 校验通过后才替换。替换或最终校验失败时，安装器只尝试恢复 JAR。完整回退还需恢复原 NeoForge、配置和存档。[安装命令](#安装服务端)
-   - 升级成功后，安装器只在两份 Super Powers 残留文件都和原版一致时删除它们。若文件有修改或缺失，按旧客户端说明检查。[清理步骤](#升级旧客户端)
+   - 升级成功后，安装器只在两份 Super Powers 残留文件都和原版一致时删除它们。清理失败会提示 `warning: installation succeeded` 和文件路径，已装 JAR 保留。若收到警告、文件有修改或缺失，请按[清理步骤](#升级旧客户端)手动核对。
 3. 核对 `server.properties` 的 `difficulty=normal` 和 `user_jvm_args.txt`。安装器只补缺少的 Country Roads 参数，保留自定义值（含引号），旧脚本写入的重复默认值需手动删除。移除 Moonlight 后，睡眠比例、戍民巡逻队和殉道坛生成沿用各自默认值，已有世界保留存档值。
 4. [校验文件](#校验已有实例)后启动。打印 `Done` 后进程应持续存活，游戏列表可查询。执行 `stop` 后各维度应保存，退出码为 `0`，`level.dat` 非空。对照[已知问题](#已知问题与补丁)检查新增 `ERROR`、`FATAL`。RCON 仅在需要时开启，用完关闭并重启。
 
@@ -426,7 +428,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **配方**：[双端数据覆盖](overrides/server/kubejs/data/)处理原先报错的 11 条配方。隔离服查注册表确认恢复 5 条：三种帆分别用紫珀块、星野牧歌神秘树木板和桃花心木板；飞天茅台用小麦和糙米，獺祭用大米，两种桶酿均保留水和空瓶。原版红树木板配方仍在。旧版红树联动、引用已删除产物的铜脚手架和座椅、缺少 Create Confectionery 的 3 条焦糖配方共 6 条按条件跳过。
 - **战利品**：酒馆竹桶、6 个玩偶、两项进度奖励和 `create_sa:blocks/propeller_render_prop` 共 10 张表只在所需物品存在时加载，保留原奖池。隔离服启动和重载均未再报这 10 张表的解析错误。可选联动装齐后的实际掉落未测。
 - **饰品**：Curios 报 `scroll`、`spellbook`、`cape` 槽位未注册，不能据此判断全部饰品失效。
-- **女仆动作**：修复 Promaid 1.4.0 `bullet_angel` 表达式括号和车万女仆 1.5.4 不支持的 `ctrl.elytra_fly`。193 条表达式通过解析，隔离启动不再报该属性错误。以离地、不在水中且未乘骑近似飞行，跳跃、飞行与落地姿势待测。
+- **女仆动作**：仅修正 Promaid 1.4.0 自带 `bullet_angel` 动画的 4 处多余括号和 193 处车万女仆 1.5.4 不支持的 `ctrl.elytra_fly`，保留优先级更高的自定义动画。原版资源和嵌套括号样例通过离线测试。脚本以离地、不在水中且未乘骑近似飞行，自定义包重载、跳跃、飞行与落地姿势待实测。
 - **首刻停顿**：StardewCraft 打印的 `SERVER_STALL` 堆栈指向 Promaid 1.4.0 的 `BlueprintFileIo.scanExternalBlueprints`。新世界三次启动均停约 10 秒，有无 BlueMap 一样，不能归因于星野牧歌。
 
 ### 道路补绘

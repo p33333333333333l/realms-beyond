@@ -304,15 +304,22 @@ def remove_retired_overrides(instance):
                     return
         except (FileNotFoundError, NotADirectoryError, ValueError):
             return
+        except OSError as exc:
+            raise OSError(f"could not check {relative}: {exc}") from exc
         targets.append(target)
 
     # Remove the tag first so an interrupted cleanup cannot leave a dangling reference.
     for target in targets:
-        target.unlink()
+        try:
+            target.unlink()
+        except OSError as exc:
+            raise OSError(f"could not remove {target.relative_to(instance)}: {exc}") from exc
         print(f"Removed retired {target.relative_to(instance)}")
 
 
-DEFAULT_SERVER_PROPERTIES = b"level-type=minecraft:normal\nlevel-name=world\ndifficulty=normal\n"
+DEFAULT_WORLD_PROPERTIES = b"level-type=minecraft:normal\nlevel-name=world\n"
+DEFAULT_DIFFICULTY = b"difficulty=normal"
+DEFAULT_SERVER_PROPERTIES = DEFAULT_WORLD_PROPERTIES + DEFAULT_DIFFICULTY + b"\n"
 LEGACY_TRANSLATION_URL = re.compile(
     rf"https://github\.com{re.escape(GITHUB_PREFIX)}[A-Za-z0-9][A-Za-z0-9._-]*/"
     r"modpack-neoforge-1\.21\.1-zh_cn-[0-9a-f]{12}\.zip"
@@ -363,11 +370,16 @@ def property_records(text):
 
 def configured_world(instance):
     properties = instance_path(instance, "server.properties")
+    if regular_file_mode(properties) is None:
+        return Path("world")
+    return world_from_records(property_records(properties.read_bytes()))
+
+
+def world_from_records(records):
     name = "world"
-    if regular_file_mode(properties) is not None:
-        for _, key, value in property_records(properties.read_bytes()):
-            if key == "level-name":
-                name = value
+    for _, key, value in records:
+        if key == "level-name":
+            name = value
     # Java properties encode supplemental characters as pairs of UTF-16 escapes.
     world = Path(name.encode("utf-16", "surrogatepass").decode("utf-16"))
     if world.anchor or ".." in world.parts or "\0" in name:
@@ -388,18 +400,30 @@ def world_initialized(world):
 def update_server_properties(path):
     mode = regular_file_mode(path)
     if mode is None:
+        initialized = world_initialized(path.parent / "world")
         with atomic_output(path, mode) as output:
-            output.write(DEFAULT_SERVER_PROPERTIES)
+            output.write(DEFAULT_WORLD_PROPERTIES if initialized else DEFAULT_SERVER_PROPERTIES)
         return
 
-    records = list(property_records(path.read_bytes()))
+    original = path.read_bytes()
+    records = list(property_records(original))
     urls = [value for _, key, value in records if key == "resource-pack"]
     # Leave mixed duplicate URLs alone because the companion properties may belong to a custom pack.
-    if not urls or not all(LEGACY_TRANSLATION_URL.fullmatch(url) for url in urls):
+    remove_pack = bool(urls) and all(LEGACY_TRANSLATION_URL.fullmatch(url) for url in urls)
+    add_difficulty = (not any(key == "difficulty" for _, key, _ in records)
+                      and not world_initialized(path.parent / world_from_records(records)))
+    if not remove_pack and not add_difficulty:
         return
     with atomic_output(path, mode) as output:
-        output.write(b"".join(raw for raw, key, _ in records if key not in LEGACY_TRANSLATION_KEYS))
-    print(f"Removed legacy translation resource pack settings from {path.name}")
+        if add_difficulty:
+            # Prepend so an unfinished continuation at EOF cannot absorb the new key.
+            ending = re.search(rb"\r\n|\r|\n", original)
+            output.write(DEFAULT_DIFFICULTY + (ending[0] if ending else b"\n"))
+        for raw, key, _ in records:
+            if not remove_pack or key not in LEGACY_TRANSLATION_KEYS:
+                output.write(raw)
+    if remove_pack:
+        print(f"Removed legacy translation resource pack settings from {path.name}")
 
 
 def check_mod_targets(instance, mods, expected):
@@ -517,7 +541,10 @@ def install(args):
             if args.accept_eula:
                 instance_path(instance, "eula.txt").write_text("eula=true\n", encoding="utf-8")
             commit()
-    remove_retired_overrides(instance)
+    try:
+        remove_retired_overrides(instance)
+    except OSError as exc:
+        print(f"warning: installation succeeded, but retired override cleanup failed: {exc}", file=sys.stderr)
     print(f"server: verified {len(expected) - len(errors)} of {len(expected)} locked JAR(s)")
     return 0
 

@@ -52,6 +52,13 @@ class CompatAssetsTests(unittest.TestCase):
         ])
         self.assertEqual(generate([base, ('file/higher.zip', {ANGEL: '{"animations":{}}'})]), {})
 
+    def test_angel_keeps_valid_nested_expression_in_custom_pack(self):
+        nested = '(1+(-7.5+(1-0.7)*ysm.head_pitch))+(ctrl.elytra_fly==true?-30:0)'
+        custom = json.dumps({'animations': {'flight': [nested]}})
+        self.assertEqual(generate([('mod_resources', {ANGEL: '{}'}), ('file/custom.zip', {ANGEL: custom})]), {})
+        patched = json.loads(generate([('mod/promaid', {ANGEL: custom})])[ANGEL])
+        self.assertTrue(patched['animations']['flight'][0].startswith('(1+(-7.5+(1-0.7)*ysm.head_pitch))+'))
+
 
 if __name__ == '__main__':
     unittest.main()

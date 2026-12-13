@@ -68,8 +68,8 @@
     // Promaid uses custom flight rather than vanilla elytra. Use TLM's supported entity queries
     // to select its existing airborne pose, excluding swimming and riding.
     const flying = '(!query.is_on_ground && !query.is_in_water && !query.is_riding)'
-    const patched = text.replace(/\(-7\.5\+\(1-0\.7\)\*ysm\.head_pitch\)\)\+\(ctrl\.elytra_fly==true\?/g,
-      '(-7.5+(1-0.7)*ysm.head_pitch)+(ctrl.elytra_fly==true?')
+    const patched = text.split('"(-7.5+(1-0.7)*ysm.head_pitch))+(ctrl.elytra_fly==true?-30:0)"')
+      .join('"(-7.5+(1-0.7)*ysm.head_pitch)+(ctrl.elytra_fly==true?-30:0)"')
       .replace(/\bctrl\.elytra_fly\s*==\s*true\b/g, flying)
     return patched === text ? null : patched
   }
@@ -128,6 +128,7 @@
         var resources = packs[index].resources
         var supplier = resources.getResource(PackType.CLIENT_RESOURCES, angel)
         if (supplier == null) continue
+        if (packs[index].id !== 'mod_resources' && packs[index].id !== 'mod/promaid') break
         emit(resources, angel, supplier, patchAngel)
         break
       }

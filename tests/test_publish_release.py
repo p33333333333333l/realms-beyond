@@ -145,7 +145,34 @@ class PublishTest(unittest.TestCase):
         self.publish(attempt="1.3")
         self.assertIn(f"{CLIENT}-1.3.mrpack", self.github.current["body"])
         self.github.events.clear()
+        (self.dist / f"{CLIENT}.mrpack").write_bytes(b"another rebuild")
         self.publish(attempt="1.4")
+        self.assertEqual(self.github.events, [f"verify {CLIENT}-1.3.mrpack", f"verify {SERVER}-1.3.zip", "verify new.jar"])
+
+    def test_same_commit_republishes_missing_selected_attachments(self):
+        for missing in (f"{CLIENT}-1.1.mrpack", f"{SERVER}-1.1.zip", "new.jar"):
+            with self.subTest(missing=missing):
+                self.github = FakeGitHub()
+                self.publish()
+                del self.github.files[missing]
+                self.github.events.clear()
+                self.publish(attempt="1.2")
+                self.assertEqual(self.github.events[-4:], [f"verify {CLIENT}-1.2.mrpack",
+                                 f"verify {SERVER}-1.2.zip", "verify new.jar", "pointer"])
+                self.assertIn(f"{CLIENT}-1.2.mrpack", self.github.current["body"])
+
+    def test_same_commit_rejects_unavailable_download_or_changed_patch(self):
+        self.publish()
+        self.github.events.clear()
+        self.github.unavailable = f"{SERVER}-1.1.zip"
+        with self.assertRaisesRegex(ValueError, "public download failed"):
+            self.publish(attempt="1.2")
+        self.assertNotIn("pointer", self.github.events)
+        self.github.events.clear()
+        self.github.unavailable = None
+        self.github.files["new.jar"]["digest"] = "sha256:bad"
+        with self.assertRaisesRegex(ValueError, "differs for new.jar"):
+            self.publish(attempt="1.3")
         self.assertEqual(self.github.events, [])
 
     def test_existing_patch_digest_mismatch_stops_before_upload(self):
@@ -193,6 +220,23 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(self.github.current["make_latest"], "false")
         self.assertNotIn("wanzi-pack-release:", self.github.current["body"])
         self.assertIn(f"/releases/download/v1/{CLIENT}-1.1.mrpack", self.github.current["body"])
+        self.assertIn(f"<!-- wanzi-pack-version: {BUILD} -->", self.github.current["body"])
+        self.github.events.clear()
+        self.github.current["target_commitish"] = "main"
+        publish(self.github, "v1", BUILD, "1.2", self.dist)
+        self.github.tag_commit = NEWER
+        with self.assertRaisesRegex(ValueError, "published commit"):
+            publish(self.github, "v1", NEWER, "2.1", self.dist)
+        self.assertEqual(self.github.events, [])
+
+    def test_legacy_version_requires_matching_full_commit(self):
+        self.github.current["target_commitish"] = BUILD
+        publish(self.github, "v1", BUILD, "1.1", self.dist)
+        for target in (OLD, "main", BUILD[:7], None):
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, "published"):
+                self.github.current["target_commitish"] = target
+                publish(self.github, "v1", BUILD, "1.2", self.dist)
+        self.assertEqual(self.github.events, [])
 
     def test_moved_version_tag_is_rejected_before_writes(self):
         self.github.tag_commit = NEWER
