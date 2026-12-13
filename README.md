@@ -6,7 +6,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-bcd5c5c`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
+**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-cc34f5e`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
 
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
 - **只在丸子星联机无需改模组配置**。丸子星、新单人实例和新服都用 Moog's 巨型要塞替换原版下界要塞。已生成的区块保持原样。玩[单人世界](#单人开图)还需在启动器添加道路参数，旧实例按表核对已有配置。
@@ -15,6 +15,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - **国内、海外线路**升级后各两次返回游戏列表和 Pong。国内线路此前出现的[进服后超时](#卡顿)仍待复测，掉线时可先试海外线路。
 - **[简中汉化](#汉化)** 新增 879 条，覆盖风力设置、战斗提示、驿车界面等。客户端已内置[《海灵物语》和《翠绿魔典》](#汉化)的中文指南。书页排版和游戏内跳转待实测。
 - **[默认材质](#按键和画面)** 新实例默认启用全部 14 个锁定资源包。已修正跳蛛外观、浅灰色蜡烛高光和默认光影下的箭模型。旧实例按[升级说明](#升级旧客户端)更新并重启。手持动作和联机显示待[实测](#首测清单)。
+- **Hopo 矿井的 45 张战利品表已恢复额外掉落**。只在丸子星联机的玩家无需为此更新客户端。单人原地升级请[补上三份规则](#升级旧客户端)。
 - **双端移除 ChunkyBorder 和独立版 Resourceful Config**。区块预生成仍用 Chunky。手动升级时按[文件清单](#升级旧客户端)移出这两个 JAR，保留 Resourceful Lib 和 Kaleidoscope Lib。
 - **双端已移除 Spider Overhaul**。旧单人档会丢失模组蜘蛛等内容，请先看[升级说明](#升级旧客户端)。Critters and Companions 的跳蛛和 Friendly Art 贴图保留。
 - **REI 查铁板**可对铁板按 `R` 看「冲压」页。联机显示和实际加工待复测。
@@ -47,7 +48,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 退出游戏，备份存档和配置。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
-从 `20261214-6f6ad33` 升级时，只需从 `mods/` 移出 `ChunkyBorder-1.2.18.jar` 和 `resourcefulconfig-neoforge-1.21-3.0.11.jar`。保留 Chunky、Kaleidoscope Lib 和 Resourceful Lib。游戏模组列表仍会显示内嵌的 Resourceful Config 3.0.11。
+从 `20261214-bcd5c5c` 或更早版本原地升级单人实例时，把新版 `.mrpack` 中 `overrides/kubejs/data/lootintegrations/loot/` 下的[三份规则](overrides/server/kubejs/data/lootintegrations/loot/)复制到实例的 `kubejs/data/lootintegrations/loot/`。重启后对尚未结算的容器生效。
+
+从 `20261214-6f6ad33` 升级时，还需从 `mods/` 移出 `ChunkyBorder-1.2.18.jar` 和 `resourcefulconfig-neoforge-1.21-3.0.11.jar`。保留 Chunky、Kaleidoscope Lib 和 Resourceful Lib。游戏模组列表仍会显示内嵌的 Resourceful Config 3.0.11。
 
 **旧单人世界请保留原实例和存档，只用副本试迁移。** 实测新版会跳过 Spider Overhaul 的洞窟蜘蛛，清除失效的配方和白桦林蜘蛛巢穴记录。该模组的物品、方块也可能丢失。更早的存档还可能有 Basic Weapons 附魔和荷兰小炸球的流体。
 
@@ -105,6 +108,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为未设置难度的新世界补上 `difficulty=normal`，保留已有存档和显式难度设置。
 
 新服已预设[六项玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留 `config/` 中已有的 `vouch/vouch.toml`、`moogs_structures.json`、`quark-common.toml` 和已建档世界的 FTA 地形包。旧服请手动核对 Vouch 设置，按[玩法表](#单人开图)合并巨型下界要塞和留存图腾的设置后重启。巨型要塞只在下界新区块生成。其他同名预置文件会被 `--force` 覆盖。
+
+安装器会补齐缺失的 Hopo 战利品规则。手动升级时，将服务端 ZIP 里的 `overrides/server/kubejs/data/lootintegrations/loot/` 复制到服务端的 `kubejs/data/lootintegrations/loot/` 后重启。
 
 旧服也要移出 [ChunkyBorder 和独立版 Resourceful Config](#升级旧客户端)。若曾用 ChunkyBorder 限制活动范围，升级前先备份并另行设置边界，Chunky 只负责预生成。
 
@@ -484,7 +489,10 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 
 - **收割**：使用 Quark 的 `Simple Harvest` 和 `Hoe Harvesting`，普通锄和高级锄半径分别为 2 和 3。不再提供 Harvest Sweep 的条带收割、背包补种和甘蔗收割功能。单人和联机分别用空手和锄头右键成熟小麦，检查收割范围、掉落、补种和耐久是否正常，另测模组作物。
 - **物品提示**：新客户端预设由 Quark 显示食物和燃料信息。已有实例退出游戏，在 `config/appleskin-client.toml` 的 `[client]` 下把 `showFoodValuesInTooltip` 和 `showFoodValuesInTooltipAlways` 改为 `false`，在 `config/better-advanced-tooltips-client.toml` 中把 `fuel_tooltip` 改为 `false`。悬停食物和煤炭，开关 F3+H 检查食物、燃料提示各显示一次，手持食物时饥饿条仍有预览，高级提示仍能显示标签和组件。
-- **Loot Integrations 4.9 和 Hopo 附属 1.7 部分生效**。四个外置数据包启用时，60 个目标表中 12 个能匹配。隔离专服重载前后各用 `/loot` 抽取每张样本表 4 次。铜箱、食物箱和滴水石废弃传送门箱均有额外物品日志，包括女仆道具和 Quark 古卷。紫水晶矿井箱 8 次都没有注入。48 个失配目标中，47 个多写了一层 `chests/`，去掉后可再匹配 45 个。暂未改动掉落概率或规则，天然箱和 Lootr 分人结算待[联测](#首测清单)。
+- **Loot Integrations 4.9 和 Hopo 附属 1.7**。[双端规则](overrides/server/kubejs/data/lootintegrations/loot/)修正 45 个矿井战利品表路径中重复的 `chests/`，保留原有的 12 个有效目标、各组追加数量和上限。启用四个外置数据包后，共匹配 57 张表。
+  - 当前矿井版本没有 `villager_weaponsmith` 和 `villager_toolsmith` 两张表。走廊装饰罐只有一格，隔离服试加掉落时，12 次填充中有 10 次提示容器已满。三项均排除，保留装饰罐原掉落。
+  - 隔离专服启动时每张表只注册一次。重载前后用 `/loot` 对每张表各抽 4 次，456 次追加数量均符合规则。装饰罐和未纳入规则的药水箱均无额外掉落。
+  - 在隔离服手动放置 5 个 Lootr 箱，分别使用矿井紫水晶箱、盔甲箱、食物箱、水下遗迹铜箱和滴水石废弃传送门箱的战利品表。两个带本地测试连接的模拟玩家都能各领一次，取空后重开均未补货。自然生成的箱子待[真人联测](#首测清单)。
 - **保留 PonderJS 和 Heracles**。客户端没有随包发布的 PonderJS 2.4.0 场景脚本，Ponderer 仍有导出接口。Heracles 有教程，尚无[整合包任务线](#联机和玩法)。
 - **内嵌前置**。两端均从 Kaleidoscope Lib 1.4.0 加载 Resourceful Config 3.0.11。它与原独立 JAR 的 SHA-256 相同，满足 Creeper、Enderman 和 Golem Overhaul 合并要求的 ≥ 3.0.7。以后升级或移除 Kaleidoscope Lib 时需复查这个前置。Gliders、KubeJS、Fragmentum 内嵌的 Player Animator、Better Advanced Tooltips、YACL 与独立文件有差异，继续保留各自的独立版。
 - **保留双端前置**。客户端的 PackMenu、Rolling Tones 和 Satisfying Buttons 分别使用 Placebo、SnAssets 和 TxniLib。三项仍按原端别安装。
@@ -584,10 +592,10 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-- **发布包** `20261214-bcd5c5c` 的官网客户端和服务端 ZIP 均通过发行记录的 SHA-256 校验。客户端索引 259 项与隔离实例的 SHA-512 逐项一致。资源包顺序、光影预设和两份材质兼容脚本与本机文件一致。隔离客户端实测启用了 Complementary Unbound。双端的地形包、两份结构补丁、巨型下界要塞和[留存图腾](#功能与资源重叠)预设相同。新装两端均启用要塞替换和图腾保护，升级保留已有的两份配置。
+- **发布包** `20261214-cc34f5e` 的官网客户端和服务端 ZIP 均通过发行记录的 SHA-256 校验。客户端索引 259 项与隔离实例的 SHA-512 逐项一致。资源包顺序、光影预设和两份材质兼容脚本与本机文件一致。隔离客户端实测启用了 Complementary Unbound。双端的三份 Hopo 战利品规则、地形包、两份结构补丁、巨型下界要塞和[留存图腾](#功能与资源重叠)预设相同。新装两端均启用要塞替换和图腾保护，升级保留已有的两份配置。
 - **隔离客户端**的 241 个 JAR 和 18 个外置包均通过[实例校验](#校验已有实例)。在移出 Vouch、关闭登录验证的本地专服副本上，默认光影下首次进服和重连都进入游戏画面，服务端保存全部维度后正常退出。先前同机并跑另一台测试服时，两服都触发过 60 秒看门狗，当时内存压力很高。错开测试后未复现。[收藏核对](#选装取舍)覆盖两端和内测服。
-- **内测服**有 193 个标准 JAR，仅额外安装 BlueMap 5.7。启动加载 7,395 条配方，12 个维度保存成功。到 `Done` 为止的 12 条错误仍涉及客户端类、Curios 槽位、酒馆提示和数据映射。首刻停顿约 10 秒，恢复后公网两条线路各两次返回列表和 Pong，网页地图可访问。实际进服与重连待测。
-- **隔离服配方对照**。用同一份存档副本测试，移除两项前后启动日志均显示 7,396 条，启动完成后各导出 7,501 个配方 ID，逐项相同。内测服启动日志从 7,396 条变为 7,395 条。隔离服另一次启动和重载也显示 7,395 条，差异原因未确定。
+- **内测服**有 193 个标准 JAR，仅额外安装 BlueMap 5.7。启动加载 7,396 条配方，12 个维度保存成功。到 `Done` 为止的 12 条错误仍涉及客户端类、Curios 槽位、酒馆提示和数据映射。首刻停顿约 10 秒，恢复后公网两条线路各两次返回列表和 Pong，网页地图可访问。实际进服与重连待测。
+- **隔离服配方对照**。用同一份存档副本测试，移除 ChunkyBorder 和独立版 Resourceful Config 前后启动日志均显示 7,396 条，启动完成后各导出 7,501 个配方 ID，逐项相同。两项移除后，内测服和隔离服的启动日志都出现过 7,395 和 7,396 两种计数，差异原因未确定。
 - **移除 Spider Overhaul 后**，隔离专服启动、重载、列表查询和保存全部维度均通过。内测服冷备中有 3 个区块含蜘蛛巢结构记录，玩家数据只查到配方书引用。用区块副本验证，首次加载会报 `Unknown structure start` 并丢弃失效引用，三个区块均可加载，保存后不再含这些记录。
 - **此前的隔离测试**中，完整专服预生成后正常保存全部维度，退出码为 0。另用关闭登录验证、移出 Vouch 的副本测试首次进服、手动放置大型结构和重连，两次均进入游戏画面。在未预生成的试验档中，放置曾等区块约 5 分钟。预生成后的副本同秒完成，位置和高度不同，远处新区块仍可能卡顿。
 
@@ -622,7 +630,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 5. **客户端外观**：逐个启用资源包和光影，核对光影设置及提示中文、望远镜缩放和遮罩、`Z` 键、设置界面及 SelectiveBounds 边界。Punchy 搭配 Fight Club、Vintage Animations 和望远镜时动作不重叠、不错位。3D Skin Layers 不闪烁、不穿模。ItemPhysic 掉落物在甲板、水流、传送带旁表现正常，能随水流进入收集口。
 6. **改键**：Controlling 和 Raw's Visual Keybinder 均能打开、搜索和改键。
 7. **结构包**：单人 FTA 世界重开后，Towers Regular、Hopo Better Ruined Portals 和 Panda Temple 仍启用，三类结构均能 `/locate`。隔离服已通过共同加载、重启、退出及高塔和熊猫神殿定位，待查废弃传送门。
-   - **Hopo 战利品**。在隔离服副本开启 Loot Integrations 的 `debugOutput`，让两名玩家分别首次开启自然生成的水下遗迹箱和废弃传送门箱。核对日志中的目标表与额外物品，再重开同一 Lootr 箱，确认每人只结算一次。另查矿井箱供对照。
+   - **Hopo 战利品**。在单人世界副本和隔离服开启 Loot Integrations 的 `debugOutput`，首次打开自然生成的矿井箱、水下遗迹箱和废弃传送门箱。核对目标表和额外物品。联机时两人分别取空同一 Lootr 箱，重开后应各自保持空箱。
 8. **死亡结算**。两人带普通物品联测 Ghost 1.4.0、PlayerRevive 2.1.3、Curios 和 [Quark 留存图腾](#功能与资源重叠)。倒地获救不生成图腾。先普通死亡，再被另一名玩家击杀。每次最终死亡有掉落物时应只生成一个图腾，另一名生存玩家应取不到物品。物主重连后应能从两个图腾分别取回物品，饰品、背包和内容物不丢不重。
 9. **村庄选址和道路**。从出生村沿村道走到海岸和农田，检查地基悬空、积水、路面断层和水流冲毁作物。关闭自动跳跃，双向走过路口、石桥及铁路交会处，接头应无需跳跃或垫方块。重进后核对护栏、照明和轨道。
    - 在新单人世界和专服分别到出生点以外的村庄附近探索。遇到按区块边界截断的路，在附近等规划结束，不重登、不运行命令。核对缺口是否接通、存档重进是否保留、已改建的路段是否原样保留。若仍断路，记录坐标和 `countryroads:road_columns` 是缺失、为空还是已有道路记录。
