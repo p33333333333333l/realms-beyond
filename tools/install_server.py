@@ -35,6 +35,10 @@ SOURCE_HOSTS = {
 GITHUB_PREFIX = "/p33333333333333l/realms-beyond/releases/download/"
 LEGACY_GITHUB_PREFIX = "/p33333333333333l/modpack-neoforge-1.21.1/releases/download/"
 TERRAIN_PRESET = Path("world/datapacks/reterraforged-preset-1.21.1.zip")
+INSTALL_IF_MISSING = {
+    Path("config/vouch/vouch.toml"),
+    Path("config/moogs_structures.json"),
+}
 # Published server overrides from before Super Powers was removed in 82f54d5.
 RETIRED_OVERRIDES = {
     Path("kubejs/data/minecraft/tags/function/load.json"):
@@ -289,10 +293,11 @@ def apply_overrides(instance, files, force):
     for source, target in files:
         if source == BUNDLE / "overrides" / "server" / TERRAIN_PRESET and world_initialized(target.parent.parent):
             continue
-        target = instance_path(instance, target.relative_to(instance))
+        relative = target.relative_to(instance)
+        target = instance_path(instance, relative)
         mode = regular_file_mode(target)
-        if mode is not None and not force:
-            print(f"Kept existing {target.relative_to(instance)}")
+        if mode is not None and (not force or relative in INSTALL_IF_MISSING):
+            print(f"Kept existing {relative}")
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         with source.open("rb") as stream, atomic_output(target, mode) as output:
@@ -562,7 +567,8 @@ def main():
     parser.add_argument("target", type=Path, help="NeoForge instance directory")
     parser.add_argument("--skip-neoforge", action="store_true", help="skip NeoForge installation")
     parser.add_argument("--force", action="store_true",
-                        help="replace existing override files except the terrain preset of an initialized world")
+                        help="replace existing override files except vouch.toml, moogs_structures.json "
+                             "and the terrain preset of an initialized world")
     parser.add_argument("--accept-eula", action="store_true", help="accept the Minecraft EULA and write eula.txt")
     parser.add_argument("--allow-missing", action="store_true", help="allow missing source=null JARs only")
     try:

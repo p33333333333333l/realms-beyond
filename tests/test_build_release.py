@@ -217,8 +217,27 @@ class BuildReleaseTests(unittest.TestCase):
                         self.assertEqual(client.read(name.replace("overrides/server/", "overrides/")), server.read(name))
                 self.assertEqual(client.read(f"overrides/datapacks/{preset}"),
                                  server.read(f"overrides/server/world/datapacks/{preset}"))
-                self.assertEqual(client.read("overrides/configureddefaults/config/promaid-common.toml"),
-                                 server.read("overrides/server/config/promaid-common.toml"))
+                configs = {}
+                for name in ("promaid-common.toml", "millager.json", "itemphysic.json", "curios-server.toml",
+                             "create-stuff-additions.toml", "moogs_structures.json"):
+                    configs[name] = client.read(f"overrides/configureddefaults/config/{name}")
+                    self.assertEqual(configs[name], server.read(f"overrides/server/config/{name}"))
+                    self.assertNotIn(f"overrides/config/{name}", client.namelist())
+                self.assertEqual(json.loads(configs["millager.json"])["patrol"]["command_post_scan_radius"], 2)
+                items = json.loads(configs["itemphysic.json"])["general"]
+                self.assertIs(items["vanillaFlowBehavior"], True)
+                self.assertIs(items["disableCactusDamage"], False)
+                self.assertIn(b'keepCurios = "ON"', configs["curios-server.toml"].splitlines())
+                jetpacks = ConfigParser()
+                jetpacks.read_string(configs["create-stuff-additions.toml"].decode())
+                self.assertTrue(jetpacks.getboolean('"Jetpack Height Restriction"', "enableAboveCloudEnchant"))
+                presets = json.loads(configs["moogs_structures.json"])["presets"]
+                self.assertIs(presets["mns"]["replace_nether_fortress"], False)
+                self.assertFalse(any(name.endswith("/vouch.toml") for name in client.namelist()))
+                vouch = ConfigParser()
+                vouch.read_string(server.read("overrides/server/config/vouch/vouch.toml").decode())
+                self.assertFalse(vouch.getboolean("ui.effects", "hide_from_tab_list"))
+                self.assertTrue(vouch.getboolean("ui.effects", "hide_from_others"))
                 for shared in (
                     "kubejs/server_scripts/country_roads.js",
                     "kubejs/data/wanzi/recipe/matrix_enchanter.json",

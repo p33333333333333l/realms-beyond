@@ -9,6 +9,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 **进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-be0a81b`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
 
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
+- **只在丸子星联机无需改模组配置**。新单人实例与新服共用五份玩法预设。玩[单人世界](#单人开图)还需在启动器添加道路参数，旧实例按表核对已有配置。
 - **12 月 14 日已开新档**。登录信息沿用，旧建筑、背包和进度随原世界归档。出生村附近有连片平地，适合盖屋开田。[地形对照](#地形)和[模组更新](#模组更新核查)已列出实测范围。
 - **国内、海外线路**升级后各两次返回游戏列表和 Pong。国内线路此前出现的[进服后超时](#卡顿)仍待复测，掉线时可先试海外线路。
 - **[简中汉化](#汉化)** 新增 889 条，覆盖风力设置、战斗提示、驿车界面等。客户端已内置[《海灵物语》和《翠绿魔典》](#汉化)的中文指南。书页排版和游戏内跳转待实测。
@@ -23,7 +24,19 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ### 单人开图
 
-在「创建世界 → 更多 → 数据包」启用实例 `datapacks/` 下的 4 个 ZIP，世界类型保持默认。[FTA 地形预设](#地形)只在首次建档前设置，**旧世界请保留原预设**。另三个包生成高塔、废弃传送门和熊猫神殿，在旧世界只影响新区块。单人若遇断轨，见 [Infinite Railways](#infinite-railways)。
+在「创建世界 → 更多 → 数据包」启用实例 `datapacks/` 下的 4 个 ZIP，世界类型保持默认。[FTA 地形预设](#地形)只在首次建档前设置，**旧世界请保留原预设**。另三个包生成高塔、废弃传送门和熊猫神殿，在旧世界只影响新区块。
+
+**单人开图前**，在启动器里给这个实例的 Java 参数追加 `-Dcountryroads.deferAll=true`，保留 `config/countryroads.json` 的 `roadsInOldChunks=true`。这样铁路加载区块时不用等道路规划，路面稍后补绘。见[断轨原因](#infinite-railways)。
+
+新实例首次启动时，Configured Defaults 会写入下表中缺少的文件。**升级旧实例**时，先退出游戏并备份，再按表只改对应选项。存档 `serverconfig/` 里若有同名配置，也要核对。要塞设置只影响重新加载世界后生成的新区块。
+
+| 玩法 | 实例 `config/` 下的文件 | 与丸子星一致的设置 |
+|---|---|---|
+| 缩小戍民哨所扫描范围，降低[卡顿风险](#卡顿) | `millager.json` | `patrol.command_post_scan_radius` 设为 `2` |
+| 死亡保留饰品 | `curios-server.toml` | `keepCurios = "ON"` |
+| 水流运物、仙人掌销毁掉落物 | `itemphysic.json` | `general` 下设 `vanillaFlowBehavior=true`、`disableCactusDamage=false` |
+| 启用踏云附魔效果 | `create-stuff-additions.toml` | `enableAboveCloudEnchant = true` |
+| 保留原版下界要塞 | `moogs_structures.json` | `presets.mns.replace_nether_fortress` 设为 `false` |
 
 ### 升级旧客户端
 
@@ -70,7 +83,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为未设置难度的新世界补上 `difficulty=normal`，保留已有存档和显式难度设置。
 
-升级前先停服备份。`--force` 会覆盖同名预置文件，已建档世界的 FTA 地形包保留原样。[服务器维护](#服务器维护)
+新服已预设[五项玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留已有的 `config/vouch/vouch.toml`、`config/moogs_structures.json` 和已建档世界的 FTA 地形包。请手动核对这两份配置。其他同名预置文件会被 `--force` 覆盖。
 
 ### 按键和画面
 
@@ -452,7 +465,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **配方**：本机模组和外置数据包根目录下的 6,765 份 `data/*/recipe/` JSON 没有重复 ID。按完整 JSON 内容比对，Archeological 的蓝色与紫色水生石岩画配方相同。待用 REI 对照输入和产物。两个酒馆系列模组都能合成蓝色吊灯，但一个用锁链和灵魂灯笼，另一个用黄色吊灯和蓝色染料。
 - **手臂动画**：12-12 客户端日志中，抽查的 204 条 `Duplicate client extensions registration` 新旧对象标识相同，都是 `cocktail_decor` 自身的 `DecorArmAnimation`，没有证据表明是两个模组争用。待重连后检查手持蜂蜜瓶等物品的动作。
 - **改键界面**：Controlling 和 Raw's Visual Keybinder 都能筛选按键、标出冲突，前者扩展原版列表，后者另有键盘布局和预设。若只用可视化界面，可先单独停用 Controlling，复测搜索、冲突提示和重启后改键是否保留。
-- **按键冲突**：星野牧歌的表情轮盘和女仆语音聊天共用反引号键，待进世界检查是否同时触发。
+- **按键重叠**见[新实例预设](overrides/client/configureddefaults/options.txt)。`K` 同时绑定 FancyToasts 设置、预制房屋目录、Kubedex 和 Quark 旋转锁定。`Z` 绑定星野牧歌大技能、女仆建造旋转、望远镜和 Quark 快捷栏交换。反引号键绑定表情轮盘和女仆语音聊天。分别在普通行走、携带望远镜和女仆建造时测试，若一次触发多个动作再改键。
 
 ### 已装但有风险
 
@@ -498,8 +511,10 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **树苗种下后掉落**：玩家在旧世界的原版草方块上遇到过。相同配装的隔离平坦世界中，金合欢、橡树、白桦树苗经命令放置和相邻更新后仍在；模拟玩家放置各消耗 1 个，约两秒后未掉落。尚未复现完整右键流程。请在原位置和新铺草方块上分别用主手种植，记录维度、坐标、消耗和掉落。
 - **女仆语音被覆盖**：Promaid 1.4.0 内置日语语音会盖过自选语音。双端预置 `config/promaid-common.toml` 的 `jarPackEnabled=false`。联机由专服决定，修改后重启；单人仅在缺少配置时写入。没装语音包时使用车万女仆默认语音。
 - **声音物理**：暂不装 Sound Physics Remastered 1.5.5，用户反馈仍有问题，具体触发条件待确认。Sound Physics Perfected 1.17.5 已移除，反编译确认它会包装位置音效，导致车万女仆在 `PlaySoundSourceEvent` 中无法通过原声音对象的 `ICustomSoundBuffer` 播放自定义语音。旧实例更新后可在 `mods/` 检查两款模组的 JAR 是否已移除。
-- **Vouch 0.4.1 的 Tab 列表**已实机复现新玩家登录后仍不显示。`PreAuthManager.showInTabList` 只发 `ADD_PLAYER`，缺少 `UPDATE_LISTED`。专服已设 `ui.effects.hide_from_tab_list=false`，登录前仍由 `hide_from_others` 隐身。
-- **Create Stuff 'N Additions 2.1.5a** 默认禁用踏云附魔效果。服务端预置 `config/create-stuff-additions.toml` 已设 `enableAboveCloudEnchant=true`，修改后要重启，服务器会同步配置。
+- **Vouch 0.4.1 的 Tab 列表**已实机复现新玩家登录后仍不显示。`PreAuthManager.showInTabList` 只发 `ADD_PLAYER`，缺少 `UPDATE_LISTED`。丸子星和[新服预设](overrides/server/config/vouch/vouch.toml)在 `[ui.effects]` 下设 `hide_from_tab_list=false`，保留 `hide_from_others=true`。用 0.4.1 连续读取两次，除 Tab 选项外均与新建配置一致。旧服改 `config/vouch/vouch.toml` 后重启，用两名玩家核对登录前隐身、登录后列表可见。
+- **Heracles 任务线**需要另行编写。客户端有「任务入门」教程，单人实例和内测服的 `config/heracles/quests/` 均无任务文件。星野牧歌的任务独立加载，用 `U` 打开。
+- **女仆自动聊天**在单人和内测服均关闭。要使用自言自语和登录欢迎语，先确认车万女仆能手动聊天，再在 `config/maid_self_talk-common.toml` 的 `[general]` 下开启 `enabled`。女仆互聊另有 `[inter_maid_chat]` 开关。`[general]` 下的 `toolCallEnabled` 控制自动聊天时执行动作，可能改变游戏状态并增加模型用量，可保持关闭。
+- **Create Stuff 'N Additions 2.1.5a** 默认禁用踏云附魔效果。双端预置 `config/create-stuff-additions.toml` 已设 `enableAboveCloudEnchant=true`，修改后要重启，服务器会同步配置。
 
 ### 启动日志
 
@@ -510,7 +525,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **Relics 0.12.13 和 Create Stuff 'N Additions 2.1.5a** 在隔离专服启动时各报一次 `invalid dist DEDICATED_SERVER`。Relics 尝试加载客户端 `Screen`，Create Stuff 'N Additions 尝试加载 `AbstractClientPlayer`。两处模组注入（Mixin）被跳过，专服仍到达 `Done`。
 - **配方**：[双端数据覆盖](overrides/server/kubejs/data/)处理原先报错的 11 条配方。隔离服查注册表确认恢复 5 条：三种帆分别用紫珀块、星野牧歌神秘树木板和桃花心木板；飞天茅台用小麦和糙米，獺祭用大米，两种桶酿均保留水和空瓶。原版红树木板配方仍在。旧版红树联动、引用已删除产物的铜脚手架和座椅、缺少 Create Confectionery 的 3 条焦糖配方共 6 条按条件跳过。
 - **战利品**：酒馆竹桶、6 个玩偶、两项进度奖励和 `create_sa:blocks/propeller_render_prop` 共 10 张表只在所需物品存在时加载，保留原奖池。隔离服启动和重载均未再报这 10 张表的解析错误。可选联动装齐后的实际掉落未测。
-- **饰品**：Curios 报 `scroll`、`spellbook`、`cape` 槽位未注册，不能据此判断全部饰品失效。
+- **Curios 饰品槽位**在内测服启动时有 5 条未注册报错。车万女仆和 Promaid 分别给女仆和枪弹天使声明了 `scroll`、`spellbook`，Gliders 给玩家声明了 `cape`。这些声明与报错逐项对应，`keepCurios` 只管死亡结算。待实测玩家和女仆能否在已有槽位穿戴饰品，重连后物品应保留。
 - **女仆动作**：仅修正 Promaid 1.4.0 自带 `bullet_angel` 动画的 4 处多余括号和 193 处车万女仆 1.5.4 不支持的 `ctrl.elytra_fly`，保留优先级更高的自定义动画。原版资源和嵌套括号样例通过离线测试。脚本以离地、不在水中且未乘骑近似飞行，自定义包重载、跳跃、飞行与落地姿势待实测。
 - **首刻停顿**：StardewCraft 打印的 `SERVER_STALL` 堆栈指向 Promaid 1.4.0 的 `BlueprintFileIo.scanExternalBlueprints`。新世界三次启动均停约 10 秒，有无 BlueMap 一样，不能归因于星野牧歌。
 
@@ -546,7 +561,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 - **客户端**：[Iceberg 1.3.3](https://modrinth.com/mod/5faXoLqX/version/fp4uVyPx) 修复部分堆叠数量超过 99 时的崩溃。同步更新 Punchy、3D Skin Layers、Satisfying Buttons 和 [Snappy Blocks 0.0.90](https://github.com/ProfetGit/snappy-blocks/blob/main/CHANGELOG.md)。
 - **物品与交互**：[Quark 4.1-490](https://modrinth.com/mod/qnQsVE2z/version/EAcIW3dC) 修复[多附魔书丢出再捡起时提示失效](https://github.com/VazkiiMods/Quark/issues/5716)，沿用 Zeta、Quark Ponders 和 Lootr。内嵌 Biolith 3.0.14 仍有[连续换图后保留旧群系数据的报告](https://github.com/TerraformersMC/Biolith/issues/73)。[Critters and Companions 2.7.1](https://modrinth.com/mod/Yd4wb5wZ/version/zEJAY7PW) 允许未命名的水獭自然消失。同步更新 Glowing Torchflower、[Traveler's Lantern](https://github.com/ProfetGit/travelers-lantern/blob/main/CHANGELOG.md)、Jade、Waystones Sable 和 Create: Bitterballen。
-- **世界生成**：[FTA 0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-1.21.1) 的作者报告 Chunky 预生成快 2%～5%，本包未测提速。Moog's 结构库和 6 个内容包一起更新。[下界结构 3.2.1](https://modrinth.com/mod/nGUXvjTa/version/heY9ASA2) 的 `config/moogs_structures.json` 中，`replace_nether_fortress` 新建配置实测为 `true`，旧实例和内测服保留 `false`，新生成区块仍用原版下界要塞。
+- **世界生成**：[FTA 0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-1.21.1) 的作者报告 Chunky 预生成快 2%～5%，本包未测提速。Moog's 结构库和 6 个内容包一起更新。[下界结构 3.2.1](https://modrinth.com/mod/nGUXvjTa/version/heY9ASA2) 自行生成的 `replace_nether_fortress` 实测为 `true`。双端[预设](overrides/server/config/moogs_structures.json)和丸子星用 `false`，保留原版下界要塞。
 - **农场与酒馆**：[星野牧歌 0.7.0fix4](https://modrinth.com/mod/starfield-pastoral/version/NEKjyv3o) 修复配偶前往无门农舍导致的服务端崩溃。0.7 系列调整背包和共享农场，旧存档的物品和归属待核对。Kaleidoscope Adventure、Lib 和 Mellow 的完整发行说明未能核实。JAR 显示 Mellow 原名 Tavern Decor，保留 `cocktail_decor` 标识，但移除了旧网络通道，客户端和服务端要一起升级。现有 Tavern 1.2.0 满足 `[1.2.0,1.3)`，Lib 1.4.0 满足两项附属共同要求的 ≥ 1.3.0。另更新 Collective、CreativeCore、Rhino、Ponderer 和 Ponderer Lib。
 
 **测试版风险**：Waystones Sable 2.0.0-SNAPSHOT 更换了船上传送点的存档格式，未找到直接读取旧快照的代码。内测世界未发现旧快照文件，有船上传送点的其他存档可能需要重新绑定。Rhino 2101.2.8 改动了脚本引擎，启动和服务端脚本加载通过，仍要实测道路补绘。Jade 15.11.0 修复了 Create 蓝图提示报错。Create: Bitterballen 1.0.4-terra7 是活动用 alpha，进度根节点已改名。其余三个 beta 是 Mellow、Snappy Blocks 和 Traveler's Lantern。
@@ -572,8 +587,9 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
    - 在新单人世界和专服分别到出生点以外的村庄附近探索。遇到按区块边界截断的路，在附近等规划结束，不重登、不运行命令。核对缺口是否接通、存档重进是否保留、已改建的路段是否原样保留。若仍断路，记录坐标和 `countryroads:road_columns` 是缺失、为空还是已有道路记录。
 10. **兼容性**：连续进出两个单人世界再重连专服。检查群系和区块交界、提灯、按钮音效、超大堆叠和多附魔书丢出捡起后的提示、Jade 和 Ponderer 界面。逐项复核[功能重叠](#功能与资源重叠)和[已装风险](#已装但有风险)。
     - 在隔离新世界验证普通水中、干燥海兔黏液块上和「岩浆爱好者」生效时的移动与跳跃。对照组移除至臻时也要移除依赖它的 Wanzi Compat。用机械动力装配带 Quark 座椅的结构，移动时乘客不脱座，拆卸后座椅仍能坐。
-11. **女仆与交互**：女仆能跟随登离 Sable 飞行器，无闪退。凿子制作放大雕像不报 `invalid dist`。Liubai 在 Create 机器和烟花附近不缺块，Stronger Farmland 耕地踩踏不退化。验证 MoreMaidTask 和 Maid Function Extension，后者需先在 TLM 配置开启函数调用。
+11. **女仆与交互**测试中，女仆应能跟随玩家登离 Sable 飞行器，无闪退。凿子制作放大雕像不报 `invalid dist`。Liubai 在 Create 机器和烟花附近不缺块，Stronger Farmland 耕地踩踏不退化。验证 MoreMaidTask。测试 Maid Function Extension 时，选用支持工具调用的模型，在手动聊天中让女仆交出一件普通物品，核对 `give_owner_item` 调用、双方物品数量和重连后的结果。
 12. **单人世界**：按[单人开图](#单人开图)创建世界，检查岛屿、576 格高度、Moog's 结构和水下遗迹定位。退出重进无报错，再进内测服无注册表冲突。
+    - 用 Configured Defaults 21.1.3 在隔离目录验证，首次写入的五份配置和专服包逐字节一致，升级时五份旧配置均原样保留。待进游戏复测村庄附近首次探索是否卡顿、铁路是否连通、掉落物能否随水流进入仙人掌并被销毁、死亡后饰品是否保留、踏云附魔是否生效，以及下界新区块能否找到原版要塞。
     - **平地对照**已完成[出生岛抽样](#地形)。再抽取大陆山脚、河岸各 20 块同坐标地面，目测深沟、洞口和断层，检查村屋与结构入口可达性。
 13. **首次启动与升级**：新导入实例按[默认值](#按键和画面)核对语言、帧率、视场角、界面尺寸、两条线路、资源包顺序和两个不兼容包的启用状态。检查游泳、末影水晶、灯笼、药水、风弹动作。改视频设置和按键后原地升级，`options.txt` 应保留改动。
     - 待实测。新实例首次进入生存世界、首次联机时，右上角应无操作教学和社交提示。在有 Heracles 任务的世界里应无「发现任务！」提示，小键盘回车仍能打开任务界面。解锁配方、达成进度和完成任务时应照常收到通知。

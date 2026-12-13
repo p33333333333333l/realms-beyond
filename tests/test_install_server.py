@@ -97,6 +97,25 @@ class InstallServerTests(unittest.TestCase):
         install_server.apply_overrides(self.instance, files, force=True)
         self.assertEqual(self.target.read_bytes(), b"bundled preset")
 
+    def test_install_preserves_login_and_structure_configs_with_force(self):
+        presets = ("config/vouch/vouch.toml", "config/moogs_structures.json")
+        for relative in presets:
+            source = self.bundle / "overrides" / "server" / relative
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_bytes(b"bundled default")
+
+        self.assertEqual(self.install_jars([]), 0)
+        for relative in presets:
+            target = self.instance / relative
+            self.assertEqual(target.read_bytes(), b"bundled default")
+            target.write_bytes(b"local settings\r\n")
+        self.target.write_bytes(b"old preset")
+
+        self.assertEqual(self.install_jars([], force=True), 0)
+        for relative in presets:
+            self.assertEqual((self.instance / relative).read_bytes(), b"local settings\r\n")
+        self.assertEqual(self.target.read_bytes(), b"bundled preset")
+
     def bundle_terrain_preset(self):
         source = self.bundle / "overrides" / "server" / "world" / "datapacks" / TERRAIN_PRESET_NAME
         source.parent.mkdir(parents=True)
