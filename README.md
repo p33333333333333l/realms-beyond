@@ -6,7 +6,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-10ddbec`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
+**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-0b42a50`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
 
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
 - **只在丸子星联机无需改模组配置**。丸子星、新单人实例和新服都用 Moog's 巨型要塞替换原版下界要塞。已生成的区块保持原样。玩[单人世界](#单人开图)还需在启动器添加道路参数，旧实例按表核对已有配置。
@@ -474,7 +474,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **物品提示**：新客户端预设由 Quark 显示食物和燃料信息。已有实例退出游戏，在 `config/appleskin-client.toml` 的 `[client]` 下把 `showFoodValuesInTooltip` 和 `showFoodValuesInTooltipAlways` 改为 `false`，在 `config/better-advanced-tooltips-client.toml` 中把 `fuel_tooltip` 改为 `false`。悬停食物和煤炭，开关 F3+H 检查食物、燃料提示各显示一次，手持食物时饥饿条仍有预览，高级提示仍能显示标签和组件。
 - **重复打包**：Kaleidoscope Lib 1.4.0 内嵌的 Resourceful Config 3.0.11 与双端独立 JAR 的 SHA-256 完全一致。客户端日志显示只选用了独立版。若精简，先在隔离实例移出独立版，确认两端仍加载 3.0.11、三个 Overhaul 模组依赖满足且能联机。Gliders、KubeJS、Fragmentum 分别内嵌 Player Animator、Better Advanced Tooltips、YACL，与独立文件版本或内容不同，日志也显示选用了独立版。
 - **汉化**：排除以 `_` 开头的键后，补充汉化与本机 I18n 有 135 个同名键，71 个译文不同。Waystones 材质包的 144 个中文键在 I18n 中都有，136 个译文不同，按预设 I18n 优先；移除材质包也会失去其模型和贴图。机械动力附属汉化与钠汉化共用 88 个键，预设优先用钠汉化。
-- **外置资源包**共 16 个，包括 14 个锁定包、随包生成的离线汉化和 I18n 在线包。隔离实例实测，资源管理器载入了预设的 23 项。Punchy Swimming Fix 提供玩家动作，Fresh End Crystal 提供末影水晶模型。两者的 `assets/minecraft/punchy/compat/tuning_template.json` 都出现在资源栈里，Punchy 3.2c 会合并配置。空手游泳和手持末影水晶的动作还需进游戏对照。
+- **外置资源包**包括 14 个锁定包和随包生成的离线汉化。I18n 下载成功后共 16 个，加上 7 个内置项，合计 23 项。新装实例和已有客户端的加载顺序都与预设一致。隔离实例中，14 个锁定包均有贴图、模型、动作或译文进入游戏的资源栈。Punchy Swimming Fix 提供玩家动作，Fresh End Crystal 提供末影水晶模型。两者的 `assets/minecraft/punchy/compat/tuning_template.json` 都出现在资源栈里，Punchy 3.2c 会合并配置。空手游泳和手持末影水晶的动作还需进游戏对照。
 - **跳蛛和方块贴图**。Friendly Art 放在模组资源下方时，跳蛛模型和贴图会被主包覆盖。调整后，游戏读取的跳蛛模型和 8 张编号贴图都来自 Friendly Art。Vanilla Ultra 与 Create Ultra 重叠的 10 张贴图优先用 Create Ultra，已抽查铜块法线贴图。
 - **数据包**：本机和标准服务端的 FTA 预设哈希相同，分别用于单人和专服。其余三个外置包分别生成高塔、熊猫神殿和废弃传送门，需要手动启用。四包之间的 `data/` 文件没有同路径项；与客户端 JAR 根目录数据相比，仅 Hopo Better Ruined Portals 和 Lootr、Quark 共用 `minecraft:guarded_by_piglins` 方块标签，三方均追加条目，不替换整表。
 - **Quark 留存图腾**收纳最终死亡时的掉落物，Curios 饰品随身保留。生存模式下只有物主能取物，创造模式玩家仍可领取他人的物品。再次死亡不会打散旧图腾。被其他玩家击杀时，只要有掉落物也会生成图腾。
@@ -516,7 +516,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **Linux 客户端输入法**：启动脚本设置 `GTK_IM_MODULE=xim` 和 `XMODIFIERS=@im=ibus` 才能用 IBus 拼音。启动器升级后要复测。
 - **Spyglass Improvements 1.5.7**：替换了 Just Zoom。只能用手持望远镜或按 `Z` 调用背包、腰带栏里的望远镜，支持滚轮调倍率。1.21.1 版停在 2024-08-16。有用户报告打开设置界面崩溃（[#57](https://github.com/juancarloscp52/spyglass-improvements/issues/57)、[#74](https://github.com/juancarloscp52/spyglass-improvements/issues/74)），崩了就直接改 `config/` 里的文件；连续观察一分钟后望远镜可能卡到副手（[#87](https://github.com/juancarloscp52/spyglass-improvements/issues/87)）。
 - **资源路径警告**。Create Ultra 2.8 的安山机壳活塞和灰色油桶有 4 张路径无效的贴图。包中已有合法路径，实测能读取活塞法线贴图。Modded Swords x Punchy! 1.5.2 的 `vtaw_Greatswords.json` 和 `vtaw_Longswords.json` 因大写字母被跳过。当前没有安装对应的 `createdieselgenerators` 和 `vtaw_mw`。
-- **Itemed arrows 2** 在完整整合包中能加载贴图，但开启 Complementary Unbound 后仍显示原版模型。Veil 解析 `rendertype_entity_cutout` 时有报错，资源重载能完成。[客户端启动脚本](overrides/client/kubejs/startup_scripts/itemed_arrows.js)只在光影开启且实际生效的实体贴图来自 Itemed arrows 时改用对应物品模型。精简隔离实例中，默认光影下的普通箭、光灵箭和迅捷药水箭分别显示对应图标，药水颜色可见。关闭光影后由资源包自行绘制，停用资源包后恢复原版。更高优先级的贴图和绘制异常回退已用脚本测试。
+- **Itemed arrows 2** 在未加兼容脚本的完整客户端中能加载贴图，但开启 Complementary Unbound 后仍显示原版模型。Veil 解析 `rendertype_entity_cutout` 时有报错，资源重载能完成。[客户端启动脚本](overrides/client/kubejs/startup_scripts/itemed_arrows.js)只在光影开启且实际生效的实体贴图来自 Itemed arrows 时改用对应物品模型。精简隔离实例中，默认光影下的普通箭、光灵箭和迅捷药水箭分别显示对应图标，药水颜色可见。关闭光影后由资源包自行绘制，停用资源包后恢复原版。更高优先级的贴图和绘制异常回退已用脚本测试。完整客户端联机显示待[复测](#首测清单)。
 - **配方书遮住 REI 提示**：REI 16.0.799 先画提示，原版配方书随后盖住文字。[客户端脚本](overrides/client/kubejs/client_scripts/rei_recipe_book.js)把背包和工作台右侧的提示延后绘制。背包「压缩盒」已实测，`node tests/test_rei_recipe_book.js` 模拟检查了切换界面和重复绘制，工作台待实测。旧版可收起配方书；若提示消失，退出后移出 `kubejs/client_scripts/rei_recipe_book.js`。
 - **REI「标签」页显示 `Failed to resolve tags! No tag data`**：隔离专服复现了 [1.21.1 NeoForge 的联机问题](https://github.com/shedaniel/RoughlyEnoughItems/issues/1811)。REI 16.0.799 专服发送标签时加了分帧头，客户端漏了解帧，读取 `request_tags_s2c` 请求编号时只有 3 字节可读。首次查询失败后，铁板、原木和图腾都读不到共用的物品标签。单人直接读本地标签。
     - [本地补丁](tools/PatchReiTags.java)只给 `TagNodes$Client` 的接收器补上 `SplitPacketTransformer`，专服保留官方版。隔离联机首次进服和重连后，连续查询 `curios:charm`、`c:plates/iron`、`minecraft:logs` 均成功，图腾显示标签树。两次都能查到铁板冲压、黄铜混合搅拌、铁矿粉碎和箱子合成。内测服实际加工和配方填入待验证。[上游修复](https://github.com/shedaniel/RoughlyEnoughItems/pull/1979)针对 1.21.9，未包含在 16.0.799 中。
@@ -570,7 +570,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-- **发布包** `20261214-10ddbec` 的官网客户端和服务端 ZIP 均通过发行记录的 SHA-256 校验。客户端索引 262 项与本机 SHA-512 逐项一致。实测资源加载顺序与发布包的 23 项预设一致，单人世界已启用 Complementary Unbound。双端的地形包、两份结构补丁、巨型下界要塞和[留存图腾](#功能与资源重叠)预设相同。新装两端均启用要塞替换和图腾保护，升级保留已有的两份配置。
+- **发布包** `20261214-0b42a50` 的官网客户端和服务端 ZIP 均通过发行记录的 SHA-256 校验。客户端索引 262 项与本机 SHA-512 逐项一致。资源包顺序、光影预设和两份材质兼容脚本与本机文件一致。单人世界已启用 Complementary Unbound。双端的地形包、两份结构补丁、巨型下界要塞和[留存图腾](#功能与资源重叠)预设相同。新装两端均启用要塞替换和图腾保护，升级保留已有的两份配置。
 - **客户端**实装 244 个 JAR 和 18 个外置包，均通过[实例校验](#校验已有实例)。[收藏核对](#选装取舍)覆盖两端和内测服。
 - **内测服**有 196 个标准 JAR，仅额外安装 BlueMap 5.7。启动加载 7,398 条配方。到 `Done` 为止的 12 条错误仍涉及客户端类、Curios 槽位、酒馆提示和数据映射。首刻约停顿 10 秒后恢复，网页地图已切换到新出生点。
 - **移除五项后**，隔离专服启动、重载、列表查询和保存全部维度均通过。公网两条线路各两次返回列表和 Pong，实际进服与重连待测。
