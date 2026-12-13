@@ -3062,24 +3062,6 @@
   },
   {
    "side": "both",
-   "path": "mods/SpiderOverhaul-0.1.0-NeoForge-v1.21.jar",
-   "sha256": "e5421e98b6cf4b6ebfbd5c1082995e00f5884c21db981821a6247c44d96c1c9e",
-   "version": "0.1.0-NeoForge-v1.21",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "jEnrr5I7",
-    "version_id": "EjlpAlgq",
-    "url": "https://cdn.modrinth.com/data/jEnrr5I7/versions/EjlpAlgq/SpiderOverhaul-0.1.0-NeoForge-v1.21.jar",
-    "release_url": "https://modrinth.com/mod/jEnrr5I7/version/EjlpAlgq",
-    "sha512": "8dd35ee36e16634cb6ce3f05016dd23cf24e6b79d5377a04ad71399d77d3b9499fc2bc30e2f462f62e580afea5d3b948dde44fb999df04badb44c676b4119f0f",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/SSRD-2.1.1-beta-1.21.1.jar",
    "sha256": "18fb76315fa068075086ff529ca59a20fba5ef7d4c151ad724e7c8c0c6b4cdef",
    "version": "2.1.1",
