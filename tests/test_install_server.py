@@ -1,5 +1,6 @@
 import hashlib
 import io
+import json
 import os
 import tempfile
 from argparse import Namespace
@@ -12,7 +13,7 @@ from tools import install_server
 import verify_pack
 
 
-LEGACY_PACK_URL = (f"https://github.com{install_server.GITHUB_PREFIX}v1.0.0/"
+LEGACY_PACK_URL = ("https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/download/v1.0.0/"
                    "modpack-neoforge-1.21.1-zh_cn-012345abcdef.zip").encode("ascii")
 TERRAIN_PRESET_NAME = "reterraforged-preset-1.21.1.zip"
 RETIRED_LOAD_TAG = "kubejs/data/minecraft/tags/function/load.json"
@@ -410,6 +411,22 @@ class InstallServerTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), original)
         self.assertEqual(list(self.instance.iterdir()), [path])
 
+    def test_patch_downloads_resolve_only_to_renamed_repository(self):
+        lock = json.loads((Path(__file__).resolve().parents[1] / "pack.lock.json").read_text(encoding="utf-8"))
+        patches = [entry for entry in lock["files"] if (entry["source"] or {}).get("provider") == "github"]
+        repository = "p33333333333333l/realms-beyond"
+        assets = ("heracles-neoforge-1.21.1-2.0.3-patch1.jar", "RoughlyEnoughItems-16.0.799-neoforge-tagfix1.jar",
+                  "wanzi-compat-1.0.0.jar")
+        self.assertCountEqual([entry["source"]["url"] for entry in patches],
+                              [f"https://github.com/{repository}/releases/download/latest/{name}" for name in assets])
+        for entry in patches:
+            source = entry["source"]
+            url = source["url"]
+            self.assertEqual(source["repository"], repository)
+            self.assertEqual(install_server.source_url(entry), url)
+            source["url"] = url.replace("realms-beyond", "modpack-neoforge-1.21.1")
+            self.assertEqual(install_server.source_url(entry), url)
+
     def test_source_url_validates_host_scheme_and_quotes_spaces(self):
         entry = {
             "path": "mods/a.jar",
@@ -420,6 +437,7 @@ class InstallServerTests(unittest.TestCase):
             {"provider": "modrinth", "url": "http://cdn.modrinth.com/data/a.jar"},
             {"provider": "modrinth", "url": "https://evil.example/a.jar"},
             {"provider": "github", "url": "https://github.com/other/repo/releases/download/latest/a.jar"},
+            {"provider": "github", "url": "https://github.com/p33333333333333l/realms-beyond-fork/releases/download/latest/a.jar"},
             {"provider": "curseforge", "download_url": "https://example.com/a.jar"},
         ):
             with self.subTest(bad_source=bad_source):

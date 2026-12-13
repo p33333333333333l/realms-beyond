@@ -168,8 +168,8 @@ class BuildReleaseTests(unittest.TestCase):
                     patch("tools.install_server.download", side_effect=AssertionError("offline build attempted a download")):
                 self.assertEqual(build_release.build(), 0)
 
-            client_asset = f"{build_release.SLUG}-v1.mrpack"
-            server_asset = f"{build_release.SLUG}-server-v1.zip"
+            client_asset = "realms-beyond-v1.mrpack"
+            server_asset = "realms-beyond-server-v1.zip"
             preset = "reterraforged-preset-1.21.1.zip"
             with ZipFile(dist / client_asset) as client, ZipFile(dist / server_asset) as server:
                 for archive in (client, server):
@@ -317,7 +317,7 @@ class BuildReleaseTests(unittest.TestCase):
                 "sha256": "0" * 64,
                 "source": {
                     "provider": "github",
-                    "url": "https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/download/latest/patched-1.jar",
+                    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/patched-1.jar",
                     "upstream": {"patch_commit": "deadbeef"},
                     "license": "licenses/Custom-Apache-2.0.txt",
                 },

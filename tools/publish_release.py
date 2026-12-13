@@ -11,7 +11,9 @@ import sys
 from urllib.parse import quote
 
 
-SLUG = "modpack-neoforge-1.21.1"
+SLUG = "realms-beyond"
+LEGACY_SLUG = "modpack-neoforge-1.21.1"
+REPOSITORY = f"p33333333333333l/{SLUG}"
 POINTER = "wanzi-pack-release:"
 VERSION = "wanzi-pack-version:"
 SHA = r"[0-9a-f]{40}"
@@ -156,7 +158,13 @@ def download_heading(github, tag, client_name, server_name):
 def selection_available(github, release, client_name, jars):
     body = release["body"]
     server = re.search(r"\[下载服务端 `([A-Za-z0-9._-]+\.zip)`\]", body)
-    if not server or download_heading(github, "latest", client_name, server[1]) not in body.splitlines():
+    if not server:
+        return False
+    headings = {download_heading(github, "latest", client_name, server[1])}
+    if github.repo == f"repos/{REPOSITORY}" and client_name.startswith(f"{LEGACY_SLUG}-"):
+        legacy = GitHub(f"p33333333333333l/{LEGACY_SLUG}")
+        headings.add(download_heading(legacy, "latest", client_name, server[1]))
+    if headings.isdisjoint(body.splitlines()):
         return False
     assets = github.assets(release)
     # Rebuilt archives can differ in timestamps. Check the selected uploads, not the rebuilds.
@@ -213,6 +221,10 @@ def publish(github, tag, commit, run, directory=Path("dist")):
         raise ValueError("Expected exactly one client and one server pack in dist/")
     client, = clients
     server, = servers
+    version = client.stem.removeprefix(f"{SLUG}-")
+    if (not client.stem.startswith(f"{SLUG}-") or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", version)
+            or server.stem != f"{SLUG}-server-{version}"):
+        raise ValueError("Expected matching realms-beyond client and server versions")
     notes = (directory / "RELEASE_NOTES.md").read_text(encoding="utf-8")
     # Build archives contain timestamps. An attempt can stage a fresh pair without replacing the previous one.
     client_name = f"{client.stem}-{run}{client.suffix}"

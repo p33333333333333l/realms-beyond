@@ -24,7 +24,7 @@ else:
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 CACHE = ROOT / ".release-cache"
-SLUG = "modpack-neoforge-1.21.1"
+SLUG = "realms-beyond"
 NAME = "未至之境 Realms Beyond"
 SERVER_PRESET = "world/datapacks/reterraforged-preset-1.21.1.zip"
 # Shared files kept once under overrides/server/ and copied into the client .mrpack at build time.

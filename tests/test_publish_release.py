@@ -4,18 +4,18 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools.publish_release import GitHub, asset_identity, publish
+from tools.publish_release import GitHub, asset_identity, download_heading, publish
 
 
 OLD, BUILD, DOCS, NEWER = (digit * 40 for digit in "1234")
 LEGACY = "modpack-neoforge-1.21.1.mrpack"
-CLIENT = "modpack-neoforge-1.21.1-20261212-2222222"
-SERVER = "modpack-neoforge-1.21.1-server-20261212-2222222"
+CLIENT = "realms-beyond-20261212-2222222"
+SERVER = "realms-beyond-server-20261212-2222222"
 
 
 class FakeGitHub(GitHub):
-    def __init__(self):
-        super().__init__("owner/pack")
+    def __init__(self, repository="owner/pack"):
+        super().__init__(repository)
         self.head = BUILD
         self.tag_commit = BUILD
         self.current = {"id": 1, "draft": False, "body": "legacy notes"}
@@ -92,6 +92,35 @@ class PublishTest(unittest.TestCase):
 
     def publish(self, commit=BUILD, attempt="1.1"):
         publish(self.github, "latest", commit, attempt, self.dist)
+
+    def test_legacy_pointer_verifies_same_commit_then_advances_without_deleting_assets(self):
+        self.github = FakeGitHub("p33333333333333l/realms-beyond")
+        legacy = GitHub("p33333333333333l/modpack-neoforge-1.21.1")
+        client = "modpack-neoforge-1.21.1-20261211-1111111-9.1.mrpack"
+        server = "modpack-neoforge-1.21.1-server-20261211-1111111-9.1.zip"
+        heading = download_heading(legacy, "latest", client, server)
+        body = f"<!-- wanzi-pack-release: {OLD} {client} -->\n\n{heading}"
+        self.github.current["body"] = body
+        for name in (client, server):
+            self.github.files[name] = {"state": "uploaded", "size": 42}
+        digest, size = asset_identity(self.dist / "new.jar")
+        self.github.files["new.jar"] = {"state": "uploaded", "digest": digest, "size": size}
+        self.publish(commit=OLD)
+        self.assertEqual(self.github.events, [f"verify {client}", f"verify {server}", "verify new.jar"])
+        self.assertEqual(self.github.current["body"], body)
+        self.github.events.clear()
+        self.publish()
+        self.assertNotIn("migration baseline", self.github.events)
+        self.assertEqual(self.github.events[-1], "pointer")
+        self.assertIn(f"/realms-beyond/releases/download/latest/{CLIENT}-1.1.mrpack", self.github.current["body"])
+        for name in (client, server):
+            self.assertEqual(self.github.files[name], {"state": "uploaded", "size": 42})
+
+    def test_mismatched_server_version_is_rejected_before_upload(self):
+        (self.dist / f"{SERVER}.zip").rename(self.dist / "realms-beyond-server-v2.zip")
+        with self.assertRaisesRegex(ValueError, "matching realms-beyond"):
+            self.publish()
+        self.assertEqual(self.github.events, ["migration baseline"])
 
     def test_updates_pointer_after_public_checks_and_links_selected_assets(self):
         self.github.head = DOCS

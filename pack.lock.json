@@ -1621,9 +1621,9 @@
    "version": "2.0.3",
    "source": {
     "provider": "github",
-    "repository": "p33333333333333l/modpack-neoforge-1.21.1",
+    "repository": "p33333333333333l/realms-beyond",
     "release_tag": "latest",
-    "url": "https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/download/latest/heracles-neoforge-1.21.1-2.0.3-patch1.jar",
+    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/heracles-neoforge-1.21.1-2.0.3-patch1.jar",
     "upstream": {
      "provider": "modrinth",
      "project_id": "lo90fZoB",
@@ -2943,9 +2943,9 @@
    "version": "16.0.799+neoforge",
    "source": {
     "provider": "github",
-    "repository": "p33333333333333l/modpack-neoforge-1.21.1",
+    "repository": "p33333333333333l/realms-beyond",
     "release_tag": "latest",
-    "url": "https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/download/latest/RoughlyEnoughItems-16.0.799-neoforge-tagfix1.jar",
+    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/RoughlyEnoughItems-16.0.799-neoforge-tagfix1.jar",
     "upstream": {
      "provider": "modrinth",
      "project_id": "nfn13YXA",
@@ -3562,8 +3562,9 @@
    "version": "1.0.0",
    "source": {
     "provider": "github",
+    "repository": "p33333333333333l/realms-beyond",
     "build_tool": "tools/wanzi_compat/build.py",
-    "url": "https://github.com/p33333333333333l/modpack-neoforge-1.21.1/releases/download/latest/wanzi-compat-1.0.0.jar",
+    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/wanzi-compat-1.0.0.jar",
     "sha512": "053473eb9c86c2a4ba2300a1f33f58596cbbd416dd49b95ba8ef7b915fa405f64efa04cbe6aba0cbbaa8fe7444c9281eccd08b969a30e33b736752f53d968f01"
    }
   },

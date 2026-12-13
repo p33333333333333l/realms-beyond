@@ -32,7 +32,8 @@ SOURCE_HOSTS = {
     "github": {"github.com"},
 }
 # Self-hosted patched JARs may only come from this repository's release assets.
-GITHUB_PREFIX = "/p33333333333333l/modpack-neoforge-1.21.1/releases/download/"
+GITHUB_PREFIX = "/p33333333333333l/realms-beyond/releases/download/"
+LEGACY_GITHUB_PREFIX = "/p33333333333333l/modpack-neoforge-1.21.1/releases/download/"
 TERRAIN_PRESET = Path("world/datapacks/reterraforged-preset-1.21.1.zip")
 # Published server overrides from before Super Powers was removed in 82f54d5.
 RETIRED_OVERRIDES = {
@@ -54,8 +55,15 @@ def source_url(entry):
     if not isinstance(raw, str):
         raise ValueError(f"{entry['path']}: missing official download URL")
     parts = urlsplit(raw)
-    if (parts.scheme != "https" or parts.netloc not in SOURCE_HOSTS[provider]
-            or (provider == "github" and not parts.path.startswith(GITHUB_PREFIX))):
+    if parts.scheme != "https" or parts.netloc not in SOURCE_HOSTS[provider]:
+        raise ValueError(f"{entry['path']}: unsupported download URL {raw}")
+    if provider == "github":
+        # Resolve historical locks against the renamed repository, never a reused old slug.
+        for prefix in (GITHUB_PREFIX, LEGACY_GITHUB_PREFIX):
+            if parts.path.startswith(prefix):
+                asset = parts.path.removeprefix(prefix)
+                if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._+-]*\.jar", asset):
+                    return f"https://github.com{GITHUB_PREFIX}{asset}"
         raise ValueError(f"{entry['path']}: unsupported download URL {raw}")
     path = quote(parts.path, safe="/%!$&'()*+,;=:@")
     query = quote(parts.query, safe="/?%!$&'()*+,;=:@")
@@ -84,7 +92,7 @@ def download(url, target, expected, *, algorithms=None):
     """Verify bytes before replacing the target, and retry transient transfer errors."""
     if algorithms is None:
         algorithms = expected
-    request = Request(url, headers={"User-Agent": "modpack-neoforge-1.21.1 release downloader"})
+    request = Request(url, headers={"User-Agent": "realms-beyond release downloader"})
     for attempt in range(3):
         try:
             with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as output:
@@ -321,7 +329,7 @@ DEFAULT_WORLD_PROPERTIES = b"level-type=minecraft:normal\nlevel-name=world\n"
 DEFAULT_DIFFICULTY = b"difficulty=normal"
 DEFAULT_SERVER_PROPERTIES = DEFAULT_WORLD_PROPERTIES + DEFAULT_DIFFICULTY + b"\n"
 LEGACY_TRANSLATION_URL = re.compile(
-    rf"https://github\.com{re.escape(GITHUB_PREFIX)}[A-Za-z0-9][A-Za-z0-9._-]*/"
+    rf"https://github\.com{re.escape(LEGACY_GITHUB_PREFIX)}[A-Za-z0-9][A-Za-z0-9._-]*/"
     r"modpack-neoforge-1\.21\.1-zh_cn-[0-9a-f]{12}\.zip"
 )
 LEGACY_TRANSLATION_KEYS = {"resource-pack", "resource-pack-sha1", "require-resource-pack", "resource-pack-prompt"}
