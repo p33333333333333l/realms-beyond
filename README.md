@@ -6,7 +6,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-99a8017`。已有实例也可以按[升级说明](#升级旧客户端)更新。
+**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-be0a81b`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
 
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
 - **12 月 14 日已开新档**。登录信息沿用，旧建筑、背包和进度随原世界归档。出生村附近有连片平地，适合盖屋开田。[地形对照](#地形)和[模组更新](#模组更新核查)已列出实测范围。
@@ -29,7 +29,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 退出游戏，备份存档和配置。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
-从 `20261214-20a4851` 升级只需把新版 `.mrpack` 中的 `overrides/kubejs/assets/` 合并到实例的 `kubejs/assets/`，保留个人设置和存档。更早的版本还需完成下方对应步骤。
+从 `20261214-99a8017` 升级无需换模组。要关闭右上角的新手引导，在实例根目录的 `options.txt` 中设置 `tutorialStep:none` 和 `joinedFirstServer:true`，在 `heracles_options.json` 中将 `showTutorial` 设为 `false`。缺少该文件时可直接复制[任务引导预设](overrides/client/configureddefaults/heracles_options.json)到实例根目录。保留其余个人设置。
+
+从 `20261214-20a4851` 升级还需把新版 `.mrpack` 中的 `overrides/kubejs/assets/` 合并到实例的 `kubejs/assets/`，保留个人设置和存档。更早的版本还需完成下方对应步骤。
 
 从 `20261214-3f4ee8d` 升级时，替换[六个模组和两个汉化包](#模组更新核查)。从新包的 `overrides/` 复制 `kubejs/data/bosa/worldgen/structure/hidey_hole.json`、`kubejs/data/wanzi/worldgen/template_pool/hidey_hole_entrance.json` 和 `datapacks/reterraforged-preset-1.21.1.zip` 到实例对应位置。旧单人存档内的地形包保持原样。
 
@@ -76,6 +78,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 |---|---|
 | 移动与地图 | 左 Ctrl 疾跑，`B` 切换提灯，`M` 打开地图，`N` 查看路点，小键盘 `+` 新建路点 |
 | 任务 | `U` 星野牧歌，小键盘回车 Heracles，主键盘 `0` Ponderer |
+| 右上角通知 | 默认跳过原版操作教学、首次联机的社交提示和 Heracles「发现任务！」引导。保留进度、配方和任务完成通知 |
 | 鼠标中键 | 在世界中选取方块，在容器界面整理容器或物品栏。改键界面可能标红，实际场景不冲突 |
 | 提示 | `F3+H` 切换物品 ID 和耐久等高级提示，新实例默认开启 |
 | 光影和远景 | 默认开 Complementary Unbound，未绑定切换键。帧率低时可在「视频设置 → 光影包」关闭。远景默认关闭，在「Distant Horizons 设置 → 启用渲染」打开 |
@@ -380,7 +383,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 | Create Deep Seas / `irisflw` | 不装 | 与包内的 Colorwheel 冲突。Colorwheel 1.3.3 和 Colorwheel Patcher 1.0.5 已锁定为仅客户端。 |
 | Fancy Block Particles Renewed 21.1.6.0 | 12-09 暂缓 | NeoForge 上有方块变黑（[#54](https://github.com/Hantonik/FancyBlockParticles/issues/54)）和渲染不安全导致崩溃（[#74](https://github.com/Hantonik/FancyBlockParticles/issues/74)）的未关闭报告，Sable 本身也改粒子。 |
 | Server Browser 1.4.2 | 不装 | 默认从第三方拉服务器列表，私服用不上。 |
-| Configured Defaults 21.1.3 | 已列入客户端清单 | 用于新实例的 `options.txt`、`config/DistantHorizons.toml` 和 `diorama/config.json` 预设，升级时是否保留玩家设置见首测清单。 |
+| Configured Defaults 21.1.3 | 已列入客户端清单 | 预设包括 `options.txt`、`heracles_options.json`、`config/DistantHorizons.toml` 和 `diorama/config.json`。隔离验证中，新实例跳过原版教程、首次联机提示和 Heracles 引导，旧实例保留自定义按键、帧率和引导设置。见[升级说明](#升级旧客户端)。 |
 | spark 1.10.124（双端） | 12-09 加入 | 帧率和卡顿诊断：客户端 `/sparkc profiler`，服务端 `/spark profiler`。GPL-3.0，NeoForge 1.21.1 最新版。 |
 | ImmediatelyFast、EntityCulling、More Culling 等帧率模组 | 暂不装 | Liubai 已做实体、方块实体和粒子剔除，先用 spark 定位瓶颈再决定。 |
 
@@ -573,6 +576,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 12. **单人世界**：按[单人开图](#单人开图)创建世界，检查岛屿、576 格高度、Moog's 结构和水下遗迹定位。退出重进无报错，再进内测服无注册表冲突。
     - **平地对照**已完成[出生岛抽样](#地形)。再抽取大陆山脚、河岸各 20 块同坐标地面，目测深沟、洞口和断层，检查村屋与结构入口可达性。
 13. **首次启动与升级**：新导入实例按[默认值](#按键和画面)核对语言、帧率、视场角、界面尺寸、两条线路、资源包顺序和两个不兼容包的启用状态。检查游泳、末影水晶、灯笼、药水、风弹动作。改视频设置和按键后原地升级，`options.txt` 应保留改动。
+    - 待实测。新实例首次进入生存世界、首次联机时，右上角应无操作教学和社交提示。在有 Heracles 任务的世界里应无「发现任务！」提示，小键盘回车仍能打开任务界面。解锁配方、达成进度和完成任务时应照常收到通知。
     - 分别开关药水包和风弹包，喝药水、蜂蜜瓶和不祥之瓶，手持并使用风弹。启用后模型应完整、动作连续，重载日志不再报对应的 `Invalid rotation`。
 14. **Distant Horizons**：
     - 用含 Colorwheel 的客户端开关 Complementary Unbound 三次并切换维度，无 `DhApi$Delayed.configs` 报错，远景无大洞。FTA 实地对照 20 个点，至少 18 个高度误差不超过 4 格。
