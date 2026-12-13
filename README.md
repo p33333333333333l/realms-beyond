@@ -9,7 +9,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 **进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-99249b8`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
 
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
-- **只在丸子星联机无需改模组配置**。新单人实例与新服共用五份玩法预设。玩[单人世界](#单人开图)还需在启动器添加道路参数，旧实例按表核对已有配置。
+- **只在丸子星联机无需改模组配置**。丸子星、新单人实例和新服都用 Moog's 巨型要塞替换原版下界要塞。已生成的区块保持原样。玩[单人世界](#单人开图)还需在启动器添加道路参数，旧实例按表核对已有配置。
 - **12 月 14 日已开新档**。登录信息沿用，旧建筑、背包和进度随原世界归档。出生村附近有连片平地，适合盖屋开田。[地形对照](#地形)和[模组更新](#模组更新核查)已列出实测范围。
 - **国内、海外线路**升级后各两次返回游戏列表和 Pong。国内线路此前出现的[进服后超时](#卡顿)仍待复测，掉线时可先试海外线路。
 - **[简中汉化](#汉化)** 新增 879 条，覆盖风力设置、战斗提示、驿车界面等。客户端已内置[《海灵物语》和《翠绿魔典》](#汉化)的中文指南。书页排版和游戏内跳转待实测。
@@ -37,7 +37,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 | 死亡保留饰品 | `curios-server.toml` | `keepCurios = "ON"` |
 | 水流运物、仙人掌销毁掉落物 | `itemphysic.json` | `general` 下设 `vanillaFlowBehavior=true`、`disableCactusDamage=false` |
 | 启用踏云附魔效果 | `create-stuff-additions.toml` | `enableAboveCloudEnchant = true` |
-| 保留原版下界要塞 | `moogs_structures.json` | `presets.mns.replace_nether_fortress` 设为 `false` |
+| 用 Moog's 巨型要塞替换原版下界要塞 | `moogs_structures.json` | `presets.mns.replace_nether_fortress` 设为 `true` |
 
 ### 升级旧客户端
 
@@ -91,7 +91,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为未设置难度的新世界补上 `difficulty=normal`，保留已有存档和显式难度设置。
 
-新服已预设[五项玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留已有的 `config/vouch/vouch.toml`、`config/moogs_structures.json` 和已建档世界的 FTA 地形包。请手动核对这两份配置。其他同名预置文件会被 `--force` 覆盖。
+新服已预设[五项玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留已有的 `config/vouch/vouch.toml`、`config/moogs_structures.json` 和已建档世界的 FTA 地形包。旧服请手动核对 Vouch 设置，并把 `moogs_structures.json` 中的 `presets.mns.replace_nether_fortress` 设为 `true`。重启后，巨型要塞只在下界新区块生成。其他同名预置文件会被 `--force` 覆盖。
 
 ### 按键和画面
 
@@ -573,7 +573,8 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 - **客户端**：[Iceberg 1.3.3](https://modrinth.com/mod/5faXoLqX/version/fp4uVyPx) 修复部分堆叠数量超过 99 时的崩溃。同步更新 Punchy、3D Skin Layers、Satisfying Buttons 和 [Snappy Blocks 0.0.90](https://github.com/ProfetGit/snappy-blocks/blob/main/CHANGELOG.md)。
 - **物品与交互**：[Quark 4.1-490](https://modrinth.com/mod/qnQsVE2z/version/EAcIW3dC) 修复[多附魔书丢出再捡起时提示失效](https://github.com/VazkiiMods/Quark/issues/5716)，沿用 Zeta、Quark Ponders 和 Lootr。内嵌 Biolith 3.0.14 仍有[连续换图后保留旧群系数据的报告](https://github.com/TerraformersMC/Biolith/issues/73)。[Critters and Companions 2.7.1](https://modrinth.com/mod/Yd4wb5wZ/version/zEJAY7PW) 允许未命名的水獭自然消失。同步更新 Glowing Torchflower、[Traveler's Lantern](https://github.com/ProfetGit/travelers-lantern/blob/main/CHANGELOG.md)、Jade 和 Waystones Sable。
-- **世界生成**：[FTA 0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-1.21.1) 的作者报告 Chunky 预生成快 2%～5%，本包未测提速。Moog's 结构库和 6 个内容包一起更新。[下界结构 3.2.1](https://modrinth.com/mod/nGUXvjTa/version/heY9ASA2) 自行生成的 `replace_nether_fortress` 实测为 `true`。双端[预设](overrides/server/config/moogs_structures.json)和丸子星用 `false`，保留原版下界要塞。
+- **世界生成**：[FTA 0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-1.21.1) 的作者报告 Chunky 预生成快 2%～5%，本包未测提速。Moog's 结构库和 6 个内容包一起更新。
+- **下界要塞**。[Moog's Nether Structures 3.2.1](https://modrinth.com/mod/nGUXvjTa/version/heY9ASA2) 要求结构库至少为 4.1.0，已装 [4.1.1](https://modrinth.com/mod/1oUDhxuy/version/lS90J0dm)。[双端预设](overrides/server/config/moogs_structures.json)开启 `replace_nether_fortress`。隔离专服在下界用 `/locate structure minecraft:fortress` 和 `/locate structure mns:mega_fortress` 定位到同一处，保存的区块中有一座含 494 个部件的 `mns:mega_fortress`。上游[下界生成崩溃报告](https://github.com/Moog-s-Mods/MoogsNetherStructures2/issues/15)涉及 Minecraft 26.2，作者已在 3.0.6 修复。
 - **农场与酒馆**：[星野牧歌 0.7.0fix4](https://modrinth.com/mod/starfield-pastoral/version/NEKjyv3o) 修复配偶前往无门农舍导致的服务端崩溃。0.7 系列调整背包和共享农场，旧存档的物品和归属待核对。Kaleidoscope Adventure、Lib 和 Mellow 的完整发行说明未能核实。JAR 显示 Mellow 原名 Tavern Decor，保留 `cocktail_decor` 标识，但移除了旧网络通道，客户端和服务端要一起升级。现有 Tavern 1.2.0 满足 `[1.2.0,1.3)`，Lib 1.4.0 满足两项附属共同要求的 ≥ 1.3.0。另更新 Collective、CreativeCore、Rhino、Ponderer 和 Ponderer Lib。
 
 **测试版风险**：Waystones Sable 2.0.0-SNAPSHOT 更换了船上传送点的存档格式，未找到直接读取旧快照的代码。内测世界未发现旧快照文件，有船上传送点的其他存档可能需要重新绑定。Rhino 2101.2.8 改动了脚本引擎，启动和服务端脚本加载通过，仍要实测道路补绘。Jade 15.11.0 修复了 Create 蓝图提示报错。其余三个 beta 是 Mellow、Snappy Blocks 和 Traveler's Lantern。
@@ -601,7 +602,8 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
     - 在隔离新世界验证普通水中、干燥海兔黏液块上和「岩浆爱好者」生效时的移动与跳跃。对照组移除至臻时也要移除依赖它的 Wanzi Compat。用机械动力装配带 Quark 座椅的结构，移动时乘客不脱座，拆卸后座椅仍能坐。
 11. **女仆与交互**测试中，女仆应能跟随玩家登离 Sable 飞行器，无闪退。凿子制作放大雕像不报 `invalid dist`。Liubai 在 Create 机器和烟花附近不缺块，Stronger Farmland 耕地踩踏不退化。验证 MoreMaidTask。测试 Maid Function Extension 时，选用支持工具调用的模型，在手动聊天中让女仆交出一件普通物品，核对 `give_owner_item` 调用、双方物品数量和重连后的结果。
 12. **单人世界**：按[单人开图](#单人开图)创建世界，检查岛屿、576 格高度、Moog's 结构和水下遗迹定位。退出重进无报错，再进内测服无注册表冲突。
-    - 用 Configured Defaults 21.1.3 在隔离目录验证，首次写入的五份配置和专服包逐字节一致，升级时五份旧配置均原样保留。待进游戏复测村庄附近首次探索是否卡顿、铁路是否连通、掉落物能否随水流进入仙人掌并被销毁、死亡后饰品是否保留、踏云附魔是否生效，以及下界新区块能否找到原版要塞。
+    - 用 Configured Defaults 21.1.3 在隔离目录验证，首次写入的五份配置和专服包逐字节一致，升级时五份旧配置均原样保留。待进游戏复测村庄附近首次探索是否卡顿、铁路是否连通、掉落物能否随水流进入仙人掌并被销毁、死亡后饰品是否保留、踏云附魔是否生效。
+    - 在单人和联机的下界新区块进入 Moog's 巨型要塞，检查能否触发原版「可怕的要塞」进度，并在远离刷怪笼的下界砖上确认烈焰人和凋灵骷髅能自然生成。
     - **平地对照**已完成[出生岛抽样](#地形)。再抽取大陆山脚、河岸各 20 块同坐标地面，目测深沟、洞口和断层，检查村屋与结构入口可达性。
 13. **首次启动与升级**：新导入实例按[默认值](#按键和画面)核对语言、帧率、视场角、界面尺寸、两条线路、资源包顺序和两个不兼容包的启用状态。检查游泳、末影水晶、灯笼、药水、风弹动作。改视频设置和按键后原地升级，`options.txt` 应保留改动。
     - 待实测。新实例首次进入生存世界、首次联机时，右上角应无操作教学和社交提示。在有 Heracles 任务的世界里应无「发现任务！」提示，小键盘回车仍能打开任务界面。解锁配方、达成进度和完成任务时应照常收到通知。

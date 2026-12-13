@@ -1,7 +1,7 @@
 {
   "presets": {
     "mns": {
-      "replace_nether_fortress": false
+      "replace_nether_fortress": true
     },
     "mtr": {
       "replace_desert_temple": true,

@@ -232,7 +232,7 @@ class BuildReleaseTests(unittest.TestCase):
                 jetpacks.read_string(configs["create-stuff-additions.toml"].decode())
                 self.assertTrue(jetpacks.getboolean('"Jetpack Height Restriction"', "enableAboveCloudEnchant"))
                 presets = json.loads(configs["moogs_structures.json"])["presets"]
-                self.assertIs(presets["mns"]["replace_nether_fortress"], False)
+                self.assertIs(presets["mns"]["replace_nether_fortress"], True)
                 self.assertFalse(any(name.endswith("/vouch.toml") for name in client.namelist()))
                 vouch = ConfigParser()
                 vouch.read_string(server.read("overrides/server/config/vouch/vouch.toml").decode())
