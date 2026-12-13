@@ -58,7 +58,10 @@ const api = {
 global.Java = { loadClass: name => api[name.split('.').pop()] }
 global.ClientEvents = { generateAssets: (phase, callback) => {
   assert.equal(phase, 'last')
-  callback({ getGenerated: loc => output[loc.key] ?? null, text: (loc, payload) => {
+  callback({ getGenerated: loc => output[loc.key] ?? null, add: entry => {
+    assert.equal(output[entry.id.key], undefined)
+    output[entry.id.key] = entry.data()
+  }, text: (loc, payload) => {
     assert.equal(output[loc.key], undefined)
     output[loc.key] = payload
   } })
@@ -107,6 +110,14 @@ def invalid_rotations(model):
 
 
 def verify_original(client, log=None):
+    ultra = 'Vanilla_Ultra_0.9.zip'
+    with ZipFile(client / 'resourcepacks' / ultra) as archive:
+        source = archive.read('assets/minecraft/textures/block/candle_s.png')
+        expected_map = archive.read('assets/minecraft/textures/block/Light_gray_candle_s.png')
+    generated_map = generate([('file/' + ultra, {'minecraft:textures/block/candle_s.png': list(source)})])
+    if generated_map != {'minecraft:textures/block/light_gray_candle_s.png': list(expected_map)}:
+        raise ValueError('light gray candle map differs from the original Vanilla Ultra texture')
+
     packs = pinned_assets(client)
     generated = generate(packs)
     original = {loc: text for _, assets in packs for loc, text in assets.items()}
@@ -148,7 +159,7 @@ def verify_original(client, log=None):
         if not failed_props or not failed_parens or failed_props * 4 != failed_parens * 189:
             raise ValueError(f'original log does not match the 189 property / 4 parenthesis failures per load: {failed_props}/{failed_parens}')
 
-    return f'{len(bad_models) - 1} drink models, 1 wind model, 193 angel expressions (4 unmatched parentheses) verified against assets'
+    return f'1 candle map, {len(bad_models) - 1} drink models, 1 wind model, 193 angel expressions (4 unmatched parentheses) verified against assets'
 
 
 def main():

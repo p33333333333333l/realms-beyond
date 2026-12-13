@@ -7,6 +7,15 @@ from tools.compat_assets import ANGEL, DRINK_PREFIX, POTIONS, WIND, WIND_MODEL, 
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is required for the KubeJS callback fixture')
 class CompatAssetsTests(unittest.TestCase):
+    def test_light_gray_candle_uses_vanilla_ultra_only_when_missing(self):
+        source = 'minecraft:textures/block/candle_s.png'
+        target = 'minecraft:textures/block/light_gray_candle_s.png'
+        pixels = [137, 80, 78, 71, 0, 255]
+        ultra = ('file/Vanilla_Ultra_0.9.zip', {source: pixels})
+        self.assertEqual(generate([ultra]), {target: pixels})
+        self.assertEqual(generate([ultra, ('file/custom.zip', {target: [1]})]), {})
+        self.assertEqual(generate([('file/custom.zip', {source: pixels})]), {})
+
     def test_drink_changes_only_invalid_rotations_and_respects_pack_priority(self):
         bad, legal, hidden = (DRINK_PREFIX + name + '.json' for name in ('bad', 'legal', 'hidden'))
         original = {'textures': {'body': '#b'}, 'elements': [

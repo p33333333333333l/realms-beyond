@@ -13,6 +13,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - **12 月 14 日已开新档**。登录信息沿用，旧建筑、背包和进度随原世界归档。出生村附近有连片平地，适合盖屋开田。[地形对照](#地形)和[模组更新](#模组更新核查)已列出实测范围。
 - **国内、海外线路**升级后各两次返回游戏列表和 Pong。国内线路此前出现的[进服后超时](#卡顿)仍待复测，掉线时可先试海外线路。
 - **[简中汉化](#汉化)** 新增 879 条，覆盖风力设置、战斗提示、驿车界面等。客户端已内置[《海灵物语》和《翠绿魔典》](#汉化)的中文指南。书页排版和游戏内跳转待实测。
+- **[默认材质](#按键和画面)** 已修正跳蛛外观和浅灰色蜡烛高光。新实例默认启用全部 14 个锁定资源包，旧实例按[升级说明](#升级旧客户端)调整。光影下的箭外观和几组手持动作还需[实测](#首测清单)。
 - **双端已移除 5 个模组**，包括 Basic Weapons、荷兰小炸球、线性轴承及相关附属。联机请用新客户端，旧单人世界请保留原实例，先看[升级说明](#升级旧客户端)。
 - **REI 查铁板**可对铁板按 `R` 看「冲压」页。联机显示和实际加工待复测。
 - **REI 联机标签**：[客户端补丁](#客户端显示和输入)修复 `No tag data`。隔离专服首次进服和重连后均能看到不死图腾的标签树。图腾本身没有合成配方，右键点 REI 列表里的图腾可查用途。
@@ -48,6 +49,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 原地升级时，从 `mods/` 移出下表中 Basic Weapons、荷兰小炸球和线性轴承对应的 5 个旧文件，并移出 `kubejs/server_scripts/fight_club.js`。在 `kubejs/assets/` 下移出 `basicweapons`、`create_bic_bit`、`linearbearing`、`linearbearingsfix` 的旧补译。
 
 要关闭右上角的新手引导，在实例根目录的 `options.txt` 中设置 `tutorialStep:none` 和 `joinedFirstServer:true`，在 `heracles_options.json` 中将 `showTutorial` 设为 `false`。缺少该文件时可直接复制[任务引导预设](overrides/client/configureddefaults/heracles_options.json)到实例根目录。保留其余个人设置。
+
+**更新材质预设**时，从新版 `overrides/` 复制 `configureddefaults/options.txt` 和 `kubejs/client_scripts/compat_assets.js` 到实例对应位置。保留实例根目录的 `options.txt`。在「选项 → 资源包」的已选列表中，把 Critters and Companions 的 Friendly Art 放在模组资源（Mod Resources）上方、Vanilla Ultra 下方。应用后按 `F3+T` 重载。
 
 从 `20261214-20a4851` 升级还需把新版 `.mrpack` 中的 `overrides/kubejs/assets/` 合并到实例的 `kubejs/assets/`，保留个人设置和存档。更早的版本还需完成下方对应步骤。
 
@@ -110,7 +113,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - 简体中文，帧率不限，视场角 100，界面尺寸 5（窗口不足时自动调低）。渲染距离 10，模拟距离 8，粒子减少，生物群系过渡 1，关闭实体阴影，云为快速。
 - [Diorama 小地图](overrides/client/configureddefaults/diorama/config.json)默认在左上角，边长 96 像素，北向朝上。每格 0.75 像素，文字大小 83%。显示指南针、坐标、群系、玩家、生物、掉落物、死亡点、床和路点。
 - 光影用 LabPBR（`RP_MODE=3`），关闭 POM，阴影距离 32，`SUN_MOON_STYLE_DEFINE=1`。预设在 `configureddefaults/config/iris.properties` 和 `configureddefaults/shaderpacks/ComplementaryUnbound_r5.10.1.zip.txt`。
-- [资源包顺序](overrides/client/configureddefaults/options.txt)从下到上为 Serilum 翻译、模组自带包、Vanilla Ultra、Create Ultra、机械动力附属汉化、模组剑、Hyper Punchy、游泳修复、灯笼、药水、风弹、末影水晶、箭、Waystones、I18n、钠汉化、结构汉化。游泳修复仅含动作文件，标注 1.21.9 以上格式；它和结构汉化均预设为「不兼容仍启用」。
+- [资源包顺序](overrides/client/configureddefaults/options.txt)从下到上为离线汉化、Serilum 翻译、Extract Rooms 的 Lootr 模型、Punchy 底包、原版、Fragmentum、模组资源、Friendly Art、Vanilla Ultra、Create Ultra、机械动力附属汉化、模组剑、Hyper Punchy、游泳修复、灯笼、药水、风弹、末影水晶、箭、Waystones、I18n、钠汉化、结构汉化。游泳修复和结构汉化均预设为「不兼容仍启用」。游泳修复标注 1.21.9 以上格式，1.21.1 实测读到了其中的玩家动作文件。
 
 | 包 | 版本 | 用途 |
 |---|---|---|
@@ -466,7 +469,8 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **物品提示**：新客户端预设由 Quark 显示食物和燃料信息。已有实例退出游戏，在 `config/appleskin-client.toml` 的 `[client]` 下把 `showFoodValuesInTooltip` 和 `showFoodValuesInTooltipAlways` 改为 `false`，在 `config/better-advanced-tooltips-client.toml` 中把 `fuel_tooltip` 改为 `false`。悬停食物和煤炭，开关 F3+H 检查食物、燃料提示各显示一次，手持食物时饥饿条仍有预览，高级提示仍能显示标签和组件。
 - **重复打包**：Kaleidoscope Lib 1.4.0 内嵌的 Resourceful Config 3.0.11 与双端独立 JAR 的 SHA-256 完全一致。客户端日志显示只选用了独立版。若精简，先在隔离实例移出独立版，确认两端仍加载 3.0.11、三个 Overhaul 模组依赖满足且能联机。Gliders、KubeJS、Fragmentum 分别内嵌 Player Animator、Better Advanced Tooltips、YACL，与独立文件版本或内容不同，日志也显示选用了独立版。
 - **汉化**：排除以 `_` 开头的键后，补充汉化与本机 I18n 有 135 个同名键，71 个译文不同。Waystones 材质包的 144 个中文键在 I18n 中都有，136 个译文不同，按预设 I18n 优先；移除材质包也会失去其模型和贴图。机械动力附属汉化与钠汉化共用 88 个键，预设优先用钠汉化。
-- **外置资源包**：按 1.21.1 对照 14 个锁定资源包与本机 I18n，除语言文件外，Punchy Swimming Fix 和 Fresh End Crystal 共用 `assets/minecraft/punchy/compat/tuning_template.json`。Punchy 3.2c 的 `PunchyTuningConfig` 会读取多层配置并合并，游泳包未定义 `minecraft:end_crystal`。同开后待实测空手游泳和手持末影水晶，两种动作都正常才算通过。Vanilla Ultra 与 Create Ultra 重叠的 10 张贴图以 Create Ultra 为准。
+- **外置资源包**共 16 个，包括 14 个锁定包、随包生成的离线汉化和 I18n 在线包。隔离实例实测，资源管理器载入了预设的 23 项。Punchy Swimming Fix 提供玩家动作，Fresh End Crystal 提供末影水晶模型。两者的 `assets/minecraft/punchy/compat/tuning_template.json` 都出现在资源栈里，Punchy 3.2c 会合并配置。空手游泳和手持末影水晶的动作还需进游戏对照。
+- **跳蛛和方块贴图**。Friendly Art 放在模组资源下方时，跳蛛模型和贴图会被主包覆盖。调整后，游戏读取的跳蛛模型和 8 张编号贴图都来自 Friendly Art。Vanilla Ultra 与 Create Ultra 重叠的 10 张贴图优先用 Create Ultra，已抽查铜块法线贴图。
 - **数据包**：本机和标准服务端的 FTA 预设哈希相同，分别用于单人和专服。其余三个外置包分别生成高塔、熊猫神殿和废弃传送门，需要手动启用。四包之间的 `data/` 文件没有同路径项；与客户端 JAR 根目录数据相比，仅 Hopo Better Ruined Portals 和 Lootr、Quark 共用 `minecraft:guarded_by_piglins` 方块标签，三方均追加条目，不替换整表。
 - **死亡**：Quark 留存图腾默认允许其他玩家取物。被其他玩家击杀时不生成图腾；再次死亡会打散旧图腾，物品落地。与 Ghost、PlayerRevive、Curios 的结算顺序待[联测](#首测清单)。
 - **附魔**：普通附魔台用 Easy Magic，矩阵附魔台用 Quark。Jade Enchantment Table Info 看附魔台信息，Enchantment Descriptions 解释附魔效果，提示对象不同。
@@ -499,12 +503,14 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 
 - **PackMenu 7.0.4**：旧版预先创建了只含支持者文本的目录，导致模组跳过解包。现改用 KubeJS 提供文本、原版全景替代占位背景、关闭示例徽标。隔离客户端从空目录启动时成功加载 10 个按钮，截图确认不再缺图。
 - **药水和风弹**：[客户端脚本](overrides/client/kubejs/client_scripts/compat_assets.js)只在启用对应资源包时修正 50 个饮用模型和 `wind_charge.json` 的非法角度，保留风弹纹理动画和更高优先级的用户覆盖。隔离启动不再出现这些模型的 `Invalid rotation`，手持和使用动作待实测。
+- **浅灰色蜡烛**。Vanilla Ultra 0.9 把未点燃时的高光贴图命名为 `Light_gray_candle_s.png`，游戏跳过了大写路径。客户端脚本仅在该包启用且缺少小写路径时，复用同包中内容相同的 `candle_s.png`。实测游戏读取的文件与原图逐字节一致。上游的路径警告仍会出现。
 
 - **客户端早期窗口卡住**：把 `earlyWindowControl` 设为 `false`，`.mrpack` 已预置。
 - **IMBlocker 5.6.3**：5.6.2 在 NeoForge 1.21.1 上启动崩溃，5.6.3 已修（[#164](https://github.com/reserveword/IMBlocker/issues/164)）。Linux 下切换输入法的效果待确认。
 - **Linux 客户端输入法**：启动脚本设置 `GTK_IM_MODULE=xim` 和 `XMODIFIERS=@im=ibus` 才能用 IBus 拼音。启动器升级后要复测。
 - **Spyglass Improvements 1.5.7**：替换了 Just Zoom。只能用手持望远镜或按 `Z` 调用背包、腰带栏里的望远镜，支持滚轮调倍率。1.21.1 版停在 2024-08-16。有用户报告打开设置界面崩溃（[#57](https://github.com/juancarloscp52/spyglass-improvements/issues/57)、[#74](https://github.com/juancarloscp52/spyglass-improvements/issues/74)），崩了就直接改 `config/` 里的文件；连续观察一分钟后望远镜可能卡到副手（[#87](https://github.com/juancarloscp52/spyglass-improvements/issues/87)）。
-- **Modded Swords x Punchy! 1.5.2**：包内 `vtaw_Longswords.json` 的大写字母不符合资源路径要求。客户端日志已确认这条兼容定义被跳过。保留锁定的原版 ZIP，其他剑的握持动作按首测清单确认。
+- **资源路径警告**。Create Ultra 2.8 的安山机壳活塞和灰色油桶有 4 张路径无效的贴图。包中已有合法路径，实测能读取活塞法线贴图。Modded Swords x Punchy! 1.5.2 的 `vtaw_Greatswords.json` 和 `vtaw_Longswords.json` 因大写字母被跳过。当前没有安装对应的 `createdieselgenerators` 和 `vtaw_mw`。
+- **Itemed arrows 2**。游戏读到了该包的贴图和 `rendertype_entity_cutout` 着色器。Veil 在解析顶点和片元着色器时均报错并跳过，资源重载仍能完成。开关光影后的实际外观见[首测清单](#首测清单)。
 - **配方书遮住 REI 提示**：REI 16.0.799 先画提示，原版配方书随后盖住文字。[客户端脚本](overrides/client/kubejs/client_scripts/rei_recipe_book.js)把背包和工作台右侧的提示延后绘制。背包「压缩盒」已实测，`node tests/test_rei_recipe_book.js` 模拟检查了切换界面和重复绘制，工作台待实测。旧版可收起配方书；若提示消失，退出后移出 `kubejs/client_scripts/rei_recipe_book.js`。
 - **REI「标签」页显示 `Failed to resolve tags! No tag data`**：隔离专服复现了 [1.21.1 NeoForge 的联机问题](https://github.com/shedaniel/RoughlyEnoughItems/issues/1811)。REI 16.0.799 专服发送标签时加了分帧头，客户端漏了解帧，读取 `request_tags_s2c` 请求编号时只有 3 字节可读。首次查询失败后，铁板、原木和图腾都读不到共用的物品标签。单人直接读本地标签。
     - [本地补丁](tools/PatchReiTags.java)只给 `TagNodes$Client` 的接收器补上 `SplitPacketTransformer`，专服保留官方版。隔离联机首次进服和重连后，连续查询 `curios:charm`、`c:plates/iron`、`minecraft:logs` 均成功，图腾显示标签树。两次都能查到铁板冲压、黄铜混合搅拌、铁矿粉碎和箱子合成。内测服实际加工和配方填入待验证。[上游修复](https://github.com/shedaniel/RoughlyEnoughItems/pull/1979)针对 1.21.9，未包含在 16.0.799 中。
@@ -617,6 +623,8 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
     - 简体中文下打开 MCG 指南，检查「寻找寒冰迷宫」、海盗船专题和贝壳号角条目。联网更新、重启后仍应显示中文。打开《翠绿魔典》，从仪式台跳到仪式木堆，检查配方图和贤能吊坠说明；书页不截字、不重叠，也没有失效链接。
 17. **键位和整理**：预设 158 项。新实例实测[默认按键](#按键和画面)，含两个任务界面。单人、联机分别开单箱和双箱，整理按钮仅显示 Quark「整理容器」，点击和中键排序正常，中键在世界里仍能选取方块。
 18. **材质**：Create Ultra 位于 Vanilla Ultra 上方，LabPBR 开、POM 关。同一时段和路线预热后分别开关两包，对比帧时间、显存和反光。检查铜外壳、工业铁窗、传动轴、运行中的飞行器、木板、石材、铜块和红石火把，纹理对齐，无缺图、闪烁或明显卡顿增加。
+    - 新实例和重启后均核对 14 个锁定资源包。在线汉化下载成功时，连同离线汉化共 16 个外置资源包。按 `F3+T` 重载后，Friendly Art 的跳蛛外观应保持不变，未点燃的浅灰色蜡烛应与其他颜色的蜡烛有相同的高光。
+    - 开关光影对照普通箭和光灵箭的外观，均应显示对应物品图标。检查传送石界面按钮、手持灯笼、空手游泳和手持末影水晶，贴图完整、动作不重叠，重载后效果保持。
 19. **Quark Oddities**：隔离服七项已开启，[背包和附魔台配方](#联机和玩法)已核对。单人和联机分别测试：
     - REI 查背包并合成，穿戴后多 27 格。放入普通物品，反复开关背包和饰品界面，重连后物品仍在，清空后能卸下。
     - 普通台和矩阵台分别完成附魔，材料只扣一次，矩阵台内的物品[读档后仍在](https://github.com/VazkiiMods/Quark/issues/5520)。

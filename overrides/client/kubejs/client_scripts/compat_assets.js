@@ -74,10 +74,10 @@
     return patched === text ? null : patched
   }
 
-  function readResource(pack, supplier) {
+  function readBytes(pack, supplier) {
     const stream = new Resource(pack, supplier).open()
     try {
-      return String(new JavaString(stream.readAllBytes(), 'UTF-8'))
+      return stream.readAllBytes()
     } finally {
       stream.close()
     }
@@ -91,8 +91,20 @@
 
     function emit(pack, location, supplier, patch) {
       if (supplier == null || event.getGenerated(location) != null) return
-      const updated = patch(readResource(pack, supplier))
+      const updated = patch(String(new JavaString(readBytes(pack, supplier), 'UTF-8')))
       if (updated !== null) event.text(location, updated)
+    }
+
+    // Vanilla Ultra 0.9 names this map Light_gray_candle_s.png. All unlit candles
+    // share identical bytes. Fill only a missing map, leaving other packs untouched.
+    function missingCandleMap(resources) {
+      const target = ResourceLocation.fromNamespaceAndPath('minecraft', 'textures/block/light_gray_candle_s.png')
+      if (event.getGenerated(target) != null || packs.some(p => p.resources.getResource(PackType.CLIENT_RESOURCES, target) != null)) return
+      const source = ResourceLocation.fromNamespaceAndPath('minecraft', 'textures/block/candle_s.png')
+      const supplier = resources.getResource(PackType.CLIENT_RESOURCES, source)
+      if (supplier == null) return
+      const bytes = readBytes(resources, supplier)
+      event.add({ id: target, data: () => bytes })
     }
 
     function patchedModel(index, location, supplier, wind) {
@@ -113,7 +125,9 @@
 
       for (let index = 0; index < packs.length; index++) {
         var source = packs[index]
-        if (source.id === potionPack) {
+        if (source.id === 'file/Vanilla_Ultra_0.9.zip') {
+          missingCandleMap(source.resources)
+        } else if (source.id === potionPack) {
           source.resources.listResources(PackType.CLIENT_RESOURCES, 'minecraft', drinkPrefix, (location, supplier) => {
             if (String(location.getPath()).endsWith('.json')) patchedModel(index, location, supplier, false)
           })
