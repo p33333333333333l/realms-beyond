@@ -219,7 +219,7 @@ class BuildReleaseTests(unittest.TestCase):
                                  server.read(f"overrides/server/world/datapacks/{preset}"))
                 configs = {}
                 for name in ("promaid-common.toml", "millager.json", "itemphysic.json", "curios-server.toml",
-                             "create-stuff-additions.toml", "moogs_structures.json"):
+                             "create-stuff-additions.toml", "moogs_structures.json", "quark-common.toml"):
                     configs[name] = client.read(f"overrides/configureddefaults/config/{name}")
                     self.assertEqual(configs[name], server.read(f"overrides/server/config/{name}"))
                     self.assertNotIn(f"overrides/config/{name}", client.namelist())
@@ -233,6 +233,13 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertTrue(jetpacks.getboolean('"Jetpack Height Restriction"', "enableAboveCloudEnchant"))
                 presets = json.loads(configs["moogs_structures.json"])["presets"]
                 self.assertIs(presets["mns"]["replace_nether_fortress"], True)
+                quark = ConfigParser()
+                quark.optionxform = str
+                quark.read_string(configs["quark-common.toml"].decode())
+                totem = quark["oddities.totem_of_holding"]
+                self.assertEqual(totem['"Allow Anyone To Collect"'], "false")
+                self.assertEqual(totem['"Dark Souls Mode"'], "false")
+                self.assertEqual(totem['"Spawn Totem on PVP Kill"'], "true")
                 self.assertFalse(any(name.endswith("/vouch.toml") for name in client.namelist()))
                 vouch = ConfigParser()
                 vouch.read_string(server.read("overrides/server/config/vouch/vouch.toml").decode())

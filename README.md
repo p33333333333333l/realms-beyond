@@ -10,6 +10,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
 - **只在丸子星联机无需改模组配置**。丸子星、新单人实例和新服都用 Moog's 巨型要塞替换原版下界要塞。已生成的区块保持原样。玩[单人世界](#单人开图)还需在启动器添加道路参数，旧实例按表核对已有配置。
+- **死亡掉落**由[留存图腾](#功能与资源重叠)收纳。生存玩家只能领取自己的物品。再次死亡保留旧图腾，PvP 死亡也能生成图腾。旧单人实例和旧服需[手动合并设置](#单人开图)。
 - **12 月 14 日已开新档**。登录信息沿用，旧建筑、背包和进度随原世界归档。出生村附近有连片平地，适合盖屋开田。[地形对照](#地形)和[模组更新](#模组更新核查)已列出实测范围。
 - **国内、海外线路**升级后各两次返回游戏列表和 Pong。国内线路此前出现的[进服后超时](#卡顿)仍待复测，掉线时可先试海外线路。
 - **[简中汉化](#汉化)** 新增 879 条，覆盖风力设置、战斗提示、驿车界面等。客户端已内置[《海灵物语》和《翠绿魔典》](#汉化)的中文指南。书页排版和游戏内跳转待实测。
@@ -36,6 +37,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 |---|---|---|
 | 缩小戍民哨所扫描范围，降低[卡顿风险](#卡顿) | `millager.json` | `patrol.command_post_scan_radius` 设为 `2` |
 | 死亡保留饰品 | `curios-server.toml` | `keepCurios = "ON"` |
+| [留存图腾](#功能与资源重叠)限制取物、保留旧图腾并收纳 PvP 掉落物 | [quark-common.toml](overrides/server/config/quark-common.toml) | 在 `[oddities.totem_of_holding]` 下设 `"Allow Anyone To Collect" = false`、`"Dark Souls Mode" = false`、`"Spawn Totem on PVP Kill" = true` |
 | 水流运物、仙人掌销毁掉落物 | `itemphysic.json` | `general` 下设 `vanillaFlowBehavior=true`、`disableCactusDamage=false` |
 | 启用踏云附魔效果 | `create-stuff-additions.toml` | `enableAboveCloudEnchant = true` |
 | 用 Moog's 巨型要塞替换原版下界要塞 | `moogs_structures.json` | `presets.mns.replace_nether_fortress` 设为 `true` |
@@ -94,7 +96,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为未设置难度的新世界补上 `difficulty=normal`，保留已有存档和显式难度设置。
 
-新服已预设[五项玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留已有的 `config/vouch/vouch.toml`、`config/moogs_structures.json` 和已建档世界的 FTA 地形包。旧服请手动核对 Vouch 设置，并把 `moogs_structures.json` 中的 `presets.mns.replace_nether_fortress` 设为 `true`。重启后，巨型要塞只在下界新区块生成。其他同名预置文件会被 `--force` 覆盖。
+新服已预设[六项玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留 `config/` 中已有的 `vouch/vouch.toml`、`moogs_structures.json`、`quark-common.toml` 和已建档世界的 FTA 地形包。旧服请手动核对 Vouch 设置，按[玩法表](#单人开图)合并巨型下界要塞和留存图腾的设置后重启。巨型要塞只在下界新区块生成。其他同名预置文件会被 `--force` 覆盖。
 
 ### 按键和画面
 
@@ -472,7 +474,8 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **外置资源包**共 16 个，包括 14 个锁定包、随包生成的离线汉化和 I18n 在线包。隔离实例实测，资源管理器载入了预设的 23 项。Punchy Swimming Fix 提供玩家动作，Fresh End Crystal 提供末影水晶模型。两者的 `assets/minecraft/punchy/compat/tuning_template.json` 都出现在资源栈里，Punchy 3.2c 会合并配置。空手游泳和手持末影水晶的动作还需进游戏对照。
 - **跳蛛和方块贴图**。Friendly Art 放在模组资源下方时，跳蛛模型和贴图会被主包覆盖。调整后，游戏读取的跳蛛模型和 8 张编号贴图都来自 Friendly Art。Vanilla Ultra 与 Create Ultra 重叠的 10 张贴图优先用 Create Ultra，已抽查铜块法线贴图。
 - **数据包**：本机和标准服务端的 FTA 预设哈希相同，分别用于单人和专服。其余三个外置包分别生成高塔、熊猫神殿和废弃传送门，需要手动启用。四包之间的 `data/` 文件没有同路径项；与客户端 JAR 根目录数据相比，仅 Hopo Better Ruined Portals 和 Lootr、Quark 共用 `minecraft:guarded_by_piglins` 方块标签，三方均追加条目，不替换整表。
-- **死亡**：Quark 留存图腾默认允许其他玩家取物。被其他玩家击杀时不生成图腾；再次死亡会打散旧图腾，物品落地。与 Ghost、PlayerRevive、Curios 的结算顺序待[联测](#首测清单)。
+- **Quark 留存图腾**收纳最终死亡时的掉落物，Curios 饰品随身保留。生存模式下只有物主能取物，创造模式玩家仍可领取他人的物品。再次死亡不会打散旧图腾。被其他玩家击杀时，只要有掉落物也会生成图腾。
+  - 隔离服用两名模拟玩家依次触发普通和 PvP 掉落事件，各生成一个图腾。经过 60 游戏刻，两个图腾都还在。另一人取不到物品，物主取回全部 3 个苹果和 5 根胡萝卜后，两个图腾都消失了。倒地、救援和重连仍待[两人联测](#首测清单)。
 - **附魔**：普通附魔台用 Easy Magic，矩阵附魔台用 Quark。Jade Enchantment Table Info 看附魔台信息，Enchantment Descriptions 解释附魔效果，提示对象不同。
 - **远景**：Distant Horizons 3.4.1 处理远景地形，Separate Sable Render Distance 2.1.1-beta 延长 Sable 物理结构的显示距离。两者都带 `assets/distanthorizons/shaders/apply/blaze/frag.fsh`，内容不同。客户端日志确认后者已加载，未确认实际使用哪一份着色器。开启远景后，待检查飞行器跨越原版视距时是否消失或闪烁。
 - **结构**：Towers of the Wild、Formations 和 Explorify 都有塔；Hopo、Aquamirae 和 Moog's Ocean Structures 都增加海上探索内容。主题相似不表示建筑相同。BOSA 和 Aquamirae 则确实同名定义了 `pirate_outpost` 和 `pirate_shelter` 两个结构集。若 BOSA 的版本生效，间距分别固定为 18 和 30 个区块，并混入 BOSA 变体。待在隔离世界核对生效的结构集和间距，再调生成密度。
@@ -601,14 +604,14 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 5. **客户端外观**：逐个启用资源包和光影，核对光影设置及提示中文、望远镜缩放和遮罩、`Z` 键、设置界面及 SelectiveBounds 边界。Punchy 搭配 Fight Club、Vintage Animations 和望远镜时动作不重叠、不错位。3D Skin Layers 不闪烁、不穿模。ItemPhysic 掉落物在甲板、水流、传送带旁表现正常，能随水流进入收集口。
 6. **改键**：Controlling 和 Raw's Visual Keybinder 均能打开、搜索和改键。
 7. **结构包**：单人 FTA 世界重开后，Towers Regular、Hopo Better Ruined Portals 和 Panda Temple 仍启用，三类结构均能 `/locate`。隔离服已通过共同加载、重启、退出及高塔和熊猫神殿定位，待查废弃传送门。
-8. **死亡结算**：两人同测 Ghost 1.4.0、PlayerRevive 2.1.3、Curios 和 Quark 留存图腾。倒地获救不生成图腾，非 PvP 最终死亡只结算一次，饰品、背包和内容物不丢不重。再测[他人领取、连续死亡及 PvP 例外](#功能与资源重叠)。
+8. **死亡结算**。两人带普通物品联测 Ghost 1.4.0、PlayerRevive 2.1.3、Curios 和 [Quark 留存图腾](#功能与资源重叠)。倒地获救不生成图腾。先普通死亡，再被另一名玩家击杀。每次最终死亡有掉落物时应只生成一个图腾，另一名生存玩家应取不到物品。物主重连后应能从两个图腾分别取回物品，饰品、背包和内容物不丢不重。
 9. **村庄选址和道路**。从出生村沿村道走到海岸和农田，检查地基悬空、积水、路面断层和水流冲毁作物。关闭自动跳跃，双向走过路口、石桥及铁路交会处，接头应无需跳跃或垫方块。重进后核对护栏、照明和轨道。
    - 在新单人世界和专服分别到出生点以外的村庄附近探索。遇到按区块边界截断的路，在附近等规划结束，不重登、不运行命令。核对缺口是否接通、存档重进是否保留、已改建的路段是否原样保留。若仍断路，记录坐标和 `countryroads:road_columns` 是缺失、为空还是已有道路记录。
 10. **兼容性**：连续进出两个单人世界再重连专服。检查群系和区块交界、提灯、按钮音效、超大堆叠和多附魔书丢出捡起后的提示、Jade 和 Ponderer 界面。逐项复核[功能重叠](#功能与资源重叠)和[已装风险](#已装但有风险)。
     - 在隔离新世界验证普通水中、干燥海兔黏液块上和「岩浆爱好者」生效时的移动与跳跃。对照组移除至臻时也要移除依赖它的 Wanzi Compat。用机械动力装配带 Quark 座椅的结构，移动时乘客不脱座，拆卸后座椅仍能坐。
 11. **女仆与交互**测试中，女仆应能跟随玩家登离 Sable 飞行器，无闪退。凿子制作放大雕像不报 `invalid dist`。Liubai 在 Create 机器和烟花附近不缺块，Stronger Farmland 耕地踩踏不退化。验证 MoreMaidTask。测试 Maid Function Extension 时，选用支持工具调用的模型，在手动聊天中让女仆交出一件普通物品，核对 `give_owner_item` 调用、双方物品数量和重连后的结果。
 12. **单人世界**：按[单人开图](#单人开图)创建世界，检查岛屿、576 格高度、Moog's 结构和水下遗迹定位。退出重进无报错，再进内测服无注册表冲突。
-    - 用 Configured Defaults 21.1.3 在隔离目录验证，首次写入的五份配置和专服包逐字节一致，升级时五份旧配置均原样保留。待进游戏复测村庄附近首次探索是否卡顿、铁路是否连通、掉落物能否随水流进入仙人掌并被销毁、死亡后饰品是否保留、踏云附魔是否生效。
+    - 用 Configured Defaults 21.1.3 在隔离目录验证，首次写入的六份配置和专服包逐字节一致，升级时六份旧配置均原样保留。待进游戏复测村庄附近首次探索是否卡顿、铁路是否连通、掉落物能否随水流进入仙人掌并被销毁、死亡后饰品是否保留、踏云附魔是否生效。
     - 在单人和联机的下界新区块进入 Moog's 巨型要塞，检查能否触发原版「可怕的要塞」进度，并在远离刷怪笼的下界砖上确认烈焰人和凋灵骷髅能自然生成。
     - **平地对照**已完成[出生岛抽样](#地形)。再抽取大陆山脚、河岸各 20 块同坐标地面，目测深沟、洞口和断层，检查村屋与结构入口可达性。
 13. **首次启动与升级**：新导入实例按[默认值](#按键和画面)核对语言、帧率、视场角、界面尺寸、两条线路、资源包顺序和两个不兼容包的启用状态。检查游泳、末影水晶、灯笼、药水、风弹动作。改视频设置和按键后原地升级，`options.txt` 应保留改动。

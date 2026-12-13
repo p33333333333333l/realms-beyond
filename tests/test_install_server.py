@@ -98,7 +98,7 @@ class InstallServerTests(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(), b"bundled preset")
 
     def test_install_preserves_login_and_structure_configs_with_force(self):
-        presets = ("config/vouch/vouch.toml", "config/moogs_structures.json")
+        presets = ("config/vouch/vouch.toml", "config/moogs_structures.json", "config/quark-common.toml")
         for relative in presets:
             source = self.bundle / "overrides" / "server" / relative
             source.parent.mkdir(parents=True, exist_ok=True)
