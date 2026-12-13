@@ -6,7 +6,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-6f6ad33`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
+**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-bcd5c5c`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
 
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
 - **只在丸子星联机无需改模组配置**。丸子星、新单人实例和新服都用 Moog's 巨型要塞替换原版下界要塞。已生成的区块保持原样。玩[单人世界](#单人开图)还需在启动器添加道路参数，旧实例按表核对已有配置。
@@ -15,6 +15,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - **国内、海外线路**升级后各两次返回游戏列表和 Pong。国内线路此前出现的[进服后超时](#卡顿)仍待复测，掉线时可先试海外线路。
 - **[简中汉化](#汉化)** 新增 879 条，覆盖风力设置、战斗提示、驿车界面等。客户端已内置[《海灵物语》和《翠绿魔典》](#汉化)的中文指南。书页排版和游戏内跳转待实测。
 - **[默认材质](#按键和画面)** 新实例默认启用全部 14 个锁定资源包。已修正跳蛛外观、浅灰色蜡烛高光和默认光影下的箭模型。旧实例按[升级说明](#升级旧客户端)更新并重启。手持动作和联机显示待[实测](#首测清单)。
+- **双端移除 ChunkyBorder 和独立版 Resourceful Config**。区块预生成仍用 Chunky。手动升级时按[文件清单](#升级旧客户端)移出这两个 JAR，保留 Resourceful Lib 和 Kaleidoscope Lib。
 - **双端已移除 Spider Overhaul**。旧单人档会丢失模组蜘蛛等内容，请先看[升级说明](#升级旧客户端)。Critters and Companions 的跳蛛和 Friendly Art 贴图保留。
 - **REI 查铁板**可对铁板按 `R` 看「冲压」页。联机显示和实际加工待复测。
 - **REI 联机标签**：[客户端补丁](#客户端显示和输入)修复 `No tag data`。隔离专服首次进服和重连后均能看到不死图腾的标签树。图腾本身没有合成配方，右键点 REI 列表里的图腾可查用途。
@@ -45,6 +46,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 ### 升级旧客户端
 
 退出游戏，备份存档和配置。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
+
+从 `20261214-6f6ad33` 升级时，只需从 `mods/` 移出 `ChunkyBorder-1.2.18.jar` 和 `resourcefulconfig-neoforge-1.21-3.0.11.jar`。保留 Chunky、Kaleidoscope Lib 和 Resourceful Lib。游戏模组列表仍会显示内嵌的 Resourceful Config 3.0.11。
 
 **旧单人世界请保留原实例和存档，只用副本试迁移。** 实测新版会跳过 Spider Overhaul 的洞窟蜘蛛，清除失效的配方和白桦林蜘蛛巢穴记录。该模组的物品、方块也可能丢失。更早的存档还可能有 Basic Weapons 附魔和荷兰小炸球的流体。
 
@@ -102,6 +105,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为未设置难度的新世界补上 `difficulty=normal`，保留已有存档和显式难度设置。
 
 新服已预设[六项玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留 `config/` 中已有的 `vouch/vouch.toml`、`moogs_structures.json`、`quark-common.toml` 和已建档世界的 FTA 地形包。旧服请手动核对 Vouch 设置，按[玩法表](#单人开图)合并巨型下界要塞和留存图腾的设置后重启。巨型要塞只在下界新区块生成。其他同名预置文件会被 `--force` 覆盖。
+
+旧服也要移出 [ChunkyBorder 和独立版 Resourceful Config](#升级旧客户端)。若曾用 ChunkyBorder 限制活动范围，升级前先备份并另行设置边界，Chunky 只负责预生成。
 
 ### 按键和画面
 
@@ -169,7 +174,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ### 校验已有实例
 
-[锁定清单](pack.lock.json)共 264 项，双端 192 个 JAR，仅客户端 51 个，仅服务端 3 个（Vouch、官方 Heracles 和官方 REI），另有 18 个客户端外置包。客户端应有 243 个 JAR 和 18 个包，标准服务端应有 195 个 JAR，不含内测服另装的 BlueMap。构建时生成的离线译文包不单独计入下载项。
+[锁定清单](pack.lock.json)共 262 项，双端 190 个 JAR，仅客户端 51 个，仅服务端 3 个（Vouch、官方 Heracles 和官方 REI），另有 18 个客户端外置包。客户端应有 241 个 JAR 和 18 个包，标准服务端应有 193 个 JAR，不含内测服另装的 BlueMap。构建时生成的离线译文包不单独计入下载项。
 
 在仓库根目录运行，把参数换成实例目录。脚本只读核对 `mods/` 顶层 JAR 的文件名和 SHA-256，客户端也核对清单内的资源包、光影包和数据包。为兼容不区分大小写的文件系统，同一端的锁定路径不能仅大小写不同。随包复制的 FTA 预设是预置文件，独立于锁定清单。
 
@@ -289,7 +294,9 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 
 ### 选装取舍
 
-**收藏与配装已双向核对。** 262 个已分组项目均有对应安装项，含 39 个 `lib` 前置和内测服另装的 BlueMap。Heracles 和 REI 的客户端补丁按原项目核对，自制的 `wanzi-compat` 没有对应收藏。3 个未分组项目保持原样。[部分功能尚未使用](#功能与资源重叠)。
+**收藏与配装已双向核对。** 260 个已分组项目均有对应安装项，含 38 个 `lib` 前置和内测服另装的 BlueMap。Heracles 和 REI 的客户端补丁按原项目核对，自制的 `wanzi-compat` 没有对应收藏。仅装客户端的模组保留收藏，3 个未分组项目保持原样。[部分功能尚未使用](#功能与资源重叠)。
+
+**双端移除 ChunkyBorder 1.2.18 和独立版 Resourceful Config 3.0.11**。内测服的边界列表为空，没有其他模组要求安装 ChunkyBorder。保留 Chunky 1.4.23 和 Resourceful Lib 3.0.12。Resourceful Config 由 [Kaleidoscope Lib 提供](#功能与资源重叠)。
 
 **按收藏变动移除 [Spider Overhaul 0.1.0](https://modrinth.com/mod/jEnrr5I7/version/EjlpAlgq)**。递归核对两端和内嵌 JAR，未发现保留项声明依赖它，也没有缺少的必需前置。Cloth Config 15.0.166 仍供 REI、Paginated Advancements 和 Vintage Animations 使用，满足客户端 ≥ 15.0.140 和专服 ≥ 10.0 的合并要求。
 
@@ -478,9 +485,9 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **收割**：使用 Quark 的 `Simple Harvest` 和 `Hoe Harvesting`，普通锄和高级锄半径分别为 2 和 3。不再提供 Harvest Sweep 的条带收割、背包补种和甘蔗收割功能。单人和联机分别用空手和锄头右键成熟小麦，检查收割范围、掉落、补种和耐久是否正常，另测模组作物。
 - **物品提示**：新客户端预设由 Quark 显示食物和燃料信息。已有实例退出游戏，在 `config/appleskin-client.toml` 的 `[client]` 下把 `showFoodValuesInTooltip` 和 `showFoodValuesInTooltipAlways` 改为 `false`，在 `config/better-advanced-tooltips-client.toml` 中把 `fuel_tooltip` 改为 `false`。悬停食物和煤炭，开关 F3+H 检查食物、燃料提示各显示一次，手持食物时饥饿条仍有预览，高级提示仍能显示标签和组件。
 - **Loot Integrations 4.9 和 Hopo 附属 1.7 部分生效**。四个外置数据包启用时，60 个目标表中 12 个能匹配。隔离专服重载前后各用 `/loot` 抽取每张样本表 4 次。铜箱、食物箱和滴水石废弃传送门箱均有额外物品日志，包括女仆道具和 Quark 古卷。紫水晶矿井箱 8 次都没有注入。48 个失配目标中，47 个多写了一层 `chests/`，去掉后可再匹配 45 个。暂未改动掉落概率或规则，天然箱和 Lootr 分人结算待[联测](#首测清单)。
-- **未配置的功能**。内测服的 ChunkyBorder 1.2.18 边界列表为空，区块预生成由 Chunky 负责。客户端没有随包发布的 PonderJS 2.4.0 场景脚本，Ponderer 仍有导出接口。Heracles 有教程，尚无[整合包任务线](#联机和玩法)。
-- **重复打包**。Kaleidoscope Lib 1.4.0 内嵌的 Resourceful Config 3.0.11 与独立 JAR 的 SHA-256 相同。移出独立版后，两端副本均加载内嵌版，满足 Creeper、Enderman 和 Golem Overhaul 合并要求的 ≥ 3.0.7。Gliders、KubeJS、Fragmentum 内嵌的 Player Animator、Better Advanced Tooltips、YACL 与独立文件有差异，不能按同版处理。
-- **只在副本试过精简**。客户端同时移出独立 Resourceful Config、ChunkyBorder 和 PonderJS 后能进入旧单人档。专服同时移出独立 Resourceful Config、ChunkyBorder、Placebo、SnAssets 和 TxniLib 后能启动、重载并保存全部维度。客户端的 PackMenu、Rolling Tones 和 Satisfying Buttons 分别使用后三个库。正式配装保留这些项目，精简组合还需验证进服、重连、菜单、音效和 Ponder 教程。
+- **保留 PonderJS 和 Heracles**。客户端没有随包发布的 PonderJS 2.4.0 场景脚本，Ponderer 仍有导出接口。Heracles 有教程，尚无[整合包任务线](#联机和玩法)。
+- **内嵌前置**。两端均从 Kaleidoscope Lib 1.4.0 加载 Resourceful Config 3.0.11。它与原独立 JAR 的 SHA-256 相同，满足 Creeper、Enderman 和 Golem Overhaul 合并要求的 ≥ 3.0.7。以后升级或移除 Kaleidoscope Lib 时需复查这个前置。Gliders、KubeJS、Fragmentum 内嵌的 Player Animator、Better Advanced Tooltips、YACL 与独立文件有差异，继续保留各自的独立版。
+- **保留双端前置**。客户端的 PackMenu、Rolling Tones 和 Satisfying Buttons 分别使用 Placebo、SnAssets 和 TxniLib。三项仍按原端别安装。
 - **汉化**：排除以 `_` 开头的键后，补充汉化与本机 I18n 有 135 个同名键，71 个译文不同。Waystones 材质包的 144 个中文键在 I18n 中都有，136 个译文不同，按预设 I18n 优先；移除材质包也会失去其模型和贴图。机械动力附属汉化与钠汉化共用 88 个键，预设优先用钠汉化。
 - **外置资源包**包括 14 个锁定包和随包生成的离线汉化。I18n 下载成功后共 16 个，加上 7 个内置项，合计 23 项。新装实例和已有客户端的加载顺序都与预设一致。隔离实例中，14 个锁定包均有贴图、模型、动作或译文进入游戏的资源栈。Punchy Swimming Fix 提供玩家动作，Fresh End Crystal 提供末影水晶模型。两者的 `assets/minecraft/punchy/compat/tuning_template.json` 都出现在资源栈里，Punchy 3.2c 会合并配置。空手游泳和手持末影水晶的动作还需进游戏对照。
 - **跳蛛和方块贴图**。Friendly Art 放在模组资源下方时，跳蛛模型和贴图会被主包覆盖。调整后，游戏读取的跳蛛模型和 8 张编号贴图都来自 Friendly Art。Vanilla Ultra 与 Create Ultra 重叠的 10 张贴图优先用 Create Ultra，已抽查铜块法线贴图。
@@ -577,9 +584,10 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-- **发布包** `20261214-6f6ad33` 的官网客户端和服务端 ZIP 均通过发行记录的 SHA-256 校验。客户端索引 261 项与隔离实例的 SHA-512 逐项一致。资源包顺序、光影预设和两份材质兼容脚本与本机文件一致。单人世界已启用 Complementary Unbound。双端的地形包、两份结构补丁、巨型下界要塞和[留存图腾](#功能与资源重叠)预设相同。新装两端均启用要塞替换和图腾保护，升级保留已有的两份配置。
-- **隔离客户端**的 243 个 JAR 和 18 个外置包均通过[实例校验](#校验已有实例)，可进入旧单人档副本。[收藏核对](#选装取舍)覆盖两端和内测服。
-- **内测服**有 195 个标准 JAR，仅额外安装 BlueMap 5.7。启动加载 7,396 条配方，12 个维度保存成功。到 `Done` 为止的 12 条错误仍涉及客户端类、Curios 槽位、酒馆提示和数据映射。首刻停顿约 10 秒，恢复后公网两条线路各两次返回列表和 Pong，网页地图可访问。实际进服与重连待测。
+- **发布包** `20261214-bcd5c5c` 的官网客户端和服务端 ZIP 均通过发行记录的 SHA-256 校验。客户端索引 259 项与隔离实例的 SHA-512 逐项一致。资源包顺序、光影预设和两份材质兼容脚本与本机文件一致。隔离客户端实测启用了 Complementary Unbound。双端的地形包、两份结构补丁、巨型下界要塞和[留存图腾](#功能与资源重叠)预设相同。新装两端均启用要塞替换和图腾保护，升级保留已有的两份配置。
+- **隔离客户端**的 241 个 JAR 和 18 个外置包均通过[实例校验](#校验已有实例)。在移出 Vouch、关闭登录验证的本地专服副本上，默认光影下首次进服和重连都进入游戏画面，服务端保存全部维度后正常退出。先前同机并跑另一台测试服时，两服都触发过 60 秒看门狗，当时内存压力很高。错开测试后未复现。[收藏核对](#选装取舍)覆盖两端和内测服。
+- **内测服**有 193 个标准 JAR，仅额外安装 BlueMap 5.7。启动加载 7,395 条配方，12 个维度保存成功。到 `Done` 为止的 12 条错误仍涉及客户端类、Curios 槽位、酒馆提示和数据映射。首刻停顿约 10 秒，恢复后公网两条线路各两次返回列表和 Pong，网页地图可访问。实际进服与重连待测。
+- **隔离服配方对照**。用同一份存档副本测试，移除两项前后启动日志均显示 7,396 条，启动完成后各导出 7,501 个配方 ID，逐项相同。内测服启动日志从 7,396 条变为 7,395 条。隔离服另一次启动和重载也显示 7,395 条，差异原因未确定。
 - **移除 Spider Overhaul 后**，隔离专服启动、重载、列表查询和保存全部维度均通过。内测服冷备中有 3 个区块含蜘蛛巢结构记录，玩家数据只查到配方书引用。用区块副本验证，首次加载会报 `Unknown structure start` 并丢弃失效引用，三个区块均可加载，保存后不再含这些记录。
 - **此前的隔离测试**中，完整专服预生成后正常保存全部维度，退出码为 0。另用关闭登录验证、移出 Vouch 的副本测试首次进服、手动放置大型结构和重连，两次均进入游戏画面。在未预生成的试验档中，放置曾等区块约 5 分钟。预生成后的副本同秒完成，位置和高度不同，远处新区块仍可能卡顿。
 
