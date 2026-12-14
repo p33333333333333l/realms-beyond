@@ -1,3 +1,6 @@
+[oddities]
+"Totem Of Holding" = false
+
 [oddities.totem_of_holding]
 "Allow Anyone To Collect" = false
 "Dark Souls Mode" = false

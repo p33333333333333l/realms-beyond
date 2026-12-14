@@ -1,0 +1,7 @@
+enabledCompats:
+- sable
+ownerOnlyAccess: true
+ownerOnlyDurationSeconds: 0
+spawnGravesWithKeepInventory: false
+storeOnlyVanillaXp: true
+xpRetentionPercent: 100.0

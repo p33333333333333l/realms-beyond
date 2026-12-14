@@ -97,8 +97,8 @@ class InstallServerTests(unittest.TestCase):
         install_server.apply_overrides(self.instance, files, force=True)
         self.assertEqual(self.target.read_bytes(), b"bundled preset")
 
-    def test_install_preserves_login_and_structure_configs_with_force(self):
-        presets = ("config/vouch/vouch.toml", "config/moogs_structures.json", "config/quark-common.toml")
+    def test_install_preserves_login_structure_and_death_configs_with_force(self):
+        presets = ("config/vouch/vouch.toml", "config/moogs_structures.json", "config/quark-common.toml", "config/yagm.yaml")
         for relative in presets:
             source = self.bundle / "overrides" / "server" / relative
             source.parent.mkdir(parents=True, exist_ok=True)
@@ -448,7 +448,7 @@ class InstallServerTests(unittest.TestCase):
         patches = [entry for entry in lock["files"] if (entry["source"] or {}).get("provider") == "github"]
         repository = "p33333333333333l/realms-beyond"
         assets = ("heracles-neoforge-1.21.1-2.0.3-patch1.jar", "RoughlyEnoughItems-16.0.799-neoforge-tagfix1.jar",
-                  "wanzi-compat-1.0.0.jar")
+                  "wanzi-compat-1.1.0.jar")
         self.assertCountEqual([entry["source"]["url"] for entry in patches],
                               [f"https://github.com/{repository}/releases/download/latest/{name}" for name in assets])
         for entry in patches:

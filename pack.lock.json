@@ -3347,15 +3347,15 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.0.0.jar",
-   "sha256": "f3cee355f9c1083b2652d1ca7a18573e8e56799f02bee329a107ed52875e774a",
-   "version": "1.0.0",
+   "path": "mods/wanzi-compat-1.1.0.jar",
+   "sha256": "0a4ed1773608af4edd7e3110597b4afaa1349f21de71aaa55e1badd422389952",
+   "version": "1.1.0",
    "source": {
     "provider": "github",
     "repository": "p33333333333333l/realms-beyond",
     "build_tool": "tools/wanzi_compat/build.py",
-    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/wanzi-compat-1.0.0.jar",
-    "sha512": "053473eb9c86c2a4ba2300a1f33f58596cbbd416dd49b95ba8ef7b915fa405f64efa04cbe6aba0cbbaa8fe7444c9281eccd08b969a30e33b736752f53d968f01"
+    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/wanzi-compat-1.1.0.jar",
+    "sha512": "59d8594cf887c34bf1f94485ce182f670ac19d3420d8c7042934ca49956333e38f1322590628a7f3557a494e0dccc54ab00b271aa261477b2c0bd1342982a945"
    }
   },
   {
@@ -4307,6 +4307,330 @@
     "sha512": "ada81f237df8bb1f408da2573a374486a8d823c1252a758e03c207c4f6f97ef9952b3def1dbc3cd85d66e99f46d446a07509aa52711807aac1a5e6f25698c271",
     "sha1": "c554104a4145d0ac2687101940257dcb9db7b15e",
     "official_hashes_verified": []
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/[1.6.1] Nimbu's Scabbards.jar",
+   "sha256": "f96b552e3dca5f2ec64ecc42ba68afb9a05421a78e9301eeeb8858b2d645487b",
+   "version": "1.6.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "Gk7CYFzA",
+    "version_id": "ykxfWQuL",
+    "url": "https://cdn.modrinth.com/data/Gk7CYFzA/versions/ykxfWQuL/%5B1.6.1%5D%20Nimbu%27s%20Scabbards.jar",
+    "release_url": "https://modrinth.com/mod/Gk7CYFzA/version/ykxfWQuL",
+    "sha512": "b98f0d363bf5cb8d6a1eedf621ea7625d97d13da30a8afa522a1f0854e283063605197f6f0b7eeb1a5824ddf3c520602eaa5951cbdc677a6cfd8e5731d4eff11",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/aeronauticsdiscovery-2.4.0.jar",
+   "sha256": "526150807c9fd82fee79258c890de729e7a9fc23d5f38f9e06cc32bbd50cc099",
+   "version": "2.4.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "MtpVp9HL",
+    "version_id": "jhg0TABw",
+    "url": "https://cdn.modrinth.com/data/MtpVp9HL/versions/jhg0TABw/aeronauticsdiscovery-2.4.0.jar",
+    "release_url": "https://modrinth.com/mod/MtpVp9HL/version/jhg0TABw",
+    "sha512": "ebb54c59e724b3d00fc6bbdcadb0537194c703f6f69a1ccf6a82b949a6561ac72d4d0c821aa1506130f0a5aa055f0035e7346d42443548a9bd6122b164bafd2b",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/alterna-1.3.1.jar",
+   "sha256": "8bb7b6ef280702091d3cd6b42e36d480adbf5b0545a3f52f0fa74bbfa298b2df",
+   "version": "1.3.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "NcjLZpAb",
+    "version_id": "C3U56dN9",
+    "url": "https://cdn.modrinth.com/data/NcjLZpAb/versions/C3U56dN9/alterna-1.3.1.jar",
+    "release_url": "https://modrinth.com/mod/NcjLZpAb/version/C3U56dN9",
+    "sha512": "7fdc391256b7014efc1f24bc7be574fe93b590f075710c3423fa8bffbd655d38ec77e265946f50242df7bc9b32207d71d6e1c78d8ab075ab0c17bc936358e4fe",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/cinematic_respawn-1.21.1-neoforge-1.5.0.jar",
+   "sha256": "7897e7413b8ce82d5c440a160c35eae1832b34472e2df2b8df9850b2d473facb",
+   "version": "1.21.1-neoforge-1.5.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "CFJWaa89",
+    "version_id": "jrylbjTD",
+    "url": "https://cdn.modrinth.com/data/CFJWaa89/versions/jrylbjTD/cinematic_respawn-1.21.1-neoforge-1.5.0.jar",
+    "release_url": "https://modrinth.com/mod/CFJWaa89/version/jrylbjTD",
+    "sha512": "1b7f8564e5bddf3278ca423fa055cef290ae0b773439b7ddfbfa4fdef9588bbe0bd8aea388b946ae2d7bf93dd3eae36dfbf66f58e74ed06477f3d7049c4b235f",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/dynamicrenderdistance-neoforge-1.21.1-1.3.2.jar",
+   "sha256": "b8368501ce9fde2d2efcecd25085c8890be1897f2c589575b3d2db3754955246",
+   "version": "1.3.2",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "iRY0NHSh",
+    "version_id": "PI4gXF2O",
+    "url": "https://cdn.modrinth.com/data/iRY0NHSh/versions/PI4gXF2O/dynamicrenderdistance-neoforge-1.21.1-1.3.2.jar",
+    "release_url": "https://modrinth.com/mod/iRY0NHSh/version/PI4gXF2O",
+    "sha512": "5a32cbb4255b697015240a0ded9d0d0bafa30f092ebe552ed1d84ead6d09ac01e38ed5f9cb8def6481c7199a2a91ea9d591e5bb24be1b6c1b670f57962e991bb",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/elytrawindbrake-1.1.0.jar",
+   "sha256": "408f9988618801c8ff75840e432f7e97c0ca44e5bd89a674c53f4a59906613cc",
+   "version": "1.1.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "mdRxbZQw",
+    "version_id": "U1ZyHda0",
+    "url": "https://cdn.modrinth.com/data/mdRxbZQw/versions/U1ZyHda0/elytrawindbrake-1.1.0.jar",
+    "release_url": "https://modrinth.com/mod/mdRxbZQw/version/U1ZyHda0",
+    "sha512": "c05b2e6e47b6a960cf7599ad7719c8180bd9427f0bce88d56c3d8f21460e9ac2f6f5c23c92c47f31d365647a384a03e30eeaf4e01809ccd80784a808f2c1bbad",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/guiscaler-1.21.1-1.1.3-neoforge.jar",
+   "sha256": "2409630a769ba21857f04e1b0e048f6d37172cb273eb2f661b22e18debc918b2",
+   "version": "1.21.1-1.1.3",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "fM4mOw7u",
+    "version_id": "NJ4EPP5B",
+    "url": "https://cdn.modrinth.com/data/fM4mOw7u/versions/NJ4EPP5B/guiscaler-1.21.1-1.1.3-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/fM4mOw7u/version/NJ4EPP5B",
+    "sha512": "d24ca7855f5af13957e9ba7adf967b5ddeab39416a275c11d74d43e62e96ed1ed1984f0500b1f100f29ce36caba6d3b83354892fb9cfd71ca9b8b342ec0908a9",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/illagerstructures-neoforge-1.21.1-0.1.3.jar",
+   "sha256": "ca96bad3d82baa8d81a577750b513c93044e56e049e509756b5a7c1758085347",
+   "version": "0.1.3",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 1533966,
+    "file_id": 9019750,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/illager-structures/files/9019750",
+    "filename": "illagerstructures-neoforge-1.21.1-0.1.3.jar",
+    "download_url": "https://edge.forgecdn.net/files/9019/750/illagerstructures-neoforge-1.21.1-0.1.3.jar",
+    "sha1": "8d87c17c82b326925cc21e42bea5d2eeadbedaa0",
+    "sha512": "27ceb9c176f8183afc8387887218e14627f3c8f18151d92fe85ad81b4a53fe40e4edfcdfefdcdb2d4206847907bbc1f7d286bb574f1b7b9954caaf4ab70512a5",
+    "official_hashes_verified": []
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/IrisSearch-1.9.0-neoforge.jar",
+   "sha256": "e21423db0df0019fc0512964aacce903591f6b556d2a9fc3a5ddf1e325bd4477",
+   "version": "1.9.0-neoforge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "bkAgg84v",
+    "version_id": "uYPbTQFS",
+    "url": "https://cdn.modrinth.com/data/bkAgg84v/versions/uYPbTQFS/IrisSearch-1.9.0-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/bkAgg84v/version/uYPbTQFS",
+    "sha512": "97b33d651fe0f11154af1df1cabc88f14309a8fb15b38b3e7eaf7c397629e308c633ecf2f47c32367716868f640d9ff853c46a81246dac8c204e3e3d2116568e",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/mc2_interactivefoliage-2.3.0-neoforge+1.21.1.jar",
+   "sha256": "b59a1dc51f0c5a0dc420a1cbb44f0687c30515d1123c4bbcb0e246ea335560d9",
+   "version": "2.3.0-neoforge+1.21.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "ba5MV2CF",
+    "version_id": "t2Ou9hM1",
+    "url": "https://cdn.modrinth.com/data/ba5MV2CF/versions/t2Ou9hM1/mc2_interactivefoliage-2.3.0-neoforge%2B1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/ba5MV2CF/version/t2Ou9hM1",
+    "sha512": "0207653ea5ee700eb91812bfc7f7508a927e6a062644929a14275a09961fbd7f97d3981de21ba372fdb57429c358cfa8eab7d9e4edbc53ddd57e24765edb8286",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/recycle-leather-1.121.0.jar",
+   "sha256": "4acb00967e4f2f87a63d04d2460938a10a17701706459900cafa36294b690aad",
+   "version": "1.121.0+mod",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "A7OneGH8",
+    "version_id": "opPNevfi",
+    "url": "https://cdn.modrinth.com/data/A7OneGH8/versions/opPNevfi/recycle-leather-1.121.0.jar",
+    "release_url": "https://modrinth.com/mod/A7OneGH8/version/opPNevfi",
+    "sha512": "cd5e3e6b646f4d39f6f5db8182b261d6c6d91223195a9d2c2d7e8226867f735ed01196b499e5ee0d0b3fb9e56f515e48beaf7a55021a664ed95ffecd085e8e52",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/SC_Leather_Armors-4.4.2-neoforge-1.21.1.jar",
+   "sha256": "4a554094f48454a63a4125ace9bf6c02633fe2e8aa9bfe8eb88408e5d345af3e",
+   "version": "4.4.2",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 1456887,
+    "file_id": 8219401,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/chained-leather-armor/files/8219401",
+    "filename": "SC_Leather_Armors-4.4.2-neoforge-1.21.1.jar",
+    "download_url": "https://edge.forgecdn.net/files/8219/401/SC_Leather_Armors-4.4.2-neoforge-1.21.1.jar",
+    "sha1": "eb77d69a04690c0122c53193531bbe56bc998531",
+    "sha512": "52f7016efd1cf72bb7d3f24c56ef12daa45dd73bf185d6329533e5d1be8de34d18a8369c2de06a059b64d4ffc44656a8ae2754bb77412b64fc209a8148c0d554",
+    "official_hashes_verified": [
+     "sha1"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/Scribble-1.5.1+mc1.21-neoforge.jar",
+   "sha256": "91f6851e331c5694a92da1b335ec1e8026d962924e6f78ef5bdce8ff2b2fb2f1",
+   "version": "1.5.1+mc1.21-neoforge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "yXAvIk0x",
+    "version_id": "I0KbSlL9",
+    "url": "https://cdn.modrinth.com/data/yXAvIk0x/versions/I0KbSlL9/Scribble-1.5.1%2Bmc1.21-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/yXAvIk0x/version/I0KbSlL9",
+    "sha512": "94bfe8a3b6f763a4110b43d1f792b1da77b8fa995531a70f3132c8604c20f67621142c53ec63f54c5e09d9fd5c430643c4b67e3e4e3d564131dd7e2608dd243d",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/spawn-4.0.8-1.21.1.jar",
+   "sha256": "705dabdfb29b163500334a08c095b51ea8800db08b6c96ec430c52b30d6d9842",
+   "version": "4.0.8",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "rex9wwpz",
+    "version_id": "OgmUYgeL",
+    "url": "https://cdn.modrinth.com/data/rex9wwpz/versions/OgmUYgeL/spawn-4.0.8-1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/rex9wwpz/version/OgmUYgeL",
+    "sha512": "f6db8f8a11d90d973ad4e7041816793a70e298949c4d378cb08a2b78937327c8f2d5c75d1f938a0493adad1a5a1c6fda67949867b7c7b1c56c5d58eda8ae8204",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/sway-2.4.5-neoforge+1.21.1.jar",
+   "sha256": "85abe3b308c0d7d9b27e6274cc5ded55879d884298aeac5947d07d1cfe95581c",
+   "version": "2.4.5-neoforge+1.21.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "Gj6Yce3v",
+    "version_id": "uGTq42kW",
+    "url": "https://cdn.modrinth.com/data/Gj6Yce3v/versions/uGTq42kW/sway-2.4.5-neoforge%2B1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/Gj6Yce3v/version/uGTq42kW",
+    "sha512": "85d51a58b983f1ff8e0fc773d80db31921614dc3200e934c41c42ed24c1ce6ba20b69706d7a25e868066dc20028607979ae956c9e2c20505ed70ffc60741694f",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/teallib-1.3.teal.jar",
+   "sha256": "297004b131df16839a09f97ecd703ea20e89937289e5613d3711e385f9377218",
+   "version": "1.3.teal",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "rLJ1qF79",
+    "version_id": "lZTBRemW",
+    "url": "https://cdn.modrinth.com/data/rLJ1qF79/versions/lZTBRemW/teallib-1.3.teal.jar",
+    "release_url": "https://modrinth.com/mod/rLJ1qF79/version/lZTBRemW",
+    "sha512": "11060adb8aae151879e8e4db4ad5409df1044784fe9e6d6a5f4750ea778317bd37ca9129f39d23e18988b912ab036a9fb3a128761726f927ac23797dd02ed381",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/vercte-satchels-1.2.0.jar",
+   "sha256": "20f2b8e65b6453357519da7abbb49fbbd8099b47d82a573e5324e0c1777c2685",
+   "version": "1.2.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "k5D5FLQ4",
+    "version_id": "NSJsKbgX",
+    "url": "https://cdn.modrinth.com/data/k5D5FLQ4/versions/NSJsKbgX/vercte-satchels-1.2.0.jar",
+    "release_url": "https://modrinth.com/mod/k5D5FLQ4/version/NSJsKbgX",
+    "sha512": "d88e825c7d9194de5c3bd8fdbeae613a1cec101582fe6b3da8ec0bdb4be3c1d31248e67dda0876000defe0801c8c6089db8d67f15a2b3c8161f403c8c790da2c",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/yagm-1.21.1-0.3.3-NEOFORGE.jar",
+   "sha256": "ca28c260f17841c7e5b80444315302d6b3062884cb30ffb8b400fb2d6be7fd25",
+   "version": "0.3.3",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "lkwjObIy",
+    "version_id": "it0kRgpq",
+    "url": "https://cdn.modrinth.com/data/lkwjObIy/versions/it0kRgpq/yagm-1.21.1-0.3.3-NEOFORGE.jar",
+    "release_url": "https://modrinth.com/mod/lkwjObIy/version/it0kRgpq",
+    "sha512": "1643785435c048e62e5ade3ff618edcf724dada3a78b8663effd8482dda76d0282789e9ad5c77e774352a8f6df0938228d81c19eabdf6b95b4d67c8898b64733",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
    }
   }
  ]

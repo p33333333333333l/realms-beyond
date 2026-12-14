@@ -38,21 +38,27 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] args) throws Exception {
-        check(args.length == 4 || args.length == 5,
-            "Expected Wanzi Compat, Critters, Prestige and one or two patched NeoForge JARs");
+        check(args.length == 6 || args.length == 8,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, server and optional client JARs");
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
-            engine.loadCoreMod(new ICoreModScriptSource() {
-                public String getOwnerId() { return "wanzi_compat"; }
-                public String getDebugSource() { return mod.getName(); }
-                public Reader getAdditionalFile(String file) throws IOException {
-                    return new InputStreamReader(mod.getInputStream(mod.getJarEntry(file)), StandardCharsets.UTF_8);
-                }
-                public Reader readCoreMod() throws IOException { return getAdditionalFile("coremods/sea_bunny_travel.js"); }
-            });
+            for (String script : List.of("sea_bunny_travel", "road_gate", "font_reload", "locate")) {
+                loadScript(engine, mod, script);
+            }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 2, "Expected exactly two coremod targets");
+            check(transforms.size() == 5, "Expected five coremod targets");
+            try (var roads = new JarFile(args[3])) {
+                checkRoads(transforms, roads);
+            }
+            try (var server = new JarFile(args[4])) {
+                checkLocate(transforms, server);
+            }
+            if (args.length == 8) {
+                try (var client = new JarFile(args[7])) {
+                    checkFonts(transforms, client);
+                }
+            }
             var c = read(critters, CRITTERS);
             var p = read(prestige, PRESTIGE);
             byte[] cExpected = cBytesWithOrdinal(critters);
@@ -65,15 +71,71 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 3; i < args.length; i++) {
+            for (int i = 5; i < Math.min(args.length, 7); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                 }
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length - 3) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 8 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
+    }
+
+    private static void loadScript(CoreModScriptingEngine engine, JarFile mod, String script) throws IOException {
+        engine.loadCoreMod(new ICoreModScriptSource() {
+            public String getOwnerId() { return "wanzi_compat"; }
+            public String getDebugSource() { return mod.getName() + ":" + script; }
+            public Reader getAdditionalFile(String file) throws IOException {
+                return new InputStreamReader(mod.getInputStream(mod.getJarEntry(file)), StandardCharsets.UTF_8);
+            }
+            public Reader readCoreMod() throws IOException { return getAdditionalFile("coremods/" + script + ".js"); }
+        });
+    }
+
+    private static void checkLocate(List<ITransformer<?>> transforms, JarFile jar) throws IOException {
+        var command = read(jar, "net/minecraft/server/commands/LocateCommand");
+        apply(transforms, command);
+        var locate = command.methods.stream().filter(m -> m.name.equals("locateStructure")).findFirst().orElseThrow();
+        check(calls(locate, "wanzi/compat/LocateRange", "rings", "(ILjava/lang/String;)I") == 1, "Missing locate limit");
+        String monastery = "illagerstructures:monastery";
+        check(wanzi.compat.LocateRange.rings(100, monastery) == 4 && wanzi.compat.LocateRange.rings(2, monastery) == 2,
+            "Monastery radius must be capped at four rings");
+        for (String other : List.of("#" + monastery, "illagerstructures:iceberg_outpost", "minecraft:stronghold")) {
+            check(wanzi.compat.LocateRange.rings(100, other) == 100, "Unexpected locate limit on " + other);
+        }
+        System.out.println("Checked monastery locate limit and unaffected lookups");
+    }
+
+    private static void checkRoads(List<ITransformer<?>> transforms, JarFile jar) throws IOException {
+        String base = "io/github/profetgit/countryroads/";
+        String gate = base + "plan/RoadGate";
+        var context = read(jar, base + "gen/GenContext");
+        apply(transforms, context);
+        var begin = context.methods.stream().filter(m -> m.name.equals("begin")).findFirst().orElseThrow();
+        var calls = new ArrayList<String>();
+        for (var insn : begin.instructions) {
+            if (insn instanceof MethodInsnNode call && call.owner.equals(gate)) {
+                calls.add(call.name);
+                check(read(jar, gate).methods.stream().anyMatch(m -> m.name.equals(call.name) && m.desc.equals(call.desc)),
+                    "Unknown RoadGate method " + call.name);
+            }
+        }
+        check(calls.equals(List.of("masks", "deferred", "undefer")), "Road gate order: " + calls);
+        System.out.println("Checked Country Roads deferred registration");
+    }
+
+    private static void checkFonts(List<ITransformer<?>> transforms, JarFile jar) throws IOException {
+        var fonts = read(jar, "net/minecraft/client/gui/font/FontManager");
+        byte[] original = bytes(fonts);
+        apply(transforms, fonts);
+        for (var name : List.of("apply", "getFontSetCached")) {
+            var method = fonts.methods.stream().filter(m -> m.name.equals(name) &&
+                m.access == (Opcodes.ACC_PRIVATE | Opcodes.ACC_SYNCHRONIZED)).findFirst().orElseThrow();
+            method.access = Opcodes.ACC_PRIVATE;
+        }
+        check(Arrays.equals(original, bytes(fonts)), "Unexpected changes outside the two font method flags");
+        System.out.println("Checked FontManager reload and lookup synchronization");
     }
 
     private static AnnotationNode crittersAt(ClassNode critters) {

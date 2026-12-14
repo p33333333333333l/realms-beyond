@@ -172,3 +172,7 @@ key_key.pickup.item:key.keyboard.unknown
 key_key.punchy.triggerable.sword_inspect_rework:key.keyboard.g
 key_key.punchy.triggerable.sword_inspect_old:key.keyboard.j
 key_key.punchy.triggerable.hyperpunchy_map_look:key.keyboard.g
+key_dynamicrenderdistance.key.open_config:key.keyboard.unknown
+key_key.scabbards.scabbard_key:key.keyboard.unknown
+key_key.satchels.toggle_satchel:key.keyboard.unknown
+key_key.cinematic_respawn.skip_cinematic:key.keyboard.unknown

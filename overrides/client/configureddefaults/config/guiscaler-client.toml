@@ -1,0 +1,4 @@
+[general]
+enableAutoScale = false
+mode = "AUTO"
+customRules = ["2560:3", "1920:2", "1280:1"]

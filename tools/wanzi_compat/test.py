@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the Sea Bunny compatibility test against the locked release artifacts."""
+"""Check Wanzi Compat transformers against the locked release artifacts."""
 
 import argparse
 import os
@@ -28,7 +28,7 @@ DEPENDENCIES = (
     *(f"org/ow2/asm/{artifact}/9.10.1/{artifact}-9.10.1.jar"
       for artifact in ("asm", "asm-tree", "asm-commons", "asm-analysis", "asm-util")),
 )
-INPUTS = (("modrinth", "Yd4wb5wZ"), ("curseforge", 1750394))
+INPUTS = (("modrinth", "Yd4wb5wZ"), ("curseforge", 1750394), ("curseforge", 1777943))
 
 
 def patched_jar(libraries, side):
@@ -40,7 +40,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--java-home", type=Path, required=True, help="JDK 21 home")
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge server libraries root")
-    parser.add_argument("--client-libraries", type=Path, help="Also check the NeoForge client travel anchors")
+    parser.add_argument("--client-libraries", type=Path, help="Also check client travel and font reload anchors")
     args = parser.parse_args()
 
     java_home = args.java_home.resolve()
@@ -48,9 +48,11 @@ def main():
     javac = java_home / "bin/javac"
     java = java_home / "bin/java"
     dependencies = [libraries / artifact for artifact in DEPENDENCIES]
-    anchors = [patched_jar(libraries, "server")]
+    anchors = [libraries / "net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar",
+               patched_jar(libraries, "server")]
     if args.client_libraries is not None:
         anchors.append(patched_jar(args.client_libraries.resolve(), "client"))
+        anchors.append(args.client_libraries.resolve() / "net/minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-srg.jar")
 
     locked = load_lock(ROOT / "pack.lock.json")["server"].values()
     patch = [entry for entry in locked if (entry["source"] or {}).get("build_tool") == "tools/wanzi_compat/build.py"]
@@ -81,8 +83,8 @@ def main():
         work = Path(temporary).resolve()
         classes = work / "classes"
         source = TOOL / "src/test/java/SeaBunnyCoremodTest.java"
-        compile_path = os.pathsep.join(map(os.fspath, dependencies))
-        runtime_path = os.pathsep.join(map(os.fspath, (classes, *dependencies)))
+        compile_path = os.pathsep.join(map(os.fspath, (mod, *dependencies)))
+        runtime_path = os.pathsep.join(map(os.fspath, (classes, mod, *dependencies)))
         subprocess.run([javac, "--release", "21", "-proc:none", "-encoding", "UTF-8",
                         "-classpath", compile_path, "-d", classes, source], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "SeaBunnyCoremodTest",

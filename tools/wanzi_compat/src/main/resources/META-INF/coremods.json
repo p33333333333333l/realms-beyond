@@ -1,3 +1,6 @@
 {
-  "wanzi_compat_sea_bunny_travel": "coremods/sea_bunny_travel.js"
+  "wanzi_compat_sea_bunny_travel": "coremods/sea_bunny_travel.js",
+  "wanzi_compat_road_gate": "coremods/road_gate.js",
+  "wanzi_compat_font_reload": "coremods/font_reload.js",
+  "wanzi_compat_locate": "coremods/locate.js"
 }

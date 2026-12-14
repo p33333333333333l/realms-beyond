@@ -35,12 +35,14 @@ SHARED_CONFIGS = (
     "config/moogs_structures.json",
     "config/promaid-common.toml",
     "config/quark-common.toml",
+    "config/yagm.yaml",
 )
 # Shared files kept once under overrides/server/ and copied into the client .mrpack at build time.
 CLIENT_SHARED_FROM_SERVER = (
     (SERVER_PRESET, f"datapacks/{Path(SERVER_PRESET).name}"),
     *((path, f"configureddefaults/{path}") for path in SHARED_CONFIGS),
     ("kubejs/server_scripts/country_roads.js", "kubejs/server_scripts/country_roads.js"),
+    ("kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/satchel_return.js"),
     ("kubejs/data", "kubejs/data"),
 )
 REQUIRED_OVERRIDES = {
@@ -48,7 +50,8 @@ REQUIRED_OVERRIDES = {
     "server": ("config/infiniterailways-common.toml", SERVER_PRESET, "config/DistantHorizons.toml",
                "kubejs/data/wanzi/recipe/matrix_enchanter.json",
                "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
-               *SHARED_CONFIGS, "config/vouch/vouch.toml", "kubejs/server_scripts/country_roads.js"),
+               *SHARED_CONFIGS, "config/vouch/vouch.toml", "kubejs/server_scripts/country_roads.js",
+               "kubejs/startup_scripts/satchel_return.js"),
 }
 SIDE_NAMES = {"client": "仅客户端", "server": "仅服务端", "both": "双端"}
 
@@ -213,7 +216,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         f"1. 下载 `{client_asset}`，用支持 NeoForge 和 `.mrpack` 的启动器（如 Axolotl Launcher 或 Prism Launcher）导入。",
         "2. 使用 Java 21，补齐上文标注为客户端或双端的手动安装项后启动。部分启动器可能限制 CurseForge 下载链接。",
         "3. 玩单人世界时，在该实例的 Java 参数中加 `-Dcountryroads.deferAll=true`，让铁路加载区块时不用等道路规划。只联机可跳过。",
-        "4. 新实例已预设戍民扫描半径、死亡保留饰品、水流和仙人掌行为、踏云附魔和 Moog's 巨型下界要塞。要塞替换只影响新生成的区块。新单人实例和新服使用 Quark 留存图腾。生存模式下只有物主能取物，创造模式例外。再次死亡保留旧图腾，被其他玩家击杀时有掉落物也会生成图腾。已有配置不会自动更新，请按[单人开图](https://github.com/p33333333333333l/realms-beyond#单人开图)逐项合并。",
+        "4. 单人世界和专服都由 YAGM 墓碑收纳掉落物和按原版规则掉落的经验，只有物主能领取。饰品由 Curios 保留。地形和其他预设见[单人开图](https://github.com/p33333333333333l/realms-beyond#单人开图)。",
         "", "## 安装服务端", "",
         f"1. 安装 Python 3.8+ 和 Java 21，将 `{server_asset}` 解压到独立目录。",
         "2. 把服务端需要手动安装的 JAR 放进目标实例的 `mods/`。",
@@ -222,7 +225,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         "   - 新世界默认使用 `allow-flight=true`，避免长时间滑翔时被误踢。这会放宽全服的悬空检查。安装器保留已有存档和显式设置。旧服如需启用，请在停服后修改 `server.properties`，再启动服务器。",
         "   - `config/moogs_structures.json` 中将 `presets.mns.replace_nether_fortress` 设为 `true` 可启用巨型下界要塞。",
         "   - `config/vouch/vouch.toml` 的 `[ui.effects]` 下应有 `hide_from_tab_list=false`。",
-        '   - 要沿用新服的留存图腾规则，请在 `config/quark-common.toml` 的 `[oddities.totem_of_holding]` 下设置 `"Allow Anyone To Collect" = false`、`"Dark Souls Mode" = false` 和 `"Spawn Totem on PVP Kill" = true`。',
+        '   - 首次启动前，在 `config/quark-common.toml` 的 `[oddities]` 下设 `"Totem Of Holding" = false`，避免两套死亡收纳同时生效。核对 `config/yagm.yaml` 的 `enabledCompats` 只含 `sable`，`config/curios-server.toml` 保持 `keepCurios = "ON"`。',
         "5. 安装脚本会在目标实例的 `user_jvm_args.txt` 补上 `-Dcountryroads.scanThreads=3` 和 `-Dcountryroads.deferAll=true`，已有的行保留不动。前者限制 Country Roads 的扫描线程数，后者让铁路等后台加载的区块不必等道路规划就生成，道路随后补画。用自己的启动命令开服时，把这两项加进 Java 参数。",
         "6. 进入目标实例目录运行 `./run.sh`（Linux）或 `run.bat`（Windows）。", "",
         "测试安装可以加 `--allow-missing`，它仅允许缺少手动安装项。实际开服前请补齐，并从解压目录运行 `python3 -B verify_pack.py pack.lock.json server /path/to/server`。", "",

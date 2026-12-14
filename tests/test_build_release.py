@@ -219,7 +219,7 @@ class BuildReleaseTests(unittest.TestCase):
                                  server.read(f"overrides/server/world/datapacks/{preset}"))
                 configs = {}
                 for name in ("promaid-common.toml", "millager.json", "itemphysic.json", "curios-server.toml",
-                             "create-stuff-additions.toml", "moogs_structures.json", "quark-common.toml"):
+                             "create-stuff-additions.toml", "moogs_structures.json", "quark-common.toml", "yagm.yaml"):
                     configs[name] = client.read(f"overrides/configureddefaults/config/{name}")
                     self.assertEqual(configs[name], server.read(f"overrides/server/config/{name}"))
                     self.assertNotIn(f"overrides/config/{name}", client.namelist())
@@ -236,6 +236,12 @@ class BuildReleaseTests(unittest.TestCase):
                 quark = ConfigParser()
                 quark.optionxform = str
                 quark.read_string(configs["quark-common.toml"].decode())
+                self.assertFalse(quark.getboolean("oddities", '"Totem Of Holding"'))
+                grave = configs["yagm.yaml"].decode().splitlines()
+                self.assertEqual([line.strip() for line in grave if line.strip().startswith("-")], ["- sable"])
+                for setting in ("ownerOnlyAccess: true", "ownerOnlyDurationSeconds: 0", "spawnGravesWithKeepInventory: false",
+                                "storeOnlyVanillaXp: true", "xpRetentionPercent: 100.0"):
+                    self.assertIn(setting, grave)
                 totem = quark["oddities.totem_of_holding"]
                 self.assertEqual(totem['"Allow Anyone To Collect"'], "false")
                 self.assertEqual(totem['"Dark Souls Mode"'], "false")
@@ -247,6 +253,8 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertTrue(vouch.getboolean("ui.effects", "hide_from_others"))
                 for shared in (
                     "kubejs/server_scripts/country_roads.js",
+                    "kubejs/startup_scripts/satchel_return.js",
+                    "kubejs/data/spawn/loot_table/archaeology/anthill.json",
                     "kubejs/data/wanzi/recipe/matrix_enchanter.json",
                     "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
                 ):
@@ -274,6 +282,13 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIn("tutorialStep:none", options)
                 self.assertIn("joinedFirstServer:true", options)
                 bindings = [line.split(":", 1) for line in options if line.startswith("key_")]
+                for key in ("dynamicrenderdistance.key.open_config", "key.scabbards.scabbard_key",
+                            "key.satchels.toggle_satchel", "key.cinematic_respawn.skip_cinematic"):
+                    self.assertEqual([value for name, value in bindings if name == "key_" + key], ["key.keyboard.unknown"])
+                defaults = "overrides/configureddefaults/config/"
+                self.assertFalse(json.loads(client.read(defaults + "dynamicrenderdistance.json"))["enabled"])
+                self.assertIn(b"auto_respawn=false", client.read(defaults + "cinematic_respawn.properties").splitlines())
+                self.assertIn(b"enableAutoScale = false", client.read(defaults + "guiscaler-client.toml").splitlines())
                 for key, action in (
                     ("k", "key_key.rpgprefabhouses.open_catalogue"),
                     ("z", "key_key.spyglass-improvements.use"),
