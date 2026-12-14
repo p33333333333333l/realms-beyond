@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:entity/hanging_sign",
+  "textures": { "missing": "#wood" }
+}
