@@ -273,6 +273,14 @@ class BuildReleaseTests(unittest.TestCase):
                 options = client.read("overrides/configureddefaults/options.txt").decode().splitlines()
                 self.assertIn("tutorialStep:none", options)
                 self.assertIn("joinedFirstServer:true", options)
+                bindings = [line.split(":", 1) for line in options if line.startswith("key_")]
+                for key, action in (
+                    ("k", "key_key.rpgprefabhouses.open_catalogue"),
+                    ("z", "key_key.spyglass-improvements.use"),
+                    ("grave.accent", "key_key.stardewcraft.emote_wheel"),
+                    ("left.bracket", "key_key.rpgprefabhouses.rotate"),
+                ):
+                    self.assertEqual([name for name, value in bindings if value == f"key.keyboard.{key}"], [action])
                 heracles = json.loads(client.read("overrides/configureddefaults/heracles_options.json"))
                 self.assertIs(heracles["showTutorial"], False)
                 packs = json.loads(next(line.split(":", 1)[1] for line in options if line.startswith("resourcePacks:")))
