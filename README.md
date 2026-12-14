@@ -6,7 +6,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261215-124e012`。进入世界后按**小键盘回车**打开 Heracles 的「新手入门」，双击书本开始查配方。没有小键盘时，在「选项 → 控制 → 按键绑定」里搜索「打开任务」改键。新实例默认跳过右上角的新手提示。
+**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261215-09df3f5`。进入世界后按**小键盘回车**打开 Heracles 的「新手入门」，双击书本开始查配方。没有小键盘时，在「选项 → 控制 → 按键绑定」里搜索「打开任务」改键。新实例默认跳过右上角的新手提示。
 
 - **物品回收**。已修复忠诚三叉戟返回时覆盖快捷栏物品的问题。背包满时先腾出一格。用剑鞘拔剑前请空出主手或留一格，否则手里的物品会掉在脚边。
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
@@ -252,7 +252,7 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 CI 校验文件摘要，运行 Python、道路、REI、箭模型、[物品回收](tests/test_item_returns.js)和 Java 21 兼容测试。临时安装专服时复用已校验的构建缓存和自有 JAR，留一个最小的第三方 JAR 由 ZIP 中的安装器实际下载，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
 
-本地用 Python 3.8.20 运行服务端 ZIP 内的安装器，跳过 NeoForge 安装，205 个 JAR 全部通过校验。按当前清单，临时安装只需再下载 936 字节。模拟磁盘写满时，安装器恢复了原 JAR 和配置。发布重试用模拟发行页验证，物品回收测试覆盖 8 种事件组合，游戏内表现仍按[首测清单](#首测清单)核对。
+本地用 Python 3.15.2 运行服务端 ZIP 内的安装器，跳过 NeoForge 安装。新服地形包缺失、为空、被目录替代、文件不可读或所在目录不可读时，安装器均在写入前停止。模拟磁盘写满时，安装器恢复了原 JAR 和配置。模拟发行页已验证附件被替换、固定版本配错和首次公开后下载失败的处理。物品回收测试覆盖 8 种事件组合，游戏内表现仍按[首测清单](#首测清单)核对。
 
 - 本地运行 `python3 -B tools/build_release.py`，产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。
 - 兼容 JAR 首次构建或变更时，使用 JDK 21 和 NeoForge 21.1.268 执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server`。构建优先验证 `dist/` 中的同名 JAR。补丁变更时换文件名，先发布到 `latest` 并确认能按锁定清单下载，再发版本标签。
@@ -728,7 +728,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-- **发布包 `20261215-124e012`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端、[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 和 `wanzi-compat-1.1.0.jar` 均通过发行记录的 SHA-256 校验。构建核验 281 项下载，客户端索引的 278 个 SHA-512 与本地实例逐项一致，双端 53 个共享预置文件内容相同。服务端 ZIP 内的安装器和锁定清单与发布提交一致。
+- **发布包 `20261215-09df3f5`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端和[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 均匹配构建号 `49347489906.1` 和发行记录的 SHA-256，`wanzi-compat-1.1.0.jar` 与锁定清单一致。构建核验 281 项下载，客户端索引的 278 个 SHA-512 与本地缓存逐项一致，双端 53 个共享预置文件内容相同。服务端 ZIP 内的安装器、校验脚本、锁定清单和道路脚本与发布提交一致。
 - **安装验证**。客户端 260 个 JAR 和 18 个外置包通过[实例校验](#校验已有实例)。服务端 ZIP 新装及 `--force` 重装均通过 205 个 JAR 校验。重装更新了挎包任务说明，保留了已有的 Fight Club、Quark 和 YAGM 配置。丸子星重启后，七项新手任务和分组文件均与发布包一致。
 - **新手任务**。单人副本和隔离专服均可用小键盘回车打开「新手入门」。单人勾选「查第一张配方」后收到完成通知，退出游戏后存档中有一项已完成。在隔离专服完成首项后，取得烟熏炉、挎包和锻造台，三个分支自动完成。重启隔离服后用同一角色重连，四项进度和三件物品都保留，能双击回看任务。组队进度和公网游玩仍待[联测](#首测清单)。
 - **隔离联机**。两台客户端在含 No Man’s Land 的隔离服完成[倒地救援和墓碑领取](#功能与资源重叠)，未启用 Vouch。同机运行客户端和专服曾在查询背包时触发看门狗，分机复测未再出现。
