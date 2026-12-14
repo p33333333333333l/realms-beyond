@@ -16,6 +16,7 @@ LEGACY_SLUG = "modpack-neoforge-1.21.1"
 REPOSITORY = f"p33333333333333l/{SLUG}"
 POINTER = "wanzi-pack-release:"
 VERSION = "wanzi-pack-version:"
+ARCHIVES = "wanzi-pack-archives:"
 SHA = r"[0-9a-f]{40}"
 
 
@@ -169,6 +170,8 @@ def selected_pair(github, release, tag, assets, selected):
     if not match:
         return None
     slug, suffix = match.groups()
+    if tag != "latest" and not re.fullmatch(rf"{re.escape(tag)}-[0-9]+\.[0-9]+", suffix):
+        return None
     client = f"{slug}-{suffix}.mrpack"
     if selected is not None and selected != client:
         return None
@@ -181,18 +184,29 @@ def selected_pair(github, release, tag, assets, selected):
     return None
 
 
+def archive_record(identities):
+    files = " ".join(f"{name} {digest} {size}" for name, (digest, size) in identities.items())
+    return f"<!-- {ARCHIVES} {files} -->"
+
+
 def selection_available(github, release, tag, selected=None, jars=()):
     assets = github.assets(release)
     pair = selected_pair(github, release, tag, assets, selected)
     if not pair:
         return False
     # Rebuilt archives can differ in timestamps. Check the selected uploads, not the rebuilds.
+    identities = {}
     for name in pair:
         asset = assets.get(name, {})
         if asset.get("state") != "uploaded" or not isinstance(asset.get("size"), int) or asset["size"] <= 0:
             if tag != "latest":
                 raise ValueError(f"Missing or incomplete published attachment: {tag}/{name}")
             return False
+        identities[name] = (asset.get("digest"), asset["size"])
+    records = [line for line in (release["body"] or "").splitlines() if ARCHIVES in line]
+    # Pre-rename releases had no archive record. Keep their read-only migration check.
+    if (records or not pair[0].startswith(f"{LEGACY_SLUG}-")) and records != [archive_record(identities)]:
+        return False
     for path in jars:
         if path.name not in assets or assets[path.name]["state"] == "starter":
             return False
@@ -256,7 +270,7 @@ def publish(github, tag, commit, run, directory=Path("dist")):
     server, = servers
     version = client.stem.removeprefix(f"{SLUG}-")
     if (not client.stem.startswith(f"{SLUG}-") or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", version)
-            or server.stem != f"{SLUG}-server-{version}"):
+            or server.stem != f"{SLUG}-server-{version}" or (not rolling and version != tag)):
         raise ValueError("Expected matching realms-beyond client and server versions")
     notes = (directory / "RELEASE_NOTES.md").read_text(encoding="utf-8")
     # Build archives contain timestamps. An attempt can stage a fresh pair without replacing the previous one.
@@ -277,17 +291,26 @@ def publish(github, tag, commit, run, directory=Path("dist")):
 
     expected = ensure_assets(github, release, [(client, client_name), (server, server_name),
                                               *((path, path.name) for path in jars)])
-    if not release["draft"]:
+    archives = {name: expected[name] for name in (client_name, server_name)}
+    body = body.rstrip() + "\n\n" + archive_record(archives)
+    draft = release["draft"]
+
+    def check_downloads():
         for name, (_, size) in expected.items():
             github.check_public(tag, name, size)
+
+    if not draft:
+        check_downloads()
     if rolling and not on_main(github, commit):
         return
     if not rolling:
         verify_version_tag(github, tag, commit)
 
     # One write publishes a verified draft or changes the selection on the existing public release.
-    draft_target = {"target_commitish": commit} if release["draft"] else {}
+    draft_target = {"target_commitish": commit} if draft else {}
     github.edit(release, name=title, body=body, draft=False, make_latest="true" if rolling else "false", **draft_target)
+    if draft:
+        check_downloads()
 
 
 if __name__ == "__main__":

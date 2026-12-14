@@ -421,6 +421,12 @@ class BuildReleaseTests(unittest.TestCase):
         self.assertTrue(packs)
         notes = build_release.release_notes(packs, BASELINE, "v1", "c.mrpack", "s.zip")
         server = notes.split("## 安装服务端", 1)[1]
+        kept = next(line for line in server.splitlines() if "`--force`" in line)
+        self.assertEqual(set(re.findall(r"`(config/[^`]+)`", kept)), {
+            "config/fight_club.toml", "config/vouch/vouch.toml", "config/moogs_structures.json",
+            "config/quark-common.toml", "config/yagm.yaml",
+        })
+        self.assertIn("会被覆盖，包括 `config/curios-server.toml`", server)
         for entry in packs:
             self.assertIn(f"[`{Path(entry['path']).name}`]({entry['source']['release_url']})", server)
         for text in ("<level-name>/datapacks/", "/datapack list enabled", "/datapack enable", "保留原地形预设"):

@@ -43,6 +43,9 @@ class InstallServerTests(unittest.TestCase):
         self.override = self.bundle / "overrides" / "server" / "config" / "preset.toml"
         self.override.parent.mkdir(parents=True)
         self.override.write_bytes(b"bundled preset")
+        self.terrain = self.bundle / "overrides" / "server" / "world" / "datapacks" / TERRAIN_PRESET_NAME
+        self.terrain.parent.mkdir(parents=True)
+        self.terrain.write_bytes(b"new terrain")
         self.target = self.instance / "config" / "preset.toml"
         bundle = patch.object(install_server, "BUNDLE", self.bundle)
         bundle.start()
@@ -118,13 +121,49 @@ class InstallServerTests(unittest.TestCase):
             self.assertEqual((self.instance / relative).read_bytes(), b"local settings\r\n")
         self.assertEqual(self.target.read_bytes(), b"bundled preset")
 
-    def bundle_terrain_preset(self):
-        source = self.bundle / "overrides" / "server" / "world" / "datapacks" / TERRAIN_PRESET_NAME
-        source.parent.mkdir(parents=True)
-        source.write_bytes(b"new terrain")
+    def assert_new_install_rejected(self, error, message):
+        with patch.object(install_server, "install_neoforge") as neoforge:
+            with self.assertRaisesRegex(error, message):
+                self.install_jars([], skip_neoforge=False, accept_eula=True)
+            neoforge.assert_not_called()
+        self.assertFalse(self.instance.exists())
+
+    def test_missing_terrain_stops_before_writes(self):
+        self.terrain.unlink()
+        self.assert_new_install_rejected(ValueError, TERRAIN_PRESET_NAME)
+
+    def test_empty_terrain_stops_before_writes(self):
+        self.terrain.write_bytes(b"")
+        self.assert_new_install_rejected(ValueError, "empty terrain preset")
+
+    def test_terrain_directory_stops_before_writes(self):
+        self.terrain.unlink()
+        self.terrain.mkdir()
+        self.assert_new_install_rejected(ValueError, TERRAIN_PRESET_NAME)
+
+    def test_unreadable_terrain_stops_before_writes(self):
+        original_open = Path.open
+
+        def fail_open(path, *args, **kwargs):
+            if path == self.terrain:
+                raise PermissionError("unreadable terrain")
+            return original_open(path, *args, **kwargs)
+
+        with patch.object(Path, "open", fail_open):
+            self.assert_new_install_rejected(PermissionError, "unreadable terrain")
+
+    def test_unreadable_override_directory_stops_before_writes(self):
+        original_iterdir = Path.iterdir
+
+        def fail_iterdir(path):
+            if path == self.override.parent:
+                raise PermissionError("unreadable config directory")
+            return original_iterdir(path)
+
+        with patch.object(Path, "iterdir", fail_iterdir):
+            self.assert_new_install_rejected(PermissionError, "unreadable config directory")
 
     def test_install_preserves_initialized_world_terrain_with_force(self):
-        self.bundle_terrain_preset()
         world = self.instance / "world"
         preset = world / "datapacks" / TERRAIN_PRESET_NAME
         preset.parent.mkdir(parents=True)
@@ -135,7 +174,6 @@ class InstallServerTests(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(), b"bundled preset")
 
     def test_install_skips_missing_preset_in_configured_existing_world(self):
-        self.bundle_terrain_preset()
         world = self.instance / "custom map"
         world.mkdir(parents=True)
         (world / "level.dat").write_bytes(b"existing world")
@@ -148,7 +186,6 @@ class InstallServerTests(unittest.TestCase):
         self.assertFalse((self.instance / "world").exists())
 
     def test_install_seeds_new_custom_world_even_if_default_world_exists(self):
-        self.bundle_terrain_preset()
         default_world = self.instance / "world"
         default_world.mkdir(parents=True)
         (default_world / "level.dat").write_bytes(b"unrelated world")
@@ -160,13 +197,19 @@ class InstallServerTests(unittest.TestCase):
         self.assertFalse((default_world / "datapacks").exists())
 
     def test_install_seeds_new_default_world(self):
-        self.bundle_terrain_preset()
         self.assertEqual(self.install_jars([]), 0)
         preset = self.instance / "world" / "datapacks" / TERRAIN_PRESET_NAME
         self.assertEqual(preset.read_bytes(), b"new terrain")
 
+    def test_existing_world_does_not_require_bundled_terrain(self):
+        self.terrain.unlink()
+        world = self.instance / "world"
+        world.mkdir(parents=True)
+        (world / "level.dat").write_bytes(b"existing world")
+        self.assertEqual(self.install_jars([], force=True), 0)
+        self.assertFalse((world / "datapacks").exists())
+
     def test_install_preserves_world_with_only_recovery_metadata(self):
-        self.bundle_terrain_preset()
         world = self.instance / "world"
         world.mkdir(parents=True)
         (world / "level.dat_old").write_bytes(b"recoverable world")

@@ -7,19 +7,20 @@ const RoadConfig = Java.loadClass('io.github.profetgit.countryroads.Config')
 // Check one row per pass, rotating between spawn and overworld players.
 let roadCenter = 0
 let roadRow = -4
+function advanceRoadRow() {
+    roadCenter = 0
+    if (++roadRow > 4) roadRow = -4
+}
 ServerEvents.tick(event => {
     const server = event.server
     if (server.getTickCount() % 5 || RoadGate.stopping || RoadRetrofit.paused || !RoadConfig.get().roadsInOldChunks) return
     const level = server.overworld()
     const players = level.players
-    if (roadCenter > players.size()) roadCenter = 0
+    if (roadCenter > players.size()) advanceRoadRow()
     const pos = roadCenter === 0 ? level.getSharedSpawnPos() : players.get(roadCenter - 1)
     const cx = Math.floor(pos.getX() / 16)
     const cz = Math.floor(pos.getZ() / 16) + roadRow
-    if (++roadCenter > players.size()) {
-        roadCenter = 0
-        if (++roadRow > 4) roadRow = -4
-    }
+    if (++roadCenter > players.size()) advanceRoadRow()
 
     const source = level.getChunkSource()
     for (let x = cx - 4; x <= cx + 4; x++) {

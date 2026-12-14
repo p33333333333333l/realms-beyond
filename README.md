@@ -130,7 +130,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为新世界补齐缺少的 `difficulty=normal` 和 `allow-flight=true`。即使用 `--force`，也不会改写这两项的已有设置，或为已建档世界补上这两项。
 
-**新服首次启动前，请手动放入三个结构包。** 安装器只自动放入 FTA 地形包。从同版客户端实例的 `datapacks/` 复制下列 ZIP，或按链接下载，原样放入服务端的 `world/datapacks/`。自定义世界请把 `world` 换成 `level-name` 的值。
+**新服首次启动前，确认 `world/datapacks/reterraforged-preset-1.21.1.zip` 已装好。** 自定义世界请把 `world` 换成 `level-name` 的值。若解压目录中的 FTA 地形包缺失、为空或不可读，安装器会在写入前报错。请完整解压服务端 ZIP，检查读取权限，再重新安装。建档后即使用 `--force` 也会保留原地形，不再补装。
+
+**再手动放入三个结构包。** 从同版客户端实例的 `datapacks/` 复制下列 ZIP，或按链接下载，原样放入同一个 `datapacks/` 目录。
 
 | 结构包 | 文件名（无需解压） |
 |---|---|
@@ -143,6 +145,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 **旧服如需避免[开伞后掉线](#联机和玩法)**，请先停服备份，在 `server.properties` 中将 `allow-flight` 设为 `true` 后再启动。这会放宽全服的悬空检查，影响所有玩家。
 
 新服已预设[单人和联机共用的玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留 `config/` 中已有的 `fight_club.toml`、`vouch/vouch.toml`、`moogs_structures.json`、`quark-common.toml`、`yagm.yaml` 和已建档世界的 FTA 地形包。旧服请手动核对 Vouch 设置，按[玩法表](#单人开图)合并剑格挡、巨型下界要塞和死亡收纳设置后重启。巨型要塞只在下界新区块生成。其他同名预置文件会被 `--force` 覆盖。
+
+**旧服用 `--force` 前请备份 `config/curios-server.toml`。** 重装会覆盖整份文件，将 `keepCurios` 设为 `ON`。如有自定义设置，重启前请对照备份合并。
 
 旧服升级时，停服备份后将 `overrides/server/config/heracles/quests/wanzi/` 合并到 `config/heracles/quests/wanzi/`，在 `config/heracles/groups.txt` 首行放「新手入门」。原文件只有 `Main` 时可直接用新版覆盖。有自定义章节时先备份再合并，`--force` 会覆盖同名文件。重启后，客户端进服即可看到任务。
 
@@ -240,11 +244,13 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 [未至之境仓库](https://github.com/p33333333333333l/realms-beyond)的客户端附件名为 `realms-beyond-<版本>-<构建号>.mrpack`，服务端附件名为 `realms-beyond-server-<版本>-<构建号>.zip`。已有克隆可运行 `git remote set-url origin https://github.com/p33333333333333l/realms-beyond.git` 更新远程地址。
 
-向 `main` 推送构建相关改动会更新 `latest`。若双端下载附件丢失或版本、构建号不一致，从当前 `main` 手动运行[发布工作流](.github/workflows/release.yml)。同一提交重发时会按客户端文件名核对配套服务端，缺件或配对错误时重新发布。只有两个附件匹配、补丁 JAR 摘要正确且均可下载时才跳过上传。旧任务重跑会沿用原来的发布逻辑。
+向 `main` 推送构建相关改动会更新 `latest`。每次发布在发行页源码的 `wanzi-pack-archives` 注释中记录双端文件名、SHA-256 和字节数。若附件缺失、版本或构建号不匹配、摘要或大小有变，从当前 `main` 手动运行[发布工作流](.github/workflows/release.yml)。同一提交重发时会按原记录核对双端附件，异常时用新构建号补发，保留旧附件。只有双端附件和补丁 JAR 均通过校验且可下载时才跳过上传。旧任务重跑会沿用原来的发布逻辑。
 
-推送 `v*` 标签会发布对应版本并记录完整提交号。重试已发布的版本时，工作流只读核对原提交、双端附件配对和下载状态，以及安装器依赖的 `latest` 补丁。标签移动、原提交无法核实、附件缺失或校验失败都会报错，保留原发行页。要发布新内容，请使用新标签。
+推送 `v*` 标签时，双端文件名中的版本必须与标签一致。重试已发布的版本时，工作流只读核对原提交、标签、双端附件记录和下载状态，以及安装器依赖的 `latest` 补丁。标签移动、原提交无法核实、附件缺失或校验失败都会报错，保留原发行页。仓库改名前没有摘要记录的旧包沿用原有配对和下载检查。要发布新内容，请使用新标签。
 
-CI 校验文件摘要，运行 Python、道路、REI、箭模型、[物品回收](tests/test_item_returns.js)和 Java 21 兼容测试。临时安装专服时复用已校验的构建缓存和自有 JAR，留一个最小的第三方 JAR 由 ZIP 中的安装器实际下载，再核对全部服务端文件。通过后先上传并验证新附件，再切换发行页的双端链接。旧附件继续可用。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
+更新已有公开发行页时，先检查附件能否从公网下载，再切换双端链接。首次发布草稿时，先校验上传摘要，公开后立即检查下载。若此时检查失败，发行页已经公开，工作流会报错。请在下载恢复后重试，并按[模组更新核查](#模组更新核查)核对实际下载的两个文件。
+
+CI 校验文件摘要，运行 Python、道路、REI、箭模型、[物品回收](tests/test_item_returns.js)和 Java 21 兼容测试。临时安装专服时复用已校验的构建缓存和自有 JAR，留一个最小的第三方 JAR 由 ZIP 中的安装器实际下载，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
 
 本地用 Python 3.8.20 运行服务端 ZIP 内的安装器，跳过 NeoForge 安装，205 个 JAR 全部通过校验。按当前清单，临时安装只需再下载 936 字节。模拟磁盘写满时，安装器恢复了原 JAR 和配置。发布重试用模拟发行页验证，物品回收测试覆盖 8 种事件组合，游戏内表现仍按[首测清单](#首测清单)核对。
 
@@ -700,9 +706,11 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 ### 道路补绘
 
 - **道路延后绘制**。已保存到洞穴雕刻阶段的区块可能绕过[延后登记](https://github.com/ProfetGit/country-roads/blob/b90b3c767315b1109c6ba9803825902991b9a9a2/src/main/java/io/github/profetgit/countryroads/mixin/ChunkGateMixin.java#L38-L44)，`ChunkMap.saveAllChunks` 又绕过 `ServerChunkCache` 的[两秒等待保护](https://github.com/ProfetGit/country-roads/blob/b90b3c767315b1109c6ba9803825902991b9a9a2/src/main/java/io/github/profetgit/countryroads/mixin/ChunkWaitMixin.java#L31-L65)。[兼容补丁](tools/wanzi_compat/src/main/resources/coremods/road_gate.js)在启用 `deferAll` 时于 `GenContext.begin` 补登记区块，避免同步等待规划。道路由模组后台补绘，远处新区块和桥头仍待实测。
+  - **测试范围**。Java 21 双端检查已通过。测试读取实际 JAR 的四项脚本注册，并核对道路登记的开关和跳转位置。副本分别移除道路注册项、反转 `DEFER_ALL` 判断，测试均能检出。
 - **Country Roads 1.0.0-beta.10 断路**：专服开启 `deferAll` 后，地形可能先于道路生成。模组只会[定期重查仍在延后列表里的区块](https://github.com/ProfetGit/country-roads/blob/b90b3c767315b1109c6ba9803825902991b9a9a2/src/main/java/io/github/profetgit/countryroads/retro/Retrofit.java#L110-L124)。如果区块已经加载，既没有处理记录也不在列表里，路面就可能一直缺一整段。
   - **整合包**：专服和单人世界共用[自动补绘脚本](overrides/server/kubejs/server_scripts/country_roads.js)。每 5 刻检查一行，轮流检查主世界出生点和玩家周围各 9×9 个区块，只把已加载且漏掉的区块交回模组。玩家无需执行命令或重进。保留 `roadsInOldChunks` 开关和模组对建筑、居住时间的检查，不强制加载区块。已有处理记录（含空记录）的地方不重画，也不延长原版村道。地形规划尚未完成时仍需等待。
   - **隔离服**：模拟丢失待办记录后，脚本自动补齐 16 行路面，两处高差 1 格，仍需跳跃。旧图副本两次补桥均有错位，北端约差 5 格、南端至少差 1.5 格，另一路段偏西 14 格。原因未确认，升级前请备份并在副本实看接头，不要只查标记。
+  - **玩家离开主世界**。轮到扫描的玩家已离开、列表里也没有下一人时，脚本从出生点继续检查下一行。双人模拟已验证不会重复检查上一行，实际跑图仍待联测。
   - **新档**抽样的 2,090 对相邻道路标记下方，土石地面高差至少 3 格的有 0 对。旧预设为 1,464 对中 18 对。两图已绘制的路段不同，路面和桥头仍需[双向步行](#首测清单)。
 - **Country Roads 停服**：隔离服在建档后不久执行 `stop`，尚未完成的道路补绘任务报 `CancellationException: world closed`。首轮日志确认 13 个维度保存成功，并生成了非空的 `level.dat`。
 

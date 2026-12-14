@@ -14,10 +14,10 @@ from urllib.parse import urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 if __package__:
-    from .install_server import fetch_mods
+    from .install_server import INSTALL_IF_MISSING, fetch_mods
     from .i18n_fallback import add_client_i18n_fallback, resource_json, write_resource_entry
 else:
-    from install_server import fetch_mods
+    from install_server import INSTALL_IF_MISSING, fetch_mods
     from i18n_fallback import add_client_i18n_fallback, resource_json, write_resource_entry
 
 
@@ -217,6 +217,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
             license_path = ROOT / entry["source"]["license"]
             license_text = license_path.read_text(encoding="utf-8").strip()
             lines += ["", f"<details><summary>{license_path.stem}</summary>", "", "```text", license_text, "```", "", "</details>", ""]
+    protected = "、".join(f"`{path.as_posix()}`" for path in sorted(INSTALL_IF_MISSING))
     lines += [
         "", "## 安装客户端", "",
         f"1. 下载 `{client_asset}`，用支持 NeoForge 和 `.mrpack` 的启动器（如 Axolotl Launcher 或 Prism Launcher）导入。",
@@ -229,7 +230,9 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         f"1. 安装 Python 3.8+ 和 Java 21，将 `{server_asset}` 解压到独立目录。",
         "2. 把服务端需要手动安装的 JAR 放进目标实例的 `mods/`。",
         "3. 升级前先停服备份。自定义世界目录请先在 `server.properties` 设置 `level-name`。在解压目录运行 `python3 -B install_server.py /path/to/server`。确认接受 Minecraft EULA 后可加 `--accept-eula`。已有对应版本 NeoForge 的实例可加 `--skip-neoforge`。",
-        f"4. 新服首次启动前，核对 `level-type=minecraft:normal`、`difficulty=normal` 和地形包 `{SERVER_PRESET}`。自定义世界请将 `world` 换成 `level-name` 的值。`--force` 会替换同名预置文件，但保留已建档世界的 FTA 地形包和以下已有配置。旧服请逐项核对。",
+        f"   - `--force` 保留已建档世界的 FTA 地形包，以及已有的 {protected}。",
+        "   - 其他同名预置文件会被覆盖，包括 `config/curios-server.toml`。如有自定义设置，重启前请对照备份合并。",
+        f"4. 新服首次启动前，核对 `level-type=minecraft:normal`、`difficulty=normal` 和地形包 `{SERVER_PRESET}`。自定义世界请将 `world` 换成 `level-name` 的值。旧服请逐项核对以下设置。",
         "   - 新世界默认使用 `allow-flight=true`，避免长时间滑翔时被误踢。这会放宽全服的悬空检查。安装器保留已有存档和显式设置。旧服如需启用，请在停服后修改 `server.properties`，再启动服务器。",
         "   - `config/moogs_structures.json` 中将 `presets.mns.replace_nether_fortress` 设为 `true` 可启用巨型下界要塞。",
         "   - 旧服可在 `config/fight_club.toml` 的 `[gameplay]` 下设 `sword_blocking = false`。",

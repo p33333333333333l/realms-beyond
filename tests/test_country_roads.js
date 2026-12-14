@@ -26,16 +26,17 @@ const loaded = new Map([
     ['-15,9', { getPos: () => ({ deferred: true }) }]
 ])
 const reads = []
+const players = [pos(-256.1, 145)]
 const level = {
     getSharedSpawnPos: () => pos(0, 0),
-    players: { size: () => 1, get: () => pos(-256.1, 145) },
+    players: { size: () => players.length, get: index => players[index] },
     getChunkSource: () => ({ getChunkNow: (x, z) => {
         reads.push(`${x},${z}`)
         return loaded.get(`${x},${z}`)
     } })
 }
-function scan(enabled = false) {
-    for (let t = 1; t <= 90; t++) {
+function scan(enabled = false, start = 1, end = 90) {
+    for (let t = start; t <= end; t++) {
         const before = reads.length
         tick({ server: { getTickCount: () => t, overworld: () => level } })
         assert.equal(reads.length - before, enabled && t % 5 === 0 ? 9 : 0)
@@ -63,3 +64,15 @@ assert.deepEqual(reads.slice().sort(), [...neighborhood(0, 0), ...neighborhood(-
 assert.deepEqual(queued, [spawn, missing])
 scan(true)
 assert.equal(queued.length, 2)
+
+// The second player leaves the overworld just before their first turn.
+reads.length = 0
+players.push(pos(512, 512))
+scan(true, 1, 14)
+players.pop()
+scan(true, 15, 95)
+const centers = [neighborhood(0, 0), neighborhood(-17, 9)]
+for (let pass = 0; pass < 19; pass++) {
+    const offset = (Math.floor(pass / 2) % 9) * 9
+    assert.deepEqual(reads.slice(pass * 9, pass * 9 + 9), centers[pass % 2].slice(offset, offset + 9))
+}

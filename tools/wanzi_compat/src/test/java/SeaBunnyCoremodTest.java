@@ -18,9 +18,11 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 public final class SeaBunnyCoremodTest {
     private static final String CRITTERS = "io/github/bonsaistudi0s/crittersandcompanions/common/mixin/LivingEntityMixin";
@@ -37,13 +39,14 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_DESC = "(Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/phys/Vec3;D)Z";
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
-    public static void main(String[] args) throws Exception {
-        check(args.length == 6 || args.length == 8,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, server and optional client JARs");
+    public static void main(String[] inputs) throws Exception {
+        check(inputs.length == 10 || inputs.length == 12,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, server and optional client JARs and four registered scripts");
+        var args = Arrays.copyOf(inputs, inputs.length - 4);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
-            for (String script : List.of("sea_bunny_travel", "road_gate", "font_reload", "locate")) {
+            for (String script : Arrays.copyOfRange(inputs, args.length, inputs.length)) {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
@@ -89,7 +92,7 @@ public final class SeaBunnyCoremodTest {
             public Reader getAdditionalFile(String file) throws IOException {
                 return new InputStreamReader(mod.getInputStream(mod.getJarEntry(file)), StandardCharsets.UTF_8);
             }
-            public Reader readCoreMod() throws IOException { return getAdditionalFile("coremods/" + script + ".js"); }
+            public Reader readCoreMod() throws IOException { return getAdditionalFile(script); }
         });
     }
 
@@ -112,13 +115,36 @@ public final class SeaBunnyCoremodTest {
         String gate = base + "plan/RoadGate";
         var context = read(jar, base + "gen/GenContext");
         apply(transforms, context);
-        var begin = context.methods.stream().filter(m -> m.name.equals("begin")).findFirst().orElseThrow();
+        String params = "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/ChunkPos;";
+        var begin = context.methods.stream().filter(m -> m.name.equals("begin") && m.desc.equals(params + ")V"))
+            .findFirst().orElseThrow();
+        var roadGate = read(jar, gate);
+        check(roadGate.fields.stream().anyMatch(f -> f.name.equals("DEFER_ALL") && f.desc.equals("Z")
+            && (f.access & Opcodes.ACC_STATIC) != 0), "Missing static RoadGate.DEFER_ALL boolean");
         var calls = new ArrayList<String>();
         for (var insn : begin.instructions) {
             if (insn instanceof MethodInsnNode call && call.owner.equals(gate)) {
                 calls.add(call.name);
-                check(read(jar, gate).methods.stream().anyMatch(m -> m.name.equals(call.name) && m.desc.equals(call.desc)),
+                check(roadGate.methods.stream().anyMatch(m -> m.name.equals(call.name) && m.desc.equals(call.desc)),
                     "Unknown RoadGate method " + call.name);
+                if (call.name.equals("masks")) {
+                    var code = begin.instructions;
+                    int i = code.indexOf(call);
+                    check(i >= 6 && i + 3 < code.size()
+                        && code.get(i - 6) instanceof FieldInsnNode flag && flag.getOpcode() == Opcodes.GETSTATIC
+                        && flag.owner.equals(gate) && flag.name.equals("DEFER_ALL") && flag.desc.equals("Z")
+                        && code.get(i - 5) instanceof JumpInsnNode skip && skip.getOpcode() == Opcodes.IFEQ
+                        && skip.label == code.get(i + 2) && skip.label.getNext() instanceof MethodInsnNode next
+                        && next.owner.equals(gate) && next.name.equals("deferred") && next.getOpcode() == Opcodes.INVOKESTATIC,
+                        "DEFER_ALL=false must jump past masks and POP directly to RoadGate.deferred");
+                    check(code.get(i - 4) instanceof VarInsnNode level && level.getOpcode() == Opcodes.ALOAD && level.var == 0
+                        && code.get(i - 3) instanceof VarInsnNode pos && pos.getOpcode() == Opcodes.ALOAD && pos.var == 1
+                        && code.get(i - 2).getOpcode() == Opcodes.ICONST_0 && code.get(i - 1).getOpcode() == Opcodes.LCONST_0
+                        && call.getOpcode() == Opcodes.INVOKESTATIC && !call.itf
+                        && call.desc.equals(params + "IJ)Ljava/util/concurrent/CompletableFuture;")
+                        && code.get(i + 1).getOpcode() == Opcodes.POP,
+                        "DEFER_ALL=true must call RoadGate.masks(level, pos, 0, 0L) and discard the result");
+                }
             }
         }
         check(calls.equals(List.of("masks", "deferred", "undefer")), "Road gate order: " + calls);

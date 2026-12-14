@@ -260,22 +260,38 @@ def instance_path(instance, relative):
     return path
 
 
+def override_sources(directory):
+    # Unlike rglob, iterdir propagates directory read errors.
+    for source in directory.iterdir():
+        if stat.S_ISDIR(source.lstat().st_mode):
+            yield from override_sources(source)
+        else:
+            yield source
+
+
 def plan_overrides(instance):
     overrides = BUNDLE / "overrides" / "server"
     if overrides.is_symlink() or not overrides.is_dir():
         raise ValueError("bundle must contain an overrides/server directory")
+    world = configured_world(instance)
+    needs_terrain = not world_initialized(instance / world)
+    sources = sorted(override_sources(overrides))
+    terrain = overrides / TERRAIN_PRESET
+    if needs_terrain and terrain not in sources:
+        raise ValueError(f"missing required terrain preset file: {terrain}")
     files = []
-    for source in sorted(overrides.rglob("*")):
-        if stat.S_ISDIR(source.lstat().st_mode):
-            continue
+    for source in sources:
         relative = source.relative_to(overrides)
         if relative in RETIRED_OVERRIDES:
             continue
-        regular_file_mode(source)
+        if regular_file_mode(source) is None:
+            raise ValueError(f"missing override file: {source}")
         if relative == TERRAIN_PRESET:
-            world = configured_world(instance)
-            if world_initialized(instance / world):
+            if not needs_terrain:
                 continue
+            with source.open("rb") as stream:
+                if not stream.read(1):
+                    raise ValueError(f"empty terrain preset: {source}")
             relative = world / "datapacks" / TERRAIN_PRESET.name
         target = instance_path(instance, relative)
         for parent in relative.parents:

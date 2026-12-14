@@ -2,11 +2,13 @@
 """Check Wanzi Compat transformers against the locked release artifacts."""
 
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,6 +66,12 @@ def main():
             parser.error(f"missing required file: {path}")
     if sha256_of(mod) != mod_hashes(patch[0])["sha256"]:
         parser.error(f"built artifact does not match pack.lock.json: {mod}")
+    expected = {f"wanzi_compat_{name}": f"coremods/{name}.js"
+                for name in ("sea_bunny_travel", "road_gate", "font_reload", "locate")}
+    with ZipFile(mod) as jar:
+        scripts = json.loads(jar.read("META-INF/coremods.json"))
+        if scripts != expected:
+            parser.error(f"unexpected META-INF/coremods.json in {mod}: {scripts}")
 
     inputs = []
     for provider, project in INPUTS:
@@ -88,7 +96,7 @@ def main():
         subprocess.run([javac, "--release", "21", "-proc:none", "-encoding", "UTF-8",
                         "-classpath", compile_path, "-d", classes, source], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "SeaBunnyCoremodTest",
-                        mod, *map(cache_path, inputs), *anchors], cwd=work, check=True)
+                        mod, *map(cache_path, inputs), *anchors, *scripts.values()], cwd=work, check=True)
 
 
 if __name__ == "__main__":
