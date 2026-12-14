@@ -67,7 +67,7 @@ def source_url(entry):
         # Resolve historical locks against the renamed repository, never a reused old slug.
         for prefix in (GITHUB_PREFIX, LEGACY_GITHUB_PREFIX):
             if parts.path.startswith(prefix):
-                asset = parts.path.removeprefix(prefix)
+                asset = parts.path[len(prefix):]
                 if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._+-]*\.jar", asset):
                     return f"https://github.com{GITHUB_PREFIX}{asset}"
         raise ValueError(f"{entry['path']}: unsupported download URL {raw}")
@@ -202,46 +202,54 @@ def stage_mod(entry, mods, staging):
 
 
 @contextmanager
-def publish_mods(changes, mods):
-    """Keep the old JARs until the published instance passes verification."""
-    backups = Path(tempfile.mkdtemp(prefix=".jar-backups-", dir=mods)) if changes else None
-    originals = {}
-    published = []
+def publish_files():
+    """Keep original JARs and configuration until the entire install commits."""
+    backups = {}
+    published = {}
     committed = False
+
+    def replace(pending, target):
+        if target in published:
+            pending.replace(target)
+            return
+        backup = None
+        if regular_file_mode(target) is not None:
+            # Keep recovery files on the same filesystem for atomic restoration.
+            if target.parent not in backups:
+                backups[target.parent] = Path(tempfile.mkdtemp(prefix=".install-backups-", dir=target.parent))
+            backup = backups[target.parent] / target.name
+            try:
+                os.link(target, backup)
+            except OSError:
+                shutil.copy2(target, backup)
+        pending.replace(target)
+        published[target] = backup
 
     def commit():
         nonlocal committed
         committed = True
 
     try:
-        for _, target in changes:
-            if regular_file_mode(target) is None:
-                continue
-            backup = backups / target.name
-            try:
-                os.link(target, backup)
-            except OSError:
-                shutil.copy2(target, backup)
-            originals[target] = backup
-        for pending, target in changes:
-            pending.replace(target)
-            published.append(target)
-        yield commit
+        yield replace, commit
     finally:
         rollback_errors = []
         if not committed:
-            for target in reversed(published):
+            for target, backup in reversed(published.items()):
                 try:
-                    if target in originals:
-                        originals[target].replace(target)
+                    if backup is not None:
+                        backup.replace(target)
                     else:
                         target.unlink(missing_ok=True)
                 except OSError as exc:
-                    rollback_errors.append(str(exc))
+                    rollback_errors.append(f"{target}: {exc}")
         if rollback_errors:
-            raise OSError(f"JAR rollback failed; recovery directory: {backups}\n" + "\n".join(rollback_errors))
-        if backups is not None:
-            shutil.rmtree(backups)
+            recovery = "\n".join(f"recovery directory: {path}" for path in backups.values())
+            raise OSError(f"installation rollback failed\n{recovery}\n" + "\n".join(rollback_errors))
+        for directory in backups.values():
+            try:
+                shutil.rmtree(directory)
+            except OSError as exc:
+                print(f"warning: could not clean up backups at {directory}: {exc}", file=sys.stderr)
 
 
 def instance_path(instance, relative):
@@ -279,7 +287,7 @@ def plan_overrides(instance):
 
 
 @contextmanager
-def atomic_output(target, mode):
+def atomic_output(target, mode, replace=None):
     with tempfile.TemporaryDirectory(dir=target.parent) as directory:
         pending = Path(directory) / target.name
         with pending.open("wb") as output:
@@ -288,10 +296,13 @@ def atomic_output(target, mode):
                 os.fchmod(output.fileno(), mode & 0o777)
             output.flush()
             os.fsync(output.fileno())
-        pending.replace(target)
+        if replace is None:
+            pending.replace(target)
+        else:
+            replace(pending, target)
 
 
-def apply_overrides(instance, files, force):
+def apply_overrides(instance, files, force, *, replace=None):
     for source, target in files:
         if source == BUNDLE / "overrides" / "server" / TERRAIN_PRESET and world_initialized(target.parent.parent):
             continue
@@ -302,7 +313,7 @@ def apply_overrides(instance, files, force):
             print(f"Kept existing {relative}")
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
-        with source.open("rb") as stream, atomic_output(target, mode) as output:
+        with source.open("rb") as stream, atomic_output(target, mode, replace) as output:
             shutil.copyfileobj(stream, output)
 
 
@@ -412,11 +423,11 @@ def world_initialized(world):
     return False
 
 
-def update_server_properties(path):
+def update_server_properties(path, *, replace=None):
     mode = regular_file_mode(path)
     if mode is None:
         initialized = world_initialized(path.parent / "world")
-        with atomic_output(path, mode) as output:
+        with atomic_output(path, mode, replace) as output:
             output.write(DEFAULT_WORLD_PROPERTIES if initialized else DEFAULT_SERVER_PROPERTIES)
         return
 
@@ -431,7 +442,7 @@ def update_server_properties(path):
         missing.clear()
     if not remove_pack and not missing:
         return
-    with atomic_output(path, mode) as output:
+    with atomic_output(path, mode, replace) as output:
         if missing:
             # Prepend so an unfinished continuation at EOF cannot absorb the new key.
             ending = re.search(rb"\r\n|\r|\n", original)
@@ -472,7 +483,7 @@ def install_neoforge(instance, version):
 JVM_ARGS = ("-Dcountryroads.scanThreads=3", "-Dcountryroads.deferAll=true")
 
 
-def ensure_jvm_args(path):
+def ensure_jvm_args(path, *, replace=None):
     mode = regular_file_mode(path)
     text = path.read_bytes() if mode is not None else b""
     keys = set()
@@ -485,7 +496,7 @@ def ensure_jvm_args(path):
     missing = [arg for arg in JVM_ARGS if arg.partition("=")[0].encode("ascii") not in keys]
     if missing:
         newline = b"\r\n" if b"\r\n" in text else b"\n"
-        with atomic_output(path, mode) as output:
+        with atomic_output(path, mode, replace) as output:
             output.write(text)
             if text and not text.endswith((b"\n", b"\r")):
                 output.write(newline)
@@ -548,16 +559,20 @@ def install(args):
         changes = [change for change in staged.values() if change is not None]
         print(f"Checked {len(staged)} downloadable server JAR(s)")
 
-        with publish_mods(changes, mods) as commit:
+        with publish_files() as (replace, commit):
+            for pending, target in changes:
+                replace(pending, target)
             errors = verify(instance, expected)
             report_mod_errors(instance, manual, errors, allowed)
             if any(error not in allowed for error in errors):
                 return 1
-            apply_overrides(instance, overrides, args.force)
-            ensure_jvm_args(instance_path(instance, "user_jvm_args.txt"))
-            update_server_properties(instance_path(instance, "server.properties"))
+            apply_overrides(instance, overrides, args.force, replace=replace)
+            ensure_jvm_args(instance_path(instance, "user_jvm_args.txt"), replace=replace)
+            update_server_properties(instance_path(instance, "server.properties"), replace=replace)
             if args.accept_eula:
-                instance_path(instance, "eula.txt").write_text("eula=true\n", encoding="utf-8")
+                eula = instance_path(instance, "eula.txt")
+                with atomic_output(eula, regular_file_mode(eula), replace) as output:
+                    output.write(b"eula=true\n")
             commit()
     try:
         remove_retired_overrides(instance)

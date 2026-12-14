@@ -36,6 +36,7 @@ jobs:
           node tests/test_country_roads.js
           node tests/test_rei_recipe_book.js
           node tests/test_itemed_arrows.js
+          node tests/test_item_returns.js
       - name: Build both packs and verify the server bundle with Java 21
         shell: bash
         run: |
@@ -48,8 +49,26 @@ jobs:
           python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$work/server/libraries" --side server
           python3 -B tools/build_release.py
           python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$work/server/libraries"
-          cp dist/wanzi-compat-*.jar "$work/server/mods/"
           unzip -q dist/*-server-*.zip -d "$work/bundle"
+          # Leave one small download for the packaged installer to exercise.
+          python3 -B - "$work/server" <<'PY'
+          from pathlib import Path
+          import shutil
+          import sys
+          from tools.build_release import CACHE, DIST, self_hosted
+          from verify_pack import load_lock
+
+          server = load_lock(Path('pack.lock.json'))['server']
+          hosted = {entry['path']: DIST / asset for entry, asset in self_hosted(server.values())}
+          cached = {path: CACHE / entry['sha256'].lower() for path, entry in server.items()
+                    if entry['source'] is not None and path not in hosted}
+          if cached:
+              probe = min(cached, key=lambda path: cached[path].stat().st_size)
+              size = cached.pop(probe).stat().st_size
+              print(f'Installer will download {probe} ({size} bytes)')
+          for path, source in {**cached, **hosted}.items():
+              shutil.copyfile(source, Path(sys.argv[1]) / path)
+          PY
           python3 -B "$work/bundle/install_server.py" "$work/server" --skip-neoforge
           python3 -B verify_pack.py pack.lock.json server "$work/server"
           preset=world/datapacks/reterraforged-preset-1.21.1.zip

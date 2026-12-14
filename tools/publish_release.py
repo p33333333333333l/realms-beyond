@@ -155,30 +155,60 @@ def download_heading(github, tag, client_name, server_name):
             f"[下载服务端 `{server_name}`]({github.public_url(tag, server_name)})")
 
 
-def selection_available(github, release, client_name, jars):
-    body = release["body"]
-    server = re.search(r"\[下载服务端 `([A-Za-z0-9._-]+\.zip)`\]", body)
-    if not server:
-        return False
-    headings = {download_heading(github, "latest", client_name, server[1])}
-    if github.repo == f"repos/{REPOSITORY}" and client_name.startswith(f"{LEGACY_SLUG}-"):
-        legacy = GitHub(f"p33333333333333l/{LEGACY_SLUG}")
-        headings.add(download_heading(legacy, "latest", client_name, server[1]))
-    if headings.isdisjoint(body.splitlines()):
-        return False
+def selected_pair(github, release, tag, assets, selected):
+    body = release["body"] or ""
+    headings = [line for line in body.splitlines() if line.startswith("[下载客户端 `")]
+    # Older fixed releases used unnumbered tag filenames and had no download heading.
+    if not headings and tag != "latest" and VERSION not in body:
+        pairs = [(f"{slug}-{tag}.mrpack", f"{slug}-server-{tag}.zip")
+                 for slug in (SLUG, LEGACY_SLUG) if f"{slug}-{tag}.mrpack" in assets]
+        return pairs[0] if len(pairs) == 1 else None
+    if len(headings) != 1:
+        return None
+    match = re.match(rf"\[下载客户端 `({re.escape(SLUG)}|{re.escape(LEGACY_SLUG)})-([A-Za-z0-9][A-Za-z0-9._-]*)\.mrpack`\]", headings[0])
+    if not match:
+        return None
+    slug, suffix = match.groups()
+    client = f"{slug}-{suffix}.mrpack"
+    if selected is not None and selected != client:
+        return None
+    server = f"{slug}-server-{suffix}.zip"
+    sources = [github]
+    if slug == LEGACY_SLUG and github.repo == f"repos/{REPOSITORY}":
+        sources.append(GitHub(f"p33333333333333l/{LEGACY_SLUG}"))
+    if any(download_heading(source, tag, client, server) == headings[0] for source in sources):
+        return client, server
+    return None
+
+
+def selection_available(github, release, tag, selected=None, jars=()):
     assets = github.assets(release)
+    pair = selected_pair(github, release, tag, assets, selected)
+    if not pair:
+        return False
     # Rebuilt archives can differ in timestamps. Check the selected uploads, not the rebuilds.
-    for name in (client_name, server[1]):
+    for name in pair:
         asset = assets.get(name, {})
-        if asset.get("state") != "uploaded" or not asset.get("size"):
+        if asset.get("state") != "uploaded" or not isinstance(asset.get("size"), int) or asset["size"] <= 0:
+            if tag != "latest":
+                raise ValueError(f"Missing or incomplete published attachment: {tag}/{name}")
             return False
     for path in jars:
         if path.name not in assets or assets[path.name]["state"] == "starter":
             return False
         check_asset(assets, path.name, asset_identity(path))
-    for name in (client_name, server[1], *(path.name for path in jars)):
-        github.check_public("latest", name, assets[name]["size"])
+    for name in (*pair, *(path.name for path in jars)):
+        github.check_public(tag, name, assets[name]["size"])
     return True
+
+
+def verify_latest_patches(github, jars):
+    # Both installers resolve locked patch JARs through the stable latest tag.
+    latest = github.api(f"{github.repo}/releases/tags/latest")
+    published = github.assets(latest)
+    for path in jars:
+        check_asset(published, path.name, asset_identity(path))
+        github.check_public("latest", path.name, path.stat().st_size)
 
 
 def publish(github, tag, commit, run, directory=Path("dist")):
@@ -193,7 +223,7 @@ def publish(github, tag, commit, run, directory=Path("dist")):
     if rolling:
         public = release is not None and not release["draft"]
         previous, selected = current_selection(release) if public else (None, None)
-        if previous == commit and selection_available(github, release, selected, jars):
+        if previous == commit and selection_available(github, release, tag, selected, jars):
             print(f"Already published: {commit}")
             return
         # The tag is only a migration baseline. From the first pointer onward, use its commit.
@@ -212,6 +242,9 @@ def publish(github, tag, commit, run, directory=Path("dist")):
     if not rolling and release and not release["draft"]:
         if published_version_commit(release) != commit:
             raise ValueError(f"Tag {tag} no longer identifies the published commit")
+        if not selection_available(github, release, tag):
+            raise ValueError(f"Cannot verify matching published client and server attachments for {tag}")
+        verify_latest_patches(github, jars)
         print(f"Already published: {tag}")
         return
 
@@ -237,12 +270,7 @@ def publish(github, tag, commit, run, directory=Path("dist")):
 
     else:
         body = f"<!-- {VERSION} {commit} -->\n\n{body}"
-        # Both installers resolve locked patch JARs through the stable latest tag.
-        latest = github.api(f"{github.repo}/releases/tags/latest")
-        published = github.assets(latest)
-        for path in jars:
-            check_asset(published, path.name, asset_identity(path))
-            github.check_public("latest", path.name, path.stat().st_size)
+        verify_latest_patches(github, jars)
     if not release:
         payload = {"tag_name": tag, "name": title, "draft": True, "target_commitish": commit}
         release = github.api(f"{github.repo}/releases", method="POST", data=payload)

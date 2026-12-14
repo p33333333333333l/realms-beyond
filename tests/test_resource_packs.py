@@ -1,5 +1,10 @@
 import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
 from tools.build_release import ROOT
 from tools.i18n_fallback import FALLBACK_FILENAME
@@ -44,3 +49,23 @@ class ResourcePackDefaultsTests(unittest.TestCase):
         settings = (defaults / (shader + '.txt')).read_text(encoding='utf-8').splitlines()
         self.assertIn('RP_MODE=3', settings)
         self.assertIn('POM=false', settings)
+
+    def test_shader_check_excludes_only_the_game_advancement(self):
+        with TemporaryDirectory() as directory:
+            shader = Path(directory) / 'shader.zip'
+            language = Path(directory) / 'zh_cn.json'
+            with ZipFile(shader, 'w') as archive:
+                archive.writestr('shaders/lang/en_US.lang', 'option.SKY=§aSky\n')
+            for options, status, message in (
+                ({'option.SKY': '§a天空'}, 0, 'extra: 0'),
+                ({'option.SKY': '§a天空', 'option.OLD': '旧设置'}, 1, 'extra: 1'),
+                ({}, 1, 'missing: 1'),
+                ({'option.SKY': '天空'}, 1, 'format codes differ: 1'),
+            ):
+                with self.subTest(options=options):
+                    options['advancements.adventure.very_very_frightening.description'] = '游戏进度'
+                    language.write_text(json.dumps(options), encoding='utf-8')
+                    result = subprocess.run([sys.executable, '-B', ROOT / 'tools/shader_lang.py', shader, language],
+                                            capture_output=True, text=True, encoding='utf-8')
+                    self.assertEqual(result.returncode, status, result.stderr)
+                    self.assertIn(message, result.stdout)

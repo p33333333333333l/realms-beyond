@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 from argparse import Namespace
+from contextlib import contextmanager
 from pathlib import Path
 from threading import Event
 import unittest
@@ -526,12 +527,94 @@ class InstallServerTests(unittest.TestCase):
         return {"side": "server", "path": f"mods/{name}", "source": source,
                 "sha256": hashlib.sha256(contents).hexdigest()}
 
-    def install_jars(self, entries, *, allow_missing=False, skip_neoforge=True, force=False):
+    def install_jars(self, entries, *, allow_missing=False, skip_neoforge=True, force=False, accept_eula=False):
         args = Namespace(target=self.instance, skip_neoforge=skip_neoforge, force=force,
-                         allow_missing=allow_missing, accept_eula=False)
+                         allow_missing=allow_missing, accept_eula=accept_eula)
         with patch("verify_pack.load_lock", return_value={"server": {entry["path"]: entry for entry in entries}}), \
                 patch("sys.stdout", io.StringIO()):
             return install_server.install(args)
+
+    def test_disk_full_at_eula_restores_jar_and_configs_then_retry_commits_all(self):
+        entry = self.jar_entry("upgrade.jar", b"new")
+        jar = self.instance / entry["path"]
+        jvm = self.instance / "user_jvm_args.txt"
+        properties = self.instance / "server.properties"
+        eula = self.instance / "eula.txt"
+        originals = {jar: b"old", self.target: b"custom", jvm: b"-Xmx4G\n",
+                     properties: b"motd=custom\n", eula: b"eula=false\n"}
+        for path, data in originals.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        self.override.with_name("extra.toml").write_bytes(b"added")
+        extra = self.target.with_name("extra.toml")
+
+        def check_upgrade():
+            self.assertEqual(jar.read_bytes(), b"new")
+            self.assertEqual(self.target.read_bytes(), b"bundled preset")
+            self.assertEqual(extra.read_bytes(), b"added")
+            self.assertIn(b"-Dcountryroads.scanThreads=3", jvm.read_bytes())
+            self.assertIn(b"allow-flight=true", properties.read_bytes())
+
+        def fail_last_sync(fd):
+            if b"allow-flight=true" in properties.read_bytes():
+                check_upgrade()
+                self.assertEqual(eula.read_bytes(), originals[eula])
+                raise OSError("disk full")
+
+        with patch.object(install_server, "urlopen", side_effect=lambda *args, **kwargs: JarResponse(b"new")):
+            with patch.object(install_server.os, "fsync", fail_last_sync), self.assertRaisesRegex(OSError, "disk full"):
+                self.install_jars([entry], force=True, accept_eula=True)
+            self.assertEqual({p: p.read_bytes() for p in self.instance.rglob("*") if p.is_file()}, originals)
+            self.assertEqual(self.install_jars([entry], force=True, accept_eula=True), 0)
+        check_upgrade()
+        self.assertEqual(eula.read_bytes(), b"eula=true\n")
+        self.assertFalse(list(self.instance.rglob(".install-backups-*")))
+
+    def test_failure_after_eula_publication_restores_original_or_removes_new_file(self):
+        eula = self.instance / "eula.txt"
+        atomic_output = install_server.atomic_output
+
+        @contextmanager
+        def fail_after_write(target, *args, **kwargs):
+            with atomic_output(target, *args, **kwargs) as output:
+                yield output
+            if target == eula:
+                self.assertEqual(eula.read_bytes(), b"eula=true\n")
+                raise OSError("temporary directory cleanup failed")
+
+        for original in (None, b"eula=false\n"):
+            with self.subTest(original=original):
+                if original is not None:
+                    eula.write_bytes(original)
+                with patch.object(install_server, "atomic_output", fail_after_write):
+                    with self.assertRaisesRegex(OSError, "temporary directory cleanup failed"):
+                        self.install_jars([], accept_eula=True)
+                files = {p: p.read_bytes() for p in self.instance.rglob("*") if p.is_file()}
+                self.assertEqual(files, {} if original is None else {eula: original})
+
+    def test_failed_restore_keeps_recovery_copy_and_rolls_back_other_files(self):
+        self.target.parent.mkdir(parents=True)
+        self.target.write_bytes(b"custom")
+        properties = self.instance / "server.properties"
+        properties.write_bytes(b"motd=original\n")
+        eula = self.instance / "eula.txt"
+        real_replace = Path.replace
+
+        def replace(pending, target):
+            if target == eula:
+                raise OSError("disk full")
+            if target == properties and pending.parent.name.startswith(".install-backups-"):
+                raise OSError("restore blocked")
+            return real_replace(pending, target)
+
+        with patch.object(Path, "replace", replace), self.assertRaisesRegex(OSError, "restore blocked") as error:
+            self.install_jars([], force=True, accept_eula=True)
+        backup, = self.instance.glob(".install-backups-*/server.properties")
+        self.assertIn(str(backup.parent), str(error.exception))
+        self.assertEqual(backup.read_bytes(), b"motd=original\n")
+        self.assertFalse((self.instance / "user_jvm_args.txt").exists())
+        self.assertFalse(eula.exists())
+        self.assertEqual(self.target.read_bytes(), b"custom")
 
     def test_manual_preflight_rejects_missing_and_corrupt_before_work(self):
         manual = self.jar_entry("manual.jar", b"locked", manual=True)

@@ -121,6 +121,7 @@ def add_client_translations(archive, root):
     languages = sorted(root.glob("assets/*/lang/zh_cn.json"))
     if not languages:
         raise ValueError(f"missing client translations in {root}")
+    written = set(archive.namelist())
     for path in [*languages, root / "CREDITS.md"]:
         relative = path.relative_to(root)
         if path.resolve() != path or not path.is_file():
@@ -135,9 +136,10 @@ def add_client_translations(archive, root):
                 raise ValueError(f"{relative}: expected a JSON object of string values")
             content = resource_json(data)
         target = f"overrides/kubejs/{name}"
-        if target in archive.namelist():
+        if target in written:
             raise ValueError(f"duplicate client resource: {target}")
         write_resource_entry(archive, target, content)
+        written.add(target)
 
 
 def make_index(entries, downloads, baseline, version):
@@ -173,6 +175,7 @@ def self_hosted(entries):
 
 def release_notes(entries, baseline, version, client_asset, server_asset):
     packs = [entry for entry in entries if not entry["path"].startswith("mods/")]
+    datapacks = [entry for entry in packs if entry["path"].startswith("datapacks/")]
     jars = [entry for entry in entries if entry["path"].startswith("mods/")]
     counts = Counter(entry["side"] for entry in jars)
     manual = [entry for entry in entries if entry["source"] is None]
@@ -193,7 +196,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
     lines += ["", "补充汉化随客户端更新，单人和联机都能用。请先更新客户端，再升级服务端停止旧版汉化推送。"]
     lines += ["", "## 手动安装", ""]
     if not manual:
-        lines.append("本版本无需手动补装锁定文件。")
+        lines.append("本版本无需手动补装模组 JAR。自建服的世界数据包见[安装服务端](#安装服务端)。")
     for entry in manual:
         path = entry["path"]
         lines.append(f"- `{path}`（{SIDE_NAMES[entry['side']]}，锁定清单没有自动下载来源）。取得匹配的文件后放入实例对应路径。SHA-256 `{entry['sha256']}`。")
@@ -223,14 +226,23 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         "", "## 安装服务端", "",
         f"1. 安装 Python 3.8+ 和 Java 21，将 `{server_asset}` 解压到独立目录。",
         "2. 把服务端需要手动安装的 JAR 放进目标实例的 `mods/`。",
-        "3. 在解压目录运行 `python3 -B install_server.py /path/to/server`。确认接受 Minecraft EULA 后可加 `--accept-eula`。已有对应版本 NeoForge 的实例可加 `--skip-neoforge`。",
-        f"4. 新服首次启动前，核对 `level-type=minecraft:normal`、`difficulty=normal` 和地形包 `{SERVER_PRESET}`。自定义 `level-name` 请在运行安装器前设置，安装器会将地形包放到该世界的 `datapacks/`。升级已有实例前先停服并备份。`--force` 会替换同名预置文件，但保留已建档世界的 FTA 地形包和以下已有配置。旧服请逐项核对。",
+        "3. 升级前先停服备份。自定义世界目录请先在 `server.properties` 设置 `level-name`。在解压目录运行 `python3 -B install_server.py /path/to/server`。确认接受 Minecraft EULA 后可加 `--accept-eula`。已有对应版本 NeoForge 的实例可加 `--skip-neoforge`。",
+        f"4. 新服首次启动前，核对 `level-type=minecraft:normal`、`difficulty=normal` 和地形包 `{SERVER_PRESET}`。自定义世界请将 `world` 换成 `level-name` 的值。`--force` 会替换同名预置文件，但保留已建档世界的 FTA 地形包和以下已有配置。旧服请逐项核对。",
         "   - 新世界默认使用 `allow-flight=true`，避免长时间滑翔时被误踢。这会放宽全服的悬空检查。安装器保留已有存档和显式设置。旧服如需启用，请在停服后修改 `server.properties`，再启动服务器。",
         "   - `config/moogs_structures.json` 中将 `presets.mns.replace_nether_fortress` 设为 `true` 可启用巨型下界要塞。",
         "   - `config/vouch/vouch.toml` 的 `[ui.effects]` 下应有 `hide_from_tab_list=false`。",
         '   - 首次启动前，在 `config/quark-common.toml` 的 `[oddities]` 下设 `"Totem Of Holding" = false`，避免两套死亡收纳同时生效。核对 `config/yagm.yaml` 的 `enabledCompats` 只含 `sable`，`config/curios-server.toml` 保持 `keepCurios = "ON"`。',
+    ]
+    if datapacks:
+        lines.append("   - 新世界只自动安装 FTA 地形包。要生成高塔、改版废弃传送门和熊猫神殿，首次启动前从同版客户端实例的 `datapacks/` 复制下列 ZIP，或按链接下载。放入 `<level-name>/datapacks/`，不要解压。旧世界保留原地形预设，新增结构只在新区块生成。")
+        for entry in datapacks:
+            filename = Path(entry["path"]).name
+            url = (entry["source"] or {}).get("release_url")
+            lines.append(f"     - [`{filename}`]({url})" if url else f"     - `{filename}`")
+    lines += [
         "5. 安装脚本会在目标实例的 `user_jvm_args.txt` 补上 `-Dcountryroads.scanThreads=3` 和 `-Dcountryroads.deferAll=true`，已有的行保留不动。前者限制 Country Roads 的扫描线程数，后者让铁路等后台加载的区块不必等道路规划就生成，道路随后补画。用自己的启动命令开服时，把这两项加进 Java 参数。",
         "6. 进入目标实例目录运行 `./run.sh`（Linux）或 `run.bat`（Windows）。", "",
+        "启动后用 `/datapack list enabled` 核对数据包。若结构包只出现在 `/datapack list available`，用 `/datapack enable \"file/文件名.zip\"` 启用，再重启核对。", "",
         "测试安装可以加 `--allow-missing`，它仅允许缺少手动安装项。实际开服前请补齐，并从解压目录运行 `python3 -B verify_pack.py pack.lock.json server /path/to/server`。", "",
     ]
     return "\n".join(lines)

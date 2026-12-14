@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from tools import build_release
 from tools.install_server import GITHUB_PREFIX
-from verify_pack import BASELINE
+from verify_pack import BASELINE, load_lock
 
 
 class TranslationPackTests(unittest.TestCase):
@@ -49,6 +49,17 @@ class TranslationPackTests(unittest.TestCase):
                 self.assertEqual(entry.date_time, (1980, 1, 1, 0, 0, 0))
                 self.assertEqual(entry.external_attr >> 16, 0o100644)
                 self.assertEqual(entry.compress_type, ZIP_DEFLATED)
+
+    def test_translation_checks_existing_names_once_and_rejects_duplicates(self):
+        self.lang.write_text('{"hello":"你好"}', encoding="utf-8")
+        credits = "overrides/kubejs/zh_cn-CREDITS.md"
+        with ZipFile(self.client, "w") as archive:
+            archive.writestr(credits, b"existing")
+            with patch.object(archive, "namelist", wraps=archive.namelist) as names:
+                with self.assertRaisesRegex(ValueError, "duplicate client resource"):
+                    build_release.add_client_translations(archive, self.source)
+                names.assert_called_once_with()
+            self.assertEqual(archive.read(credits), b"existing")
 
     def test_invalid_language_json(self):
         for content in ('{"invalid": 123}', '["string"]'):
@@ -388,6 +399,17 @@ class BuildReleaseTests(unittest.TestCase):
                 with ZipFile(archive_path, "w", ZIP_DEFLATED) as archive:
                     with self.assertRaisesRegex(ValueError, "cannot include override"):
                         build_release.add_override_tree(archive, overrides / "config", "overrides/config")
+
+    def test_server_notes_link_locked_world_datapacks(self):
+        client = load_lock(build_release.ROOT / "pack.lock.json")["client"]
+        packs = [entry for path, entry in client.items() if path.startswith("datapacks/")]
+        self.assertTrue(packs)
+        notes = build_release.release_notes(packs, BASELINE, "v1", "c.mrpack", "s.zip")
+        server = notes.split("## 安装服务端", 1)[1]
+        for entry in packs:
+            self.assertIn(f"[`{Path(entry['path']).name}`]({entry['source']['release_url']})", server)
+        for text in ("<level-name>/datapacks/", "/datapack list enabled", "/datapack enable", "保留原地形预设"):
+            self.assertIn(text, server)
 
     def test_release_notes_uses_license_filename_stem(self):
         with TemporaryDirectory() as directory:

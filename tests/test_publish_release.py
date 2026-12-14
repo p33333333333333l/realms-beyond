@@ -21,6 +21,7 @@ class FakeGitHub(GitHub):
         self.current = {"id": 1, "draft": False, "body": "legacy notes"}
         self.files = {name: {"state": "uploaded"} for name in ("original.jar", LEGACY)}
         self.events = []
+        self.downloads_checked = []
         self.unavailable = None
         self.fail_upload = None
         self.fail_edit = False
@@ -74,6 +75,7 @@ class FakeGitHub(GitHub):
         self.files[name] = {"state": "uploaded", "digest": digest, "size": size}
 
     def check_public(self, tag, name, size):
+        self.downloads_checked.append((tag, name, size))
         self.events.append(f"verify {name}")
         if name == self.unavailable:
             raise ValueError("public download failed")
@@ -92,6 +94,10 @@ class PublishTest(unittest.TestCase):
 
     def publish(self, commit=BUILD, attempt="1.1"):
         publish(self.github, "latest", commit, attempt, self.dist)
+
+    def set_latest_patch(self):
+        digest, size = asset_identity(self.dist / "new.jar")
+        self.github.latest_files = {"new.jar": {"state": "uploaded", "digest": digest, "size": size}}
 
     def test_legacy_pointer_verifies_same_commit_then_advances_without_deleting_assets(self):
         self.github = FakeGitHub("p33333333333333l/realms-beyond")
@@ -190,6 +196,19 @@ class PublishTest(unittest.TestCase):
                                  f"verify {SERVER}-1.2.zip", "verify new.jar", "pointer"])
                 self.assertIn(f"{CLIENT}-1.2.mrpack", self.github.current["body"])
 
+    def test_same_commit_republishes_mismatched_version_or_attempt(self):
+        for wrong in ("realms-beyond-server-v2-1.1.zip", f"{SERVER}-9.1.zip"):
+            with self.subTest(wrong=wrong):
+                self.github = FakeGitHub()
+                self.publish()
+                body = self.github.current["body"]
+                self.github.current["body"] = body.replace(f"{SERVER}-1.1.zip", wrong)
+                self.github.files[wrong] = self.github.files[f"{SERVER}-1.1.zip"].copy()
+                self.github.events.clear()
+                self.publish(attempt="1.2")
+                self.assertEqual(self.github.events[-1], "pointer")
+                self.assertEqual(self.github.current["body"], body.replace("-1.1.", "-1.2."))
+
     def test_same_commit_rejects_unavailable_download_or_changed_patch(self):
         self.publish()
         self.github.events.clear()
@@ -242,8 +261,7 @@ class PublishTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs for new.jar"):
             publish(self.github, "v1", BUILD, "1.1", self.dist)
         self.assertEqual(self.github.events, [])
-        digest, size = asset_identity(self.dist / "new.jar")
-        self.github.latest_files["new.jar"].update(digest=digest, size=size)
+        self.set_latest_patch()
         publish(self.github, "v1", BUILD, "1.1", self.dist)
         self.assertEqual(self.github.events[:2], ["verify new.jar", "draft"])
         self.assertEqual(self.github.current["make_latest"], "false")
@@ -252,15 +270,68 @@ class PublishTest(unittest.TestCase):
         self.assertIn(f"<!-- wanzi-pack-version: {BUILD} -->", self.github.current["body"])
         self.github.events.clear()
         self.github.current["target_commitish"] = "main"
+        self.github.downloads_checked.clear()
+        (self.dist / f"{CLIENT}.mrpack").write_bytes(b"rebuilt client")
+        (self.dist / f"{SERVER}.zip").write_bytes(b"rebuilt server")
         publish(self.github, "v1", BUILD, "1.2", self.dist)
+        self.assertEqual(self.github.downloads_checked, [("v1", f"{CLIENT}-1.1.mrpack", 6),
+                         ("v1", f"{SERVER}-1.1.zip", 6), ("latest", "new.jar", 5)])
+        self.assertEqual(self.github.events, [f"verify {CLIENT}-1.1.mrpack", f"verify {SERVER}-1.1.zip", "verify new.jar"])
+        self.github.events.clear()
         self.github.tag_commit = NEWER
         with self.assertRaisesRegex(ValueError, "published commit"):
             publish(self.github, "v1", NEWER, "2.1", self.dist)
         self.assertEqual(self.github.events, [])
 
+    def test_version_retry_rejects_missing_incomplete_or_unavailable_pair_without_writes(self):
+        for name in (f"{CLIENT}-1.1.mrpack", f"{SERVER}-1.1.zip"):
+            for problem in ("missing", "starter", "empty", "unavailable"):
+                with self.subTest(name=name, problem=problem):
+                    self.github = FakeGitHub()
+                    self.github.current = None
+                    self.set_latest_patch()
+                    publish(self.github, "v1", BUILD, "1.1", self.dist)
+                    self.github.events.clear()
+                    if problem == "missing":
+                        del self.github.files[name]
+                    elif problem == "starter":
+                        self.github.files[name]["state"] = "starter"
+                    elif problem == "empty":
+                        self.github.files[name]["size"] = 0
+                    else:
+                        self.github.unavailable = name
+                    error = "public download failed" if problem == "unavailable" else "Missing or incomplete"
+                    with self.assertRaisesRegex(ValueError, error):
+                        publish(self.github, "v1", BUILD, "1.2", self.dist)
+                    self.assertTrue(all(event.startswith("verify ") for event in self.github.events))
+
+    def test_version_retry_rejects_changed_latest_patch_and_mismatched_heading(self):
+        self.github.current = None
+        self.set_latest_patch()
+        publish(self.github, "v1", BUILD, "1.1", self.dist)
+        self.github.events.clear()
+        self.github.latest_files["new.jar"]["digest"] = "sha256:bad"
+        with self.assertRaisesRegex(ValueError, "differs for new.jar"):
+            publish(self.github, "v1", BUILD, "1.2", self.dist)
+        self.assertEqual(self.github.events, [f"verify {CLIENT}-1.1.mrpack", f"verify {SERVER}-1.1.zip"])
+        self.github.events.clear()
+        self.github.current["body"] = self.github.current["body"].replace(f"{SERVER}-1.1.zip", f"{SERVER}-1.2.zip")
+        with self.assertRaisesRegex(ValueError, "matching published"):
+            publish(self.github, "v1", BUILD, "1.3", self.dist)
+        self.assertEqual(self.github.events, [])
+
     def test_legacy_version_requires_matching_full_commit(self):
         self.github.current["target_commitish"] = BUILD
+        self.set_latest_patch()
+        with self.assertRaisesRegex(ValueError, "matching published"):
+            publish(self.github, "v1", BUILD, "1.1", self.dist)
+        client = "modpack-neoforge-1.21.1-v1.mrpack"
+        server = "modpack-neoforge-1.21.1-server-v1.zip"
+        for name in (client, server):
+            self.github.files[name] = {"state": "uploaded", "size": 42}
         publish(self.github, "v1", BUILD, "1.1", self.dist)
+        self.assertEqual(self.github.events, [f"verify {client}", f"verify {server}", "verify new.jar"])
+        self.github.events.clear()
         for target in (OLD, "main", BUILD[:7], None):
             with self.subTest(target=target), self.assertRaisesRegex(ValueError, "published"):
                 self.github.current["target_commitish"] = target

@@ -129,6 +129,16 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为新世界补齐缺少的 `difficulty=normal` 和 `allow-flight=true`。即使用 `--force`，也不会改写这两项的已有设置，或为已建档世界补上这两项。
 
+**新服首次启动前，请手动放入三个结构包。** 安装器只自动放入 FTA 地形包。从同版客户端实例的 `datapacks/` 复制下列 ZIP，或按链接下载，原样放入服务端的 `world/datapacks/`。自定义世界请把 `world` 换成 `level-name` 的值。
+
+| 结构包 | 文件名（无需解压） |
+|---|---|
+| [高塔 · Towers of the Wild Reworked](https://modrinth.com/project/iqOgCgNa/version/ZX6y4Poc) | `Towers_Of_The_Wild_Reworked-v4.4.4+1.21-26.2-Regular.zip` |
+| [废弃传送门 · Hopo Better Ruined Portals](https://modrinth.com/project/hIpLSyga/version/LPzbrvx2) | `hopobetterruinedportals-1-21-3-1-4-4b.zip` |
+| [熊猫神殿 · Panda Temple](https://modrinth.com/project/z0qJSbtP/version/iH5FicSI) | `Panda Temple.zip` |
+
+启动后用 `/datapack list enabled` 核对新世界的四个 ZIP。若结构包只出现在 `/datapack list available`，用 `/datapack enable "file/文件名.zip"` 启用，再重启核对。**旧世界保留原地形预设**，补装结构包前先停服备份，新增结构只在新区块生成。`verify_pack.py` 的服务端校验不检查世界数据包。
+
 **旧服如需避免[开伞后掉线](#联机和玩法)**，请先停服备份，在 `server.properties` 中将 `allow-flight` 设为 `true` 后再启动。这会放宽全服的悬空检查，影响所有玩家。
 
 新服已预设[单人和联机共用的玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留 `config/` 中已有的 `vouch/vouch.toml`、`moogs_structures.json`、`quark-common.toml`、`yagm.yaml` 和已建档世界的 FTA 地形包。旧服请手动核对 Vouch 设置，按[玩法表](#单人开图)合并巨型下界要塞和死亡收纳设置后重启。巨型要塞只在下界新区块生成。其他同名预置文件会被 `--force` 覆盖。
@@ -208,7 +218,7 @@ Spawn 自带的简中与在线汉化有 58 条译文不同。新实例[只排除
 - [海灵物语](overrides/client/kubejs/assets/mcgguide_aquamirae/mcg_guide/guide-7-2-zh.json)：未找到适配 7.2 的维护版中文指南，沿用模组译名，按第 14 次修订补译 12 步入门、23 篇专题和 77 个物品条目。用 MCG Core 1.1.0 的加载器验证，7.2.13 有无现有英文缓存都选中中文；保留联网更新。指南按模组版本而非游戏语言选择，7.2.x 切换语言后仍读中文版。更新指南或模组时需复核版本范围和修订号。`Contents`、`Search` 等界面文字由模组直接写死，仍为英文。
 - [翠绿魔典](overrides/client/kubejs/assets/hexalia/patchouli_books/verdant_grimoire/zh_cn/)：CFPA 旧版与 Hexalia 1.3.8.3 的玩法和章节不同，沿用已有译名，按现版补齐 5 个分类、25 个条目和 177 页正文。已核对 60 处书内跳转和 61 页配方编号。
 - 车万女仆手册的 139 个文字键均有模组自带简中译文，沿用原译。Heracles 的[任务正文](overrides/server/config/heracles/quests/wanzi/)由双端共用，[操作提示](overrides/client/configureddefaults/config/heracles/tutorial.html)随客户端安装，PackMenu 的[支持者页](overrides/client/kubejs/assets/packmenu/texts/supporters.txt)由 KubeJS 提供。
-- Complementary Unbound 仅带英文，许可不允许修改光影包。Iris 优先读取游戏语言表，故自译放在 `kubejs/assets/minecraft/lang/zh_cn.json`。光影更新后用 `python3 tools/shader_lang.py <光影包 zip>` 检查增删键。
+- Complementary Unbound 仅带英文，许可不允许修改光影包。Iris 优先读取游戏语言表，故自译放在 `kubejs/assets/minecraft/lang/zh_cn.json`。光影更新后用 `python3 tools/shader_lang.py <光影包 zip>` 检查增删键和格式码。检查只跳过同一文件里的「魔女审判」进度描述，r5.10.1 的 948 个光影键和格式码均已对齐。
 - 预置 `data/serilum/translations/pack.mcmeta`，避免 Collective 下载译文前游戏就把 Serilum 从启用列表移除。
 
 </details>
@@ -228,11 +238,13 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 [未至之境仓库](https://github.com/p33333333333333l/realms-beyond)的客户端附件名为 `realms-beyond-<版本>-<构建号>.mrpack`，服务端附件名为 `realms-beyond-server-<版本>-<构建号>.zip`。已有克隆可运行 `git remote set-url origin https://github.com/p33333333333333l/realms-beyond.git` 更新远程地址。
 
-向 `main` 推送构建相关改动会更新 `latest`。若双端下载附件丢失，从当前 `main` 手动运行[发布工作流](.github/workflows/release.yml)。同一提交重发时会检查双端下载和补丁 JAR，附件齐全且可下载就跳过上传，缺件时重新发布。旧任务重跑会沿用原来的发布逻辑。
+向 `main` 推送构建相关改动会更新 `latest`。若双端下载附件丢失或版本、构建号不一致，从当前 `main` 手动运行[发布工作流](.github/workflows/release.yml)。同一提交重发时会按客户端文件名核对配套服务端，缺件或配对错误时重新发布。只有两个附件匹配、补丁 JAR 摘要正确且均可下载时才跳过上传。旧任务重跑会沿用原来的发布逻辑。
 
-推送 `v*` 标签会发布对应版本并记录完整提交号。若标签已移到其他提交，或旧发行页无法核实原提交，工作流会报错。要发布新内容，请使用新标签。
+推送 `v*` 标签会发布对应版本并记录完整提交号。重试已发布的版本时，工作流只读核对原提交、双端附件配对和下载状态，以及安装器依赖的 `latest` 补丁。标签移动、原提交无法核实、附件缺失或校验失败都会报错，保留原发行页。要发布新内容，请使用新标签。
 
-CI 校验文件摘要，运行 Python、道路、REI、箭模型和 Java 21 兼容测试，再用服务端 ZIP 临时安装专服校验文件。通过后先上传并验证新附件，再切换发行页的双端链接。旧附件继续可用。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
+CI 校验文件摘要，运行 Python、道路、REI、箭模型、[物品回收](tests/test_item_returns.js)和 Java 21 兼容测试。临时安装专服时复用已校验的构建缓存和自有 JAR，留一个最小的第三方 JAR 由 ZIP 中的安装器实际下载，再核对全部服务端文件。通过后先上传并验证新附件，再切换发行页的双端链接。旧附件继续可用。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
+
+本地用 Python 3.8.20 运行服务端 ZIP 内的安装器，跳过 NeoForge 安装，205 个 JAR 全部通过校验。按当前清单，临时安装只需再下载 936 字节。模拟磁盘写满时，安装器恢复了原 JAR 和配置。发布重试用模拟发行页验证，物品回收测试覆盖 8 种事件组合，游戏内表现仍按[首测清单](#首测清单)核对。
 
 - 本地运行 `python3 -B tools/build_release.py`，产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。
 - 兼容 JAR 首次构建或变更时，使用 JDK 21 和 NeoForge 21.1.268 执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server`。构建优先验证 `dist/` 中的同名 JAR。补丁变更时换文件名，先发布到 `latest` 并确认能按锁定清单下载，再发版本标签。
@@ -243,7 +255,7 @@ CI 校验文件摘要，运行 Python、道路、REI、箭模型和 Java 21 兼�
 丸子星的国内、海外线路在游戏列表中都显示「丸子星 · 未至之境 | 1.21.1」和[官网](https://mc.p3l.me/)的丸子行星图标。两条线路已各复测两次，返回的 64 × 64 图标与原图逐像素一致。
 
 1. **停服冷备**世界、Vouch 数据、配置和原配装。升级标准服时移出清单外的旧 JAR，包括 `bluemap-5.7-neoforge.jar`。丸子星单独保留 BlueMap。需要网页地图时，先在副本里验证[重启和存档](#网页地图)。
-2. 若旧服有本包的 `kubejs/server_scripts/fight_club.js`，先备份并移出。运行服务端安装器。整批 JAR 校验通过后才替换。替换或最终校验失败时，安装器只尝试恢复 JAR。完整回退还需恢复原 NeoForge、配置和存档。[安装命令](#安装服务端)
+2. 若旧服有本包的 `kubejs/server_scripts/fight_club.js`，先备份并移出。运行[服务端安装器](#安装服务端)。整批 JAR 校验通过后才替换。替换、最终校验或写配置失败时，安装器会尝试恢复本次替换的 JAR、预置文件、`user_jvm_args.txt`、`server.properties` 和 `eula.txt`，删除本次新写入的文件。若恢复失败，按报错中的路径找回备份。断电、进程被强制终止、NeoForge 安装和存档变更不在自动恢复范围内，完整回退仍需冷备。
    - 升级成功后，安装器只在两份 Super Powers 残留文件都和原版一致时删除它们。清理失败会提示 `warning: installation succeeded` 和文件路径，已装 JAR 保留。若收到警告、文件有修改或缺失，请按[清理步骤](#升级旧客户端)手动核对。
 3. 核对 `server.properties` 和 `user_jvm_args.txt`。丸子星使用 `difficulty=normal` 和 `allow-flight=true`。安装器只补缺少的 Country Roads 参数，保留自定义值（含引号），旧脚本写入的重复默认值需手动删除。移除 Moonlight 后，睡眠比例、戍民巡逻队和殉道坛生成沿用各自默认值，已有世界保留存档值。
 4. [校验文件](#校验已有实例)后启动。打印 `Done` 后进程应持续存活，游戏列表可查询。执行 `stop` 后各维度应保存，退出码为 `0`，`level.dat` 非空。对照[已知问题](#已知问题与补丁)检查新增 `ERROR`、`FATAL`。RCON 仅在需要时开启，用完关闭并重启。
