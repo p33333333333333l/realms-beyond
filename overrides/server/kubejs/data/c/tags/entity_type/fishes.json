@@ -1,0 +1,11 @@
+{
+  "replace": true,
+  "values": [
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:pufferfish",
+    "minecraft:tropical_fish",
+    "nomansland:billhook_bass",
+    {"id": "nomansland:cave_carp", "required": false}
+  ]
+}

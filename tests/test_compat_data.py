@@ -63,6 +63,22 @@ class CompatDataTests(unittest.TestCase):
                 seen.add(target)
                 self.assertEqual(amount, 2 if target.removeprefix(prefix) in double_rolls else 1, target)
 
+    def test_nomansland_keeps_valid_fish_and_create_filling(self):
+        fish = self.load("tags/entity_type", "c:fishes")
+        self.assertTrue(fish["replace"])
+        self.assertCountEqual(fish["values"], [
+            "minecraft:cod", "minecraft:salmon", "minecraft:pufferfish", "minecraft:tropical_fish",
+            "nomansland:billhook_bass", {"id": "nomansland:cave_carp", "required": False},
+        ])
+        self.assertEqual(self.load("recipe", "create:filling/honeyed_apple"), {
+            "type": "create:filling",
+            "ingredients": [item("minecraft:apple"), {"type": "neoforge:tag", "tag": "c:honey", "amount": 250}],
+            "results": [{"id": "create:honeyed_apple"}],
+        })
+        self.assertEqual(self.load("recipe", "nomansland:building/mossy_siltstone_bricks"), {
+            CONDITIONS: [{"type": "neoforge:false"}],
+        })
+
     def test_caramel_recipes_preserve_optional_filling(self):
         for product, base in (
             ("apple", "minecraft:apple"),

@@ -2327,6 +2327,24 @@
   },
   {
    "side": "both",
+   "path": "mods/nomansland-1.6.3.jar",
+   "sha256": "65b16173cce4e8db952c7c722da423edc3d7ab74edbdb27ca3e037acbb5dbd9d",
+   "version": "1.6.3",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "kjZCvAn6",
+    "version_id": "xEOvRePP",
+    "url": "https://cdn.modrinth.com/data/kjZCvAn6/versions/xEOvRePP/nomansland-1.6.3.jar",
+    "release_url": "https://modrinth.com/mod/kjZCvAn6/version/xEOvRePP",
+    "sha512": "44cd94888052e8af3cd1fbe3d8f286df01a7cf42a3e723ae14a1cbe4b1f595978f419602ca486f630631a509810c174377ccc51130df998ae39bb9490c047eef",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
    "path": "mods/OctoLib-NEOFORGE-0.6.3.3+1.21.jar",
    "sha256": "4fce90ffca127c9a591d487e82abbb0752cc0030caf60d7150100e8ba69325f9",
    "version": "0.6.3.3",
