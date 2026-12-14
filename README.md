@@ -6,14 +6,15 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-878fa63`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
+**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-950e1b0`。新实例默认跳过右上角的新手引导，已有实例可按[升级说明](#升级旧客户端)关闭。
 
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
 - **只在丸子星联机无需改模组配置**。丸子星、新单人实例和新服都用 Moog's 巨型要塞替换原版下界要塞。已生成的区块保持原样。玩[单人世界](#单人开图)还需在启动器添加道路参数，旧实例按表核对已有配置。
 - **新实例已拆分四组快捷键**。`K` 打开预制房屋目录，`Z` 使用望远镜，反引号打开表情轮盘，`[` 旋转预制房屋。旧实例保留个人设置，可按[升级说明](#升级旧客户端)手动改键。
 - **丸子星和新服允许长时间滑翔**。隔离服从 30 格高处开伞能滑翔至落地，丸子星待[实测](#首测清单)。自建旧服请按[升级说明](#安装服务端)手动设置。
-- **官网和丸子星已同步 [16 个新模组和 2 个前置](#选装取舍)**。请重新导入客户端。倒地时可由队友救援。死亡后回到原地，右键自己的 [YAGM 墓碑](#功能与资源重叠)领取掉落物和经验。饰品和挎包留在身上，包内物品从墓碑领回。Quark 留存图腾已关闭。
-- **12 月 14 日已开新档**。沿用登录信息，出生村周围已预生成 2,025 个完整区块。[网页地图](#网页地图)已重绘。新版公网进服、跑图和重连待[联测](#首测清单)。
+- **官网和丸子星已同步 [17 个新模组和 2 个前置](#选装取舍)**。请重新导入客户端。No Man’s Land 改了烟熏炉等配方。合成烟熏炉现在需要 4 份树脂，在物品列表里按 `R` 可查配方。
+- **倒地和死亡**。倒地时可由队友救援。死亡后回到原地，右键自己的 [YAGM 墓碑](#功能与资源重叠)领取掉落物和经验。饰品和挎包留在身上，包内物品从墓碑领回。Quark 留存图腾已关闭。
+- **12 月 14 日已开新档**。沿用登录信息，出生村周围预生成了 2,025 个完整区块，包含 No Man’s Land 的杂石平原、洞穴、深层洞穴和炼金遗迹。[网页地图](#网页地图)已重绘。新版公网进服、跑图和重连待[联测](#首测清单)。
 - **国内、海外线路**升级后各两次返回游戏列表和 Pong。国内线路此前出现的[进服后超时](#卡顿)仍待复测，掉线时可先试海外线路。
 - **[简中汉化](#汉化)** 新增 879 条，覆盖风力设置、战斗提示、驿车界面等。客户端已内置[《海灵物语》和《翠绿魔典》](#汉化)的中文指南。书页排版和游戏内跳转待实测。
 - **[默认材质](#按键和画面)** 新实例默认启用全部 14 个锁定资源包。已修正跳蛛外观、浅灰色蜡烛高光和默认光影下的箭模型。旧实例按[升级说明](#升级旧客户端)更新并重启。手持动作和联机显示待[实测](#首测清单)。
@@ -53,7 +54,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 退出游戏，备份存档和配置。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
-手动升级时，按[单人开图](#单人开图)核对死亡设置。从 `.mrpack` 的 `overrides/kubejs/` 合并 `data/spawn/` 和 `startup_scripts/satchel_return.js`，重启游戏。按需对照[新实例默认值](#按键和画面)调整按键和画面，保留个人设置。
+手动升级时，按[单人开图](#单人开图)核对死亡设置。从 `.mrpack` 的 `overrides/kubejs/` 合并 `data/spawn/`、`startup_scripts/satchel_return.js` 和 No Man’s Land 的三份修正（[鱼类标签](overrides/server/kubejs/data/c/tags/entity_type/fishes.json)、[蜂蜜苹果](overrides/server/kubejs/data/create/recipe/filling/honeyed_apple.json)、[制砖配方](overrides/server/kubejs/data/nomansland/recipe/building/mossy_siltstone_bricks.json)），重启游戏。按需对照[新实例默认值](#按键和画面)调整按键和画面，保留个人设置。
 
 **旧实例不会自动改键。** 在「选项 → 控制 → 按键绑定」调整下列 8 项即可，其他自定义设置可以保留。完整默认值见[键位表](#按键和画面)。
 
@@ -203,7 +204,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ### 校验已有实例
 
-[锁定清单](pack.lock.json)共 280 项。201 个 JAR 装双端，58 个仅装客户端，3 个仅装专服（Vouch、官方 Heracles 和官方 REI）。客户端合计 259 个 JAR 和 18 个外置包，标准服务端 204 个 JAR。丸子星另装 BlueMap。离线译文包由构建生成，不计入下载项。校验官网版时请用同版服务端 ZIP 内的清单。
+[锁定清单](pack.lock.json)共 281 项。202 个 JAR 装双端，58 个仅装客户端，3 个仅装专服（Vouch、官方 Heracles 和官方 REI）。客户端合计 260 个 JAR 和 18 个外置包，标准服务端 205 个 JAR。丸子星另装 BlueMap。离线译文包由构建生成，不计入下载项。校验官网版时请用同版服务端 ZIP 内的清单。
 
 在仓库根目录运行，把参数换成实例目录。脚本只读核对 `mods/` 顶层 JAR 的文件名和 SHA-256，客户端也核对清单内的资源包、光影包和数据包。为兼容不区分大小写的文件系统，同一端的锁定路径不能仅大小写不同。随包复制的 FTA 预设是预置文件，独立于锁定清单。
 
@@ -326,12 +327,12 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 
 **Axolotl 收藏文件共 282 个项目，279 个已分组，3 个未分组。** 按平台和项目编号核对，Ponderer 和硬前置 Ponderer Lib 分开计数。两者在启动器里共用一个资源编号，界面计数可能少一项。
 
-标准配装对应 277 个已分组项目。另两项是内测服单独安装的 BlueMap 和暂缓发布的 No Man’s Land。Heracles 和 REI 的客户端补丁按原项目核对，自制的 `wanzi-compat` 无对应收藏。`lib` 的 40 项均已使用，其中 Teal Lib 装双端，SWAY API 仅装客户端。3 个未分组项目保持原状，均未安装。
+标准配装对应 278 个已分组项目。另一个是内测服单独安装的 BlueMap。Heracles 和 REI 的客户端补丁按原项目核对，自制的 `wanzi-compat` 无对应收藏。`lib` 的 40 项均已使用，其中 Teal Lib 装双端，SWAY API 仅装客户端。3 个未分组项目保持原状，均未安装。
 
 <details>
-<summary>新增 10 个双端模组、6 个客户端模组和 2 个前置。No Man’s Land 暂缓，Copper Grates Bubble 不适用</summary>
+<summary>新增 11 个双端模组、6 个客户端模组和 2 个前置。Copper Grates Bubble 不适用</summary>
 
-**本版已发布。** 主要新增航空事件、海上据点、挎包、皮革回收、皮甲升级和 [YAGM 墓碑](#功能与资源重叠)。动态视距、界面自动缩放和自动复活默认关闭。双端配装和启动结果见[模组更新核查](#模组更新核查)，待测组合见[首测清单](#首测清单)。
+**本版已发布。** 主要新增自然群系、航空事件、海上据点、挎包、皮革回收、皮甲升级和 [YAGM 墓碑](#功能与资源重叠)。动态视距、界面自动缩放和自动复活默认关闭。双端配装和启动结果见[模组更新核查](#模组更新核查)，待测组合见[首测清单](#首测清单)。
 
 | 新增项目 | 端别 | 已核实的效果和风险 |
 |---|---|---|
@@ -349,7 +350,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 |---|---|
 | [Vercte's Satchels 1.2.0](https://modrinth.com/mod/k5D5FLQ4/version/NSJsKbgX)（双端） | 新增快捷栏，与 Quark 背包用途不同。有人报告[留存图腾结算后挎包消失](https://github.com/vercte/satchels/issues/22)，未注明版本。另有 1.2.0 [首次从末地返回后丢物](https://github.com/vercte/satchels/issues/25)的报告。 |
 | [Alterna 1.3.1](https://modrinth.com/mod/NcjLZpAb/version/C3U56dN9)（双端） | 滑翔功能与 Gliders 重叠。[副手三叉戟返回时覆盖主手物品](https://github.com/lycanlucy/alterna/issues/7)的报告未注明版本。1.3.1 能启动，物品是否安全仍待验证。 |
-| [No Man’s Land 1.6.3](https://modrinth.com/mod/kjZCvAn6/version/xEOvRePP)（暂缓） | 作者在 [Modrinth](https://modrinth.com/mod/kjZCvAn6) 和 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/no-mans-land) 明确列出这两个整合包发布平台。通过官网和 GitHub 分发下载清单的许可尚未确认，保留分组收藏，双端均未安装，未打包相关数据修正。 |
+| [No Man’s Land 1.6.3](https://modrinth.com/mod/kjZCvAn6/version/xEOvRePP)（双端） | 增加群系、树木、生物和食物。客户端导入 `.mrpack` 和服务端安装时都从 Modrinth 下载原版 JAR，发行包只带下载信息和数据修正。书架、果蔬箱和鱼类储存配方与 Quark、Crate Delight 部分重叠。 |
 | [Illager Structures 0.1.3](https://www.curseforge.com/minecraft/mc-mods/illager-structures/files/9019750)（双端） | 新增 37 种结构，无额外硬前置。海盗船和现有的 Aquamirae、Moog’s Ocean Structures 都会占用海域。有人报告[建筑与地形衔接不自然](https://github.com/DawnOfTimeMC/illagerstructures/issues/1)，未注明版本。隔离服实测缺少壁灯。新版限制修道院定位范围，保留自然生成。 |
 | [Spawn 4.0.8](https://modrinth.com/mod/rex9wwpz/version/OgmUYgeL)（双端） | 新增 10 个群系。已修复蚁丘考古战利品表。该版修复了部分 Biolith 兼容问题，还允许海岸螃蟹的气泡携带小型 Create 机械和 Sable 子空间，待验证卸载区块、重连后物品和结构是否完整。 |
 | [Yet Another Gravestone Mod 0.3.3](https://modrinth.com/mod/lkwjObIy/version/it0kRgpq)（双端） | [墓碑接管死亡掉落](#功能与资源重叠)，同时关闭 Quark 留存图腾。保留墓地和幽灵。有人报告[墓碑收纳了消失诅咒物品](https://github.com/Octo-Studios/yagm/issues/27)，未注明模组版本。 |
@@ -363,7 +364,8 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 
 **数据修正与隔离服对照**
 
-- No Man’s Land 隔离测试中将缺失的 `cave_carp` 设为可选，停用引用 `minecraft:mossy_siltstone` 的配方，并为[同名配方](https://github.com/Monad-Modding/No-Mans-Land/issues/344)保留 Create 蜂蜜苹果。仍有 5 个失效的堆肥映射，书架、果蔬箱和鱼类储存配方与 Quark、Crate Delight 部分重叠。
+- No Man’s Land 的 `c:fishes` 保留四种原版鱼和 `billhook_bass`，缺失的 `cave_carp` 设为可选。当前只有该模组提供此标签，增加鱼类模组时要复查覆盖范围。停用引用 `minecraft:mossy_siltstone` 的错误配方后，苔藓块、藤蔓等三条制砖配方仍在。与 Create [重名的注液配方](https://github.com/Monad-Modding/No-Mans-Land/issues/344)用苹果和 250 mB 蜂蜜制作 Create 蜂蜜苹果。No Man’s Land 自己的合成和炼药锅配方也已注册。
+- 隔离服读取实际堆肥映射，72 项中有 67 项的概率与原件一致。另 5 项引用未注册的蘑菇丛、梨馅饼和水果蛋糕等物品，加载时会报错。保留原表，避免清空其他来源的映射。`frienderman_gift` 的两项地图奖励提示缺少位置参数，实际赠礼待测。
 - `/locate structure illagerstructures:monastery` 曾在计算 FTA 地形高度时触发 60 秒看门狗。[Wanzi Compat 1.1.0](tools/wanzi_compat/src/main/java/wanzi/compat/LocateRange.java) 只把直接定位修道院的搜索上限从 100 圈降到 4 圈。复测约 2 秒返回附近未找到，可换地点再查。帆船和冰山哨站分别用时 467 毫秒和 63 毫秒，气球定位也成功。四次查询后均能保存，退出码为 0。
 - 另开新世界，直接加载帆船和冰山哨站所在的区块。两座建筑都已生成并保存，41 个箱子和木桶全部转为 Lootr 容器，模板中 16 处壁灯都变成了空气。37 个在用模板中有 18 个引用了 Amendments 的壁灯或吊旗。[Amendments 2.3.6](https://modrinth.com/mod/6iTJugQR/version/DrinyXMY) 要求双端安装 Moonlight ≥ 1.21.1-3.8.7，现行配装已移除 Moonlight，未为装饰方块重新引入。
 - Spawn 的[蚁丘考古表](overrides/server/kubejs/data/spawn/loot_table/archaeology/anthill.json)移除不存在的 `spawn:roly_poly`，保留其余 7 项及原权重。启动和重载不再报该表错误，重载后用 `/loot` 抽到黏土。Teal Lib 的通用 Mixin 在专服尝试加载客户端模型 `HierarchicalModel`，记录了错误，未阻止启动。
@@ -372,7 +374,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 
 - Discovery 的平台依赖表为空，JAR 要求 Create `[6.0.6,6.1.0)` 和 Aeronautics ≥ 1.2.1。合并现有约束后使用 Create 6.0.10（`[6.0.10,6.1.0)`）、Aeronautics 1.3.3、Sable 2.0.6（`[2.0.6,3.0)`）。实测加载内嵌 Simulated 1.3.3、Flywheel 1.0.6 和 Ponder 1.0.82，分别满足 `[1.3.3,1.4)`、`[1.0.6,2.0)` 和 ≥ 1.0.82。[同核心版本的物理运算耗时报告](https://github.com/ryanhcode/sable/issues/1716)和 [Ponder 贴图异常](https://github.com/Creators-of-Create/Ponder/issues/92)未归因于 Discovery。
 - Iris Search 复用 Iris 1.8.14-beta.1，满足合并要求 ≥ 1.8.0。Iris 的平台依赖与 Sodium Extra 均要求现有的 Sodium 0.8.13。Iris 的 JAR 将 Minecraft 范围写作 `[1.21,1.21.1)`，与平台标注有出入。[阴影缺失报告](https://github.com/IrisShaders/Iris/issues/3283)使用的是 Sodium 0.8.12。Satchels 和 Scribble 分别可选用已有的 Curios 和 Cloth Config。
-- 暂缓的 No Man’s Land 要求 Biolith ≥ 3.0.9，且内嵌 3.0.11。合并 Quark 和内嵌库的要求后为 `[3.0.14,3.1.0)`。隔离试装时加载 Quark 内嵌的 3.0.14、Mixed Litter 1.2.2（要求 ≥ 1.1.0）和 Sable Companion 1.6.0。已有[反复切换世界后残留注册表引用](https://github.com/TerraformersMC/Biolith/issues/73)和[关闭牛外观改动后的哞菇异常](https://github.com/tazercopter/Mixed-Litter/issues/23)报告，前者还装有 C2ME。
+- No Man’s Land 要求 Biolith ≥ 3.0.9，且内嵌 3.0.11。合并 Quark 和内嵌库的要求后为 `[3.0.14,3.1.0)`。隔离服加载 Quark 内嵌的 3.0.14、Mixed Litter 1.2.2（要求 ≥ 1.1.0）和 Sable Companion 1.6.0。已有[反复切换世界后残留注册表引用](https://github.com/TerraformersMC/Biolith/issues/73)和[关闭牛外观改动后的哞菇异常](https://github.com/tazercopter/Mixed-Litter/issues/23)报告，前者还装有 C2ME。
 - Spawn 要求双端 Teal Lib ≥ 1.3.teal，平台指定 [1.3.teal](https://modrinth.com/mod/rLJ1qF79/version/lZTBRemW)。两者均要求 Minecraft 1.21.1、NeoForge ≥ 21.1.234。现有 Sable 2.0.6 满足可选范围 `[2.0.3,3)`。Teal Lib 无其他硬前置，现行配装也未内嵌。1.3.teal 修复了[旧版并行生成时跨线程访问随机数](https://github.com/N1nn1/TealLib/issues/1)和等待区块造成的死锁。
 - YAGM 与 Dynamic Render Distance 可复用 [Architectury 13.0.12](https://modrinth.com/mod/lhGA9TYQ/version/xGfBrBzj)，合并范围为 `[13.0.11,14)`。[打开创造栏崩溃的报告](https://github.com/architectury/architectury-api/issues/740)涉及 NeoForge 1.21.1，未确认具体库版本。YAGM 要求 OctoLib ≥ 0.6.2，合并其他模组的要求后可复用 [0.6.3.3](https://modrinth.com/mod/RH2KUdKJ/version/aIleBDMN)，它要求 Architectury ≥ 13.0.2。可选的 Curios ≥ 9.5 和 Sable ≥ 2.0.0 均已满足。
 - Interactive Foliage 要求 SWAY ≥ 1，采用仅客户端的 [SWAY API 2.4.5](https://modrinth.com/mod/Gj6Yce3v/version/uGTq42kW)，无其他硬前置。2.4.3 与 Sodium 0.8.13-beta.2 有[甘蔗渲染崩溃报告](https://github.com/RazorPlay01/SWAY/issues/8)。[2.4.4 增加了空值检查](https://github.com/RazorPlay01/SWAY/commit/6a7bb678490f8005864c365c24e1dfa641710a8a)，2.4.5 的 `getVertexWeight` 保留了检查，原场景仍待复测。
@@ -671,17 +673,17 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 
 BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问。只有已保存的区块才会上图，预生成和新探索区域需等区域文件保存。
 
-- **航空结构贴图**。丸子星为 BlueMap 单独加载航空学与 Simulated 内嵌的方块模型、状态和贴图。重绘后核对主世界 484 块高清瓦片，缺失贴图的三角面从 760 个降至 0。公网贴图表和原先受影响的两块瓦片均与重绘结果一致。[官网](https://mc.p3l.me/#world)已更新桌面和手机实景图。
+- **航空结构贴图**。丸子星为 BlueMap 单独加载航空学与 Simulated 内嵌的方块模型、状态和贴图。新世界重绘后核对主世界 484 块高清瓦片，未发现缺失贴图的三角面。浏览器按地图页面的版本参数加载，贴图表和抽查的两块瓦片与重绘结果一致。[官网](https://mc.p3l.me/#world)已更新桌面和手机实景图。
 - **重启和保存**。BlueMap 启动时同步存档。曾有隔离服在 `Done` 后约 60 秒触发看门狗，生成线程停在 `RoadNetwork.plansNear`。本版带地图重启后完成全部 12 个维度的保存。
 - **BluemapCreateEntityAddon 1.3.0-5.7** 把整段弯轨或坡轨画在起点高清瓦片，起点离开加载范围后整段消失，调高 `hires-slider-default` 无效。内测服用 `createentityaddon-1.3.0-5.7-tileclip2.jar` 按瓦片分画。本地 225 块瓦片渲染耗时 25.8 秒（原版 25.7 秒），近景和斜视角均能看到完整双线。换 JAR 后重启专服，再用 `bluemap force-update <地图 ID>` 重画瓦片。修复已提交上游 [PR #16](https://github.com/BeneHenke/BluemapCreateEntityAddon/pull/16)（基于 1.4.0 分支重写，待合并），上游发布后换回官方版。[#15](https://github.com/BeneHenke/BluemapCreateEntityAddon/issues/15)
 
 ### 模组更新核查
 
-- **发布包 `20261214-878fa63`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端、[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 和 `wanzi-compat-1.1.0.jar` 均通过发行记录的 SHA-256 校验。构建核验 280 项下载，客户端索引的 277 个 SHA-512 与隔离实例逐项一致，双端 40 个共享预置文件内容相同。
-- **安装验证**。客户端 259 个 JAR 和 18 个外置包通过[实例校验](#校验已有实例)。服务端 ZIP 新装及 `--force` 重装均通过 204 个 JAR 校验。新服允许滑翔，默认使用 YAGM，重装保留现有 Quark 和 YAGM 配置。
-- **隔离联机**。两台客户端验证了[倒地救援、死亡和重连](#功能与资源重叠)。默认光影下两次[资源重载](#已装但有风险)通过。测试服与客户端同机并跑时曾出现内存压力和看门狗超时，分机复测后完成保存。
-- **丸子星**有 204 个标准 JAR，另装 BlueMap 5.7。新档启用 4 个外置数据包，保留正常难度和原版摔落伤害。两次启动均保存全部 12 个维度。到 `Done` 为止有 13 条错误，比上版多一条 Teal Lib 加载客户端模型的报错。首刻蓝图扫描停顿约 10 秒后恢复。两条公网线路的列表和 Pong 均正常，实际登录和重连待测。
-- **配方对照**。丸子星两次启动日志分别显示 7,615 和 7,614 条，未见配方解析错误。隔离服同一新档两次启动日志均显示 7,615 条，启动完成后各导出 7,720 个唯一配方 ID，逐项相同。尚未复现线上少一条的情况，不能据此确定差异原因。
+- **发布包 `20261214-950e1b0`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端、[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 和 `wanzi-compat-1.1.0.jar` 均通过发行记录的 SHA-256 校验。构建核验 281 项下载，客户端索引的 278 个 SHA-512 与隔离实例逐项一致，双端 43 个共享预置文件内容相同。
+- **安装验证**。客户端 260 个 JAR 和 18 个外置包通过[实例校验](#校验已有实例)。服务端 ZIP 新装及 `--force` 重装均通过 205 个 JAR 校验。新服允许滑翔，默认使用 YAGM，重装保留现有 Quark 和 YAGM 配置。
+- **隔离联机**。加入 No Man’s Land 前，两台客户端验证了[倒地救援、死亡和重连](#功能与资源重叠)。默认光影下两次[资源重载](#已装但有风险)通过。加入 No Man’s Land 后，同机运行客户端和隔离服时内存吃紧，查询背包时触发看门狗，原因未确定。分机复测时，客户端领取 3 个枫树叶方块，重连后数量不变，两次均能保存。隔离联机未启用 Vouch。
+- **丸子星**有 205 个标准 JAR，另装 BlueMap 5.7。新档启用 4 个外置数据包，保留正常难度和原版摔落伤害。启动后保存了全部 12 个维度。到 `Done` 为止有 19 条错误，比上版多 6 条。No Man’s Land 有 5 个堆肥条目指向未注册物品，`PlayerRendererMixin` 在专服找不到客户端渲染类。Promaid 首刻扫描蓝图时，第一次列表查询断开。扫描结束后两条公网线路的列表和 Pong 均正常，实际登录和重连待测。
+- **配方对照**。丸子星启动日志显示 8,002 条配方。隔离服启动和重载均显示 8,002 条，启动完成后导出 8,107 个唯一配方 ID。与加入 No Man’s Land 前相比，新增 400 个 ID，停用 13 个原版 ID，13 种产物均有新配方。烟熏炉改用原木、树脂和熔炉，磁石需要指南针，蘑菇煲改用田野蘑菇。
 - **移除 Spider Overhaul 后**，隔离专服启动、重载、列表查询和保存全部维度均通过。内测服冷备中有 3 个区块含蜘蛛巢结构记录，玩家数据只查到配方书引用。用区块副本验证，首次加载会报 `Unknown structure start` 并丢弃失效引用，三个区块均可加载，保存后不再含这些记录。
 - **此前的隔离测试**中，完整专服预生成后正常保存全部维度，退出码为 0。另用关闭登录验证、移出 Vouch 的副本测试首次进服、手动放置大型结构和重连，两次均进入游戏画面。在未预生成的试验档中，放置曾等区块约 5 分钟。预生成后的副本同秒完成，位置和高度不同，远处新区块仍可能卡顿。
 
@@ -753,6 +755,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
     - 在单人和专服分别进入未预生成区域，记录首次进服、步行到新区块和重连的耗时。出现停顿时保存主线程栈。检查道路补绘，确认两端都能交互、重连和保存各维度。
     - 在 Sable 移动结构上测试死亡和取物，核对墓碑位置、权限和物品数量。
     - Dynamic Render Distance 单独测试。改开菜单的按键后，对比开关远景和光影时的帧时间，驾船反复跨过视距边界，检查物理结构有无闪烁。退出重开后核对原来的个人视距。
+    - 在单人和专服分别查 REI、实际制作烟熏炉和两种蜂蜜苹果，确认产物、原料消耗与配方一致。对比 Quark 和 Crate Delight 的储存配方，装箱再拆箱不应增减物品。测试 No Man’s Land 的赠礼地图和新群系，重进后地图能打开，地形和生物正常加载。
     - Spawn 的蚁丘考古表已通过重载和命令抽取。实地刷扫可疑方块确认掉落。在 FTA 新世界跑图，检查渡渡鸟岛落位、地下群系及实体变种。让海岸螃蟹的气泡带走小型机械，卸载区块、重连并释放后核对方块和物品数量，光影下气泡应正常显示。
     - Illager Structures 在 FTA 新世界跑图。检查海岸、冰山和山坡上的建筑有无悬空、埋入和断层，两名玩家能否各自领取 Lootr 战利品。将自然跑图与单次定位分开计时，记录主线程停顿，确认重启后区块完整。
     - 皮革回收和皮甲升级分别用工作台和锻造台测试。核对 REI 填入、消耗和产物，每件只回收一张皮革，升级后的附魔、染色和属性符合预期，重连后无重复或丢失。穿戴外观装备时检查两人看到的护甲和实际生效的效果。
