@@ -332,8 +332,8 @@ def remove_retired_overrides(instance):
 
 
 DEFAULT_WORLD_PROPERTIES = b"level-type=minecraft:normal\nlevel-name=world\n"
-DEFAULT_DIFFICULTY = b"difficulty=normal"
-DEFAULT_SERVER_PROPERTIES = DEFAULT_WORLD_PROPERTIES + DEFAULT_DIFFICULTY + b"\n"
+NEW_WORLD_DEFAULTS = {"difficulty": b"difficulty=normal", "allow-flight": b"allow-flight=true"}
+DEFAULT_SERVER_PROPERTIES = DEFAULT_WORLD_PROPERTIES + b"\n".join(NEW_WORLD_DEFAULTS.values()) + b"\n"
 LEGACY_TRANSLATION_URL = re.compile(
     rf"https://github\.com{re.escape(LEGACY_GITHUB_PREFIX)}[A-Za-z0-9][A-Za-z0-9._-]*/"
     r"modpack-neoforge-1\.21\.1-zh_cn-[0-9a-f]{12}\.zip"
@@ -424,15 +424,18 @@ def update_server_properties(path):
     urls = [value for _, key, value in records if key == "resource-pack"]
     # Leave mixed duplicate URLs alone because the companion properties may belong to a custom pack.
     remove_pack = bool(urls) and all(LEGACY_TRANSLATION_URL.fullmatch(url) for url in urls)
-    add_difficulty = (not any(key == "difficulty" for _, key, _ in records)
-                      and not world_initialized(path.parent / world_from_records(records)))
-    if not remove_pack and not add_difficulty:
+    keys = {key for _, key, _ in records}
+    missing = [line for key, line in NEW_WORLD_DEFAULTS.items() if key not in keys]
+    if missing and world_initialized(path.parent / world_from_records(records)):
+        missing.clear()
+    if not remove_pack and not missing:
         return
     with atomic_output(path, mode) as output:
-        if add_difficulty:
+        if missing:
             # Prepend so an unfinished continuation at EOF cannot absorb the new key.
             ending = re.search(rb"\r\n|\r|\n", original)
-            output.write(DEFAULT_DIFFICULTY + (ending[0] if ending else b"\n"))
+            for line in missing:
+                output.write(line + (ending[0] if ending else b"\n"))
         for raw, key, _ in records:
             if not remove_pack or key not in LEGACY_TRANSLATION_KEYS:
                 output.write(raw)

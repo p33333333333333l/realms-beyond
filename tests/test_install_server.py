@@ -153,7 +153,7 @@ class InstallServerTests(unittest.TestCase):
         properties = self.instance / "server.properties"
         properties.write_bytes("level-name=自定义\n".encode())
         self.assertEqual(self.install_jars([]), 0)
-        self.assertEqual(properties.read_bytes(), "difficulty=normal\nlevel-name=自定义\n".encode())
+        self.assertEqual(properties.read_bytes(), "difficulty=normal\nallow-flight=true\nlevel-name=自定义\n".encode())
         self.assertEqual((self.instance / "自定义" / "datapacks" / TERRAIN_PRESET_NAME).read_bytes(), b"new terrain")
         self.assertFalse((default_world / "datapacks").exists())
 
@@ -169,7 +169,9 @@ class InstallServerTests(unittest.TestCase):
         world.mkdir(parents=True)
         (world / "level.dat_old").write_bytes(b"recoverable world")
         self.assertEqual(self.install_jars([], force=True), 0)
-        self.assertNotIn(b"difficulty", (self.instance / "server.properties").read_bytes())
+        properties = (self.instance / "server.properties").read_bytes()
+        self.assertNotIn(b"difficulty", properties)
+        self.assertNotIn(b"allow-flight", properties)
         self.assertFalse((world / "datapacks").exists())
 
     def test_new_world_preserves_explicit_difficulty(self):
@@ -179,16 +181,26 @@ class InstallServerTests(unittest.TestCase):
             with self.subTest(original=original):
                 path.write_bytes(original)
                 self.assertEqual(self.install_jars([], force=True), 0)
-                self.assertEqual(path.read_bytes(), original)
+                ending = b"\r\n" if b"\r\n" in original else b"\n"
+                self.assertEqual(path.read_bytes(), b"allow-flight=true" + ending + original)
 
-    def test_new_world_adds_difficulty_once_without_changing_custom_properties(self):
+    def test_new_world_preserves_explicit_allow_flight(self):
+        self.instance.mkdir()
+        path = self.instance / "server.properties"
+        for original in (b"allow-flight=false", b"allow-flight", b"  allow\\u002dfl\\\n ight : false\n"):
+            with self.subTest(original=original):
+                path.write_bytes(original)
+                self.assertEqual(self.install_jars([], force=True), 0)
+                self.assertEqual(path.read_bytes(), b"difficulty=normal\n" + original)
+
+    def test_new_world_adds_defaults_once_without_changing_custom_properties(self):
         self.instance.mkdir()
         path = self.instance / "server.properties"
         original = b"!difficulty=hard\rresource-pack=https://example.com/custom.zip\rmotd=\xff\\"
         path.write_bytes(original)
         for _ in range(2):
             self.assertEqual(self.install_jars([]), 0)
-            self.assertEqual(path.read_bytes(), b"difficulty=normal\r" + original)
+            self.assertEqual(path.read_bytes(), b"difficulty=normal\rallow-flight=true\r" + original)
 
     def test_install_removes_exact_retired_files_and_ignores_stale_bundle_copies(self):
         retired = {RETIRED_LOAD_TAG: PUBLISHED_LOAD_TAG, RETIRED_FUNCTION: PUBLISHED_FUNCTION}
@@ -376,7 +388,8 @@ class InstallServerTests(unittest.TestCase):
         if os.name == "posix":
             path.chmod(0o640)
         self.assertEqual(self.install_jars([]), 0)
-        expected = (b"difficulty=normal\r\n# resource-pack=comment\\\r\nmotd=Test server\r\nlevel-name=custom\\\r\n"
+        expected = (b"difficulty=normal\r\nallow-flight=true\r\n"
+                    b"# resource-pack=comment\\\r\nmotd=Test server\r\nlevel-name=custom\\\r\n"
                     b"    world\nresource-pack-id=local\r# keep this line")
         self.assertEqual(path.read_bytes(), expected)
         if os.name == "posix":
@@ -392,7 +405,7 @@ class InstallServerTests(unittest.TestCase):
         metadata.write_bytes(b"not JSON")
         self.assertEqual(self.install_jars([]), 0)
         self.assertEqual((self.instance / "server.properties").read_bytes(),
-                         b"level-type=minecraft:normal\nlevel-name=world\ndifficulty=normal\n")
+                         b"level-type=minecraft:normal\nlevel-name=world\ndifficulty=normal\nallow-flight=true\n")
 
     def test_server_properties_keeps_custom_packs(self):
         self.instance.mkdir()
@@ -409,7 +422,7 @@ class InstallServerTests(unittest.TestCase):
             (b"https://example.com/custom.zip", LEGACY_PACK_URL),
         ):
             with self.subTest(urls=urls):
-                original = (b"difficulty=easy\r\n# resource-pack=" + LEGACY_PACK_URL + b"\r\n"
+                original = (b"difficulty=easy\r\nallow-flight=false\r\n# resource-pack=" + LEGACY_PACK_URL + b"\r\n"
                             + b"".join(b"resource-pack=" + url + b"\r\n" for url in urls)
                             + b"resource-pack-sha1=custom\r\nrequire-resource-pack=true\r\n"
                               b"resource-pack-prompt=custom")

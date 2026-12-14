@@ -219,6 +219,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         "2. 把服务端需要手动安装的 JAR 放进目标实例的 `mods/`。",
         "3. 在解压目录运行 `python3 -B install_server.py /path/to/server`。确认接受 Minecraft EULA 后可加 `--accept-eula`。已有对应版本 NeoForge 的实例可加 `--skip-neoforge`。",
         f"4. 新服首次启动前，核对 `level-type=minecraft:normal`、`difficulty=normal` 和地形包 `{SERVER_PRESET}`。自定义 `level-name` 请在运行安装器前设置，安装器会将地形包放到该世界的 `datapacks/`。升级已有实例前先停服并备份。`--force` 会替换同名预置文件，但保留已建档世界的 FTA 地形包和以下已有配置。旧服请逐项核对。",
+        "   - 新世界默认使用 `allow-flight=true`，避免长时间滑翔时被误踢。这会放宽全服的悬空检查。安装器保留已有存档和显式设置。旧服如需启用，请在停服后修改 `server.properties`，再启动服务器。",
         "   - `config/moogs_structures.json` 中将 `presets.mns.replace_nether_fortress` 设为 `true` 可启用巨型下界要塞。",
         "   - `config/vouch/vouch.toml` 的 `[ui.effects]` 下应有 `hide_from_tab_list=false`。",
         '   - 要沿用新服的留存图腾规则，请在 `config/quark-common.toml` 的 `[oddities.totem_of_holding]` 下设置 `"Allow Anyone To Collect" = false`、`"Dark Souls Mode" = false` 和 `"Spawn Totem on PVP Kill" = true`。',

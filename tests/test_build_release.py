@@ -291,7 +291,8 @@ class BuildReleaseTests(unittest.TestCase):
             })
             self.assertEqual((dist / "patched.jar").read_bytes(), b"mods/patched.jar")
             notes = (dist / "RELEASE_NOTES.md").read_text(encoding="utf-8")
-            for text in (client_asset, server_asset, "补充汉化随客户端更新", "mods/manual.jar", "Fixture license"):
+            for text in (client_asset, server_asset, "补充汉化随客户端更新", "mods/manual.jar", "Fixture license",
+                         "allow-flight=true", "server.properties"):
                 self.assertIn(text, notes)
             self.assertNotIn("-zh_cn-", notes)
 
