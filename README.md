@@ -6,7 +6,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-9d41e13`。进入世界后输入 `/wanzi` 打开新手指南，查看墓碑、挎包、皮甲升级和按键设置。新实例默认跳过右上角的新手提示。
+**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-0a1882c`。进入世界后按**小键盘回车**打开 Heracles 的「新手入门」，双击书本开始查配方。没有小键盘时，在「选项 → 控制 → 按键绑定」里搜索「打开任务」改键。新实例默认跳过右上角的新手提示。
 
 - **物品回收**。已修复忠诚三叉戟返回时覆盖快捷栏物品的问题。背包满时先腾出一格。用剑鞘拔剑前请空出主手或留一格，否则手里的物品会掉在脚边。
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
@@ -36,6 +36,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 在「创建世界 → 更多 → 数据包」启用实例 `datapacks/` 下的 4 个 ZIP，世界类型保持默认。[FTA 地形预设](#地形)只在首次建档前设置，**旧世界请保留原预设**。另三个包生成高塔、废弃传送门和熊猫神殿，在旧世界只影响新区块。
 
 **单人开图前**，在启动器里给这个实例的 Java 参数追加 `-Dcountryroads.deferAll=true`，保留 `config/countryroads.json` 的 `roadsInOldChunks=true`。这样铁路加载区块时不用等道路规划，路面稍后补绘。见[断轨原因](#infinite-railways)。
+
+如果快速启动一直停在加载画面，先从主菜单进入单人世界。测试副本用 5,200 MiB 的 Java 堆上限快速启动时曾耗尽内存。调到 8 GiB 后，内置服务端已在运行，快速启动仍停在加载画面。从主菜单打开相同存档的副本后能正常进入并打开任务页。
 
 新实例首次启动时，Configured Defaults 会写入下表中缺少的文件。**升级旧实例**时，先退出游戏并备份，再按表只改对应选项。存档 `serverconfig/` 里若有同名配置，也要核对。要塞设置只影响重新加载世界后生成的新区块。
 
@@ -78,7 +80,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 原地升级时，从 `mods/` 移出下表中 Basic Weapons、荷兰小炸球和线性轴承对应的 5 个旧文件，并移出 `kubejs/server_scripts/fight_club.js`。在 `kubejs/assets/` 下移出 `basicweapons`、`create_bic_bit`、`linearbearing`、`linearbearingsfix` 的旧补译。
 
-要更新中文和 `/wanzi` 指南，从新版 `.mrpack` 的 `overrides/` 合并 `kubejs/assets/`、`kubejs/zh_cn-CREDITS.md` 和 `kubejs/client_scripts/wanzi_guide.js` 到实例对应位置。将 `configureddefaults/config/heracles/tutorial.html` 的内容合并到实例的 `config/heracles/tutorial.html`，保留自定义教程，重启游戏。
+**升级新手任务**。推荐重新导入新版客户端。手动升级时，退出游戏，移出旧版 `kubejs/client_scripts/wanzi_guide.js`，从新版 `.mrpack` 的 `overrides/` 合并 `kubejs/assets/` 和 `kubejs/zh_cn-CREDITS.md`。联机任务由服务器同步。玩单人世界时，将 `configureddefaults/config/heracles/` 下的 `quests/wanzi/` 和 `tutorial.html` 合并到实例的 `config/heracles/` 对应位置。在 `groups.txt` 首行放「新手入门」，仅有默认的 `Main` 时可直接替换该文件。保留自定义任务、其他章节和个人设置，重启游戏。
 
 要关闭右上角的新手引导，在实例根目录的 `options.txt` 中设置 `tutorialStep:none` 和 `joinedFirstServer:true`，在 `heracles_options.json` 中将 `showTutorial` 设为 `false`。缺少该文件时可直接复制[任务引导预设](overrides/client/configureddefaults/heracles_options.json)到实例根目录。保留其余个人设置。
 
@@ -131,6 +133,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 新服已预设[单人和联机共用的玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留 `config/` 中已有的 `vouch/vouch.toml`、`moogs_structures.json`、`quark-common.toml`、`yagm.yaml` 和已建档世界的 FTA 地形包。旧服请手动核对 Vouch 设置，按[玩法表](#单人开图)合并巨型下界要塞和死亡收纳设置后重启。巨型要塞只在下界新区块生成。其他同名预置文件会被 `--force` 覆盖。
 
+旧服升级时，停服备份后将 `overrides/server/config/heracles/quests/wanzi/` 合并到 `config/heracles/quests/wanzi/`，在 `config/heracles/groups.txt` 首行放「新手入门」。原文件只有 `Main` 时可直接用新版覆盖。有自定义章节时先备份再合并，`--force` 会覆盖同名文件。重启后，客户端进服即可看到任务。
+
 安装器会补齐缺失的 Hopo 战利品规则。手动升级时，将服务端 ZIP 里 `overrides/server/kubejs/` 下的 `data/` 和 `startup_scripts/` 合并到服务端的 `kubejs/` 后重启，保留自定义文件。
 
 旧服也要移出 [ChunkyBorder 和独立版 Resourceful Config](#升级旧客户端)。若曾用 ChunkyBorder 限制活动范围，升级前先备份并另行设置边界，Chunky 只负责预生成。
@@ -140,7 +144,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 | 操作 | 新实例默认设置 |
 |---|---|
 | 移动与地图 | 左 Ctrl 疾跑，`B` 切换提灯，`M` 打开地图，`N` 查看路点，小键盘 `+` 新建路点 |
-| 任务 | `U` 星野牧歌，小键盘回车 Heracles，主键盘 `0` Ponderer |
+| 任务 | `U` 星野牧歌，小键盘回车 Heracles「新手入门」，主键盘 `0` Ponderer |
 | 预制房屋和女仆建造 | `K` 打开预制房屋目录，`[` 旋转预制房屋，`]` 旋转女仆建造蓝图 |
 | 望远镜和技能 | `Z` 使用望远镜，星野牧歌小技能用 `R`，大技能用 `Y` |
 | 表情和语音 | 反引号打开星野牧歌表情轮盘，反斜杠 `\` 与女仆语音聊天 |
@@ -203,7 +207,7 @@ Spawn 自带的简中与在线汉化有 58 条译文不同。新实例[只排除
 - 迁移时按模组核对 `assets/<命名空间>/lang/zh_cn.json`，上游已有合适译文时移除对应补译。构建会把这些文件放入客户端的 `kubejs/assets/`，无需改模组 JAR。
 - [海灵物语](overrides/client/kubejs/assets/mcgguide_aquamirae/mcg_guide/guide-7-2-zh.json)：未找到适配 7.2 的维护版中文指南，沿用模组译名，按第 14 次修订补译 12 步入门、23 篇专题和 77 个物品条目。用 MCG Core 1.1.0 的加载器验证，7.2.13 有无现有英文缓存都选中中文；保留联网更新。指南按模组版本而非游戏语言选择，7.2.x 切换语言后仍读中文版。更新指南或模组时需复核版本范围和修订号。`Contents`、`Search` 等界面文字由模组直接写死，仍为英文。
 - [翠绿魔典](overrides/client/kubejs/assets/hexalia/patchouli_books/verdant_grimoire/zh_cn/)：CFPA 旧版与 Hexalia 1.3.8.3 的玩法和章节不同，沿用已有译名，按现版补齐 5 个分类、25 个条目和 177 页正文。已核对 60 处书内跳转和 61 页配方编号。
-- 车万女仆手册的 139 个文字键均有模组自带简中译文，沿用原译。Heracles 教程使用[客户端默认文件](overrides/client/configureddefaults/)，PackMenu 的[支持者页](overrides/client/kubejs/assets/packmenu/texts/supporters.txt)由 KubeJS 提供。
+- 车万女仆手册的 139 个文字键均有模组自带简中译文，沿用原译。Heracles 的[任务正文](overrides/server/config/heracles/quests/wanzi/)由双端共用，[操作提示](overrides/client/configureddefaults/config/heracles/tutorial.html)随客户端安装，PackMenu 的[支持者页](overrides/client/kubejs/assets/packmenu/texts/supporters.txt)由 KubeJS 提供。
 - Complementary Unbound 仅带英文，许可不允许修改光影包。Iris 优先读取游戏语言表，故自译放在 `kubejs/assets/minecraft/lang/zh_cn.json`。光影更新后用 `python3 tools/shader_lang.py <光影包 zip>` 检查增删键。
 - 预置 `data/serilum/translations/pack.mcmeta`，避免 Collective 下载译文前游戏就把 Serilum 从启用列表移除。
 
@@ -580,7 +584,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
   - 当前矿井版本没有 `villager_weaponsmith` 和 `villager_toolsmith` 两张表。走廊装饰罐只有一格，隔离服试加掉落时，12 次填充中有 10 次提示容器已满。三项均排除，保留装饰罐原掉落。
   - 隔离专服启动时每张表只注册一次。重载前后用 `/loot` 对每张表各抽 4 次，456 次追加数量均符合规则。装饰罐和未纳入规则的药水箱均无额外掉落。
   - 在隔离服手动放置 5 个 Lootr 箱，分别使用矿井紫水晶箱、盔甲箱、食物箱、水下遗迹铜箱和滴水石废弃传送门箱的战利品表。两个带本地测试连接的模拟玩家都能各领一次，取空后重开均未补货。自然生成的箱子待[真人联测](#首测清单)。
-- **保留 PonderJS 和 Heracles**。客户端没有随包发布的 PonderJS 2.4.0 场景脚本，Ponderer 仍有导出接口。Heracles 有教程，尚无[整合包任务线](#联机和玩法)。
+- **保留 PonderJS 和 Heracles**。客户端没有随包发布的 PonderJS 2.4.0 场景脚本，Ponderer 仍有导出接口。Heracles 提供[新手任务](#联机和玩法)。
 - **内嵌前置**。两端均从 Kaleidoscope Lib 1.4.0 加载 Resourceful Config 3.0.11。它与原独立 JAR 的 SHA-256 相同，满足 Creeper、Enderman 和 Golem Overhaul 合并要求的 ≥ 3.0.7。以后升级或移除 Kaleidoscope Lib 时需复查这个前置。Gliders、KubeJS、Fragmentum 内嵌的 Player Animator、Better Advanced Tooltips、YACL 与独立文件有差异，继续保留各自的独立版。
 - **保留双端前置**。客户端的 PackMenu、Rolling Tones 和 Satisfying Buttons 分别使用 Placebo、SnAssets 和 TxniLib。三项仍按原端别安装。
 - **汉化**：排除以 `_` 开头的键后，补充汉化与本次隔离客户端的 I18n 缓存有 121 个同名键，60 个译文不同。在线包内容随下载结果变化。此前对照时，Waystones 材质包的 144 个中文键在 I18n 中都有，136 个译文不同，按预设 I18n 优先；移除材质包也会失去其模型和贴图。机械动力附属汉化与钠汉化共用 88 个键，预设优先用钠汉化。
@@ -652,7 +656,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **女仆语音被覆盖**：Promaid 1.4.0 内置日语语音会盖过自选语音。双端预置 `config/promaid-common.toml` 的 `jarPackEnabled=false`。联机由专服决定，修改后重启；单人仅在缺少配置时写入。没装语音包时使用车万女仆默认语音。
 - **声音物理**：暂不装 Sound Physics Remastered 1.5.5，用户反馈仍有问题，具体触发条件待确认。Sound Physics Perfected 1.17.5 已移除，反编译确认它会包装位置音效，导致车万女仆在 `PlaySoundSourceEvent` 中无法通过原声音对象的 `ICustomSoundBuffer` 播放自定义语音。旧实例更新后可在 `mods/` 检查两款模组的 JAR 是否已移除。
 - **Vouch 0.4.1 的 Tab 列表**已实机复现新玩家登录后仍不显示。`PreAuthManager.showInTabList` 只发 `ADD_PLAYER`，缺少 `UPDATE_LISTED`。丸子星和[新服预设](overrides/server/config/vouch/vouch.toml)在 `[ui.effects]` 下设 `hide_from_tab_list=false`，保留 `hide_from_others=true`。用 0.4.1 连续读取两次，除 Tab 选项外均与新建配置一致。旧服改 `config/vouch/vouch.toml` 后重启，用两名玩家核对登录前隐身、登录后列表可见。
-- **Heracles 任务线**需要另行编写。客户端有「任务入门」教程，单人实例和内测服的 `config/heracles/quests/` 均无任务文件。星野牧歌的任务独立加载，用 `U` 打开。
+- **Heracles「新手入门」**。双击中间的书本，按提示查烟熏炉配方。回到书本，点左侧「任务项」，再点右侧绿色对勾，就能解锁烟熏炉、挎包和锻造台三个分支。拿到对应物品会自动完成任务，物品留在背包里。左侧的救援与墓碑、地图路点和按键设置随时可看。七项任务按个人记录，完成后可双击回看。星野牧歌的任务仍用 `U` 打开。
 - **女仆自动聊天**在单人和内测服均关闭。要使用自言自语和登录欢迎语，先确认车万女仆能手动聊天，再在 `config/maid_self_talk-common.toml` 的 `[general]` 下开启 `enabled`。女仆互聊另有 `[inter_maid_chat]` 开关。`[general]` 下的 `toolCallEnabled` 控制自动聊天时执行动作，可能改变游戏状态并增加模型用量，可保持关闭。
 - **Create Stuff 'N Additions 2.1.5a** 默认禁用踏云附魔效果。双端预置 `config/create-stuff-additions.toml` 已设 `enableAboveCloudEnchant=true`，修改后要重启，服务器会同步配置。
 
@@ -689,9 +693,10 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-- **发布包 `20261214-9d41e13`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端、[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 和 `wanzi-compat-1.1.0.jar` 均通过发行记录的 SHA-256 校验。构建核验 281 项下载，客户端索引的 278 个 SHA-512 与隔离实例逐项一致，双端 44 个共享预置文件内容相同。
+- **发布包 `20261214-0a1882c`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端、[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 和 `wanzi-compat-1.1.0.jar` 均通过发行记录的 SHA-256 校验。构建核验 281 项下载，客户端索引的 278 个 SHA-512 与隔离实例逐项一致，双端 52 个共享预置文件内容相同。
 - **安装验证**。客户端 260 个 JAR 和 18 个外置包通过[实例校验](#校验已有实例)。服务端 ZIP 新装及 `--force` 重装均通过 205 个 JAR 校验。新服允许滑翔，默认使用 YAGM，重装保留现有 Quark 和 YAGM 配置。
-- **隔离联机**。两台客户端在含 No Man’s Land 的隔离服完成[倒地救援和墓碑领取](#功能与资源重叠)，未启用 Vouch。资源重载前后，分别在聊天栏输入 `/wanzi` 打开[新手指南](overrides/client/configureddefaults/config/heracles/tutorial.html)，能滚动到皮甲和按键说明，未开启首次登录提示。同机运行客户端和专服曾在查询背包时触发看门狗，分机复测未再出现。
+- **新手任务**。单人副本和隔离专服均可用小键盘回车打开「新手入门」。单人勾选「查第一张配方」后收到完成通知，退出游戏后存档中有一项已完成。在隔离专服完成首项后，取得烟熏炉、挎包和锻造台，三个分支自动完成。重启隔离服后用同一角色重连，四项进度和三件物品都保留，能双击回看任务。组队进度和公网游玩仍待[联测](#首测清单)。
+- **隔离联机**。两台客户端在含 No Man’s Land 的隔离服完成[倒地救援和墓碑领取](#功能与资源重叠)，未启用 Vouch。同机运行客户端和专服曾在查询背包时触发看门狗，分机复测未再出现。
 - **丸子星**有 205 个标准 JAR，另装 BlueMap 5.7。新档启用 4 个外置数据包，保留正常难度和原版摔落伤害。启动后保存了全部 12 个维度。到 `Done` 为止有 19 条错误，与上版相同。No Man’s Land 有 5 个堆肥条目指向未注册物品，`PlayerRendererMixin` 在专服找不到客户端渲染类。Promaid 首刻扫描蓝图时停顿约 10 秒。两条公网线路各两次通过列表查询和 Pong，当前版本仍需实测游玩和重连。
 - **配方对照**。丸子星启动日志显示 8,002 条配方。隔离服启动和重载均显示 8,002 条，启动完成后导出 8,107 个唯一配方 ID。与加入 No Man’s Land 前相比，新增 400 个 ID，停用 13 个原版 ID，13 种产物均有新配方。烟熏炉改用原木、树脂和熔炉，磁石需要指南针，蘑菇煲改用田野蘑菇。
 - **移除 Spider Overhaul 后**，隔离专服启动、重载、列表查询和保存全部维度均通过。内测服冷备中有 3 个区块含蜘蛛巢结构记录，玩家数据只查到配方书引用。用区块副本验证，首次加载会报 `Unknown structure start` 并丢弃失效引用，三个区块均可加载，保存后不再含这些记录。
@@ -741,7 +746,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
     - 在单人和联机的下界新区块进入 Moog's 巨型要塞，检查能否触发原版「可怕的要塞」进度，并在远离刷怪笼的下界砖上确认烈焰人和凋灵骷髅能自然生成。
     - **平地跑图**已完成[出生岛抽样](#地形)。在单人新档和丸子星分别从出生村跑到海岸，再穿过平原和草甸。普通生存模式下不带缓降或摔落保护，沿平缓地面往返应无突然踩空扣血。若有，记录群系、坐标和落差。大陆山脚、河岸各抽 20 块同坐标地面，复查深沟、洞口、断层和结构入口是否可达。
 13. **首次启动与升级**：新导入实例按[默认值](#按键和画面)核对语言、帧率、视场角、界面尺寸、两条线路、资源包顺序和两个不兼容包的启用状态。检查游泳、末影水晶、灯笼、药水、风弹动作。改视频设置和按键后原地升级，`options.txt` 应保留改动。
-    - 待实测。新实例首次进入生存世界、首次联机时，右上角应无操作教学和社交提示。在有 Heracles 任务的世界里应无「发现任务！」提示，小键盘回车仍能打开任务界面。解锁配方、达成进度和完成任务时应照常收到通知。
+    - 待实测。新实例首次进入生存世界、首次联机时，右上角应无操作教学和社交提示。在有 Heracles 任务的世界里应无「发现任务！」提示。按小键盘回车应直接看到「新手入门」的七个图标。双击书本，勾选后取得挎包，重连后确认两项已完成，挎包仍在。与另一名玩家组队后，确认一人勾选任务不会替另一人完成。解锁配方、达成进度和完成任务时应照常收到通知。
     - 分别开关药水包和风弹包，喝药水、蜂蜜瓶和不祥之瓶，手持并使用风弹。启用后模型应完整、动作连续，重载日志不再报对应的 `Invalid rotation`。
 14. **Distant Horizons**：
     - 用含 Colorwheel 的客户端开关 Complementary Unbound 三次并切换维度，无 `DhApi$Delayed.configs` 报错，远景无大洞。FTA 实地对照 20 个点，至少 18 个高度误差不超过 4 格。
