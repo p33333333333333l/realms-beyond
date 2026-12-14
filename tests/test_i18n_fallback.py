@@ -82,10 +82,11 @@ class I18nFallbackTests(unittest.TestCase):
             self.assertEqual(client.read(OVERRIDE_PATH), b"existing")
 
     def test_i18n_defaults_keep_updater_enabled(self):
-        config = ROOT / "overrides/client/configureddefaults/config/i18nupdatemod.json"
+        # I18n reads its config before Configured Defaults runs on first launch.
+        config = ROOT / "overrides/client/config/i18nupdatemod.json"
         self.assertEqual(json.loads(config.read_bytes()), {
             "cacheTtlHours": 24,
-            "excludeMods": [],
+            "excludeMods": ["spawn"],
             "onlyWhenChineseSystem": False,
         })
 

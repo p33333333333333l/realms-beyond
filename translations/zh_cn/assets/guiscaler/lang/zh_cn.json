@@ -1,0 +1,9 @@
+{
+  "text.autoconfig.guiscaler.title": "界面缩放设置",
+  "text.autoconfig.guiscaler.option.enableAutoScale": "启用自动缩放",
+  "text.autoconfig.guiscaler.option.enableAutoScale.@Tooltip": "根据窗口大小自动调整界面缩放比例。",
+  "text.autoconfig.guiscaler.option.mode": "缩放模式",
+  "text.autoconfig.guiscaler.option.mode.@Tooltip": "自动（AUTO）：根据分辨率和像素密度智能缩放\n自定义（CUSTOM）：使用下方的自定义规则",
+  "text.autoconfig.guiscaler.option.customRules": "自定义规则",
+  "text.autoconfig.guiscaler.option.customRules.@Tooltip": "自定义缩放规则：窗口宽度 -> 界面缩放比例\n例如，2560 -> 3 表示窗口宽度为2560像素时使用3倍缩放。"
+}

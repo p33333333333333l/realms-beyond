@@ -1,0 +1,9 @@
+{
+  "dynamicrenderdistance.config.title": "动态视距",
+  "dynamicrenderdistance.key.category": "动态视距",
+  "key.category.minecraft.dynamicrenderdistance.key.category": "动态视距",
+  "key.category.dynamicrenderdistance.key.category": "动态视距",
+  "dynamicrenderdistance.key.open_config": "打开动态视距设置",
+  "dynamicrenderdistance.key.toggle_enabled": "切换动态视距",
+  "dynamicrenderdistance.key.toggle_hud": "切换动态视距信息显示"
+}

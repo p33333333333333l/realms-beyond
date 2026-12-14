@@ -1,0 +1,19 @@
+{
+  "bridge.aeronauticsdiscovery.cannot_place": "无法在桥上放置方块",
+  "bridge.aeronauticsdiscovery.full": "桥上已无空位",
+  "entity.aeronauticsdiscovery.kelp_glue": "海带胶",
+  "entity.aeronauticsdiscovery.pillager_aviator": "掠夺者飞行员",
+  "entity.aeronauticsdiscovery.soaring_trader": "飞行商人",
+  "filled_map.aeronauticsdiscovery.ancient_city": "远古城市地图",
+  "filled_map.aeronauticsdiscovery.desert_pyramid": "沙漠神殿地图",
+  "filled_map.aeronauticsdiscovery.igloo": "雪屋地图",
+  "filled_map.aeronauticsdiscovery.jungle_temple": "丛林神庙地图",
+  "filled_map.aeronauticsdiscovery.mineshaft": "废弃矿井地图",
+  "filled_map.aeronauticsdiscovery.trail_ruins": "古迹废墟地图",
+  "item.aeronauticsdiscovery.creative_pin": "创造模式图钉",
+  "item.aeronauticsdiscovery.kelp_glue": "海带胶",
+  "item.aeronauticsdiscovery.pillager_aviator_spawn_egg": "掠夺者飞行员刷怪蛋",
+  "item.aeronauticsdiscovery.soaring_trader_spawn_egg": "飞行商人刷怪蛋",
+  "itemGroup.aeronauticsdiscovery.main": "机械动力：航空探索",
+  "structure.aeronauticsdiscovery.balloon_loot": "藏宝气球"
+}

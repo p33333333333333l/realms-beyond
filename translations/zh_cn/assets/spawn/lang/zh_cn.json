@@ -1,0 +1,22 @@
+{
+  "commands.spawn.locate.island_not_found": "在附近找不到%1$s",
+  "config.spawn.section.vanilla_changes": "原版机制调整",
+  "config.spawn.section.vanilla_additions": "原版内容扩展",
+  "config.spawn.section.aggression_additions": "生物攻击行为扩展",
+  "config.spawn.tinted_lily_pads": "睡莲随群系变色",
+  "config.spawn.tinted_lily_pads.tooltip": "睡莲是否随所在生物群系改变颜色。",
+  "item.spawn.tuna_spawn_egg": "金枪鱼刷怪蛋",
+  "jei.spawn.block_recipe.anthill": "蚁丘腐化",
+  "painting.spawn.clown.title": "小丑",
+  "painting.spawn.its_still_life.title": "静物亦有生机",
+  "painting.spawn.the_reptile.title": "爬行动物",
+  "structure.spawn.ant_mount": "蚁丘",
+  "structure.spawn.cold_island": "寒冷岛屿",
+  "structure.spawn.dodo_island": "渡渡鸟岛屿",
+  "structure.spawn.octopolis": "章鱼城",
+  "structure.spawn.sandy_island": "覆沙岛屿",
+  "structure.spawn.tide_pool": "潮池",
+  "structure.spawn.tropical_island": "热带岛屿",
+  "structure.spawn.volcanic_island": "火山岛屿",
+  "subtitles.entity.spawn.angler_fish.bite": "鮟鱇鱼：撕咬"
+}

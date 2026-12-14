@@ -43,6 +43,7 @@ CLIENT_SHARED_FROM_SERVER = (
     *((path, f"configureddefaults/{path}") for path in SHARED_CONFIGS),
     ("kubejs/server_scripts/country_roads.js", "kubejs/server_scripts/country_roads.js"),
     ("kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/satchel_return.js"),
+    ("kubejs/startup_scripts/alterna_return.js", "kubejs/startup_scripts/alterna_return.js"),
     ("kubejs/data", "kubejs/data"),
 )
 REQUIRED_OVERRIDES = {
@@ -51,7 +52,7 @@ REQUIRED_OVERRIDES = {
                "kubejs/data/wanzi/recipe/matrix_enchanter.json",
                "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
                *SHARED_CONFIGS, "config/vouch/vouch.toml", "kubejs/server_scripts/country_roads.js",
-               "kubejs/startup_scripts/satchel_return.js"),
+               "kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/alterna_return.js"),
 }
 SIDE_NAMES = {"client": "仅客户端", "server": "仅服务端", "both": "双端"}
 

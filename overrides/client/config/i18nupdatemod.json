@@ -1,5 +1,5 @@
 {
   "cacheTtlHours": 24,
-  "excludeMods": [],
+  "excludeMods": ["spawn"],
   "onlyWhenChineseSystem": false
 }

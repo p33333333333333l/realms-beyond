@@ -254,6 +254,7 @@ class BuildReleaseTests(unittest.TestCase):
                 for shared in (
                     "kubejs/server_scripts/country_roads.js",
                     "kubejs/startup_scripts/satchel_return.js",
+                    "kubejs/startup_scripts/alterna_return.js",
                     "kubejs/data/spawn/loot_table/archaeology/anthill.json",
                     "kubejs/data/wanzi/recipe/matrix_enchanter.json",
                     "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
@@ -273,8 +274,10 @@ class BuildReleaseTests(unittest.TestCase):
                 menu = client.read("overrides/configureddefaults/config/packmenu.cfg").decode()
                 self.assertIn('B:"Draw Panorama"=true', menu)
                 self.assertIn('B:"Enable Logo"=false', menu)
-                for path in ("configureddefaults/config/heracles/tutorial.html", "kubejs/assets/packmenu/texts/supporters.txt"):
+                for path in ("configureddefaults/config/heracles/tutorial.html", "kubejs/client_scripts/wanzi_guide.js",
+                             "config/i18nupdatemod.json", "kubejs/assets/packmenu/texts/supporters.txt"):
                     self.assertEqual(client.read(f"overrides/{path}"), (root / "overrides/client" / path).read_bytes())
+                self.assertNotIn("overrides/configureddefaults/config/i18nupdatemod.json", client.namelist())
                 fallback = "Wanzi-I18n-Fallback-1.21.1.zip"
                 self.assertIn(f"overrides/resourcepacks/{fallback}", client.namelist())
                 self.assertNotIn(f"overrides/server/resourcepacks/{fallback}", server.namelist())

@@ -1,0 +1,17 @@
+{
+  "config.mc2_interactivefoliage.blacklist": "黑名单……",
+  "config.mc2_interactivefoliage.blacklist.title": "黑名单",
+  "config.mc2_interactivefoliage.blacklist.help": "方块ID、#标签或方块状态：minecraft:fern, #minecraft:flowers, minecraft:tall_grass[half=upper]",
+  "config.mc2_interactivefoliage.blacklist.block": "方块",
+  "config.mc2_interactivefoliage.blacklist.hint": "minecraft:fern",
+  "config.mc2_interactivefoliage.blacklist.mode": "模式",
+  "config.mc2_interactivefoliage.blacklist.mode.no_interaction": "禁用互动",
+  "config.mc2_interactivefoliage.blacklist.mode.no_interaction.tooltip": "无法被推开。无风时仍会轻微摇曳，起风时也会随风摆动。",
+  "config.mc2_interactivefoliage.blacklist.mode.no_animation": "禁用动画",
+  "config.mc2_interactivefoliage.blacklist.mode.no_animation.tooltip": "无风时不会摇曳，起风时也不会随风摆动。仍可被推开。",
+  "config.mc2_interactivefoliage.blacklist.mode.disabled": "完全禁用",
+  "config.mc2_interactivefoliage.blacklist.mode.disabled.tooltip": "与普通方块一样，既无互动也无动画。",
+  "config.mc2_interactivefoliage.blacklist.fixed": "内置规则：此方块始终完全禁用互动和动画。",
+  "config.mc2_interactivefoliage.blacklist.remove": "移除",
+  "config.mc2_interactivefoliage.blacklist.add": "添加方块"
+}

@@ -1,0 +1,7 @@
+{
+  "entity.teallib.mannequin": "人偶",
+  "item.teallib.mannequin": "人偶",
+  "config.teallib.section.vanilla_changes": "原版改动",
+  "config.teallib.bucket_tooltip": "桶的物品提示",
+  "config.teallib.bucket_tooltip.tooltip": "在桶的物品提示中显示桶内的生物。"
+}

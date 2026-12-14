@@ -26,6 +26,8 @@
 
 其余语言表条目由本整合包维护者自行翻译，术语参照原版和各模组的简体中文译名。
 
+墓碑、挎包、皮甲升级、航空探索、Alterna、No Man’s Land、Spawn 等模组的补译及 60 个探险家指南针结构名均为整合包自译。原版「魔女审判」的说明按 Alterna 的实际进度条件改译。Spawn 优先沿用模组自带的「生机遍布」等译名，保留原作者署名和唱片曲名。
+
 ## 手册
 
 - 《海灵物语》：根据 Minecraft-Guides.com 的 [Aquamirae Guidebook](https://www.minecraft-guides.com/mod/aquamirae/) 7.2 版第 14 次修订编写中文指南。物品、生物、状态和群系名称优先沿用模组与原版译名，保留原指南的条目链接、配方和物品编号。
