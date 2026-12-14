@@ -6,8 +6,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-55997c2`。进入世界后按**小键盘回车**打开 Heracles 的「新手入门」，双击书本开始查配方。没有小键盘时，在「选项 → 控制 → 按键绑定」里搜索「打开任务」改键。新实例默认跳过右上角的新手提示。
+**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261214-d5d12e1`。进入世界后按**小键盘回车**打开 Heracles 的「新手入门」，双击书本开始查配方。没有小键盘时，在「选项 → 控制 → 按键绑定」里搜索「打开任务」改键。新实例默认跳过右上角的新手提示。
 
+- **剑格挡默认关闭**。丸子星重连后生效，无需为此重装客户端。新单人实例和新服也关闭了单剑、双剑格挡，保留双持攻击和盾牌格挡。旧单人实例和自建旧服可按[玩法表](#单人开图)修改一项设置。
 - **物品回收**。已修复忠诚三叉戟返回时覆盖快捷栏物品的问题。背包满时先腾出一格。用剑鞘拔剑前请空出主手或留一格，否则手里的物品会掉在脚边。
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
 - **只在丸子星联机无需改模组配置**。丸子星、新单人实例和新服都用 Moog's 巨型要塞替换原版下界要塞。已生成的区块保持原样。玩[单人世界](#单人开图)还需在启动器添加道路参数，旧实例按表核对已有配置。
@@ -43,6 +44,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 | 玩法 | 实例 `config/` 下的文件 | 新实例的设置 |
 |---|---|---|
+| 关闭 Fight Club 的单剑和双剑格挡 | [fight_club.toml](overrides/server/config/fight_club.toml) | 在 `[gameplay]` 下设 `sword_blocking = false`，保留其他设置。联机时由服务端决定 |
 | 缩小戍民哨所扫描范围，降低[卡顿风险](#卡顿) | `millager.json` | `patrol.command_post_scan_radius` 设为 `2` |
 | 死亡保留饰品 | `curios-server.toml` | `keepCurios = "ON"` |
 | 关闭留存图腾，保留 Quark 其他玩法 | [quark-common.toml](overrides/server/config/quark-common.toml) | 在 `[oddities]` 下设 `"Totem Of Holding" = false`，保留 `[oddities.totem_of_holding]` 下原有的领取限制 |
@@ -57,7 +59,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 退出游戏，备份存档和配置。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
-手动升级时，按[单人开图](#单人开图)核对死亡设置。从 `.mrpack` 的 `overrides/kubejs/` 合并 `data/spawn/`、`startup_scripts/satchel_return.js`、`startup_scripts/alterna_return.js` 和 No Man’s Land 的三份修正（[鱼类标签](overrides/server/kubejs/data/c/tags/entity_type/fishes.json)、[蜂蜜苹果](overrides/server/kubejs/data/create/recipe/filling/honeyed_apple.json)、[制砖配方](overrides/server/kubejs/data/nomansland/recipe/building/mossy_siltstone_bricks.json)），重启游戏。按需对照[新实例默认值](#按键和画面)调整按键和画面，保留个人设置。
+手动升级时，按[单人开图](#单人开图)核对剑格挡和死亡设置。从 `.mrpack` 的 `overrides/kubejs/` 合并 `data/spawn/`、`startup_scripts/satchel_return.js`、`startup_scripts/alterna_return.js` 和 No Man’s Land 的三份修正（[鱼类标签](overrides/server/kubejs/data/c/tags/entity_type/fishes.json)、[蜂蜜苹果](overrides/server/kubejs/data/create/recipe/filling/honeyed_apple.json)、[制砖配方](overrides/server/kubejs/data/nomansland/recipe/building/mossy_siltstone_bricks.json)），重启游戏。按需对照[新实例默认值](#按键和画面)调整按键和画面，保留个人设置。
 
 **原地升级会保留已有按键和资源包选择。** 想用新版设置，可在「选项 → 控制 → 按键绑定」对照[键位表](#按键和画面)调整。没有鼠标侧键时，给饰品栏选一个空闲键。若把女仆语音改为 `X`，同时取消创造模式加载快捷栏的 `X` 键绑定。
 
@@ -136,7 +138,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **旧服如需避免[开伞后掉线](#联机和玩法)**，请先停服备份，在 `server.properties` 中将 `allow-flight` 设为 `true` 后再启动。这会放宽全服的悬空检查，影响所有玩家。
 
-新服已预设[单人和联机共用的玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留 `config/` 中已有的 `vouch/vouch.toml`、`moogs_structures.json`、`quark-common.toml`、`yagm.yaml` 和已建档世界的 FTA 地形包。旧服请手动核对 Vouch 设置，按[玩法表](#单人开图)合并巨型下界要塞和死亡收纳设置后重启。巨型要塞只在下界新区块生成。其他同名预置文件会被 `--force` 覆盖。
+新服已预设[单人和联机共用的玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留 `config/` 中已有的 `fight_club.toml`、`vouch/vouch.toml`、`moogs_structures.json`、`quark-common.toml`、`yagm.yaml` 和已建档世界的 FTA 地形包。旧服请手动核对 Vouch 设置，按[玩法表](#单人开图)合并剑格挡、巨型下界要塞和死亡收纳设置后重启。巨型要塞只在下界新区块生成。其他同名预置文件会被 `--force` 覆盖。
 
 旧服升级时，停服备份后将 `overrides/server/config/heracles/quests/wanzi/` 合并到 `config/heracles/quests/wanzi/`，在 `config/heracles/groups.txt` 首行放「新手入门」。原文件只有 `Main` 时可直接用新版覆盖。有自定义章节时先备份再合并，`--force` 会覆盖同名文件。重启后，客户端进服即可看到任务。
 
@@ -415,6 +417,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 **[Fight Club 1.1.1](https://modrinth.com/mod/hfawgVIF/version/iXGyvSXt) 替换 Better Combat 2.4.0。** [作者说明](https://modrinth.com/mod/fight-club)支持共存，本包只保留一套战斗系统。同步移除依赖旧系统的 Better Mob Combat: Reimagined、Heavier Weapons、Better Combat Aeronautics Compatibility 和客户端的 Better Combat Punchy Fix。保留 Punchy、Vintage Animations 和后者所需的 Player Animator。
 
 - **配方**保留 Fight Club，随 Basic Weapons 一并移除处理重复配方的脚本。
+- **剑格挡**。有玩家反馈格挡动画冲突。Fight Club 和 Punchy 3.2c 都会修改第一人称手持渲染，冲突原因尚未确认。[双端预设](overrides/server/config/fight_club.toml)只关闭剑格挡。用 Fight Club 1.1.1 读取预设、模拟同步和重读配置，双持攻击、盾击和动画仍开启。游戏内表现见[首测清单](#首测清单)。
 - **移除前的隔离联机测试**用单人旧世界的副本开专服，关闭光影、移出 Vouch。一个客户端首次进入、退出、重连均成功。再用两个客户端同时在线约 42 秒，画面可见另一位玩家和四颗金心。两轮都保存了全部维度，服务端正常退出。另一份测试存档曾[等待区块至少 70 秒](#卡顿)，移出当时测试的七项也能复现。
 - **动画仍需实测。** GeckoLib 4.9.6 加载 `fight_club:animations/poses.json` 和 `playfulcats:animations/transforms.json` 时提示缺少 `animations` 字段。两个模组也会自行读取这些文件。客户端能进世界，具体动作见[首测清单](#首测清单)。
 - **世界生成。** 隔离服能定位丛林竞技场和大小两种雪屋。旧世界需要探索新区块，地基和地下室仍待检查。
@@ -701,8 +704,8 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-- **发布包 `20261214-55997c2`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端、[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 和 `wanzi-compat-1.1.0.jar` 均通过发行记录的 SHA-256 校验。构建核验 281 项下载，客户端索引的 278 个 SHA-512 与本地实例逐项一致，双端 52 个共享预置文件内容相同。服务端 ZIP 内的安装器和锁定清单与发布提交一致。
-- **安装验证**。客户端 260 个 JAR 和 18 个外置包通过[实例校验](#校验已有实例)。服务端 ZIP 新装及 `--force` 重装均通过 205 个 JAR 校验。新服允许滑翔，默认使用 YAGM，重装保留现有 Quark 和 YAGM 配置。
+- **发布包 `20261214-d5d12e1`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端、[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 和 `wanzi-compat-1.1.0.jar` 均通过发行记录的 SHA-256 校验。构建核验 281 项下载，客户端索引的 278 个 SHA-512 与本地实例逐项一致，双端 53 个共享预置文件内容相同。服务端 ZIP 内的安装器和锁定清单与发布提交一致。
+- **安装验证**。客户端 260 个 JAR 和 18 个外置包通过[实例校验](#校验已有实例)。服务端 ZIP 新装及 `--force` 重装均通过 205 个 JAR 校验。新服关闭剑格挡，重装保留已有的 Fight Club、Quark 和 YAGM 配置。丸子星重启后已核对 `sword_blocking = false`，12 个维度保存成功，两条线路各通过两次列表查询和 Pong。游戏内动作待[联测](#首测清单)。
 - **新手任务**。单人副本和隔离专服均可用小键盘回车打开「新手入门」。单人勾选「查第一张配方」后收到完成通知，退出游戏后存档中有一项已完成。在隔离专服完成首项后，取得烟熏炉、挎包和锻造台，三个分支自动完成。重启隔离服后用同一角色重连，四项进度和三件物品都保留，能双击回看任务。组队进度和公网游玩仍待[联测](#首测清单)。
 - **隔离联机**。两台客户端在含 No Man’s Land 的隔离服完成[倒地救援和墓碑领取](#功能与资源重叠)，未启用 Vouch。同机运行客户端和专服曾在查询背包时触发看门狗，分机复测未再出现。
 - **丸子星**有 205 个标准 JAR，另装 BlueMap 5.7。新档启用 4 个外置数据包，保留正常难度和原版摔落伤害。启动后保存了全部 12 个维度。到 `Done` 为止有 19 条错误，与上版相同。No Man’s Land 有 5 个堆肥条目指向未注册物品，`PlayerRendererMixin` 在专服找不到客户端渲染类。Promaid 首刻扫描蓝图时停顿约 10 秒。两条公网线路各两次通过列表查询和 Pong，当前版本仍需实测游玩和重连。
@@ -739,6 +742,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
     - 加工页：用官网新版客户端进服、重连，对铁板按 `R` 应显示「冲压」和铁锭输入，再实际用动力冲压机压出铁板。抽查粉碎、混合搅拌和箱子配方填入。
     - 联机标签：进服和重连后各查一次不死图腾的 `curios:charm` 和铁板的两项标签，均应能展开。右键查图腾用途，应能看到深海头饰和图腾灌注台。若仍报错，按查询时间对照两端日志中的 `request_tags_c2s` 和 `request_tags_s2c`。
 5. **客户端外观**：逐个启用资源包和光影，核对光影设置及提示中文、望远镜缩放和遮罩、`Z` 键、设置界面及 SelectiveBounds 边界。Punchy 搭配 Fight Club、Vintage Animations 和望远镜时动作不重叠、不错位。3D Skin Layers 不闪烁、不穿模。ItemPhysic 掉落物在甲板、水流、传送带旁表现正常，能随水流进入收集口。
+   - 单人和联机重连后分别用单剑（副手空）和双剑对空右键。第一、第三人称都不应出现剑格挡动作。双持交替攻击和副手盾牌格挡应正常。
 6. **改键**：Controlling 和 Raw's Visual Keybinder 均能打开、搜索和改键。
 7. **结构包**：单人 FTA 世界重开后，Towers Regular、Hopo Better Ruined Portals 和 Panda Temple 仍启用，三类结构均能 `/locate`。隔离服已通过共同加载、重启、退出及高塔和熊猫神殿定位，待查废弃传送门。
    - **Hopo 战利品**。在单人世界副本和隔离服开启 Loot Integrations 的 `debugOutput`，首次打开自然生成的矿井箱、水下遗迹箱和废弃传送门箱。核对目标表和额外物品。联机时两人分别取空同一 Lootr 箱，重开后应各自保持空箱。
