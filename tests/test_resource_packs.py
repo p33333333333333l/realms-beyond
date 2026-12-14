@@ -28,6 +28,8 @@ class ResourcePackDefaultsTests(unittest.TestCase):
             'vanilla', 'mod_resources', 'generated/fragmentum_layer', 'serilum_mod_translations',
             'mod/extractrooms:resourcepacks/lootr_models', 'mod/punchy:resourcepacks/punchy',
             'mod/crittersandcompanions:resourcepacks/friendlyart',
+            'alterna:packs/salmon', 'alterna:packs/trident',
+            'builtin/spawn/respawned', 'builtin/spawn/respawned_eggs',
         })
         self.assertEqual(selected[0], fallback)
         self.assertCountEqual(incompatible, ['file/Punchy Fix Swimming.zip', 'file/探险者指南针结构汉化 v3.3.zip'])

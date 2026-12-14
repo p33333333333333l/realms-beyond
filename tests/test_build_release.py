@@ -322,7 +322,12 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIn("tutorialStep:none", options)
                 self.assertIn("joinedFirstServer:true", options)
                 bindings = [line.split(":", 1) for line in options if line.startswith("key_")]
+                self.assertEqual(len(bindings), len(dict(bindings)))
                 for key in ("dynamicrenderdistance.key.open_config", "key.scabbards.scabbard_key",
+                            "dynamicrenderdistance.key.toggle_enabled", "dynamicrenderdistance.key.toggle_hud",
+                            "key.mc2_interactivefoliage.open_config", "key.mc2_interactivefoliage.toggle",
+                            "key.travelers_lantern.flame", "key.saveToolbarActivator", "key.loadToolbarActivator",
+                            "quark.keybind.lock_rotation",
                             "key.satchels.toggle_satchel", "key.cinematic_respawn.skip_cinematic"):
                     self.assertEqual([value for name, value in bindings if name == "key_" + key], ["key.keyboard.unknown"])
                 defaults = "overrides/configureddefaults/config/"
@@ -331,11 +336,14 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIn(b"enableAutoScale = false", client.read(defaults + "guiscaler-client.toml").splitlines())
                 for key, action in (
                     ("k", "key_key.rpgprefabhouses.open_catalogue"),
-                    ("z", "key_key.spyglass-improvements.use"),
+                    ("x", "key_key.touhou_little_maid.stt_chat.desc"),
                     ("grave.accent", "key_key.stardewcraft.emote_wheel"),
                     ("left.bracket", "key_key.rpgprefabhouses.rotate"),
                 ):
                     self.assertEqual([name for name, value in bindings if value == f"key.keyboard.{key}"], [action])
+                self.assertCountEqual([name for name, value in bindings if value == "key.keyboard.z"],
+                                      ["key_key.spyglass-improvements.use", "key_quark.keybind.change_hotbar"])
+                self.assertEqual([name for name, value in bindings if value == "key.mouse.5"], ["key_key.curios.open.desc"])
                 heracles = json.loads(client.read("overrides/configureddefaults/heracles_options.json"))
                 self.assertIs(heracles["showTutorial"], False)
                 self.assertEqual([name for name, value in bindings if value == "key.keyboard.keypad.enter"],
