@@ -103,7 +103,7 @@ key_key.promaid.angel_surrender:key.keyboard.j
 key_key.promaid.build_rotate:key.keyboard.right.bracket
 key_key.maid_useful_tasks.switch_vehicle_control:key.keyboard.v
 key_key.spyglass-improvements.use:key.keyboard.z
-key_key.curios.open.desc:key.mouse.5
+key_key.curios.open.desc:key.mouse.4
 key_key.golemoverhaul.netherite_golem_summon:key.keyboard.r
 key_key.rpgprefabhouses.open_catalogue:key.keyboard.k
 key_key.rpgprefabhouses.rotate:key.keyboard.left.bracket
@@ -122,7 +122,7 @@ key_key.jade_trades.show_villager_poi:key.keyboard.unknown
 key_key.kubejs.kubedex:key.keyboard.f7
 key_equipmentcompare.key.showTooltips:key.keyboard.left.shift
 key_quark.keybind.autorun:key.keyboard.unknown
-key_quark.keybind.back:key.mouse.4
+key_quark.keybind.back:key.keyboard.unknown
 key_quark.keybind.camera_mode:key.keyboard.f12
 key_quark.keybind.transfer_insert:key.keyboard.unknown
 key_quark.keybind.transfer_extract:key.keyboard.unknown

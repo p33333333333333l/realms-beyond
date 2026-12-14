@@ -224,7 +224,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         "3. 玩单人世界时，在该实例的 Java 参数中加 `-Dcountryroads.deferAll=true`，让铁路加载区块时不用等道路规划。只联机可跳过。",
         "4. 单人世界和专服都由 YAGM 墓碑收纳掉落物和按原版规则掉落的经验，只有物主能领取。饰品由 Curios 保留。地形和其他预设见[单人开图](https://github.com/p33333333333333l/realms-beyond#单人开图)。",
         "5. 进世界后按小键盘回车，打开 Heracles 的「新手入门」，双击书本图标开始。没有小键盘时，可在按键绑定里搜索「打开任务」改键。",
-        "6. 新实例默认关闭 Fight Club 的单剑和双剑格挡。升级旧单人实例时，退出游戏，在 `config/fight_club.toml` 的 `[gameplay]` 下设 `sword_blocking = false`。联机时以服务端设置为准。",
+        "6. 新实例默认按鼠标 4 键打开饰品栏，鼠标 5 键未绑定。原地升级保留个人按键，其他设置见[升级旧客户端](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)。",
         "", "## 安装服务端", "",
         f"1. 安装 Python 3.8+ 和 Java 21，将 `{server_asset}` 解压到独立目录。",
         "2. 把服务端需要手动安装的 JAR 放进目标实例的 `mods/`。",
@@ -232,7 +232,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         f"4. 新服首次启动前，核对 `level-type=minecraft:normal`、`difficulty=normal` 和地形包 `{SERVER_PRESET}`。自定义世界请将 `world` 换成 `level-name` 的值。`--force` 会替换同名预置文件，但保留已建档世界的 FTA 地形包和以下已有配置。旧服请逐项核对。",
         "   - 新世界默认使用 `allow-flight=true`，避免长时间滑翔时被误踢。这会放宽全服的悬空检查。安装器保留已有存档和显式设置。旧服如需启用，请在停服后修改 `server.properties`，再启动服务器。",
         "   - `config/moogs_structures.json` 中将 `presets.mns.replace_nether_fortress` 设为 `true` 可启用巨型下界要塞。",
-        "   - 新服默认关闭剑格挡。旧服可在 `config/fight_club.toml` 的 `[gameplay]` 下设 `sword_blocking = false`。",
+        "   - 旧服可在 `config/fight_club.toml` 的 `[gameplay]` 下设 `sword_blocking = false`。",
         "   - `config/vouch/vouch.toml` 的 `[ui.effects]` 下应有 `hide_from_tab_list=false`。",
         '   - 首次启动前，在 `config/quark-common.toml` 的 `[oddities]` 下设 `"Totem Of Holding" = false`，避免两套死亡收纳同时生效。核对 `config/yagm.yaml` 的 `enabledCompats` 只含 `sable`，`config/curios-server.toml` 保持 `keepCurios = "ON"`。',
     ]
