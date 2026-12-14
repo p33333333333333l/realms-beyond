@@ -1,0 +1,16 @@
+{
+  "display": {
+    "title": "给皮甲升级",
+    "subtitle": "先备好一张锻造台",
+    "icon": {"type": "heracles:item", "item": {"id": "minecraft:smithing_table"}},
+    "groups": {"新手入门": {"position": [-112, -144]}},
+    "description": [
+      "<p>用 2 个铁锭和 4 块木板做一张锻造台。拿到锻造台就算完成，找到模板后再来升级。</p>",
+      "<p>试试升级靴子。锻造台从左到右依次放入锁链升级模板、皮革靴子和锁链靴子。换成镶钉升级模板，成品就会不同。其他部位也要成对放入。</p>",
+      "<task quest=\"wanzi_smithing\" task=\"get\"/>"
+    ]
+  },
+  "settings": {"individual_progress": true},
+  "dependencies": ["wanzi_recipes"],
+  "tasks": {"get": {"type": "heracles:item", "item": "minecraft:smithing_table", "amount": 1, "collection": "AUTOMATIC"}}
+}

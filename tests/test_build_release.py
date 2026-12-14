@@ -274,9 +274,35 @@ class BuildReleaseTests(unittest.TestCase):
                 menu = client.read("overrides/configureddefaults/config/packmenu.cfg").decode()
                 self.assertIn('B:"Draw Panorama"=true', menu)
                 self.assertIn('B:"Enable Logo"=false', menu)
-                for path in ("configureddefaults/config/heracles/tutorial.html", "kubejs/client_scripts/wanzi_guide.js",
+                self.assertNotIn("overrides/kubejs/client_scripts/wanzi_guide.js", client.namelist())
+                for path in ("configureddefaults/config/heracles/tutorial.html",
                              "config/i18nupdatemod.json", "kubejs/assets/packmenu/texts/supporters.txt"):
                     self.assertEqual(client.read(f"overrides/{path}"), (root / "overrides/client" / path).read_bytes())
+                quests = "config/heracles/quests/wanzi/"
+                group = "config/heracles/groups.txt"
+                self.assertEqual(client.read(f"overrides/configureddefaults/{group}"), server.read(f"overrides/server/{group}"))
+                self.assertIn("新手入门", server.read(f"overrides/server/{group}").decode().splitlines())
+                for name in ("recipes", "smoker", "satchel", "smithing", "grave", "map", "keys"):
+                    quest_id = f"wanzi_{name}"
+                    path = f"{quests}{quest_id}.json"
+                    content = server.read(f"overrides/server/{path}")
+                    self.assertEqual(client.read(f"overrides/configureddefaults/{path}"), content)
+                    quest = json.loads(content)
+                    self.assertIn("新手入门", quest["display"]["groups"])
+                    # Heracles silently falls back to paper for a plain string icon item.
+                    self.assertIn("id", quest["display"]["icon"]["item"])
+                    self.assertTrue(quest["settings"]["individual_progress"])
+                    task_id, = quest["tasks"]
+                    task = quest["tasks"][task_id]
+                    description = quest["display"]["description"]
+                    if name in ("smoker", "satchel", "smithing"):
+                        self.assertIn(f'<task quest="{quest_id}" task="{task_id}"/>', description)
+                        self.assertEqual(quest["dependencies"], ["wanzi_recipes"])
+                        self.assertEqual((task["type"], task["collection"]), ("heracles:item", "AUTOMATIC"))
+                    else:
+                        self.assertFalse(quest.get("dependencies"))
+                        self.assertEqual(task["type"], "heracles:check")
+                        self.assertIn("「任务项」", "".join(description))
                 self.assertNotIn("overrides/configureddefaults/config/i18nupdatemod.json", client.namelist())
                 fallback = "Wanzi-I18n-Fallback-1.21.1.zip"
                 self.assertIn(f"overrides/resourcepacks/{fallback}", client.namelist())
@@ -301,6 +327,8 @@ class BuildReleaseTests(unittest.TestCase):
                     self.assertEqual([name for name, value in bindings if value == f"key.keyboard.{key}"], [action])
                 heracles = json.loads(client.read("overrides/configureddefaults/heracles_options.json"))
                 self.assertIs(heracles["showTutorial"], False)
+                self.assertEqual([name for name, value in bindings if value == "key.keyboard.keypad.enter"],
+                                 ["key_key.heracles.open_quests"])
                 packs = json.loads(next(line.split(":", 1)[1] for line in options if line.startswith("resourcePacks:")))
                 self.assertEqual(packs[0], f"file/{fallback}")
 

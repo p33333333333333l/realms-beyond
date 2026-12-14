@@ -1,0 +1,16 @@
+{
+  "display": {
+    "title": "多一排快捷栏",
+    "subtitle": "做一个挎包",
+    "icon": {"type": "heracles:item", "item": {"id": "satchels:satchel"}},
+    "groups": {"新手入门": {"position": [-112, -184]}},
+    "description": [
+      "<p>准备 3 张皮革、3 根线和 1 个金锭。搜「挎包」，按 R 看摆法。做好的挎包先放进背包，再戴到饰品栏的挎包槽。</p>",
+      "<p>在按键绑定里给「切换挎包」选个空闲键。先把火把放到快捷栏，按两次试试能不能换回来。</p>",
+      "<task quest=\"wanzi_satchel\" task=\"get\"/>"
+    ]
+  },
+  "settings": {"individual_progress": true},
+  "dependencies": ["wanzi_recipes"],
+  "tasks": {"get": {"type": "heracles:item", "item": "satchels:satchel", "amount": 1, "collection": "AUTOMATIC"}}
+}

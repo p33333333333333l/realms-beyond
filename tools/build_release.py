@@ -41,6 +41,7 @@ SHARED_CONFIGS = (
 CLIENT_SHARED_FROM_SERVER = (
     (SERVER_PRESET, f"datapacks/{Path(SERVER_PRESET).name}"),
     *((path, f"configureddefaults/{path}") for path in SHARED_CONFIGS),
+    ("config/heracles", "configureddefaults/config/heracles"),
     ("kubejs/server_scripts/country_roads.js", "kubejs/server_scripts/country_roads.js"),
     ("kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/satchel_return.js"),
     ("kubejs/startup_scripts/alterna_return.js", "kubejs/startup_scripts/alterna_return.js"),
@@ -218,6 +219,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         "2. 使用 Java 21，补齐上文标注为客户端或双端的手动安装项后启动。部分启动器可能限制 CurseForge 下载链接。",
         "3. 玩单人世界时，在该实例的 Java 参数中加 `-Dcountryroads.deferAll=true`，让铁路加载区块时不用等道路规划。只联机可跳过。",
         "4. 单人世界和专服都由 YAGM 墓碑收纳掉落物和按原版规则掉落的经验，只有物主能领取。饰品由 Curios 保留。地形和其他预设见[单人开图](https://github.com/p33333333333333l/realms-beyond#单人开图)。",
+        "5. 进世界后按小键盘回车，打开 Heracles 的「新手入门」，双击书本图标开始。没有小键盘时，可在按键绑定里搜索「打开任务」改键。",
         "", "## 安装服务端", "",
         f"1. 安装 Python 3.8+ 和 Java 21，将 `{server_asset}` 解压到独立目录。",
         "2. 把服务端需要手动安装的 JAR 放进目标实例的 `mods/`。",

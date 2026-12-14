@@ -1,0 +1,16 @@
+{
+  "display": {
+    "title": "架起烟熏炉",
+    "subtitle": "四份树脂填空隙",
+    "icon": {"type": "heracles:item", "item": {"id": "minecraft:smoker"}},
+    "groups": {"新手入门": {"position": [-112, -224]}},
+    "description": [
+      "<p>在工作台中间放熔炉，四角各放一块原木，剩下四格各放一份树脂。拿起做好的烟熏炉就能完成任务。</p>",
+      "<p>放下烟熏炉，往上格放生肉，下格放燃料。它做饭比普通熔炉快一倍。</p>",
+      "<task quest=\"wanzi_smoker\" task=\"get\"/>"
+    ]
+  },
+  "settings": {"individual_progress": true},
+  "dependencies": ["wanzi_recipes"],
+  "tasks": {"get": {"type": "heracles:item", "item": "minecraft:smoker", "amount": 1, "collection": "AUTOMATIC"}}
+}

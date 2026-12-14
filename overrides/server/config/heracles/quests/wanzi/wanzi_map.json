@@ -1,0 +1,15 @@
+{
+  "display": {
+    "title": "记下回家的路",
+    "subtitle": "给落脚点做个标记",
+    "icon": {"type": "heracles:item", "item": {"id": "minecraft:map"}},
+    "groups": {"新手入门": {"position": [-224, -184]}},
+    "description": [
+      "<p>站在家门口，按小键盘的 + 新建路点，给它起个好认的名字。按 N 查看路点，按 M 打开地图，找一找刚才的标记。</p>",
+      "<p>没有小键盘时，在「选项 → 控制 → 按键绑定」中给地图的新建路点和 Heracles 的「打开任务」换个键。</p>",
+      "<p>标好路点后，点左边的「任务项」，再点右边的绿色对勾。</p>"
+    ]
+  },
+  "settings": {"individual_progress": true},
+  "tasks": {"read": {"type": "heracles:check", "title": "我已经标好了落脚点"}}
+}
