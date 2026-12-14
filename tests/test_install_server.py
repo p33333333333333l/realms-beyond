@@ -98,8 +98,9 @@ class InstallServerTests(unittest.TestCase):
         install_server.apply_overrides(self.instance, files, force=True)
         self.assertEqual(self.target.read_bytes(), b"bundled preset")
 
-    def test_install_preserves_login_structure_and_death_configs_with_force(self):
-        presets = ("config/vouch/vouch.toml", "config/moogs_structures.json", "config/quark-common.toml", "config/yagm.yaml")
+    def test_install_preserves_existing_configs_with_force(self):
+        presets = ("config/vouch/vouch.toml", "config/moogs_structures.json", "config/quark-common.toml",
+                   "config/yagm.yaml", "config/fight_club.toml")
         for relative in presets:
             source = self.bundle / "overrides" / "server" / relative
             source.parent.mkdir(parents=True, exist_ok=True)

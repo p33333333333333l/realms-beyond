@@ -230,7 +230,8 @@ class BuildReleaseTests(unittest.TestCase):
                                  server.read(f"overrides/server/world/datapacks/{preset}"))
                 configs = {}
                 for name in ("promaid-common.toml", "millager.json", "itemphysic.json", "curios-server.toml",
-                             "create-stuff-additions.toml", "moogs_structures.json", "quark-common.toml", "yagm.yaml"):
+                             "create-stuff-additions.toml", "moogs_structures.json", "quark-common.toml", "yagm.yaml",
+                             "fight_club.toml"):
                     configs[name] = client.read(f"overrides/configureddefaults/config/{name}")
                     self.assertEqual(configs[name], server.read(f"overrides/server/config/{name}"))
                     self.assertNotIn(f"overrides/config/{name}", client.namelist())
@@ -239,6 +240,9 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIs(items["vanillaFlowBehavior"], True)
                 self.assertIs(items["disableCactusDamage"], False)
                 self.assertIn(b'keepCurios = "ON"', configs["curios-server.toml"].splitlines())
+                fight_club = ConfigParser()
+                fight_club.read_string(configs["fight_club.toml"].decode())
+                self.assertEqual(dict(fight_club["gameplay"]), {"sword_blocking": "false"})
                 jetpacks = ConfigParser()
                 jetpacks.read_string(configs["create-stuff-additions.toml"].decode())
                 self.assertTrue(jetpacks.getboolean('"Jetpack Height Restriction"', "enableAboveCloudEnchant"))

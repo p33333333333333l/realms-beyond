@@ -36,6 +36,7 @@ GITHUB_PREFIX = "/p33333333333333l/realms-beyond/releases/download/"
 LEGACY_GITHUB_PREFIX = "/p33333333333333l/modpack-neoforge-1.21.1/releases/download/"
 TERRAIN_PRESET = Path("world/datapacks/reterraforged-preset-1.21.1.zip")
 INSTALL_IF_MISSING = {
+    Path("config/fight_club.toml"),
     Path("config/vouch/vouch.toml"),
     Path("config/moogs_structures.json"),
     Path("config/quark-common.toml"),
@@ -587,7 +588,7 @@ def main():
     parser.add_argument("target", type=Path, help="NeoForge instance directory")
     parser.add_argument("--skip-neoforge", action="store_true", help="skip NeoForge installation")
     parser.add_argument("--force", action="store_true",
-                        help="replace existing override files except vouch.toml, moogs_structures.json, quark-common.toml, yagm.yaml "
+                        help="replace existing override files except fight_club.toml, vouch.toml, moogs_structures.json, quark-common.toml, yagm.yaml "
                              "and the terrain preset of an initialized world")
     parser.add_argument("--accept-eula", action="store_true", help="accept the Minecraft EULA and write eula.txt")
     parser.add_argument("--allow-missing", action="store_true", help="allow missing source=null JARs only")
