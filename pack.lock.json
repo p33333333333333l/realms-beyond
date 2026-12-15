@@ -1533,6 +1533,24 @@
    }
   },
   {
+   "side": "server",
+   "path": "mods/imfast-NEOFORGE-1.21.1-1.0.3.jar",
+   "sha256": "59bef0451a2045cc357b601fb1ff88da60e761867b1fd6eeaff63fa215b51c8b",
+   "version": "1.0.3",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "PaUMOeP0",
+    "version_id": "FWI4gJ6y",
+    "url": "https://cdn.modrinth.com/data/PaUMOeP0/versions/FWI4gJ6y/imfast-NEOFORGE-1.21.1-1.0.3.jar",
+    "release_url": "https://modrinth.com/mod/PaUMOeP0/version/FWI4gJ6y",
+    "sha512": "0f87cf740894165c50f342e706ff6526073801690d1ac1ae51dcf50084c0293371ad7440bfa9563c905114da3ee1b19c1fa22a35224fb965e83eb887408ecd12",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
    "side": "both",
    "path": "mods/immersive_melodies-neoforge-0.8.6+1.21.1.jar",
    "sha256": "d3bcb067dd78f39a94abdfdd1073b1cf3ceeb42beb43477fcaeb7dd673286d14",
