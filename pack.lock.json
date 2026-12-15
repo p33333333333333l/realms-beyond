@@ -4555,6 +4555,60 @@
      "sha512"
     ]
    }
+  },
+  {
+   "side": "both",
+   "path": "mods/Sprintify-1.21.1-1.0.0.jar",
+   "sha256": "d9c4002f8e5eb73753f68271534b9c06e96437636f4df197b9b0999e4984a74f",
+   "version": "1.0.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "GcBI14mD",
+    "version_id": "tdzblL48",
+    "url": "https://cdn.modrinth.com/data/GcBI14mD/versions/tdzblL48/Sprintify-1.21.1-1.0.0.jar",
+    "release_url": "https://modrinth.com/mod/GcBI14mD/version/tdzblL48",
+    "sha512": "dd940807b9f4792d226975d022fb36ae3c4f72631e13a36dda3587b1629df741a609e46ee951bb7826281802029237dec24c4cef3fcbe3ba496183c771687cb8",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/LeadPhysics-NeoForge-1.21.1-1.0.0.jar",
+   "sha256": "c3f4323c4f270113c60c51b1af19b393299cd5a0e6bd8bf413d15c352e116fa7",
+   "version": "1.0.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "NLHMBSBK",
+    "version_id": "8IYU9JM7",
+    "url": "https://cdn.modrinth.com/data/NLHMBSBK/versions/8IYU9JM7/LeadPhysics-NeoForge-1.21.1-1.0.0.jar",
+    "release_url": "https://modrinth.com/mod/NLHMBSBK/version/8IYU9JM7",
+    "sha512": "624f3ce48b651ea3202698414f1b05e8b80ed820bf0eadc4775c6f0a56cd8568f5682d86cd98409172b46c6a946b73fa69f4981085f89220f0beb12d412f6e21",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/subwild-1.0.5-1.21.1.jar",
+   "sha256": "1820fbd88f349b5588aef45f449723a793915ec9affe6a031227bc58dc4b6445",
+   "version": "1.0.5",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "wNDKEeyO",
+    "version_id": "eHW26PXn",
+    "url": "https://cdn.modrinth.com/data/wNDKEeyO/versions/eHW26PXn/subwild-1.0.5-1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/wNDKEeyO/version/eHW26PXn",
+    "sha512": "ca57121c7343e2aa3c696c58646f2f5f7a9481884d4496d23618bca1066ae3849ce93c8418e2ff1839b0bcfa3d185dbcf001b6d800ffcd5321bfbeb7e0c77480",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
   }
  ]
 }

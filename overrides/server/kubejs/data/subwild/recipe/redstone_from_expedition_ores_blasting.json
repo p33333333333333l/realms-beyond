@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "tag": "subwild:redstone_ores"
+  },
+  "result": {
+    "id": "minecraft:redstone"
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}

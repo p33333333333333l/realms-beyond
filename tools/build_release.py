@@ -36,6 +36,7 @@ SHARED_CONFIGS = (
     "config/moogs_structures.json",
     "config/promaid-common.toml",
     "config/quark-common.toml",
+    "config/sprintify-common.toml",
 )
 # Shared files kept once under overrides/server/ and copied into the client .mrpack at build time.
 CLIENT_SHARED_FROM_SERVER = (
@@ -240,6 +241,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         f"4. 新服首次启动前，核对 `level-type=minecraft:normal`、`difficulty=normal` 和地形包 `{SERVER_PRESET}`。自定义世界请将 `world` 换成 `level-name` 的值。旧服请逐项核对以下设置。",
         "   - 新世界默认使用 `allow-flight=true`，避免长时间滑翔时被误踢。这会放宽全服的悬空检查。安装器保留已有存档和显式设置。旧服如需启用，请在停服后修改 `server.properties`，再启动服务器。",
         "   - `config/moogs_structures.json` 中将 `presets.mns.replace_nether_fortress` 设为 `true` 可启用巨型下界要塞。",
+        "   - 已有 `config/sprintify-common.toml` 时，核对 `[common]` 下的 `ticks_to_max_speed = 100`、`max_speed_multiplier = 0.25` 和 `max_step_height_addition = 0.6`。",
         "   - 旧服可在 `config/fight_club.toml` 的 `[gameplay]` 下设 `sword_blocking = false`。",
         "   - `config/vouch/vouch.toml` 的 `[ui.effects]` 下应有 `hide_from_tab_list=false`。",
         '   - 旧服请先用旧版取空墓碑。移出 Aquamirae、BOSA、Fragmentum、YAGM 和旧结构规则，按[玩法表](https://github.com/p33333333333333l/realms-beyond#单人开图)在 `config/quark-common.toml` 的 `[oddities]` 下设 `"Totem Of Holding" = true`，核对领取权限。',

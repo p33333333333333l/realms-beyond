@@ -266,7 +266,7 @@ class BuildReleaseTests(unittest.TestCase):
                 configs = {}
                 for name in ("promaid-common.toml", "millager.json", "itemphysic.json", "curios-server.toml",
                              "create-stuff-additions.toml", "moogs_structures.json", "quark-common.toml",
-                             "fight_club.toml"):
+                             "fight_club.toml", "sprintify-common.toml"):
                     configs[name] = client.read(f"overrides/configureddefaults/config/{name}")
                     self.assertEqual(configs[name], server.read(f"overrides/server/config/{name}"))
                     self.assertNotIn(f"overrides/config/{name}", client.namelist())
@@ -279,6 +279,11 @@ class BuildReleaseTests(unittest.TestCase):
                 fight_club = ConfigParser()
                 fight_club.read_string(configs["fight_club.toml"].decode())
                 self.assertEqual(dict(fight_club["gameplay"]), {"sword_blocking": "false"})
+                sprint = ConfigParser()
+                sprint.read_string(configs["sprintify-common.toml"].decode())
+                self.assertEqual(sprint.getint("common", "ticks_to_max_speed"), 100)
+                self.assertEqual(sprint.getfloat("common", "max_speed_multiplier"), 0.25)
+                self.assertEqual(sprint.getfloat("common", "max_step_height_addition"), 0.6)
                 jetpacks = ConfigParser()
                 jetpacks.read_string(configs["create-stuff-additions.toml"].decode())
                 self.assertTrue(jetpacks.getboolean('"Jetpack Height Restriction"', "enableAboveCloudEnchant"))
@@ -311,6 +316,13 @@ class BuildReleaseTests(unittest.TestCase):
                     "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
                 ):
                     self.assertEqual(client.read(f"overrides/{shared}"), server.read(f"overrides/server/{shared}"))
+                subwild = root / "overrides/server/kubejs/data/subwild"
+                fixes = list(subwild.rglob("*.json"))
+                self.assertEqual(len(fixes), 28)
+                for path in fixes:
+                    shared = path.relative_to(root / "overrides/server").as_posix()
+                    self.assertEqual(client.read(f"overrides/{shared}"), path.read_bytes())
+                    self.assertEqual(server.read(f"overrides/server/{shared}"), path.read_bytes())
                 self.assertNotIn("server-resource-pack.json", server.namelist())
                 self.assertFalse(any(name.endswith("/lang/zh_cn.json") for name in server.namelist()))
                 source = root / "translations/zh_cn"
@@ -558,7 +570,7 @@ class BuildReleaseTests(unittest.TestCase):
         kept = next(line for line in server.splitlines() if "`--force`" in line)
         self.assertEqual(set(re.findall(r"`(config/[^`]+)`", kept)), {
             "config/fight_club.toml", "config/vouch/vouch.toml", "config/moogs_structures.json",
-            "config/quark-common.toml",
+            "config/quark-common.toml", "config/sprintify-common.toml",
         })
         self.assertIn('"Totem Of Holding" = true', server)
         self.assertNotIn("yagm.yaml", notes)

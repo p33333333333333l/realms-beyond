@@ -1,0 +1,4 @@
+[common]
+	ticks_to_max_speed = 100
+	max_speed_multiplier = 0.25
+	max_step_height_addition = 0.6

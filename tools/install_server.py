@@ -43,6 +43,7 @@ INSTALL_IF_MISSING = {
     Path("config/vouch/vouch.toml"),
     Path("config/moogs_structures.json"),
     Path("config/quark-common.toml"),
+    Path("config/sprintify-common.toml"),
 }
 # Published server overrides from before Super Powers was removed in 82f54d5.
 RETIRED_OVERRIDES = {
@@ -622,7 +623,7 @@ def main():
     parser.add_argument("target", type=Path, help="NeoForge instance directory")
     parser.add_argument("--skip-neoforge", action="store_true", help="skip NeoForge installation")
     parser.add_argument("--force", action="store_true",
-                        help="replace existing override files except fight_club.toml, vouch.toml, moogs_structures.json, quark-common.toml "
+                        help="replace existing override files except fight_club.toml, vouch.toml, moogs_structures.json, quark-common.toml, sprintify-common.toml "
                              "and the terrain preset of an initialized world")
     parser.add_argument("--accept-eula", action="store_true", help="accept the Minecraft EULA and write eula.txt")
     parser.add_argument("--allow-missing", action="store_true", help="allow missing source=null JARs only")
