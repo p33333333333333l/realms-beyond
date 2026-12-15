@@ -102,25 +102,6 @@
   },
   {
    "side": "both",
-   "path": "mods/aquamirae-neoforge-1.21.1-7.2.13.jar",
-   "sha256": "665927e1edf73101f2014682659a756d2972f6fbff0f54b3db4fdebba288c8e2",
-   "version": "7.2.13",
-   "source": {
-    "provider": "curseforge",
-    "project_id": 536254,
-    "file_id": 9228645,
-    "download_url": "https://edge.forgecdn.net/files/9228/645/aquamirae-neoforge-1.21.1-7.2.13.jar",
-    "sha512": "90fe46c41a0f44b1cdc64cf59e4000b7e20af3edbde8695b5c1350fe044123f02f6ba1f2b50f435bd1e12c5587a21be3cf77f078060a2029a943f8da6d9f9395",
-    "official_hashes_verified": [],
-    "modrinth_cross_check": {
-     "project_id": "k23mNPhZ",
-     "version_id": "lKu7coya",
-     "sha1_sha512_match": true
-    }
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/Archeological-neoforge-1.21.1-1.2.2.jar",
    "sha256": "06e9a6b1d4cbdd2e9eddd4079e7ca0412ec63c0273ade7a425f43c5a4f9bbf48",
    "version": "1.2.2",
@@ -251,21 +232,6 @@
     "url": "https://cdn.modrinth.com/data/uy4Cnpcm/versions/1sdJl7J1/bookshelf-neoforge-1.21.1-21.1.81.jar",
     "release_url": "https://modrinth.com/mod/uy4Cnpcm/version/1sdJl7J1",
     "sha512": "78d4577a8e8fbb241216968475dd73f5b9e5efeb7da802b18a4e6c290e49af6cb4a5676e9855d0d8ff3613f967812e4bd363bbb9196c17c954d19454f84b2214"
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/bosa-1.21.1-1.0.0.jar",
-   "sha256": "b5a6e189d12022b837dde38f8256a4f0ab8f81264bfd23609283151e1240ee6a",
-   "version": "1.0.0",
-   "source": {
-    "provider": "curseforge",
-    "project_id": 1706940,
-    "file_id": 8990342,
-    "download_url": "https://edge.forgecdn.net/files/8990/342/bosa-1.21.1-1.0.0.jar",
-    "sha512": "c77893a81ea06d7b7d7ff2440aa068be7b5a1cca5ac72b7242a536b1c83af1748d867c4eb8111da18e0c6a09bd92a2b2744814e3c802cb7258ea45e54d2a4e35",
-    "official_hashes_verified": [],
-    "modrinth_cross_check": null
    }
   },
   {
@@ -1343,24 +1309,6 @@
   },
   {
    "side": "both",
-   "path": "mods/fragmentum-5.6.0+1.21.1-neoforge.jar",
-   "sha256": "080d495f0e6a7c6802a123db55eef2d9fee0b6087de8e6289bbc4a9b9ac7541c",
-   "version": "5.6.0",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "49C5QgTK",
-    "version_id": "7eF6sqOL",
-    "url": "https://cdn.modrinth.com/data/49C5QgTK/versions/7eF6sqOL/fragmentum-5.6.0%2B1.21.1-neoforge.jar",
-    "release_url": "https://modrinth.com/mod/49C5QgTK/version/7eF6sqOL",
-    "sha512": "08705dad6f71a55b6d87dc16894c8400b7c7a8435cd12cd91581360c49d9657ef2b65f67d65380147d6312ed03ce8875c91f70d06caafe4fd7879c9d6d0d29d6",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/geckolib-neoforge-1.21.1-4.9.6.jar",
    "sha256": "f1d8bb6beb736d566e1ef5f9cf53ffe32d820668c79ca4599c856c61f4aed9ee",
    "version": "4.9.6",
@@ -2127,36 +2075,6 @@
      "sha1",
      "sha512"
     ]
-   }
-  },
-  {
-   "side": "client",
-   "path": "mods/mcg-core-neoforge-1.21.1-1.1.0.jar",
-   "sha256": "792f9d0ab4b430b15be2c81ef63744a6385d4e1ac608a2e3fc10003072a1ee4c",
-   "version": "1.1.0",
-   "source": {
-    "provider": "curseforge",
-    "project_id": 1673221,
-    "file_id": 8777782,
-    "download_url": "https://edge.forgecdn.net/files/8777/782/mcg-core-neoforge-1.21.1-1.1.0.jar",
-    "sha512": "d75286669d6b0c606f9f03355eff0b5d108202b82cb086b5ecf6f15c2208751a777a23502b998d98316e48761842f109edb94180cead3707a10c621eece774dc",
-    "official_hashes_verified": [],
-    "modrinth_cross_check": null
-   }
-  },
-  {
-   "side": "client",
-   "path": "mods/mcgguide_aquamirae-1.2.0_neoforge.jar",
-   "sha256": "bc102d3c8b7ea54d1c3cab770f16fa4adaa749ee52b9125a99ff7c2e733cbcb4",
-   "version": "1.2.0",
-   "source": {
-    "provider": "curseforge",
-    "project_id": 1674249,
-    "file_id": 8777821,
-    "download_url": "https://edge.forgecdn.net/files/8777/821/mcgguide_aquamirae-1.2.0_neoforge.jar",
-    "sha512": "1616fbb554d1f8d3be93c2d00f3cfeae50dfc3cfa750267520e0ce466306d3b15b9ed54e18c4a2df8488b0ba20a047d814e2b98037178f4aa6d4708e92c32782",
-    "official_hashes_verified": [],
-    "modrinth_cross_check": null
    }
   },
   {
@@ -4636,24 +4554,6 @@
     "url": "https://cdn.modrinth.com/data/k5D5FLQ4/versions/NSJsKbgX/vercte-satchels-1.2.0.jar",
     "release_url": "https://modrinth.com/mod/k5D5FLQ4/version/NSJsKbgX",
     "sha512": "d88e825c7d9194de5c3bd8fdbeae613a1cec101582fe6b3da8ec0bdb4be3c1d31248e67dda0876000defe0801c8c6089db8d67f15a2b3c8161f403c8c790da2c",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/yagm-1.21.1-0.3.3-NEOFORGE.jar",
-   "sha256": "ca28c260f17841c7e5b80444315302d6b3062884cb30ffb8b400fb2d6be7fd25",
-   "version": "0.3.3",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "lkwjObIy",
-    "version_id": "it0kRgpq",
-    "url": "https://cdn.modrinth.com/data/lkwjObIy/versions/it0kRgpq/yagm-1.21.1-0.3.3-NEOFORGE.jar",
-    "release_url": "https://modrinth.com/mod/lkwjObIy/version/it0kRgpq",
-    "sha512": "1643785435c048e62e5ade3ff618edcf724dada3a78b8663effd8482dda76d0282789e9ad5c77e774352a8f6df0938228d81c19eabdf6b95b4d67c8898b64733",
     "official_hashes_verified": [
      "sha1",
      "sha512"

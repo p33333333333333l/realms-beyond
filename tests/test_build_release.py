@@ -265,7 +265,7 @@ class BuildReleaseTests(unittest.TestCase):
                                  server.read(f"overrides/server/world/datapacks/{preset}"))
                 configs = {}
                 for name in ("promaid-common.toml", "millager.json", "itemphysic.json", "curios-server.toml",
-                             "create-stuff-additions.toml", "moogs_structures.json", "quark-common.toml", "yagm.yaml",
+                             "create-stuff-additions.toml", "moogs_structures.json", "quark-common.toml",
                              "fight_club.toml"):
                     configs[name] = client.read(f"overrides/configureddefaults/config/{name}")
                     self.assertEqual(configs[name], server.read(f"overrides/server/config/{name}"))
@@ -287,12 +287,9 @@ class BuildReleaseTests(unittest.TestCase):
                 quark = ConfigParser()
                 quark.optionxform = str
                 quark.read_string(configs["quark-common.toml"].decode())
-                self.assertFalse(quark.getboolean("oddities", '"Totem Of Holding"'))
-                grave = configs["yagm.yaml"].decode().splitlines()
-                self.assertEqual([line.strip() for line in grave if line.strip().startswith("-")], ["- sable"])
-                for setting in ("ownerOnlyAccess: true", "ownerOnlyDurationSeconds: 0", "spawnGravesWithKeepInventory: false",
-                                "storeOnlyVanillaXp: true", "xpRetentionPercent: 100.0"):
-                    self.assertIn(setting, grave)
+                self.assertTrue(quark.getboolean("oddities", '"Totem Of Holding"'))
+                self.assertNotIn("overrides/configureddefaults/config/yagm.yaml", client.namelist())
+                self.assertNotIn("overrides/server/config/yagm.yaml", server.namelist())
                 totem = quark["oddities.totem_of_holding"]
                 self.assertEqual(totem['"Allow Anyone To Collect"'], "false")
                 self.assertEqual(totem['"Dark Souls Mode"'], "false")
@@ -306,6 +303,7 @@ class BuildReleaseTests(unittest.TestCase):
                     "kubejs/server_scripts/country_roads.js",
                     "kubejs/startup_scripts/satchel_return.js",
                     "kubejs/startup_scripts/alterna_return.js",
+                    "kubejs/startup_scripts/maid_friendly_fire.js",
                     "kubejs/data/spawn/loot_table/archaeology/anthill.json",
                     "kubejs/data/wanzi/recipe/matrix_enchanter.json",
                     "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
@@ -428,6 +426,7 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIn(b"auto_respawn=false", client.read(defaults + "cinematic_respawn.properties").splitlines())
                 self.assertIn(b"enableAutoScale = false", client.read(defaults + "guiscaler-client.toml").splitlines())
                 for key, action in (
+                    ("h", "key_key.heracles.open_quests"),
                     ("k", "key_key.rpgprefabhouses.open_catalogue"),
                     ("x", "key_key.touhou_little_maid.stt_chat.desc"),
                     ("grave.accent", "key_key.stardewcraft.emote_wheel"),
@@ -442,8 +441,7 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertEqual([name for name, value in bindings if value == "key.mouse.5"], ["key_key.satchels.toggle_satchel"])
                 heracles = json.loads(client.read("overrides/configureddefaults/heracles_options.json"))
                 self.assertIs(heracles["showTutorial"], False)
-                self.assertEqual([name for name, value in bindings if value == "key.keyboard.keypad.enter"],
-                                 ["key_key.heracles.open_quests"])
+                self.assertFalse(any(name.startswith("key_key.mcgcore.") for name, _ in bindings))
                 packs = json.loads(next(line.split(":", 1)[1] for line in options if line.startswith("resourcePacks:")))
                 self.assertEqual(packs[0], f"file/{fallback}")
 
@@ -546,8 +544,10 @@ class BuildReleaseTests(unittest.TestCase):
         kept = next(line for line in server.splitlines() if "`--force`" in line)
         self.assertEqual(set(re.findall(r"`(config/[^`]+)`", kept)), {
             "config/fight_club.toml", "config/vouch/vouch.toml", "config/moogs_structures.json",
-            "config/quark-common.toml", "config/yagm.yaml",
+            "config/quark-common.toml",
         })
+        self.assertIn('"Totem Of Holding" = true', server)
+        self.assertNotIn("yagm.yaml", notes)
         self.assertIn("会被覆盖，包括 `config/curios-server.toml`", server)
         for entry in packs:
             self.assertIn(f"[`{Path(entry['path']).name}`]({entry['source']['release_url']})", server)

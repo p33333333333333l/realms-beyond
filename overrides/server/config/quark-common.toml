@@ -1,5 +1,5 @@
 [oddities]
-"Totem Of Holding" = false
+"Totem Of Holding" = true
 
 [oddities.totem_of_holding]
 "Allow Anyone To Collect" = false

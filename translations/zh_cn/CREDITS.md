@@ -26,19 +26,17 @@
 
 其余语言表条目由本整合包维护者自行翻译，术语参照原版和各模组的简体中文译名。
 
-墓碑、挎包、皮甲升级、航空探索、Alterna、No Man’s Land、Spawn 等模组的补译及 60 个探险家指南针结构名均为整合包自译。原版「魔女审判」的说明按 Alterna 的实际进度条件改译。Spawn 优先沿用模组自带的「生机遍布」等译名，保留原作者署名和唱片曲名。
+挎包、皮甲升级、航空探索、Alterna、No Man’s Land、Spawn 等模组的补译及 60 个探险家指南针结构名均为整合包自译。原版「魔女审判」的说明按 Alterna 的实际进度条件改译。Spawn 优先沿用模组自带的「生机遍布」等译名，保留原作者署名和唱片曲名。
 
 ## 手册
 
-- 《海灵物语》：根据 Minecraft-Guides.com 的 [Aquamirae Guidebook](https://www.minecraft-guides.com/mod/aquamirae/) 7.2 版第 14 次修订编写中文指南。物品、生物、状态和群系名称优先沿用模组与原版译名，保留原指南的条目链接、配方和物品编号。
 - 《翠绿魔典》：按 Astralya Studios 的 Hexalia 1.3.8.3 手册编排，沿用 ChuijkYahus 的 [CFPA 旧版译文](https://github.com/CFPAOrg/Minecraft-Mod-Language-Package/pull/5281)（CC BY-NC-SA 4.0）中的标题和术语，按现版玩法重译正文并补译新增内容。
 
-两本手册的原模组均标注 MIT 许可。以下声明适用于来自原模组的内容：
+《翠绿魔典》的原模组采用 MIT 许可。以下声明适用于来自原模组的内容。
 
 ```text
 MIT License
 
-Aquamirae Guidebook: Minecraft-Guides.com
 Hexalia: Astralya Studios
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

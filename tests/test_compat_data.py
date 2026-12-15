@@ -36,14 +36,6 @@ class CompatDataTests(unittest.TestCase):
         with (DATA / namespace / kind / f"{path}.json").open(encoding="utf-8") as stream:
             return json.load(stream, object_pairs_hook=unique_keys)
 
-    def test_hidey_hole_starts_only_at_the_surface_piece(self):
-        structure = self.load("worldgen/structure", "bosa:hidey_hole")
-        pool = self.load("worldgen/template_pool", structure["start_pool"])
-        self.assertEqual(structure["start_jigsaw_name"], "bosa:hidey_hole_top")
-        self.assertEqual([entry["element"]["location"] for entry in pool["elements"]],
-                         ["bosa:hidey_hole_top"])
-        self.assertFalse((DATA / "bosa/worldgen/template_pool/hidey_hole.json").exists())
-
     def test_hopo_mineshaft_loot_targets_are_unique_and_keep_original_limits(self):
         seen = set()
         double_rolls = {"minecart/connector", "base/armor", "base/tools", "base/weapons", "base/food"}

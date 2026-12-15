@@ -1,18 +1,17 @@
 {
   "display": {
     "title": "倒地后怎么办？",
-    "subtitle": "救援和墓碑",
+    "subtitle": "救援和留存图腾",
     "icon": {"type": "heracles:item", "item": {"id": "minecraft:recovery_compass"}},
     "groups": {"新手入门": {"position": [-288, -232]}},
     "description": [
       "<p>队友倒地时，走近些，对准他按住右键。救起来就不会掉东西。</p>",
-      "<p>复活后按 M 找死亡点。回去右键自己的墓碑，取回掉落物和经验。队友不能代领。</p>",
-      "<p>挎包和其他饰品还在身上，包里的东西在墓碑里。</p>",
-      "<p>在船上死亡，墓碑留在死亡点附近，不会跟船走。</p>",
+      "<p>复活后按 M 找死亡点。腾出背包空位，回去左键敲自己的留存图腾，直到取完掉落物。背包装不下的物品会掉在地上。</p>",
+      "<p>队友不能代领。途中再次死亡，之前的图腾还在。图腾不保存经验。</p>",
       "<p>在「任务项」里打勾，领 3 块白色羊毛。加 3 块木板做张床，在家设好重生点。</p>"
     ]
   },
   "settings": {"individual_progress": true},
-  "tasks": {"read": {"type": "heracles:check", "title": "了解墓碑的用法"}},
+  "tasks": {"read": {"type": "heracles:check", "title": "了解留存图腾的用法"}},
   "rewards": {"wool": {"type": "heracles:item", "item": {"id": "minecraft:white_wool", "count": 3}}}
 }

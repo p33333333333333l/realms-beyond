@@ -36,7 +36,6 @@ SHARED_CONFIGS = (
     "config/moogs_structures.json",
     "config/promaid-common.toml",
     "config/quark-common.toml",
-    "config/yagm.yaml",
 )
 # Shared files kept once under overrides/server/ and copied into the client .mrpack at build time.
 CLIENT_SHARED_FROM_SERVER = (
@@ -46,6 +45,7 @@ CLIENT_SHARED_FROM_SERVER = (
     ("kubejs/server_scripts/country_roads.js", "kubejs/server_scripts/country_roads.js"),
     ("kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/satchel_return.js"),
     ("kubejs/startup_scripts/alterna_return.js", "kubejs/startup_scripts/alterna_return.js"),
+    ("kubejs/startup_scripts/maid_friendly_fire.js", "kubejs/startup_scripts/maid_friendly_fire.js"),
     ("kubejs/data", "kubejs/data"),
 )
 REQUIRED_OVERRIDES = {
@@ -54,7 +54,8 @@ REQUIRED_OVERRIDES = {
                "kubejs/data/wanzi/recipe/matrix_enchanter.json",
                "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
                *SHARED_CONFIGS, "config/vouch/vouch.toml", "kubejs/server_scripts/country_roads.js",
-               "kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/alterna_return.js"),
+               "kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/alterna_return.js",
+               "kubejs/startup_scripts/maid_friendly_fire.js"),
 }
 SIDE_NAMES = {"client": "仅客户端", "server": "仅服务端", "both": "双端"}
 
@@ -224,8 +225,8 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         f"1. 下载 `{client_asset}`，用支持 NeoForge 和 `.mrpack` 的启动器（如 Axolotl Launcher 或 Prism Launcher）导入。",
         "2. 使用 Java 21，补齐上文标注为客户端或双端的手动安装项后启动。部分启动器可能限制 CurseForge 下载链接。",
         "3. 单人世界默认延后绘制道路，无需添加 Java 参数。保留 `config/countryroads.json` 中的 `roadsInOldChunks=true`，让已加载的区块能补绘道路。",
-        "4. 单人世界和专服都由 YAGM 墓碑收纳掉落物和按原版规则掉落的经验，只有物主能领取。饰品由 Curios 保留。地形和其他预设见[单人开图](https://github.com/p33333333333333l/realms-beyond#单人开图)。",
-        "5. 进世界后按小键盘回车，打开 Heracles 的「新手入门」，双击书本图标开始。没有小键盘时，可在按键绑定里搜索「打开任务」改键。",
+        "4. 本版移除海灵物语系列和 YAGM。旧档请先在旧版取空墓碑、备份存档，再按[升级说明](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)用副本测试。复活后左键敲自己的 Quark 留存图腾取回掉落物，图腾不保存经验。",
+        "5. 进世界后按 `H` 打开 Heracles 的「新手入门」，双击书本图标开始。旧实例在按键绑定里搜索「打开任务」改键。",
         "6. 默认按鼠标 4 键打开饰品栏，按鼠标 5 键切换挎包。原地升级会保留已有键位，改键方法见[升级旧客户端](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)。",
         "", "## 安装服务端", "",
         f"1. 安装 Python 3.8+ 和 Java 21，将 `{server_asset}` 解压到独立目录。",
@@ -238,7 +239,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         "   - `config/moogs_structures.json` 中将 `presets.mns.replace_nether_fortress` 设为 `true` 可启用巨型下界要塞。",
         "   - 旧服可在 `config/fight_club.toml` 的 `[gameplay]` 下设 `sword_blocking = false`。",
         "   - `config/vouch/vouch.toml` 的 `[ui.effects]` 下应有 `hide_from_tab_list=false`。",
-        '   - 首次启动前，在 `config/quark-common.toml` 的 `[oddities]` 下设 `"Totem Of Holding" = false`，避免两套死亡收纳同时生效。核对 `config/yagm.yaml` 的 `enabledCompats` 只含 `sable`，`config/curios-server.toml` 保持 `keepCurios = "ON"`。',
+        '   - 旧服请先用旧版取空墓碑。移出 Aquamirae、BOSA、Fragmentum、YAGM 和旧结构规则，按[玩法表](https://github.com/p33333333333333l/realms-beyond#单人开图)在 `config/quark-common.toml` 的 `[oddities]` 下设 `"Totem Of Holding" = true`，核对领取权限。',
     ]
     if datapacks:
         lines.append("   - 新世界只自动安装 FTA 地形包。要生成高塔、改版废弃传送门和熊猫神殿，首次启动前从同版客户端实例的 `datapacks/` 复制下列 ZIP，或按链接下载。放入 `<level-name>/datapacks/`，不要解压。旧世界保留原地形预设，新增结构只在新区块生成。")

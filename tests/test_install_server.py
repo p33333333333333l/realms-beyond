@@ -107,7 +107,7 @@ class InstallServerTests(unittest.TestCase):
 
     def test_install_preserves_existing_configs_with_force(self):
         presets = ("config/vouch/vouch.toml", "config/moogs_structures.json", "config/quark-common.toml",
-                   "config/yagm.yaml", "config/fight_club.toml")
+                   "config/fight_club.toml")
         for relative in presets:
             source = self.bundle / "overrides" / "server" / relative
             source.parent.mkdir(parents=True, exist_ok=True)

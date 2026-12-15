@@ -25,7 +25,7 @@ class ResourcePackDefaultsTests(unittest.TestCase):
         self.assertEqual(len(selected), len(set(selected)))
         self.assertEqual({p for p in selected if p.startswith('file/')}, locked | {fallback, online})
         self.assertEqual({p for p in selected if not p.startswith('file/')}, {
-            'vanilla', 'mod_resources', 'generated/fragmentum_layer', 'serilum_mod_translations',
+            'vanilla', 'mod_resources', 'serilum_mod_translations',
             'mod/extractrooms:resourcepacks/lootr_models', 'mod/punchy:resourcepacks/punchy',
             'mod/crittersandcompanions:resourcepacks/friendlyart',
             'alterna:packs/salmon', 'alterna:packs/trident',
