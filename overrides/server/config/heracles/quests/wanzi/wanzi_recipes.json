@@ -1,15 +1,15 @@
 {
   "display": {
     "title": "查第一张配方",
-    "subtitle": "双击书本，从这里开始",
+    "subtitle": "双击书本查配方",
     "icon": {"type": "heracles:item", "item": {"id": "minecraft:book"}},
     "groups": {"新手入门": {"position": [-168, -184]}},
     "description": [
-      "<p>打开背包，在物品列表里搜「烟熏炉」。鼠标指向它，按 R 查看配方。四角放原木，原木之间还缺什么？</p>",
-      "<p>指向一种材料，按 U 看它还能做什么。</p>",
-      "<p>找到配方后，回到这里，点左边的「任务项」，再点右边的绿色对勾。回到任务图，沿着连线挑一件想做的东西。</p>"
+      "<p>打开背包，在物品列表里搜「烟熏炉」。鼠标指向它，按 R 看配方。</p>",
+      "<p>四角的原木之间放了什么？指向那种材料，按 U 看其他用途。</p>",
+      "<p>查完回到这里，点左侧「任务项」，再点右侧的绿色对勾。接下来就能沿着连线选任务了。</p>"
     ]
   },
   "settings": {"individual_progress": true},
-  "tasks": {"read": {"type": "heracles:check", "title": "我找到了烟熏炉的配方"}}
+  "tasks": {"read": {"type": "heracles:check", "title": "查看烟熏炉配方"}}
 }
