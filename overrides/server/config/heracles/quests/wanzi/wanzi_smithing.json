@@ -3,15 +3,17 @@
     "title": "给皮甲升级",
     "subtitle": "先做一张锻造台",
     "icon": {"type": "heracles:item", "item": {"id": "minecraft:smithing_table"}},
-    "groups": {"新手入门": {"position": [-112, -144]}},
+    "groups": {"新手入门": {"position": [-112, -136]}},
     "description": [
       "<p>用 2 个铁锭和 4 块木板做张锻造台，拿到手就算完成。</p>",
       "<p>升级靴子时，从左到右放入「锁链升级」锻造模板、皮革靴子和锁链靴子。</p>",
       "<p>换用「镶钉升级」模板，就能做镶钉皮革靴子。其他部位也要成对放。</p>",
+      "<p>收好奖励的 3 张强化纸，正好能做一把基础滑翔伞。</p>",
       "<task quest=\"wanzi_smithing\" task=\"get\"/>"
     ]
   },
   "settings": {"individual_progress": true},
   "dependencies": ["wanzi_recipes"],
-  "tasks": {"get": {"type": "heracles:item", "item": "minecraft:smithing_table", "amount": 1, "collection": "AUTOMATIC"}}
+  "tasks": {"get": {"type": "heracles:item", "item": "minecraft:smithing_table", "amount": 1, "collection": "AUTOMATIC"}},
+  "rewards": {"paper": {"type": "heracles:item", "item": {"id": "vc_gliders:reinforced_paper", "count": 3}}}
 }

@@ -335,24 +335,53 @@ class BuildReleaseTests(unittest.TestCase):
                 group = "config/heracles/groups.txt"
                 self.assertEqual(client.read(f"overrides/configureddefaults/{group}"), server.read(f"overrides/server/{group}"))
                 self.assertIn("新手入门", server.read(f"overrides/server/{group}").decode().splitlines())
-                for name in ("recipes", "smoker", "satchel", "smithing", "grave", "map", "keys"):
+                targets = {
+                    "smoker": "minecraft:smoker", "satchel": "satchels:satchel",
+                    "smithing": "minecraft:smithing_table", "backpack": "quark:backpack",
+                    "glider": "vc_gliders:paraglider_wood", "lantern": "minecraft:lantern",
+                    "spyglass": "minecraft:spyglass", "natures_compass": "naturescompass:naturescompass",
+                }
+                names = ("recipes", "grave", "map", "keys", *targets)
+                positions = set()
+                rewards = {}
+                for name in names:
                     quest_id = f"wanzi_{name}"
                     path = f"{quests}{quest_id}.json"
                     content = server.read(f"overrides/server/{path}")
                     self.assertEqual(client.read(f"overrides/configureddefaults/{path}"), content)
                     quest = json.loads(content)
-                    self.assertIn("新手入门", quest["display"]["groups"])
+                    # Heracles 2.0.3 reads these as flat components. Spaces in plain titles yield "New Quest".
+                    for field in ("title", "subtitle"):
+                        self.assertNotRegex(quest["display"][field], r"\s", quest_id)
+                    position = tuple(quest["display"]["groups"]["新手入门"]["position"])
+                    self.assertNotIn(position, positions)
+                    positions.add(position)
                     # Heracles silently falls back to paper for a plain string icon item.
                     self.assertIn("id", quest["display"]["icon"]["item"])
                     self.assertTrue(quest["settings"]["individual_progress"])
+                    self.assertFalse(quest["settings"].get("repeatable"))
+                    self.assertTrue(quest["rewards"], quest_id)
+                    rewards[name] = {}
+                    for reward in quest["rewards"].values():
+                        self.assertEqual(reward["type"], "heracles:item")
+                        item = reward["item"]
+                        self.assertGreater(item["count"], 0)
+                        self.assertNotIn(item["id"], targets.values())
+                        rewards[name][item["id"]] = item["count"]
                     task_id, = quest["tasks"]
                     task = quest["tasks"][task_id]
                     description = quest["display"]["description"]
                     if name == "satchel":
                         self.assertIn("鼠标 4 键打开饰品栏", "".join(description))
+                    if name == "backpack":
+                        # Heracles saves claims by reward key, including in the first preview.
+                        self.assertEqual(set(quest["rewards"]), {"chests"})
+                        self.assertEqual(rewards[name], {"minecraft:barrel": 2})
                     if name in ("satchel", "keys"):
                         self.assertIn("鼠标 5 键切换挎包", "".join(description))
-                    if name in ("smoker", "satchel", "smithing"):
+                    if name in targets:
+                        self.assertEqual((task["item"], task["amount"]), (targets[name], 1))
+                        self.assertEqual(quest["display"]["icon"]["item"]["id"], targets[name])
                         self.assertIn(f'<task quest="{quest_id}" task="{task_id}"/>', description)
                         self.assertEqual(quest["dependencies"], ["wanzi_recipes"])
                         self.assertEqual((task["type"], task["collection"]), ("heracles:item", "AUTOMATIC"))
@@ -360,6 +389,11 @@ class BuildReleaseTests(unittest.TestCase):
                         self.assertFalse(quest.get("dependencies"))
                         self.assertEqual(task["type"], "heracles:check")
                         self.assertIn("「任务项」", "".join(description))
+                self.assertEqual(rewards["recipes"], {"minecraft:bread": 6, "nomansland:resin": 4})
+                self.assertEqual(rewards["keys"]["minecraft:string"], 5)
+                self.assertEqual(rewards["smoker"], {"minecraft:leather": 3, "minecraft:gold_ingot": 1})
+                self.assertEqual(rewards["satchel"]["quark:ravager_hide"], 1)
+                self.assertEqual(rewards["smithing"]["vc_gliders:reinforced_paper"], 3)
                 self.assertNotIn("overrides/configureddefaults/config/i18nupdatemod.json", client.namelist())
                 fallback = "Wanzi-I18n-Fallback-1.21.1.zip"
                 self.assertIn(f"overrides/resourcepacks/{fallback}", client.namelist())

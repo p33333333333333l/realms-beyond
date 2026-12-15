@@ -5,14 +5,15 @@
     "icon": {"type": "heracles:item", "item": {"id": "satchels:satchel"}},
     "groups": {"新手入门": {"position": [-112, -184]}},
     "description": [
-      "<p>准备 3 张皮革、3 根线和 1 个金锭。搜「挎包」，按 R 看摆法。</p>",
+      "<p>做烟熏炉能领 3 张皮革和 1 个金锭，按键任务能领线。取 3 根线，搜「挎包」按 R 看摆法。</p>",
       "<p>做完先放进背包，再关掉界面。按鼠标 4 键打开饰品栏，装到「挎包」槽。</p>",
       "<p>在快捷栏放根火把，关掉界面。按鼠标 5 键切换挎包，再按一次换回火把。</p>",
-      "<p>没侧键或还在用旧键位？到「按键绑定」里搜「饰品栏」和「切换挎包」改键。</p>",
+      "<p>没侧键？搜「饰品栏」和「切换挎包」改键。奖励的劫掠兽皮可以做背包。</p>",
       "<task quest=\"wanzi_satchel\" task=\"get\"/>"
     ]
   },
   "settings": {"individual_progress": true},
   "dependencies": ["wanzi_recipes"],
-  "tasks": {"get": {"type": "heracles:item", "item": "satchels:satchel", "amount": 1, "collection": "AUTOMATIC"}}
+  "tasks": {"get": {"type": "heracles:item", "item": "satchels:satchel", "amount": 1, "collection": "AUTOMATIC"}},
+  "rewards": {"hide": {"type": "heracles:item", "item": {"id": "quark:ravager_hide", "count": 1}}}
 }

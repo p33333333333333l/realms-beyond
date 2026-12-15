@@ -1,0 +1,19 @@
+{
+  "display": {
+    "title": "做个大背包",
+    "subtitle": "穿在胸甲栏，清空后才能脱下",
+    "icon": {"type": "heracles:item", "item": {"id": "quark:backpack"}},
+    "groups": {"新手入门": {"position": [-168, -232]}},
+    "description": [
+      "<p>挎包能换快捷栏，背包能多装三排物品，共 27 格。缺劫掠兽皮？先做挎包，从「多一排快捷栏」领一张。</p>",
+      "<p>工作台左右两列各放 3 张皮革，中间一列从上到下放劫掠兽皮、木箱和铁锭。</p>",
+      "<p>先把背包放进物品栏，再穿到胸甲栏。任务送 2 个木桶。换回胸甲前，把多出的三排物品存进一个空木桶，正好装下。</p>",
+      "<p>另一个木桶上下各放一张铁板，能做物品保险库。换成两张铜板，就能做流体储罐。</p>",
+      "<task quest=\"wanzi_backpack\" task=\"get\"/>"
+    ]
+  },
+  "settings": {"individual_progress": true},
+  "dependencies": ["wanzi_recipes"],
+  "tasks": {"get": {"type": "heracles:item", "item": "quark:backpack", "amount": 1, "collection": "AUTOMATIC"}},
+  "rewards": {"chests": {"type": "heracles:item", "item": {"id": "minecraft:barrel", "count": 2}}}
+}

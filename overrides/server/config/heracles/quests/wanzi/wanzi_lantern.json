@@ -1,0 +1,18 @@
+{
+  "display": {
+    "title": "把灯笼挂在腰间",
+    "subtitle": "腾出双手走夜路",
+    "icon": {"type": "heracles:item", "item": {"id": "minecraft:lantern"}},
+    "groups": {"新手入门": {"position": [-224, -232]}},
+    "description": [
+      "<p>在工作台中间放一根火把，周围放 8 个铁粒。1 个铁锭可以拆成 9 个铁粒。</p>",
+      "<p>把灯笼放进物品栏，关掉界面按 B 挂上，再按一次取下。</p>",
+      "<p>领一块紫水晶碎片，再找两个铜锭就能做望远镜。</p>",
+      "<task quest=\"wanzi_lantern\" task=\"get\"/>"
+    ]
+  },
+  "settings": {"individual_progress": true},
+  "dependencies": ["wanzi_recipes"],
+  "tasks": {"get": {"type": "heracles:item", "item": "minecraft:lantern", "amount": 1, "collection": "AUTOMATIC"}},
+  "rewards": {"amethyst": {"type": "heracles:item", "item": {"id": "minecraft:amethyst_shard", "count": 1}}}
+}

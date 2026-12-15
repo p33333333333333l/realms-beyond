@@ -7,9 +7,14 @@
     "description": [
       "<p>打开背包，在物品列表里搜「烟熏炉」。鼠标指向它，按 R 看配方。</p>",
       "<p>四角的原木之间放了什么？指向那种材料，按 U 看其他用途。</p>",
-      "<p>查完回到这里，点左侧「任务项」，再点右侧的绿色对勾。接下来就能沿着连线选任务了。</p>"
+      "<p>查完回到这里，点「任务项」里的绿色对勾，再到「奖励」里领面包和树脂。</p>",
+      "<p>周围八件物品，想先做哪件都行。拿到手就算完成，不用上交。</p>"
     ]
   },
   "settings": {"individual_progress": true},
-  "tasks": {"read": {"type": "heracles:check", "title": "查看烟熏炉配方"}}
+  "tasks": {"read": {"type": "heracles:check", "title": "查看烟熏炉配方"}},
+  "rewards": {
+    "bread": {"type": "heracles:item", "item": {"id": "minecraft:bread", "count": 6}},
+    "resin": {"type": "heracles:item", "item": {"id": "nomansland:resin", "count": 4}}
+  }
 }

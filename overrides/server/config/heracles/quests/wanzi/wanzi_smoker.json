@@ -3,14 +3,18 @@
     "title": "架起烟熏炉",
     "subtitle": "烤肉比用熔炉快一倍",
     "icon": {"type": "heracles:item", "item": {"id": "minecraft:smoker"}},
-    "groups": {"新手入门": {"position": [-112, -224]}},
+    "groups": {"新手入门": {"position": [-112, -232]}},
     "description": [
       "<p>工作台中间放熔炉，四角放原木，剩下四格各放一份树脂。拿到烟熏炉就算完成。</p>",
-      "<p>放下烟熏炉试试：上格放生肉，下格放燃料。</p>",
+      "<p>放下烟熏炉试试：上格放生肉，下格放燃料。任务奖励的皮革和金锭留着做挎包。</p>",
       "<task quest=\"wanzi_smoker\" task=\"get\"/>"
     ]
   },
   "settings": {"individual_progress": true},
   "dependencies": ["wanzi_recipes"],
-  "tasks": {"get": {"type": "heracles:item", "item": "minecraft:smoker", "amount": 1, "collection": "AUTOMATIC"}}
+  "tasks": {"get": {"type": "heracles:item", "item": "minecraft:smoker", "amount": 1, "collection": "AUTOMATIC"}},
+  "rewards": {
+    "leather": {"type": "heracles:item", "item": {"id": "minecraft:leather", "count": 3}},
+    "gold": {"type": "heracles:item", "item": {"id": "minecraft:gold_ingot", "count": 1}}
+  }
 }

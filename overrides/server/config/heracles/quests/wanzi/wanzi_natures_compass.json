@@ -1,0 +1,18 @@
+{
+  "display": {
+    "title": "用自然罗盘找群系",
+    "subtitle": "去找喜欢的落脚点",
+    "icon": {"type": "heracles:item", "item": {"id": "naturescompass:naturescompass"}},
+    "groups": {"新手入门": {"position": [-224, -136]}},
+    "description": [
+      "<p>在工作台中间放指南针，四角放树苗，剩下四格放原木。缺指南针可以先做望远镜。</p>",
+      "<p>手持自然罗盘按右键，选一个生物群系，点「开始搜索」。找到后，跟着指针走。</p>",
+      "<p>路上遇到想带回家的牛羊，可以用奖励的拴绳牵着走。</p>",
+      "<task quest=\"wanzi_natures_compass\" task=\"get\"/>"
+    ]
+  },
+  "settings": {"individual_progress": true},
+  "dependencies": ["wanzi_recipes"],
+  "tasks": {"get": {"type": "heracles:item", "item": "naturescompass:naturescompass", "amount": 1, "collection": "AUTOMATIC"}},
+  "rewards": {"leads": {"type": "heracles:item", "item": {"id": "minecraft:lead", "count": 2}}}
+}
