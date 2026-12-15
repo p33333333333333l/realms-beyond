@@ -22,6 +22,7 @@
     { "item": "extractrooms:almond_water", "chance": 0.1, "consumes_roll": true },
     { "tag": "#extractrooms:chest_hazmat_rewards", "chance": 0.05, "consumes_roll": true },
     { "tag": "#wanzi:backrooms_drawer", "consumes_roll": true },
-    { "tag": "#wanzi:backrooms_drawer", "chance": 0.25, "consumes_roll": true }
+    { "tag": "#wanzi:backrooms_keepsakes", "chance": 0.4, "consumes_roll": true },
+    { "tag": "#wanzi:backrooms_drawer", "chance": 0.65, "consumes_roll": true }
   ]
 }

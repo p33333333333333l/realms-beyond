@@ -8,6 +8,22 @@
     "hexalia:herb_jar",
     "quark:bamboo_mat",
     "create:yellow_seat",
-    "create:red_table_cloth"
+    "create:red_table_cloth",
+    "create:sweet_roll",
+    "nomansland:sweet_tart",
+    "spawn:roasted_sunflower_seeds",
+    "spawn:clam_chowder",
+    "kaleidoscope_tavern:blue_sofa",
+    "kaleidoscope_tavern:white_bar_stool",
+    "kaleidoscope_tavern:table",
+    "kaleidoscope_tavern:empty_glassware",
+    "kaleidoscope_tavern:glassware_holder",
+    "kaleidoscope_tavern:string_lights_colorless",
+    "kaleidoscope_tavern:tilted_rack",
+    "nomansland:straw_bed",
+    "quark:feeding_trough",
+    "quark:oak_leaf_carpet",
+    "quark:stone_lamp",
+    "create:oak_window"
   ]
 }

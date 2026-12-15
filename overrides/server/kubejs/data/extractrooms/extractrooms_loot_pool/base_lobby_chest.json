@@ -23,6 +23,8 @@
     { "tag": "#extractrooms:chest_hazmat_rewards", "chance": 0.05, "consumes_roll": true },
     { "tag": "#wanzi:backrooms_pantry", "consumes_roll": true },
     { "tag": "#wanzi:backrooms_pantry", "consumes_roll": true },
-    { "tag": "#wanzi:backrooms_pantry", "chance": 0.5, "consumes_roll": true }
+    { "tag": "#wanzi:backrooms_pantry", "consumes_roll": true },
+    { "tag": "#wanzi:backrooms_keepsakes", "chance": 0.6, "consumes_roll": true },
+    { "tag": "#wanzi:backrooms_pantry", "chance": 0.75, "consumes_roll": true }
   ]
 }

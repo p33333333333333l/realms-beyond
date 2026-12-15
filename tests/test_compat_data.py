@@ -52,6 +52,7 @@ class CompatDataTests(unittest.TestCase):
         self.assertCountEqual(rewards["values"], [
             "#extractrooms:chest_whitelist", "#extractrooms:chest_hazmat_rewards",
             "#wanzi:backrooms_drawer", "#wanzi:backrooms_pantry",
+            "#wanzi:backrooms_keepsakes",
             "extractrooms:almond_water", "extractrooms:temporal_compass",
         ])
 
@@ -61,11 +62,30 @@ class CompatDataTests(unittest.TestCase):
                 "create:clipboard", "quark:abacus", "quark:paper_wall_sakura",
                 "kaleidoscope_tavern:chalkboard", "kaleidoscope_tavern:base_sandwich_board",
                 "hexalia:shelf", "chimes:bamboo_chimes", "chimes:glass_bells",
+                "create:crafting_blueprint", "create:empty_schematic", "create:wooden_bracket",
+                "create_things_and_misc:magnifying_glass", "quark:seed_pouch", "quark:trowel",
+                "quark:rope", "quark:glass_item_frame", "quark:paper_lantern_sakura",
+                "nomansland:bandage", "nomansland:sconce_torch", "livingwind:wind_vane",
+                "livingwind:anemometer", "spawn:casting_net", "kaleidoscope_tavern:stepladder",
+                "chimes:copper_chimes",
             ],
             "pantry": [
                 "spawn:date_cookie", "spawn:tuna_sandwich", "nomansland:pancake",
                 "create_factory:waffle", "hexalia:herb_jar", "quark:bamboo_mat",
                 "create:yellow_seat", "create:red_table_cloth",
+                "create:sweet_roll", "nomansland:sweet_tart", "spawn:roasted_sunflower_seeds",
+                "spawn:clam_chowder", "kaleidoscope_tavern:blue_sofa", "kaleidoscope_tavern:white_bar_stool",
+                "kaleidoscope_tavern:table", "kaleidoscope_tavern:empty_glassware",
+                "kaleidoscope_tavern:glassware_holder", "kaleidoscope_tavern:string_lights_colorless",
+                "kaleidoscope_tavern:tilted_rack", "nomansland:straw_bed", "quark:feeding_trough",
+                "quark:oak_leaf_carpet", "quark:stone_lamp", "create:oak_window",
+            ],
+            "keepsakes": [
+                "livingwind:kite", "livingwind:balloon", "livingwind:pinwheel", "livingwind:flag",
+                "immersive_melodies:flute", "immersive_melodies:triangle", "immersive_melodies:lute",
+                "immersive_melodies:tiny_drum", "immersive_melodies:vielle", "immersive_melodies:trumpet",
+                "nightlights:frog_green", "nightlights:mushroom_red", "nightlights:octopus_pink",
+                "nightlights:fairy_lights_default", "nightlights:hanging_lights_default", "spawn:hamster_wheel",
             ],
         }.items():
             tag = self.load("tags/item", f"wanzi:backrooms_{group}")
@@ -74,8 +94,8 @@ class CompatDataTests(unittest.TestCase):
 
     def test_backrooms_specials_use_existing_rolls_after_survival_rewards(self):
         for container, limits, group, chances in (
-            ("filing_cabinet", (3, 6), "drawer", [1, 0.25]),
-            ("lobby_chest", (7, 15), "pantry", [1, 1, 0.5]),
+            ("filing_cabinet", (3, 6), "drawer", [1, 0.4, 0.65]),
+            ("lobby_chest", (7, 15), "pantry", [1, 1, 1, 0.6, 0.75]),
         ):
             name = f"extractrooms:base_{container}"
             pool = self.load("extractrooms_loot_pool", name)
@@ -94,8 +114,10 @@ class CompatDataTests(unittest.TestCase):
             self.assertEqual(bonus[2]["item"], "extractrooms:almond_water")
             self.assertEqual(bonus[3]["tag"], "#extractrooms:chest_hazmat_rewards")
             self.assertEqual([e.get("chance", 1) for e in bonus], [1, 0.2, 0.1, 0.05] + chances)
+            tags = [f"#wanzi:backrooms_{group}"] * len(chances)
+            tags[-2] = "#wanzi:backrooms_keepsakes"
+            self.assertEqual([entry["tag"] for entry in bonus[4:]], tags)
             for entry in bonus[4:]:
-                self.assertEqual(entry["tag"], f"#wanzi:backrooms_{group}")
                 self.assertEqual(entry.get("min_count", 1), 1)
                 self.assertEqual(entry.get("max_count", 1), 1)
 
