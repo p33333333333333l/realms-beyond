@@ -3021,28 +3021,6 @@
   },
   {
    "side": "both",
-   "path": "mods/Starfield-Pastoral-verified.jar",
-   "sha256": "254b0f961263dd82a2637bd84e2412195386aef5aed42ae8976e45beb342d8ef",
-   "version": "0.7.1",
-   "source": {
-    "provider": "curseforge",
-    "project_id": 1525680,
-    "file_id": 10300989,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/starfield-pastoral/files/10300989",
-    "filename": "stardewcraft-0.7.1.jar",
-    "download_url": "https://edge.forgecdn.net/files/10300/989/stardewcraft-0.7.1.jar",
-    "sha512": "7533bc07f689bbfc10b95bf1e92406bcb2d26edb62ba2f73456b77891aa7fcc6f92338e27f31f5b7f3b3eae7263fce1d8556c41a1227fb187f3f3a6f5f6df258",
-    "sha1": "5abf43c74d729dd44db6fda132c183067e08fb0a",
-    "modrinth_cross_check": {
-     "project_id": "i54Drdq8",
-     "version_number": "0.7.1",
-     "matched": "sha1+sha512",
-     "note": "CF 与 Modrinth neoforge 文件字节一致"
-    }
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/Stoneworks-v21.1.0-1.21.1-NeoForge.jar",
    "sha256": "3fa6b2347bdf536e953162dc1e3cfc7cc47597c5132fba59e2d46c977a7e086f",
    "version": "21.1.0",

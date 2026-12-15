@@ -443,7 +443,6 @@ class BuildReleaseTests(unittest.TestCase):
                     ("h", "key_key.heracles.open_quests"),
                     ("k", "key_key.rpgprefabhouses.open_catalogue"),
                     ("x", "key_key.touhou_little_maid.stt_chat.desc"),
-                    ("grave.accent", "key_key.stardewcraft.emote_wheel"),
                     ("left.bracket", "key_key.rpgprefabhouses.rotate"),
                     ("z", "key_key.spyglass-improvements.use"),
                     ("c", "key_quark.keybind.change_hotbar"),
@@ -455,7 +454,7 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertEqual([name for name, value in bindings if value == "key.mouse.5"], ["key_key.satchels.toggle_satchel"])
                 heracles = json.loads(client.read("overrides/configureddefaults/heracles_options.json"))
                 self.assertIs(heracles["showTutorial"], False)
-                self.assertFalse(any(name.startswith("key_key.mcgcore.") for name, _ in bindings))
+                self.assertFalse(any(name.startswith(("key_key.mcgcore.", "key_key.stardewcraft.")) for name, _ in bindings))
                 packs = json.loads(next(line.split(":", 1)[1] for line in options if line.startswith("resourcePacks:")))
                 self.assertEqual(packs[0], f"file/{fallback}")
 

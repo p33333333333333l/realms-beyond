@@ -96,8 +96,8 @@ class CompatDataTests(unittest.TestCase):
     def test_sails_keep_distinct_ingredients_and_original_outputs(self):
         for recipe, output, material in (
             ("chorus_sail_craft", "chorus_sail", "minecraft:purpur_block"),
-            ("jaboticaba_sail_craft", "jaboticaba_sail", "stardewcraft:mystic_tree_planks"),
-            ("raboutan_sail_c_raft", "ramboutan_sail", "stardewcraft:mahogany_planks"),
+            ("jaboticaba_sail_craft", "jaboticaba_sail", "nomansland:walnut_planks"),
+            ("raboutan_sail_c_raft", "ramboutan_sail", "nomansland:maple_planks"),
             ("mangrove_sail_craft_backport", "mangrove_sail", "wildbackport:mangrove_planks"),
         ):
             with self.subTest(recipe=recipe):
@@ -131,8 +131,8 @@ class CompatDataTests(unittest.TestCase):
 
     def test_barrel_recipes_keep_their_distinct_grains_and_brewing_properties(self):
         for drink, ingredients in (
-            ("maotai", ["minecraft:wheat", "stardewcraft:unmilled_rice"]),
-            ("dassai", ["stardewcraft:rice"]),
+            ("maotai", ["minecraft:wheat", "create:dough"]),
+            ("dassai", ["create:wheat_flour"]),
         ):
             with self.subTest(drink=drink):
                 self.assertEqual(self.load("recipe", f"kaleidoscope_world_liquor:barrel/{drink}"), {

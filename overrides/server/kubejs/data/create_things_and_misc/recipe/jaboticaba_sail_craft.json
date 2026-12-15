@@ -3,7 +3,7 @@
   "key": {
     "A": {"item": "create:andesite_alloy"},
     "S": {"tag": "c:rods/wooden"},
-    "W": {"item": "stardewcraft:mystic_tree_planks"}
+    "W": {"item": "nomansland:walnut_planks"}
   },
   "pattern": ["WS", "SA"],
   "result": {"count": 2, "id": "create_things_and_misc:jaboticaba_sail"}

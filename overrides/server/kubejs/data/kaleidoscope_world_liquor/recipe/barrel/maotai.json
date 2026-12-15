@@ -4,7 +4,7 @@
   "fluid": "minecraft:water",
   "ingredients": [
     {"item": "minecraft:wheat"},
-    {"item": "stardewcraft:unmilled_rice"}
+    {"item": "create:dough"}
   ],
   "result": {"id": "kaleidoscope_world_liquor:maotai"},
   "unit_time": 2400

@@ -55,13 +55,6 @@ key_iris.keybind.reload:key.keyboard.unknown
 key_iris.keybind.toggleShaders:key.keyboard.unknown
 key_iris.keybind.shaderPackSelection:key.keyboard.o
 key_iris.keybind.wireframe:key.keyboard.unknown
-key_key.stardewcraft.skill_minor:key.keyboard.r
-key_key.stardewcraft.skill_major:key.keyboard.y
-key_key.stardewcraft.emote_wheel:key.keyboard.grave.accent
-key_key.stardewcraft.game_menu:key.keyboard.v
-key_key.stardewcraft.quest_log:key.keyboard.u
-key_key.stardewcraft.cutscene_skip:key.keyboard.unknown
-key_key.stardewcraft.building_rotate:key.keyboard.r
 key_key.heracles.open_quests:key.keyboard.h
 key_key.trade_cycling.cycle_trades:key.keyboard.unknown
 key_create_lnl.keyinfo.raise_lift:key.keyboard.up
