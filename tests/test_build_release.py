@@ -327,7 +327,8 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIn('B:"Enable Logo"=false', menu)
                 self.assertNotIn("overrides/kubejs/client_scripts/wanzi_guide.js", client.namelist())
                 self.assertFalse(any("/kubejs/client_scripts/" in name for name in server.namelist()))
-                for path in ("kubejs/client_scripts/hand_animations.js", "configureddefaults/config/heracles/tutorial.html",
+                for path in ("kubejs/client_scripts/main_menu.js", "kubejs/client_scripts/hand_animations.js",
+                             "configureddefaults/config/heracles/tutorial.html",
                              "config/i18nupdatemod.json", "kubejs/assets/packmenu/texts/supporters.txt"):
                     self.assertEqual(client.read(f"overrides/{path}"), (root / "overrides/client" / path).read_bytes())
                 quests = "config/heracles/quests/wanzi/"
