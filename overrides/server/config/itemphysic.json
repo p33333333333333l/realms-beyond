@@ -2,7 +2,7 @@
   "general": {
     "fallSounds": true,
     "disableCactusDamage": false,
-    "vanillaFlowBehavior": true,
+    "vanillaFlowBehavior": false,
     "swimmingItems": {
       "entries": [],
       "isWhitelist": false
