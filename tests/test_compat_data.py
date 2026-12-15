@@ -36,6 +36,24 @@ class CompatDataTests(unittest.TestCase):
         with (DATA / namespace / kind / f"{path}.json").open(encoding="utf-8") as stream:
             return json.load(stream, object_pairs_hook=unique_keys)
 
+    def test_backrooms_random_loot_is_limited_to_supplies(self):
+        # Extractrooms scans the full registry if both whitelists are empty.
+        pool = self.load("tags/item", "extractrooms:chest_whitelist")
+        self.assertTrue(pool["replace"])
+        supplies = ("bread apple baked_potato dried_kelp cookie carrot torch candle charcoal stick "
+                    "string paper ink_sac leather glass_bottle flint iron_nugget brick ladder "
+                    "oak_planks cobblestone white_wool glass").split()
+        tape = {"id": "extractrooms:blue_painters_tape_strip", "required": False}
+        self.assertCountEqual(pool["values"], [f"minecraft:{name}" for name in supplies] + [tape])
+        excluded = self.load("tags/item", "extractrooms:chest_no_random_enchantments")
+        self.assertIn("#extractrooms:chest_whitelist", excluded["values"])
+        rewards = self.load("tags/item", "wanzi:backrooms_rewards")
+        self.assertTrue(rewards["replace"])
+        self.assertCountEqual(rewards["values"], [
+            "#extractrooms:chest_whitelist", "#extractrooms:chest_hazmat_rewards",
+            "extractrooms:almond_water", "extractrooms:temporal_compass",
+        ])
+
     def test_hopo_mineshaft_loot_targets_are_unique_and_keep_original_limits(self):
         seen = set()
         double_rolls = {"minecart/connector", "base/armor", "base/tools", "base/weapons", "base/food"}

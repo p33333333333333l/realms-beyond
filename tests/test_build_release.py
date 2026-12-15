@@ -305,6 +305,7 @@ class BuildReleaseTests(unittest.TestCase):
                     "kubejs/startup_scripts/satchel_return.js",
                     "kubejs/startup_scripts/alterna_return.js",
                     "kubejs/startup_scripts/maid_friendly_fire.js",
+                    "kubejs/startup_scripts/backrooms_loot.js",
                     "kubejs/data/spawn/loot_table/archaeology/anthill.json",
                     "kubejs/data/wanzi/recipe/matrix_enchanter.json",
                     "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",

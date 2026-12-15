@@ -47,6 +47,7 @@ CLIENT_SHARED_FROM_SERVER = (
     ("kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/satchel_return.js"),
     ("kubejs/startup_scripts/alterna_return.js", "kubejs/startup_scripts/alterna_return.js"),
     ("kubejs/startup_scripts/maid_friendly_fire.js", "kubejs/startup_scripts/maid_friendly_fire.js"),
+    ("kubejs/startup_scripts/backrooms_loot.js", "kubejs/startup_scripts/backrooms_loot.js"),
     ("kubejs/data", "kubejs/data"),
 )
 REQUIRED_OVERRIDES = {
@@ -57,7 +58,7 @@ REQUIRED_OVERRIDES = {
                *SHARED_CONFIGS, "config/vouch/vouch.toml", "kubejs/server_scripts/country_roads.js",
                "kubejs/server_scripts/quest_hint.js",
                "kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/alterna_return.js",
-               "kubejs/startup_scripts/maid_friendly_fire.js"),
+               "kubejs/startup_scripts/maid_friendly_fire.js", "kubejs/startup_scripts/backrooms_loot.js"),
 }
 SIDE_NAMES = {"client": "仅客户端", "server": "仅服务端", "both": "双端"}
 

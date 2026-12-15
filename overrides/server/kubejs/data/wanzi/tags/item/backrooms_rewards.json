@@ -1,0 +1,9 @@
+{
+  "replace": true,
+  "values": [
+    "#extractrooms:chest_whitelist",
+    "#extractrooms:chest_hazmat_rewards",
+    "extractrooms:almond_water",
+    "extractrooms:temporal_compass"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "replace": true,
+  "values": [
+    "minecraft:bread",
+    "minecraft:apple",
+    "minecraft:baked_potato",
+    "minecraft:dried_kelp",
+    "minecraft:cookie",
+    "minecraft:carrot",
+    "minecraft:torch",
+    "minecraft:candle",
+    "minecraft:charcoal",
+    "minecraft:stick",
+    "minecraft:string",
+    "minecraft:paper",
+    "minecraft:ink_sac",
+    "minecraft:leather",
+    "minecraft:glass_bottle",
+    "minecraft:flint",
+    "minecraft:iron_nugget",
+    "minecraft:brick",
+    "minecraft:ladder",
+    "minecraft:oak_planks",
+    "minecraft:cobblestone",
+    "minecraft:white_wool",
+    "minecraft:glass",
+    { "id": "extractrooms:blue_painters_tape_strip", "required": false }
+  ]
+}
