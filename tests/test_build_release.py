@@ -377,6 +377,10 @@ class BuildReleaseTests(unittest.TestCase):
                             "key.cinematic_respawn.skip_cinematic"):
                     self.assertEqual([value for name, value in bindings if name == "key_" + key], ["key.keyboard.unknown"])
                 defaults = "overrides/configureddefaults/config/"
+                spyglass = "config/spyglass-improvements/settings.json"
+                self.assertEqual(json.loads(client.read("overrides/configureddefaults/" + spyglass))["overlay"], 1)
+                self.assertNotIn("overrides/" + spyglass, client.namelist())
+                self.assertFalse(any(name.endswith("/" + spyglass) for name in server.namelist()))
                 self.assertFalse(json.loads(client.read(defaults + "dynamicrenderdistance.json"))["enabled"])
                 self.assertIn(b"auto_respawn=false", client.read(defaults + "cinematic_respawn.properties").splitlines())
                 self.assertIn(b"enableAutoScale = false", client.read(defaults + "guiscaler-client.toml").splitlines())
@@ -385,10 +389,12 @@ class BuildReleaseTests(unittest.TestCase):
                     ("x", "key_key.touhou_little_maid.stt_chat.desc"),
                     ("grave.accent", "key_key.stardewcraft.emote_wheel"),
                     ("left.bracket", "key_key.rpgprefabhouses.rotate"),
+                    ("z", "key_key.spyglass-improvements.use"),
+                    ("c", "key_quark.keybind.change_hotbar"),
+                    ("comma", "key_key.touhou_little_maid.dismount.desc"),
+                    ("period", "key_key.ponderer.trigger_ponder"),
                 ):
                     self.assertEqual([name for name, value in bindings if value == f"key.keyboard.{key}"], [action])
-                self.assertCountEqual([name for name, value in bindings if value == "key.keyboard.z"],
-                                      ["key_key.spyglass-improvements.use", "key_quark.keybind.change_hotbar"])
                 self.assertEqual([name for name, value in bindings if value == "key.mouse.4"], ["key_key.curios.open.desc"])
                 self.assertEqual([name for name, value in bindings if value == "key.mouse.5"], ["key_key.satchels.toggle_satchel"])
                 heracles = json.loads(client.read("overrides/configureddefaults/heracles_options.json"))

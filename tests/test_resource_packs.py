@@ -44,13 +44,20 @@ class ResourcePackDefaultsTests(unittest.TestCase):
 
     def test_labpbr_is_enabled_for_the_locked_shader(self):
         defaults = ROOT / 'overrides/client/configureddefaults'
-        iris = (defaults / 'config/iris.properties').read_text(encoding='utf-8').splitlines()
+
+        def properties(path):
+            lines = (defaults / path).read_text(encoding='utf-8').splitlines()
+            return dict(line.split('=', 1) for line in lines if '=' in line and not line.startswith('#'))
+
+        iris = properties('config/iris.properties')
         shader, = (path for path in load_lock(ROOT / 'pack.lock.json')['client'] if path.startswith('shaderpacks/'))
-        self.assertIn('enableShaders=true', iris)
-        self.assertIn('shaderPack=' + shader.removeprefix('shaderpacks/'), iris)
-        settings = (defaults / (shader + '.txt')).read_text(encoding='utf-8').splitlines()
-        self.assertIn('RP_MODE=3', settings)
-        self.assertIn('POM=false', settings)
+        self.assertEqual(iris['enableShaders'], 'true')
+        self.assertEqual(iris['shaderPack'], shader.removeprefix('shaderpacks/'))
+        settings = properties(shader + '.txt')
+        self.assertEqual(settings['RP_MODE'], '3')
+        self.assertEqual(settings['NORMAL_MAP_STRENGTH'], '100')
+        self.assertEqual(settings['BLOCK_REFLECT_QUALITY'], '3')
+        self.assertEqual(settings['POM'], 'false')
 
     def test_shader_check_excludes_only_the_game_advancement(self):
         with TemporaryDirectory() as directory:
