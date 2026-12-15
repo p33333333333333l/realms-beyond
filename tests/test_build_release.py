@@ -371,6 +371,9 @@ class BuildReleaseTests(unittest.TestCase):
                     task_id, = quest["tasks"]
                     task = quest["tasks"][task_id]
                     description = quest["display"]["description"]
+                    if name == "smoker":
+                        for hint in ("查第一张配方", "铁龙头", "炼药锅", "空手"):
+                            self.assertIn(hint, "".join(description))
                     if name == "satchel":
                         self.assertIn("鼠标 4 键打开饰品栏", "".join(description))
                     if name == "backpack":

@@ -79,6 +79,11 @@ class CompatDataTests(unittest.TestCase):
             CONDITIONS: [{"type": "neoforge:false"}],
         })
 
+    def test_quark_furnaces_cannot_bypass_smoker_resin(self):
+        for variant in ("blackstone", "deepslate"):
+            recipe = f"quark:building/crafting/furnaces/{variant}_smoker"
+            self.assertEqual(self.load("recipe", recipe), {CONDITIONS: [{"type": "neoforge:false"}]})
+
     def test_caramel_recipes_preserve_optional_filling(self):
         for product, base in (
             ("apple", "minecraft:apple"),
