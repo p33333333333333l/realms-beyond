@@ -30,7 +30,7 @@ DEPENDENCIES = (
     *(f"org/ow2/asm/{artifact}/9.10.1/{artifact}-9.10.1.jar"
       for artifact in ("asm", "asm-tree", "asm-commons", "asm-analysis", "asm-util")),
 )
-INPUTS = (("modrinth", "Yd4wb5wZ"), ("curseforge", 1750394), ("curseforge", 1777943))
+INPUTS = (("modrinth", "Yd4wb5wZ"), ("curseforge", 1750394), ("curseforge", 1777943), ("curseforge", 1707246))
 
 
 def patched_jar(libraries, side):
@@ -68,7 +68,7 @@ def main():
     if sha256_of(mod) != mod_hashes(patch[0])["sha256"]:
         parser.error(f"built artifact does not match pack.lock.json: {mod}")
     expected = {f"wanzi_compat_{name}": f"coremods/{name}.js"
-                for name in ("sea_bunny_travel", "road_gate", "font_reload", "locate")}
+                for name in ("sea_bunny_travel", "road_gate", "blueprint_warmup", "font_reload", "locate", "punchy_catalog")}
     with ZipFile(mod) as jar:
         scripts = json.loads(jar.read("META-INF/coremods.json"))
         if scripts != expected:
@@ -83,6 +83,14 @@ def main():
             parser.error(f"expected one locked dual-side artifact for {provider}/{project}")
         inputs.append(matches[0])
 
+    # Inspect the client-only bytecode even without optional client Minecraft libraries.
+    punchy = [entry for entry in by_side["client"].values()
+              if (entry["source"] or {}).get("provider") == "modrinth"
+              and entry["source"].get("project_id") == "8aoMKplv"]
+    if len(punchy) != 1 or punchy[0]["side"] != "client":
+        parser.error("expected one locked client-only artifact for modrinth/8aoMKplv")
+    inputs.append(punchy[0])
+
     def cache_path(entry):
         return CACHE / entry["sha256"].lower()
 
@@ -94,11 +102,11 @@ def main():
     with tempfile.TemporaryDirectory(prefix="wanzi-compat-test-") as temporary:
         work = Path(temporary).resolve()
         classes = work / "classes"
-        source = TOOL / "src/test/java/SeaBunnyCoremodTest.java"
+        sources = sorted((TOOL / "src/test/java").rglob("*.java"))
         compile_path = os.pathsep.join(map(os.fspath, (mod, *dependencies)))
         runtime_path = os.pathsep.join(map(os.fspath, (classes, mod, *dependencies)))
         subprocess.run([javac, "--release", "21", "-proc:none", "-encoding", "UTF-8",
-                        "-classpath", compile_path, "-d", classes, source], cwd=work, check=True)
+                        "-classpath", compile_path, "-d", classes, *sources], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "SeaBunnyCoremodTest",
                         mod, *map(cache_path, inputs), *anchors, *scripts.values()], cwd=work, check=True)
 

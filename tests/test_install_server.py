@@ -524,7 +524,7 @@ class InstallServerTests(unittest.TestCase):
         patches = [entry for entry in lock["files"] if (entry["source"] or {}).get("provider") == "github"]
         repository = "p33333333333333l/realms-beyond"
         assets = ("heracles-neoforge-1.21.1-2.0.3-patch1.jar", "RoughlyEnoughItems-16.0.799-neoforge-tagfix1.jar",
-                  "wanzi-compat-1.1.0.jar")
+                  "wanzi-compat-1.2.0.jar")
         self.assertCountEqual([entry["source"]["url"] for entry in patches],
                               [f"https://github.com/{repository}/releases/download/latest/{name}" for name in assets])
         for entry in patches:

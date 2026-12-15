@@ -8,9 +8,14 @@ class RecipeBookScreen {
 class InventoryScreen extends RecipeBookScreen {}
 class CraftingScreen extends RecipeBookScreen {}
 const handlers = {}
-global.Java = { loadClass: name => ({ InventoryScreen, CraftingScreen })[name.split('.').pop()] }
+const EventPriority = { HIGHEST: Symbol('HIGHEST') }
+global.Java = { loadClass: name => ({ InventoryScreen, CraftingScreen, EventPriority })[name.split('.').pop()] }
 global.Client = {}
-global.NativeEvents = { onEvent: (...args) => { handlers[args.at(-2).split('.').pop()] = args.at(-1) } }
+global.NativeEvents = { onEvent: (...args) => {
+    const event = args.at(-2).split('.').pop()
+    if (event === 'RenderTooltipEvent$Pre') assert.equal(args[0], EventPriority.HIGHEST)
+    handlers[event] = args.at(-1)
+} }
 require('../overrides/client/kubejs/client_scripts/rei_recipe_book.js')
 
 const draws = []

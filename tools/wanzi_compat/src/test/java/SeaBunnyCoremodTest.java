@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.jar.JarFile;
 
 import cpw.mods.modlauncher.api.ITransformer;
+import net.minecraft.server.MinecraftServer;
 import net.neoforged.coremod.CoreModScriptingEngine;
 import net.neoforged.coremod.ICoreModScriptSource;
 import org.objectweb.asm.ClassReader;
@@ -18,11 +19,13 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
+import wanzi.compat.BlueprintWarmup;
 
 public final class SeaBunnyCoremodTest {
     private static final String CRITTERS = "io/github/bonsaistudi0s/crittersandcompanions/common/mixin/LivingEntityMixin";
@@ -40,9 +43,9 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 10 || inputs.length == 12,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, server and optional client JARs and four registered scripts");
-        var args = Arrays.copyOf(inputs, inputs.length - 4);
+        check(inputs.length == 14 || inputs.length == 16,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Punchy, server and optional client JARs and six scripts");
+        var args = Arrays.copyOf(inputs, inputs.length - 6);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
@@ -50,15 +53,21 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 5, "Expected five coremod targets");
+            check(transforms.size() == 8, "Expected eight coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
             }
-            try (var server = new JarFile(args[4])) {
+            try (var promaid = new JarFile(args[4])) {
+                checkBlueprints(transforms, promaid);
+            }
+            try (var punchy = new JarFile(args[5])) {
+                checkPunchy(transforms, punchy);
+            }
+            try (var server = new JarFile(args[6])) {
                 checkLocate(transforms, server);
             }
-            if (args.length == 8) {
-                try (var client = new JarFile(args[7])) {
+            if (args.length == 10) {
+                try (var client = new JarFile(args[9])) {
                     checkFonts(transforms, client);
                 }
             }
@@ -74,14 +83,14 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 5; i < Math.min(args.length, 7); i++) {
+            for (int i = 7; i < Math.min(args.length, 9); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                 }
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 8 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 10 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
     }
 
@@ -110,7 +119,7 @@ public final class SeaBunnyCoremodTest {
         System.out.println("Checked monastery locate limit and unaffected lookups");
     }
 
-    private static void checkRoads(List<ITransformer<?>> transforms, JarFile jar) throws IOException {
+    private static void checkRoads(List<ITransformer<?>> transforms, JarFile jar) throws Exception {
         String base = "io/github/profetgit/countryroads/";
         String gate = base + "plan/RoadGate";
         var context = read(jar, base + "gen/GenContext");
@@ -119,6 +128,7 @@ public final class SeaBunnyCoremodTest {
         var begin = context.methods.stream().filter(m -> m.name.equals("begin") && m.desc.equals(params + ")V"))
             .findFirst().orElseThrow();
         var roadGate = read(jar, gate);
+        checkRoadDefault(transforms, roadGate);
         check(roadGate.fields.stream().anyMatch(f -> f.name.equals("DEFER_ALL") && f.desc.equals("Z")
             && (f.access & Opcodes.ACC_STATIC) != 0), "Missing static RoadGate.DEFER_ALL boolean");
         var calls = new ArrayList<String>();
@@ -148,7 +158,132 @@ public final class SeaBunnyCoremodTest {
             }
         }
         check(calls.equals(List.of("masks", "deferred", "undefer")), "Road gate order: " + calls);
-        System.out.println("Checked Country Roads deferred registration");
+        System.out.println("Checked Country Roads deferAll default, overrides, mismatch guard and deferred registration");
+    }
+
+    private static void checkRoadDefault(List<ITransformer<?>> transforms, ClassNode gate) throws Exception {
+        String property = "countryroads.deferAll";
+        var init = gate.methods.stream().filter(m -> m.name.equals("<clinit>")).findFirst().orElseThrow();
+        var key = Arrays.stream(init.instructions.toArray()).filter(i -> i instanceof LdcInsnNode ldc
+            && property.equals(ldc.cst)).findFirst().orElseThrow();
+        long reads = calls(init, "java/lang/Boolean", "getBoolean", "(Ljava/lang/String;)Z");
+        apply(transforms, gate);
+        check(calls(init, "java/lang/Boolean", "getBoolean", "(Ljava/lang/String;)Z") == reads - 1,
+            "Only deferAll should change in RoadGate");
+
+        // Execute the transformed initializer expression without starting RoadGate's executor.
+        var writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
+        writer.visit(Opcodes.V21, Opcodes.ACC_PUBLIC, "RoadDefaultFixture", null, "java/lang/Object", null);
+        var method = writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "value", "()Z", null, null);
+        method.visitCode();
+        var insn = key;
+        while (insn != null && insn.getOpcode() != Opcodes.PUTSTATIC) {
+            insn.accept(method);
+            insn = insn.getNext();
+        }
+        check(insn instanceof FieldInsnNode field && field.owner.equals(gate.name) && field.name.equals("DEFER_ALL")
+            && field.desc.equals("Z"), "Missing DEFER_ALL assignment");
+        method.visitInsn(Opcodes.IRETURN);
+        method.visitMaxs(0, 0);
+        method.visitEnd();
+        var value = MethodHandles.lookup().defineHiddenClass(writer.toByteArray(), false).lookupClass().getMethod("value");
+        String previous = System.clearProperty(property);
+        try {
+            check(value.invoke(null).equals(true) && System.getProperty(property) == null, "Expected local deferAll default");
+            for (String input : List.of("true", "false", "TrUe", "1", "")) {
+                System.setProperty(property, input);
+                check(value.invoke(null).equals(Boolean.parseBoolean(input)) && input.equals(System.getProperty(property)),
+                    "Wrong deferAll override: " + input);
+            }
+        } finally {
+            if (previous == null) System.clearProperty(property);
+            else System.setProperty(property, previous);
+        }
+
+        // A second pass no longer matches. NeoForge's transform logs and swallows script errors.
+        var transformer = transformerFor(transforms, gate);
+        var run = transformer.getClass().getDeclaredMethod("runCoremod", ClassNode.class);
+        run.setAccessible(true);
+        try {
+            run.invoke(transformer, gate);
+            throw new AssertionError("Unexpected RoadGate initializer accepted");
+        } catch (java.lang.reflect.InvocationTargetException error) {
+            check(error.getCause().toString().contains("Expected one countryroads.deferAll read"),
+                "Unexpected failure: " + error.getCause());
+        }
+    }
+
+    private static void checkBlueprints(List<ITransformer<?>> transforms, JarFile jar) throws IOException {
+        var io = read(jar, "com/maidsmart/build/BlueprintFileIo");
+        apply(transforms, io);
+        String helper = "wanzi/compat/BlueprintWarmup";
+        String task = "(Lnet/minecraft/server/MinecraftServer;Ljava/lang/Runnable;)V";
+        var setServer = io.methods.stream().filter(m -> m.name.equals("setServer")).findFirst().orElseThrow();
+        var warmup = io.methods.stream().filter(m -> m.name.equals("warmupNeedsCache")).findFirst().orElseThrow();
+        var scan = io.methods.stream().filter(m -> m.name.equals("scanExternalBlueprints") && m.desc.equals("(ZZ)V"))
+            .findFirst().orElseThrow();
+        check(calls(setServer, helper, "reset", "()V") == 1 && calls(warmup, helper, "start", task) == 1 &&
+            calls(warmup, io.name, "scanExternalBlueprints", "()V") == 0, "Promaid still scans inline on world load");
+        check(calls(scan, helper, "next", task) == 1 && calls(scan, helper, "finishOnRead", "()Z") == 1 &&
+            calls(scan, "net/minecraft/server/MinecraftServer", "execute", "(Ljava/lang/Runnable;)V") == 0,
+            "Promaid continuation or early-read fallback missing");
+        var server = new MinecraftServer();
+        var batches = new ArrayList<Integer>();
+        Runnable start = () -> {
+            check(!BlueprintWarmup.finishOnRead(), "Scheduled batch mistaken for an early read");
+            batches.add(1);
+            BlueprintWarmup.next(server, () -> batches.add(2));
+        };
+        BlueprintWarmup.start(server, start);
+        check(batches.isEmpty(), "Scanned at startup");
+        server.tick.run();
+        check(batches.equals(List.of(1)), "Continuation ran inline");
+        check(!java.util.concurrent.CompletableFuture.supplyAsync(BlueprintWarmup::finishOnRead).join(),
+            "Off-thread read consumed the server's startup queue");
+        server.tick.run();
+        server.tick.run();
+        check(batches.equals(List.of(1, 2)) && !BlueprintWarmup.finishOnRead(), "Warmup did not finish cleanly");
+        BlueprintWarmup.start(server, start);
+        server.tick.run();
+        check(BlueprintWarmup.finishOnRead() && !BlueprintWarmup.finishOnRead(), "Early read must force one full scan");
+        server.tick.run();
+        BlueprintWarmup.start(server, start);
+        var oldTick = server.tick;
+        BlueprintWarmup.reset();
+        BlueprintWarmup.start(server, start);
+        oldTick.run();
+        check(BlueprintWarmup.finishOnRead(), "First read before tick must complete the scan");
+        server.tick.run();
+        BlueprintWarmup.next(server, () -> batches.add(3));
+        check(batches.equals(List.of(1, 2, 1, 3)), "Stale batch or lost ordinary rescan: " + batches);
+        System.out.println("Checked Promaid hooks, one batch per tick, early reads, server reset and ordinary rescans");
+    }
+
+    private static void checkPunchy(List<ITransformer<?>> transforms, JarFile jar) throws IOException {
+        String owner = "punchy/config/PunchyTuningConfig";
+        String manager = "Lnet/minecraft/server/packs/resources/ResourceManager;";
+        String catalog = "L" + owner + "$MixCatalog;";
+        String profileDesc = "(" + manager + catalog + "Ljava/lang/String;".repeat(3) + ")V";
+        var expected = read(jar, owner);
+        var build = expected.methods.stream().filter(m -> m.name.equals("buildMixCatalog")
+            && m.desc.equals("(" + manager + "Ljava/util/Set;)" + catalog)
+            && m.access == (Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC)).findFirst().orElseThrow();
+        var profile = expected.methods.stream().filter(m -> m.name.equals("collectMixCatalogProfile")
+            && m.desc.equals(profileDesc)).findFirst().orElseThrow();
+        check(calls(build, owner, "collectMixCatalogProfile", profileDesc) == 2
+            && calls(profile, owner, "tryListResourceStacks", "(" + manager + "Ljava/lang/String;)Ljava/util/Map;") == 1,
+            "Expected both Punchy profile calls and the resource stack fallback");
+
+        var prefix = new InsnList();
+        prefix.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        prefix.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "wanzi/compat/CatalogResources", "wrap",
+            "(" + manager + ")" + manager, false));
+        prefix.add(new VarInsnNode(Opcodes.ASTORE, 0));
+        build.instructions.insert(prefix);
+        var actual = read(jar, owner);
+        apply(transforms, actual);
+        check(Arrays.equals(bytes(expected), bytes(actual)), "Expected only the Punchy buildMixCatalog entry wrapper");
+        System.out.println("Checked Punchy catalog wrapper, both profile calls and resource stack fallback");
     }
 
     private static void checkFonts(List<ITransformer<?>> transforms, JarFile jar) throws IOException {
@@ -248,10 +383,13 @@ public final class SeaBunnyCoremodTest {
     }
 
     @SuppressWarnings("unchecked")
-    private static void apply(List<ITransformer<?>> transforms, ClassNode node) {
-        var transformer = (ITransformer<ClassNode>) transforms.stream().filter(t -> t.targets().stream()
+    private static ITransformer<ClassNode> transformerFor(List<ITransformer<?>> transforms, ClassNode node) {
+        return (ITransformer<ClassNode>) transforms.stream().filter(t -> t.targets().stream()
             .anyMatch(target -> target.className().replace('.', '/').equals(node.name))).findFirst().orElseThrow();
-        check(transformer.transform(node, null) == node, "Unexpected transformed node");
+    }
+
+    private static void apply(List<ITransformer<?>> transforms, ClassNode node) {
+        check(transformerFor(transforms, node).transform(node, null) == node, "Unexpected transformed node");
     }
 
     private static ClassNode read(JarFile jar, String name) throws IOException {

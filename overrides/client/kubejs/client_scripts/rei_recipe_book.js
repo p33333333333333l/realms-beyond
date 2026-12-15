@@ -3,7 +3,9 @@ const InventoryScreen = Java.loadClass('net.minecraft.client.gui.screens.invento
 const CraftingScreen = Java.loadClass('net.minecraft.client.gui.screens.inventory.CraftingScreen')
 let pendingTooltip = null
 
-NativeEvents.onEvent('highest', 'net.neoforged.neoforge.client.event.RenderTooltipEvent$Pre', event => {
+// Pass the enum directly so KubeJS doesn't scan registries during mod construction.
+const tooltipPriority = Java.loadClass('net.neoforged.bus.api.EventPriority').HIGHEST
+NativeEvents.onEvent(tooltipPriority, 'net.neoforged.neoforge.client.event.RenderTooltipEvent$Pre', event => {
     const screen = Client.screen
     if (pendingTooltip || !(screen instanceof InventoryScreen || screen instanceof CraftingScreen)) return
     if (!screen.getRecipeBookComponent().isVisible() || event.getX() < screen.getGuiLeft() + screen.getXSize()) return

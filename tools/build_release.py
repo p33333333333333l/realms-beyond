@@ -223,7 +223,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         "", "## 安装客户端", "",
         f"1. 下载 `{client_asset}`，用支持 NeoForge 和 `.mrpack` 的启动器（如 Axolotl Launcher 或 Prism Launcher）导入。",
         "2. 使用 Java 21，补齐上文标注为客户端或双端的手动安装项后启动。部分启动器可能限制 CurseForge 下载链接。",
-        "3. 玩单人世界时，在该实例的 Java 参数中加 `-Dcountryroads.deferAll=true`，让铁路加载区块时不用等道路规划。只联机可跳过。",
+        "3. 单人世界默认延后绘制道路，无需添加 Java 参数。保留 `config/countryroads.json` 中的 `roadsInOldChunks=true`，让已加载的区块能补绘道路。",
         "4. 单人世界和专服都由 YAGM 墓碑收纳掉落物和按原版规则掉落的经验，只有物主能领取。饰品由 Curios 保留。地形和其他预设见[单人开图](https://github.com/p33333333333333l/realms-beyond#单人开图)。",
         "5. 进世界后按小键盘回车，打开 Heracles 的「新手入门」，双击书本图标开始。没有小键盘时，可在按键绑定里搜索「打开任务」改键。",
         "6. 默认按鼠标 4 键打开饰品栏，按鼠标 5 键切换挎包。原地升级会保留已有键位，改键方法见[升级旧客户端](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)。",
