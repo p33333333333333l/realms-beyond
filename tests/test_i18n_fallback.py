@@ -75,11 +75,13 @@ class I18nFallbackTests(unittest.TestCase):
                 build(root)
 
     def test_rejects_existing_archive_entry(self):
-        with ZipFile(io.BytesIO(), "w") as client:
-            client.writestr(OVERRIDE_PATH, b"existing")
-            with self.assertRaisesRegex(ValueError, "duplicate client resource"):
-                add_client_i18n_fallback(client, SOURCE)
-            self.assertEqual(client.read(OVERRIDE_PATH), b"existing")
+        for existing in (OVERRIDE_PATH, OVERRIDE_PATH.lower()):
+            with self.subTest(existing=existing), ZipFile(io.BytesIO(), "w") as client:
+                client.writestr(existing, b"existing")
+                with self.assertRaisesRegex(ValueError, "duplicate client resource"):
+                    add_client_i18n_fallback(client, SOURCE)
+                self.assertEqual(client.namelist(), [existing])
+                self.assertEqual(client.read(existing), b"existing")
 
     def test_i18n_defaults_keep_updater_enabled(self):
         # I18n reads its config before Configured Defaults runs on first launch.

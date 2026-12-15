@@ -53,13 +53,32 @@ class TranslationPackTests(unittest.TestCase):
     def test_translation_checks_existing_names_once_and_rejects_duplicates(self):
         self.lang.write_text('{"hello":"你好"}', encoding="utf-8")
         credits = "overrides/kubejs/zh_cn-CREDITS.md"
-        with ZipFile(self.client, "w") as archive:
-            archive.writestr(credits, b"existing")
-            with patch.object(archive, "namelist", wraps=archive.namelist) as names:
-                with self.assertRaisesRegex(ValueError, "duplicate client resource"):
-                    build_release.add_client_translations(archive, self.source)
-                names.assert_called_once_with()
-            self.assertEqual(archive.read(credits), b"existing")
+        for existing in (credits, "overrides/kubejs/assets/Example/lang/zh_cn.json"):
+            with self.subTest(existing=existing), ZipFile(self.client, "w") as archive:
+                archive.writestr(existing, b"existing")
+                with patch.object(archive, "namelist", wraps=archive.namelist) as names:
+                    with self.assertRaisesRegex(ValueError, "duplicate client resource"):
+                        build_release.add_client_translations(archive, self.source)
+                    names.assert_called_once_with()
+                self.assertEqual(archive.read(existing), b"existing")
+
+    def test_unreadable_namespace_is_not_skipped_by_either_packager(self):
+        self.lang.write_bytes(b'{"hello":"hello"}')
+        hidden = self.source / "assets/hidden/lang/zh_cn.json"
+        hidden.parent.mkdir(parents=True)
+        hidden.write_bytes(b'{"hidden":"hidden"}')
+        lstat = Path.lstat
+
+        def check_access(path):
+            if path == hidden:
+                raise PermissionError(str(path))
+            return lstat(path)
+
+        for package in (build_release.add_client_translations, build_release.add_client_i18n_fallback):
+            with self.subTest(package=package.__name__), ZipFile(self.client, "w") as archive, \
+                    patch.object(Path, "lstat", check_access):
+                with self.assertRaisesRegex(PermissionError, "hidden"):
+                    package(archive, self.source)
 
     def test_invalid_language_json(self):
         for content in ('{"invalid": 123}', '["string"]'):
@@ -103,6 +122,22 @@ class BuildReleaseTests(unittest.TestCase):
             with patch.object(build_release, "ROOT", root), \
                     patch.object(build_release, "fetch_mods") as fetch:
                 with self.assertRaisesRegex(ValueError, "regular server override file: .*reterraforged"):
+                    build_release.build()
+                fetch.assert_not_called()
+
+    def test_truncated_preset_fails_before_fetch(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for side, paths in build_release.REQUIRED_OVERRIDES.items():
+                for relative in paths:
+                    source = root / "overrides" / side / relative
+                    source.parent.mkdir(parents=True, exist_ok=True)
+                    source.touch()
+            preset = root / "overrides/server" / build_release.SERVER_PRESET
+            preset.write_bytes(b"PK\x03\x04")
+            with patch.object(build_release, "ROOT", root), \
+                    patch.object(build_release, "fetch_mods") as fetch:
+                with self.assertRaisesRegex(ValueError, re.escape(preset.name)):
                     build_release.build()
                 fetch.assert_not_called()
 
@@ -414,6 +449,39 @@ class BuildReleaseTests(unittest.TestCase):
                 with ZipFile(archive_path, "w", ZIP_DEFLATED) as archive:
                     with self.assertRaisesRegex(ValueError, "cannot include override"):
                         build_release.add_override_tree(archive, overrides / "config", "overrides/config")
+
+    def test_override_collision_preserves_original_entry(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            tree = root / "config"
+            tree.mkdir()
+            (tree / "a.toml").write_bytes(b"new")
+            target = "overrides/config/a.toml"
+            with patch.object(build_release, "ROOT", root), ZipFile(root / "out.zip", "w") as archive:
+                archive.writestr(target, b"original")
+                for source, prefix in ((tree, "overrides/config"), (tree / "a.toml", target.upper())):
+                    with self.subTest(source=source), self.assertRaisesRegex(ValueError, re.escape(prefix)):
+                        build_release.add_override_tree(archive, source, prefix)
+                self.assertEqual(archive.namelist(), [target])
+                self.assertEqual(archive.read(target), b"original")
+
+    def test_unreadable_override_subdirectory_fails_build(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            tree = root / "overrides/server"
+            nested = tree / "optional"
+            nested.mkdir(parents=True)
+            iterdir = Path.iterdir
+
+            def read_directory(path):
+                if path == nested:
+                    raise PermissionError(str(path))
+                return iterdir(path)
+
+            with patch.object(build_release, "ROOT", root), ZipFile(root / "out.zip", "w") as archive, \
+                    patch.object(Path, "iterdir", read_directory):
+                with self.assertRaisesRegex(PermissionError, "optional"):
+                    build_release.add_overrides(archive, "server", "overrides/server")
 
     def test_server_notes_link_locked_world_datapacks(self):
         client = load_lock(build_release.ROOT / "pack.lock.json")["client"]

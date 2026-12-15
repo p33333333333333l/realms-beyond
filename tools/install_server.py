@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import hashlib
 from http.client import HTTPException
+import json
 import os
 from pathlib import Path
 import re
@@ -17,6 +18,8 @@ import time
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
+from zipfile import BadZipFile, ZipFile
+import zlib
 
 
 BUNDLE = Path(__file__).resolve().parent
@@ -269,7 +272,24 @@ def override_sources(directory):
             yield source
 
 
-def plan_overrides(instance):
+def check_terrain_preset(path):
+    if not path.stat().st_size:
+        raise ValueError(f"empty terrain preset: {path}")
+    try:
+        with path.open("rb") as stream, ZipFile(stream) as archive:
+            bad = archive.testzip()
+            if bad is not None:
+                raise ValueError(f"corrupt entry: {bad}")
+            for name, key in (("pack.mcmeta", "pack"),
+                              ("data/reterraforged/reterraforged/worldgen/preset/preset.json", "world")):
+                data = json.loads(archive.read(name))
+                if not isinstance(data, dict) or not isinstance(data.get(key), dict):
+                    raise ValueError(f"expected {key} object in {name}")
+    except (BadZipFile, EOFError, KeyError, RuntimeError, ValueError, zlib.error) as exc:
+        raise ValueError(f"invalid terrain preset: {path}: {exc}") from exc
+
+
+def plan_overrides(instance, *, force=False):
     overrides = BUNDLE / "overrides" / "server"
     if overrides.is_symlink() or not overrides.is_dir():
         raise ValueError("bundle must contain an overrides/server directory")
@@ -289,16 +309,15 @@ def plan_overrides(instance):
         if relative == TERRAIN_PRESET:
             if not needs_terrain:
                 continue
-            with source.open("rb") as stream:
-                if not stream.read(1):
-                    raise ValueError(f"empty terrain preset: {source}")
+            check_terrain_preset(source)
             relative = world / "datapacks" / TERRAIN_PRESET.name
         target = instance_path(instance, relative)
         for parent in relative.parents:
             directory = instance / parent
             if directory.exists() and not directory.is_dir():
                 raise ValueError(f"expected an override directory at {directory}")
-        regular_file_mode(target)
+        if regular_file_mode(target) is not None and source == terrain and not force:
+            check_terrain_preset(target)
         files.append((source, target))
     return files
 
@@ -557,7 +576,7 @@ def install(args):
     instance = args.target.resolve()
     mods = instance_path(instance, "mods")
     check_mod_targets(instance, mods, expected)
-    overrides = plan_overrides(instance)
+    overrides = plan_overrides(instance, force=args.force)
     regular_file_mode(instance_path(instance, "server.properties"))
     regular_file_mode(instance_path(instance, "user_jvm_args.txt"))
     if args.accept_eula:

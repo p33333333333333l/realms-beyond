@@ -209,6 +209,20 @@ class PublishTest(unittest.TestCase):
                 self.assertEqual(self.github.events[-1], "pointer")
                 self.assertEqual(self.github.current["body"], body.replace("-1.1.", "-1.2."))
 
+    def test_same_commit_republishes_when_both_links_point_at_another_build(self):
+        for wrong in ("v2-1.1", "v1-not-a-run"):
+            with self.subTest(wrong=wrong):
+                self.github = FakeGitHub()
+                self.publish()
+                body = self.github.current["body"]
+                self.github.current["body"] = body.replace("v1-1.1", wrong)
+                for name in (f"{CLIENT}-1.1.mrpack", f"{SERVER}-1.1.zip"):
+                    self.github.files[name.replace("v1-1.1", wrong)] = self.github.files[name].copy()
+                self.github.events.clear()
+                self.publish(attempt="1.2")
+                self.assertEqual(self.github.events[-1], "pointer")
+                self.assertEqual(self.github.current["body"], body.replace("-1.1.", "-1.2."))
+
     def test_same_commit_repairs_changed_archives_without_replacing_old_files(self):
         for name, field, value in ((f"{CLIENT}-1.1.mrpack", "digest", "sha256:" + "0" * 64),
                                    (f"{SERVER}-1.1.zip", "size", 1)):

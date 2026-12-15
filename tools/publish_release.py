@@ -234,12 +234,17 @@ def publish(github, tag, commit, run, directory=Path("dist")):
 
     release = github.release(tag)
     jars = sorted(directory.glob("*.jar"))
+    clients = list(directory.glob("*.mrpack"))
     if rolling:
         public = release is not None and not release["draft"]
         previous, selected = current_selection(release) if public else (None, None)
-        if previous == commit and selection_available(github, release, tag, selected, jars):
-            print(f"Already published: {commit}")
-            return
+        if previous == commit:
+            # A consistent pair can still belong to a different build. Keep pre-rename checks intact.
+            matches = selected.startswith(f"{LEGACY_SLUG}-") or (
+                len(clients) == 1 and re.fullmatch(rf"{re.escape(clients[0].stem)}-[0-9]+\.[0-9]+\.mrpack", selected))
+            if matches and selection_available(github, release, tag, selected, jars):
+                print(f"Already published: {commit}")
+                return
         # The tag is only a migration baseline. From the first pointer onward, use its commit.
         if public and not previous:
             previous = tagged_commit(github, github.api(f"{github.repo}/git/ref/tags/latest")["object"])
@@ -262,7 +267,6 @@ def publish(github, tag, commit, run, directory=Path("dist")):
         print(f"Already published: {tag}")
         return
 
-    clients = list(directory.glob("*.mrpack"))
     servers = list(directory.glob("*-server-*.zip"))
     if len(clients) != 1 or len(servers) != 1:
         raise ValueError("Expected exactly one client and one server pack in dist/")

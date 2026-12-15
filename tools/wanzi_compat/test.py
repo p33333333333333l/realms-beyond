@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Wanzi Compat transformers against the locked release artifacts."""
+"""Check Wanzi Compat and the REI patch against the locked release artifacts."""
 
 import argparse
 import json
@@ -56,7 +56,8 @@ def main():
         anchors.append(patched_jar(args.client_libraries.resolve(), "client"))
         anchors.append(args.client_libraries.resolve() / "net/minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-srg.jar")
 
-    locked = load_lock(ROOT / "pack.lock.json")["server"].values()
+    by_side = load_lock(ROOT / "pack.lock.json")
+    locked = by_side["server"].values()
     patch = [entry for entry in locked if (entry["source"] or {}).get("build_tool") == "tools/wanzi_compat/build.py"]
     if len(patch) != 1:
         parser.error("expected one locked Wanzi Compat artifact")
@@ -85,8 +86,11 @@ def main():
     def cache_path(entry):
         return CACHE / entry["sha256"].lower()
 
+    rei_tool = "tools/PatchReiTags.java"
+    rei, = (entry for entry in by_side["client"].values() if (entry["source"] or {}).get("patch_tool") == rei_tool)
+    original = by_side["server"][rei["path"]]
     CACHE.mkdir(exist_ok=True)
-    fetch_mods(inputs, cache_path, strict_cache=True)
+    fetch_mods([*inputs, original, rei], cache_path, strict_cache=True)
     with tempfile.TemporaryDirectory(prefix="wanzi-compat-test-") as temporary:
         work = Path(temporary).resolve()
         classes = work / "classes"
@@ -97,6 +101,16 @@ def main():
                         "-classpath", compile_path, "-d", classes, source], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "SeaBunnyCoremodTest",
                         mod, *map(cache_path, inputs), *anchors, *scripts.values()], cwd=work, check=True)
+
+        rebuilt = work / "rei.jar"
+        subprocess.run([java, "-classpath", compile_path, ROOT / rei_tool, cache_path(original), rebuilt],
+                       cwd=work, check=True)
+        # Different JDKs may compress identical JAR entries differently.
+        with ZipFile(rebuilt) as actual, ZipFile(cache_path(rei)) as expected:
+            if actual.namelist() != expected.namelist() or any(
+                    actual.read(name) != expected.read(name) for name in expected.namelist()):
+                parser.error("rebuilt REI contents differ from the locked client patch")
+        print("REI patch matches the locked client JAR contents")
 
 
 if __name__ == "__main__":

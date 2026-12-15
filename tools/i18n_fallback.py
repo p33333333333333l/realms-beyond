@@ -13,6 +13,23 @@ PACK_METADATA = {"pack": {"pack_format": 34, "description": "丸子星 · 离线
 LANGUAGE_PATH = re.compile(r"assets/[a-z0-9_.-]+/lang/zh_cn\.json")
 
 
+def language_files(assets):
+    # Match */lang/zh_cn.json without glob suppressing permission errors.
+    try:
+        namespaces = sorted(assets.iterdir())
+    except (FileNotFoundError, NotADirectoryError):
+        return []
+    languages = []
+    for namespace in namespaces:
+        path = namespace / "lang/zh_cn.json"
+        try:
+            path.lstat()
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        languages.append(path)
+    return languages
+
+
 def _read_regular_file(root, path):
     if not path.is_file() or path.resolve() != path:
         raise ValueError(f"missing or symlinked I18n fallback file: {path.relative_to(root)}")
@@ -35,13 +52,13 @@ def add_client_i18n_fallback(archive, source):
     root = Path(source).absolute()
     if not root.is_dir() or root.resolve() != root:
         raise ValueError(f"missing or symlinked I18n fallback directory: {root}")
-    if OVERRIDE_PATH in archive.namelist():
+    if OVERRIDE_PATH.casefold() in {name.casefold() for name in archive.namelist()}:
         raise ValueError(f"duplicate client resource: {OVERRIDE_PATH}")
 
     assets = root / "assets"
     if not assets.is_dir() or assets.resolve() != assets:
         raise ValueError(f"missing or symlinked I18n fallback assets: {assets}")
-    languages = sorted(assets.glob("*/lang/zh_cn.json"))
+    languages = language_files(assets)
     if not languages:
         raise ValueError(f"missing I18n fallback translations in {assets}")
 

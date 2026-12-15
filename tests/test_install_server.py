@@ -9,6 +9,7 @@ from pathlib import Path
 from threading import Event
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from tools import install_server
 import verify_pack
@@ -45,7 +46,10 @@ class InstallServerTests(unittest.TestCase):
         self.override.write_bytes(b"bundled preset")
         self.terrain = self.bundle / "overrides" / "server" / "world" / "datapacks" / TERRAIN_PRESET_NAME
         self.terrain.parent.mkdir(parents=True)
-        self.terrain.write_bytes(b"new terrain")
+        with ZipFile(self.terrain, "w") as archive:
+            archive.writestr("pack.mcmeta", '{"pack": {"pack_format": 48}}')
+            archive.writestr("data/reterraforged/reterraforged/worldgen/preset/preset.json", '{"world": {}}')
+            archive.writestr("data/extra.json", '{"value": 1}')
         self.target = self.instance / "config" / "preset.toml"
         bundle = patch.object(install_server, "BUNDLE", self.bundle)
         bundle.start()
@@ -136,6 +140,33 @@ class InstallServerTests(unittest.TestCase):
         self.terrain.write_bytes(b"")
         self.assert_new_install_rejected(ValueError, "empty terrain preset")
 
+    def test_broken_terrain_stops_before_writes(self):
+        original = self.terrain.read_bytes()
+        for contents in (original[:96], original.replace(b'"value": 1', b'"value": 2')):
+            with self.subTest(size=len(contents)):
+                self.terrain.write_bytes(contents)
+                self.assert_new_install_rejected(ValueError, "invalid terrain preset")
+
+    def test_unrelated_or_malformed_datapack_is_not_a_terrain_preset(self):
+        for preset in (None, '{', '{"world": null}'):
+            with self.subTest(preset=preset):
+                with ZipFile(self.terrain, "w") as archive:
+                    archive.writestr("pack.mcmeta", '{"pack": {"pack_format": 48}}')
+                    if preset is not None:
+                        archive.writestr("data/reterraforged/reterraforged/worldgen/preset/preset.json", preset)
+                self.assert_new_install_rejected(ValueError, "invalid terrain preset")
+
+    def test_force_can_repair_invalid_preset_only_before_world_creation(self):
+        preset = self.instance / "custom" / "datapacks" / TERRAIN_PRESET_NAME
+        preset.parent.mkdir(parents=True)
+        (self.instance / "server.properties").write_bytes(b"level-name=custom\n")
+        preset.touch()
+        self.assert_install_stops_before_writes("empty terrain preset", force=False)
+        self.assertFalse((self.instance / "mods").exists())
+        self.assertEqual(preset.read_bytes(), b"")
+        self.assertEqual(self.install_jars([], force=True), 0)
+        self.assertEqual(preset.read_bytes(), self.terrain.read_bytes())
+
     def test_terrain_directory_stops_before_writes(self):
         self.terrain.unlink()
         self.terrain.mkdir()
@@ -193,13 +224,13 @@ class InstallServerTests(unittest.TestCase):
         properties.write_bytes("level-name=自定义\n".encode())
         self.assertEqual(self.install_jars([]), 0)
         self.assertEqual(properties.read_bytes(), "difficulty=normal\nallow-flight=true\nlevel-name=自定义\n".encode())
-        self.assertEqual((self.instance / "自定义" / "datapacks" / TERRAIN_PRESET_NAME).read_bytes(), b"new terrain")
+        self.assertEqual((self.instance / "自定义" / "datapacks" / TERRAIN_PRESET_NAME).read_bytes(), self.terrain.read_bytes())
         self.assertFalse((default_world / "datapacks").exists())
 
     def test_install_seeds_new_default_world(self):
         self.assertEqual(self.install_jars([]), 0)
         preset = self.instance / "world" / "datapacks" / TERRAIN_PRESET_NAME
-        self.assertEqual(preset.read_bytes(), b"new terrain")
+        self.assertEqual(preset.read_bytes(), self.terrain.read_bytes())
 
     def test_existing_world_does_not_require_bundled_terrain(self):
         self.terrain.unlink()

@@ -14,11 +14,11 @@ from urllib.parse import urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 if __package__:
-    from .install_server import INSTALL_IF_MISSING, fetch_mods
-    from .i18n_fallback import add_client_i18n_fallback, resource_json, write_resource_entry
+    from .install_server import INSTALL_IF_MISSING, TERRAIN_PRESET, check_terrain_preset, fetch_mods, override_sources
+    from .i18n_fallback import add_client_i18n_fallback, language_files, resource_json, write_resource_entry
 else:
-    from install_server import INSTALL_IF_MISSING, fetch_mods
-    from i18n_fallback import add_client_i18n_fallback, resource_json, write_resource_entry
+    from install_server import INSTALL_IF_MISSING, TERRAIN_PRESET, check_terrain_preset, fetch_mods, override_sources
+    from i18n_fallback import add_client_i18n_fallback, language_files, resource_json, write_resource_entry
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,7 +26,7 @@ DIST = ROOT / "dist"
 CACHE = ROOT / ".release-cache"
 SLUG = "realms-beyond"
 NAME = "未至之境 Realms Beyond"
-SERVER_PRESET = "world/datapacks/reterraforged-preset-1.21.1.zip"
+SERVER_PRESET = TERRAIN_PRESET.as_posix()
 SHARED_CONFIGS = (
     "config/create-stuff-additions.toml",
     "config/curios-server.toml",
@@ -80,16 +80,16 @@ def release_version():
 def add_override_tree(archive, source, prefix):
     if not source.exists() or source.is_symlink() or source.resolve() != source:
         raise ValueError(f"missing or symlinked override: {source.relative_to(ROOT)}")
-    if source.is_file():
-        if source.suffix.lower() == ".jar":
-            raise ValueError(f"cannot include override {source.relative_to(ROOT)}")
-        archive.write(source, prefix)
-        return
-    for path in sorted(source.rglob("*")):
-        if path.is_symlink() or path.suffix.lower() == ".jar":
+    paths = sorted(override_sources(source)) if source.is_dir() else [source]
+    written = {name.casefold() for name in archive.namelist()}
+    for path in paths:
+        if not stat.S_ISREG(path.lstat().st_mode) or path.suffix.lower() == ".jar":
             raise ValueError(f"cannot include override {path.relative_to(ROOT)}")
-        if path.is_file():
-            archive.write(path, f"{prefix}/{path.relative_to(source).as_posix()}")
+        target = prefix if path == source else f"{prefix}/{path.relative_to(source).as_posix()}"
+        if target.casefold() in written:
+            raise ValueError(f"duplicate override: {target}")
+        archive.write(path, target)
+        written.add(target.casefold())
 
 
 def add_overrides(archive, side, prefix):
@@ -114,15 +114,16 @@ def check_required_overrides():
                     raise ValueError(error)
             except FileNotFoundError as exc:
                 raise ValueError(error) from exc
+    check_terrain_preset(ROOT / "overrides/server" / TERRAIN_PRESET)
 
 
 def add_client_translations(archive, root):
     if not root.is_dir() or root.resolve() != root.absolute():
         raise ValueError(f"missing or symlinked translation directory: {root}")
-    languages = sorted(root.glob("assets/*/lang/zh_cn.json"))
+    languages = language_files(root / "assets")
     if not languages:
         raise ValueError(f"missing client translations in {root}")
-    written = set(archive.namelist())
+    written = {name.casefold() for name in archive.namelist()}
     for path in [*languages, root / "CREDITS.md"]:
         relative = path.relative_to(root)
         if path.resolve() != path or not path.is_file():
@@ -137,10 +138,10 @@ def add_client_translations(archive, root):
                 raise ValueError(f"{relative}: expected a JSON object of string values")
             content = resource_json(data)
         target = f"overrides/kubejs/{name}"
-        if target in written:
+        if target.casefold() in written:
             raise ValueError(f"duplicate client resource: {target}")
         write_resource_entry(archive, target, content)
-        written.add(target)
+        written.add(target.casefold())
 
 
 def make_index(entries, downloads, baseline, version):

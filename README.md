@@ -130,7 +130,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为新世界补齐缺少的 `difficulty=normal` 和 `allow-flight=true`。即使用 `--force`，也不会改写这两项的已有设置，或为已建档世界补上这两项。
 
-**新服首次启动前，确认 `world/datapacks/reterraforged-preset-1.21.1.zip` 已装好。** 自定义世界请把 `world` 换成 `level-name` 的值。若解压目录中的 FTA 地形包缺失、为空或不可读，安装器会在写入前报错。请完整解压服务端 ZIP，检查读取权限，再重新安装。建档后即使用 `--force` 也会保留原地形，不再补装。
+**新服首次启动前，确认 `world/datapacks/reterraforged-preset-1.21.1.zip` 已装好。** 自定义世界请把 `world` 换成 `level-name` 的值。安装器在写入前检查随包的 FTA 地形包，也检查目标目录中将保留的同名文件。它会校验 ZIP 内容能否完整读出，以及 `pack.mcmeta` 和 `preset.json` 中是否有 `pack` 和 `world` 对象。
+
+若报错指向解压目录，请检查读取权限，重新下载并完整解压服务端 ZIP。若指向**尚未建档**的目标世界，请先把损坏的地形包移到实例外备份，再重跑安装器，无需 `--force`。建档后即使用 `--force` 也会保留原地形，不再补装。
 
 **再手动放入三个结构包。** 从同版客户端实例的 `datapacks/` 复制下列 ZIP，或按链接下载，原样放入同一个 `datapacks/` 目录。
 
@@ -244,17 +246,17 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 [未至之境仓库](https://github.com/p33333333333333l/realms-beyond)的客户端附件名为 `realms-beyond-<版本>-<构建号>.mrpack`，服务端附件名为 `realms-beyond-server-<版本>-<构建号>.zip`。已有克隆可运行 `git remote set-url origin https://github.com/p33333333333333l/realms-beyond.git` 更新远程地址。
 
-向 `main` 推送构建相关改动会更新 `latest`。每次发布在发行页源码的 `wanzi-pack-archives` 注释中记录双端文件名、SHA-256 和字节数。若附件缺失、版本或构建号不匹配、摘要或大小有变，从当前 `main` 手动运行[发布工作流](.github/workflows/release.yml)。同一提交重发时会按原记录核对双端附件，异常时用新构建号补发，保留旧附件。只有双端附件和补丁 JAR 均通过校验且可下载时才跳过上传。旧任务重跑会沿用原来的发布逻辑。
+向 `main` 推送构建相关改动会更新 `latest`。每次发布在发行页源码的 `wanzi-pack-archives` 注释中记录双端文件名、SHA-256 和字节数。若附件缺失、版本或构建号不匹配、摘要或大小有变，从当前 `main` 手动运行[发布工作流](.github/workflows/release.yml)。同一提交重发时，即使两个链接和附件记录相互吻合，也要核对它们是否对应本次构建的版本，构建号是否为「任务编号.尝试次数」。异常时用新构建号补发，保留旧附件。只有双端附件和补丁 JAR 均通过校验且可下载时才跳过上传。旧任务重跑会沿用原来的发布逻辑。
 
 推送 `v*` 标签时，双端文件名中的版本必须与标签一致。重试已发布的版本时，工作流只读核对原提交、标签、双端附件记录和下载状态，以及安装器依赖的 `latest` 补丁。标签移动、原提交无法核实、附件缺失或校验失败都会报错，保留原发行页。仓库改名前没有摘要记录的旧包沿用原有配对和下载检查。要发布新内容，请使用新标签。
 
 更新已有公开发行页时，先检查附件能否从公网下载，再切换双端链接。首次发布草稿时，先校验上传摘要，公开后立即检查下载。若此时检查失败，发行页已经公开，工作流会报错。请在下载恢复后重试，并按[模组更新核查](#模组更新核查)核对实际下载的两个文件。
 
-CI 校验文件摘要，运行 Python、道路、REI、箭模型、[物品回收](tests/test_item_returns.js)和 Java 21 兼容测试。临时安装专服时复用已校验的构建缓存和自有 JAR，留一个最小的第三方 JAR 由 ZIP 中的安装器实际下载，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
+CI 校验文件摘要，运行 Python、道路、REI、箭模型、[物品回收](tests/test_item_returns.js)和 [Java 21 兼容测试](tools/wanzi_compat/test.py)。兼容测试还用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存和自有 JAR，留一个最小的第三方 JAR 由 ZIP 中的安装器实际下载，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
 
-本地用 Python 3.15.2 运行服务端 ZIP 内的安装器，跳过 NeoForge 安装。新服地形包缺失、为空、被目录替代、文件不可读或所在目录不可读时，安装器均在写入前停止。模拟磁盘写满时，安装器恢复了原 JAR 和配置。模拟发行页已验证附件被替换、固定版本配错和首次公开后下载失败的处理。物品回收测试覆盖 8 种事件组合，游戏内表现仍按[首测清单](#首测清单)核对。
+本地用 Python 3.15.2 运行服务端 ZIP 内的安装器，跳过 NeoForge 安装。新服地形包缺失、为空、被截断、被目录替代、文件或所在目录不可读时，安装器均在写入前停止。模拟磁盘写满时，安装器恢复了原 JAR 和配置。模拟发行页已验证两个链接同时指向旧版、附件被替换、固定版本配错和首次公开后下载失败的处理。物品回收测试覆盖 8 种事件组合，游戏内表现仍按[首测清单](#首测清单)核对。
 
-- 本地运行 `python3 -B tools/build_release.py`，产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。
+- 本地运行 `python3 -B tools/build_release.py`，产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。构建在下载前检查 FTA 地形包。预置或汉化目录不可读、包内目标路径重复（包括仅大小写不同）时，构建会报错，不会替换已有产物。双端共享文件只放在 `overrides/server/`，不要在客户端再放一份。
 - 兼容 JAR 首次构建或变更时，使用 JDK 21 和 NeoForge 21.1.268 执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server`。构建优先验证 `dist/` 中的同名 JAR。补丁变更时换文件名，先发布到 `latest` 并确认能按锁定清单下载，再发版本标签。
 - 构建依赖 `latest` 中的 Heracles 和 REI 补丁。若误删 Release，先恢复它和补丁。补充汉化及署名只随客户端发布，含 CurseForge 下载链接的包无法上传到 Modrinth 网站。CurseForge 优先用 `edge.forgecdn.net`，Spice of Life: Carrot Edition 的路径用 `/files/7374/98/`。
 
@@ -382,7 +384,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 | 项目 | 处理方式和剩余风险 |
 |---|---|
 | [Vercte's Satchels 1.2.0](https://modrinth.com/mod/k5D5FLQ4/version/NSJsKbgX)（双端） | 新增快捷栏，与 Quark 背包用途不同。有人报告[留存图腾结算后挎包消失](https://github.com/vercte/satchels/issues/22)，未注明版本。另有 1.2.0 [首次从末地返回后丢物](https://github.com/vercte/satchels/issues/25)的报告。 |
-| [Alterna 1.3.1](https://modrinth.com/mod/NcjLZpAb/version/C3U56dN9)（双端） | 滑翔功能与 Gliders 重叠。[副手三叉戟返回时覆盖主手物品](https://github.com/lycanlucy/alterna/issues/7)的报告未注明版本。在 1.3.1 复现，已用[双端脚本](overrides/server/kubejs/startup_scripts/alterna_return.js)改为空位回收，满包时需腾出一格。 |
+| [Alterna 1.3.1](https://modrinth.com/mod/NcjLZpAb/version/C3U56dN9)（双端） | 滑翔功能与 Gliders 重叠。[副手三叉戟返回时覆盖主手物品](https://github.com/lycanlucy/alterna/issues/7)的报告未注明版本。在 1.3.1 复现。核对该版字节码，模组在调用 `addFreshEntity` 前记下快捷栏位置，[双端脚本](overrides/server/kubejs/startup_scripts/alterna_return.js)在实体加入世界时清除该位置，改为空位回收。满包时需腾出一格。 |
 | [No Man’s Land 1.6.3](https://modrinth.com/mod/kjZCvAn6/version/xEOvRePP)（双端） | 增加群系、树木、生物和食物。客户端导入 `.mrpack` 和服务端安装时都从 Modrinth 下载原版 JAR，发行包只带下载信息和数据修正。书架、果蔬箱和鱼类储存配方与 Quark、Crate Delight 部分重叠。 |
 | [Illager Structures 0.1.3](https://www.curseforge.com/minecraft/mc-mods/illager-structures/files/9019750)（双端） | 新增 37 种结构，无额外硬前置。海盗船和现有的 Aquamirae、Moog’s Ocean Structures 都会占用海域。有人报告[建筑与地形衔接不自然](https://github.com/DawnOfTimeMC/illagerstructures/issues/1)，未注明版本。隔离服实测缺少壁灯。新版限制修道院定位范围，保留自然生成。 |
 | [Spawn 4.0.8](https://modrinth.com/mod/rex9wwpz/version/OgmUYgeL)（双端） | 新增 10 个群系。已修复蚁丘考古战利品表。该版修复了部分 Biolith 兼容问题，还允许海岸螃蟹的气泡携带小型 Create 机械和 Sable 子空间，待验证卸载区块、重连后物品和结构是否完整。 |
