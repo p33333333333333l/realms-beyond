@@ -272,6 +272,7 @@ class BuildReleaseTests(unittest.TestCase):
                     self.assertNotIn(f"overrides/config/{name}", client.namelist())
                 self.assertEqual(json.loads(configs["millager.json"])["patrol"]["command_post_scan_radius"], 2)
                 items = json.loads(configs["itemphysic.json"])["general"]
+                self.assertEqual(items["swimmingItems"], {"entries": [], "isWhitelist": False})
                 self.assertIs(items["vanillaFlowBehavior"], True)
                 self.assertIs(items["disableCactusDamage"], False)
                 self.assertIn(b'keepCurios = "ON"', configs["curios-server.toml"].splitlines())
