@@ -1,0 +1,13 @@
+{
+  "replace": true,
+  "values": [
+    "create:clipboard",
+    "quark:abacus",
+    "quark:paper_wall_sakura",
+    "kaleidoscope_tavern:chalkboard",
+    "kaleidoscope_tavern:base_sandwich_board",
+    "hexalia:shelf",
+    "chimes:bamboo_chimes",
+    "chimes:glass_bells"
+  ]
+}

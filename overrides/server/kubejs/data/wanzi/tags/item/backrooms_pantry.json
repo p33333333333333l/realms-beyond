@@ -1,0 +1,13 @@
+{
+  "replace": true,
+  "values": [
+    "spawn:date_cookie",
+    "spawn:tuna_sandwich",
+    "nomansland:pancake",
+    "create_factory:waffle",
+    "hexalia:herb_jar",
+    "quark:bamboo_mat",
+    "create:yellow_seat",
+    "create:red_table_cloth"
+  ]
+}

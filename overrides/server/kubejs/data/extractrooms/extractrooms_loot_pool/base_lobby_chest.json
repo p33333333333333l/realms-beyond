@@ -1,0 +1,28 @@
+{
+  "container_type": "extractrooms:base_lobby_chest",
+  "mode": "replace",
+  "min_rolls": 7,
+  "max_rolls": 15,
+  "allow_duplicates": false,
+  "entries": [
+    { "tag": "#extractrooms:chest_whitelist", "max_count": 7 }
+  ],
+  "bonus_entries": [
+    {
+      "item": "extractrooms:temporal_compass",
+      "consumes_roll": true,
+      "conditions": ["extractrooms:timed_mode", "extractrooms:player_missing_temporal_compass"]
+    },
+    {
+      "item": "extractrooms:temporal_compass",
+      "chance": 0.2,
+      "consumes_roll": true,
+      "conditions": ["extractrooms:timed_mode", "extractrooms:player_lost_temporal_compass"]
+    },
+    { "item": "extractrooms:almond_water", "chance": 0.1, "consumes_roll": true },
+    { "tag": "#extractrooms:chest_hazmat_rewards", "chance": 0.05, "consumes_roll": true },
+    { "tag": "#wanzi:backrooms_pantry", "consumes_roll": true },
+    { "tag": "#wanzi:backrooms_pantry", "consumes_roll": true },
+    { "tag": "#wanzi:backrooms_pantry", "chance": 0.5, "consumes_roll": true }
+  ]
+}

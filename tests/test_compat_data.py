@@ -51,8 +51,53 @@ class CompatDataTests(unittest.TestCase):
         self.assertTrue(rewards["replace"])
         self.assertCountEqual(rewards["values"], [
             "#extractrooms:chest_whitelist", "#extractrooms:chest_hazmat_rewards",
+            "#wanzi:backrooms_drawer", "#wanzi:backrooms_pantry",
             "extractrooms:almond_water", "extractrooms:temporal_compass",
         ])
+
+    def test_backrooms_specials_are_curated_per_container(self):
+        for group, items in {
+            "drawer": [
+                "create:clipboard", "quark:abacus", "quark:paper_wall_sakura",
+                "kaleidoscope_tavern:chalkboard", "kaleidoscope_tavern:base_sandwich_board",
+                "hexalia:shelf", "chimes:bamboo_chimes", "chimes:glass_bells",
+            ],
+            "pantry": [
+                "spawn:date_cookie", "spawn:tuna_sandwich", "nomansland:pancake",
+                "create_factory:waffle", "hexalia:herb_jar", "quark:bamboo_mat",
+                "create:yellow_seat", "create:red_table_cloth",
+            ],
+        }.items():
+            tag = self.load("tags/item", f"wanzi:backrooms_{group}")
+            self.assertTrue(tag["replace"])
+            self.assertCountEqual(tag["values"], items)
+
+    def test_backrooms_specials_use_existing_rolls_after_survival_rewards(self):
+        for container, limits, group, chances in (
+            ("filing_cabinet", (3, 6), "drawer", [1, 0.25]),
+            ("lobby_chest", (7, 15), "pantry", [1, 1, 0.5]),
+        ):
+            name = f"extractrooms:base_{container}"
+            pool = self.load("extractrooms_loot_pool", name)
+            self.assertEqual(pool["container_type"], name)
+            self.assertEqual(pool["mode"], "replace")
+            self.assertEqual((pool["min_rolls"], pool["max_rolls"]), limits)
+            self.assertFalse(pool["allow_duplicates"])
+            self.assertEqual(pool["entries"], [{"tag": "#extractrooms:chest_whitelist", "max_count": 7}])
+            bonus = pool["bonus_entries"]
+            self.assertTrue(all(entry["consumes_roll"] for entry in bonus))
+            for entry, state in zip(bonus[:2], ["missing", "lost"]):
+                self.assertEqual(entry["item"], "extractrooms:temporal_compass")
+                self.assertEqual(entry["conditions"], [
+                    "extractrooms:timed_mode", f"extractrooms:player_{state}_temporal_compass",
+                ])
+            self.assertEqual(bonus[2]["item"], "extractrooms:almond_water")
+            self.assertEqual(bonus[3]["tag"], "#extractrooms:chest_hazmat_rewards")
+            self.assertEqual([e.get("chance", 1) for e in bonus], [1, 0.2, 0.1, 0.05] + chances)
+            for entry in bonus[4:]:
+                self.assertEqual(entry["tag"], f"#wanzi:backrooms_{group}")
+                self.assertEqual(entry.get("min_count", 1), 1)
+                self.assertEqual(entry.get("max_count", 1), 1)
 
     def test_hopo_mineshaft_loot_targets_are_unique_and_keep_original_limits(self):
         seen = set()
