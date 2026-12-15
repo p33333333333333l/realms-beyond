@@ -1,0 +1,19 @@
+{
+  "display": {
+    "title": "用探险者指南针找遗迹",
+    "subtitle": "找结构用它，找群系用自然罗盘",
+    "icon": {"type": "heracles:item", "item": {"id": "explorerscompass:explorerscompass"}},
+    "groups": {"新手入门": {"position": [-204, -88]}},
+    "description": [
+      "<p>用剑鞘任务送的剪刀收集 4 个蜘蛛网。再把 4 块石砖放进熔炉，烧成裂纹石砖。</p>",
+      "<p>工作台中间放指南针，四角放蜘蛛网，剩下四格放裂纹石砖。缺指南针可以先做望远镜。</p>",
+      "<p>手持探险者指南针按右键，选一个想去的结构。搜到后，跟着指针走。出发前先在地图上标好家。</p>",
+      "<p>奖励的指南针可以留着做自然罗盘。</p>",
+      "<task quest=\"wanzi_explorers_compass\" task=\"get\"/>"
+    ]
+  },
+  "settings": {"individual_progress": true},
+  "dependencies": ["wanzi_recipes"],
+  "tasks": {"get": {"type": "heracles:item", "item": "explorerscompass:explorerscompass", "amount": 1, "collection": "AUTOMATIC"}},
+  "rewards": {"compass": {"type": "heracles:item", "item": {"id": "minecraft:compass", "count": 1}}}
+}

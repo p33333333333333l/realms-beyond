@@ -318,6 +318,8 @@ class BuildReleaseTests(unittest.TestCase):
                     self.assertEqual(json.loads(client.read(target)), json.loads(path.read_bytes()))
                 self.assertEqual(client.read("overrides/kubejs/zh_cn-CREDITS.md"), (source / "CREDITS.md").read_bytes())
                 self.assertIn("overrides/kubejs/assets/minecraft/lang/zh_cn.json", client.namelist())
+                scabbards = json.loads(client.read("overrides/kubejs/assets/scabbards/lang/zh_cn.json"))
+                self.assertEqual(scabbards["tag.item.scabbards.scabbard"], "剑鞘或武器套")
                 # An existing packmenu/resources directory suppresses extraction of the built-in menu.
                 self.assertFalse(any("/packmenu/resources/" in name for name in client.namelist()))
                 menu = client.read("overrides/configureddefaults/config/packmenu.cfg").decode()
@@ -338,6 +340,8 @@ class BuildReleaseTests(unittest.TestCase):
                     "smithing": "minecraft:smithing_table", "backpack": "quark:backpack",
                     "glider": "vc_gliders:paraglider_wood", "lantern": "minecraft:lantern",
                     "spyglass": "minecraft:spyglass", "natures_compass": "naturescompass:naturescompass",
+                    "scabbard": "scabbards:scabbard", "fishtrap": "fishermens_trap:fishtrap",
+                    "tap": "nomansland:tap", "explorers_compass": "explorerscompass:explorerscompass",
                 }
                 names = ("recipes", "grave", "map", "keys", *targets)
                 positions = set()
@@ -374,6 +378,9 @@ class BuildReleaseTests(unittest.TestCase):
                             self.assertIn(hint, "".join(description))
                     if name == "satchel":
                         self.assertIn("鼠标 4 键打开饰品栏", "".join(description))
+                    if name == "scabbard":
+                        for hint in ("腰挂剑鞘", "武器套", "鼠标 4 键打开饰品栏", "拔剑/收剑", "主手"):
+                            self.assertIn(hint, "".join(description))
                     if name == "backpack":
                         # Heracles saves claims by reward key, including in the first preview.
                         self.assertEqual(set(quest["rewards"]), {"chests"})
@@ -381,7 +388,9 @@ class BuildReleaseTests(unittest.TestCase):
                     if name in ("satchel", "keys"):
                         self.assertIn("鼠标 5 键切换挎包", "".join(description))
                     if name in targets:
-                        self.assertEqual((task["item"], task["amount"]), (targets[name], 1))
+                        # All three scabbard variants share a tag, but the icon needs a concrete item.
+                        target = "#scabbards:scabbard" if name == "scabbard" else targets[name]
+                        self.assertEqual((task["item"], task["amount"]), (target, 1))
                         self.assertEqual(quest["display"]["icon"]["item"]["id"], targets[name])
                         self.assertIn(f'<task quest="{quest_id}" task="{task_id}"/>', description)
                         self.assertEqual(quest["dependencies"], ["wanzi_recipes"])
@@ -392,6 +401,10 @@ class BuildReleaseTests(unittest.TestCase):
                         self.assertIn("「任务项」", "".join(description))
                 self.assertEqual(rewards["recipes"], {"minecraft:bread": 6, "nomansland:resin": 4})
                 self.assertEqual(rewards["keys"]["minecraft:string"], 5)
+                self.assertEqual(rewards["fishtrap"], {"minecraft:leather": 2, "minecraft:string": 7})
+                self.assertEqual(rewards["scabbard"], {"minecraft:shears": 1})
+                self.assertEqual(rewards["tap"], {"minecraft:cauldron": 1})
+                self.assertEqual(rewards["explorers_compass"], {"minecraft:compass": 1})
                 self.assertEqual(rewards["smoker"], {"minecraft:leather": 3, "minecraft:gold_ingot": 1})
                 self.assertEqual(rewards["satchel"]["quark:ravager_hide"], 1)
                 self.assertEqual(rewards["smithing"]["vc_gliders:reinforced_paper"], 3)
