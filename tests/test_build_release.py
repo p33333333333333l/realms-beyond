@@ -301,6 +301,7 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertTrue(vouch.getboolean("ui.effects", "hide_from_others"))
                 for shared in (
                     "kubejs/server_scripts/country_roads.js",
+                    "kubejs/server_scripts/quest_hint.js",
                     "kubejs/startup_scripts/satchel_return.js",
                     "kubejs/startup_scripts/alterna_return.js",
                     "kubejs/startup_scripts/maid_friendly_fire.js",

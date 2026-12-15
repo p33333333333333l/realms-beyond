@@ -34,6 +34,7 @@ jobs:
         run: |
           python3 -B -m unittest discover -s tests
           node tests/test_country_roads.js
+          node tests/test_quest_hint.js
           node tests/test_rei_recipe_book.js
           node tests/test_hand_animations.js
           node tests/test_itemed_arrows.js
@@ -74,8 +75,9 @@ jobs:
           python3 -B verify_pack.py pack.lock.json server "$work/server"
           preset=world/datapacks/reterraforged-preset-1.21.1.zip
           cmp "overrides/server/$preset" "$work/server/$preset"
-          roads=kubejs/server_scripts/country_roads.js
-          cmp "overrides/server/$roads" "$work/server/$roads"
+          for script in kubejs/server_scripts/{country_roads,quest_hint}.js; do
+            cmp "overrides/server/$script" "$work/server/$script"
+          done
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
