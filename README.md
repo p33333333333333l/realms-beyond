@@ -6,8 +6,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**进服前请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261215-a33967a`。已装 `20261215-09df3f5` 的玩家无需重新导入。进入世界后按**小键盘回车**打开 Heracles 的「新手入门」，双击书本开始查配方。没有小键盘时，在「选项 → 控制 → 按键绑定」里搜索「打开任务」改键。新实例默认跳过右上角的新手提示。
+**首次进服请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261215-464ca0b`。进入世界后按**小键盘回车**打开 Heracles 的「新手入门」，双击书本开始查配方。没有小键盘时，在「选项 → 控制 → 按键绑定」里搜索「打开任务」改键。新实例默认跳过右上角的新手提示。
 
+- **水中掉落物**。丸子星已修复物品沉底、在静水里沿抛出方向持续滑行的问题。掉落物会上浮，在静水里逐渐停下，遇到水流仍会顺流移动。只在丸子星联机无需为此重装客户端。旧单人实例和自建服请按[玩法表](#单人开图)修改 `itemphysic.json` 后重启。
 - **物品回收**。已修复忠诚三叉戟返回时覆盖快捷栏物品的问题。背包满时先腾出一格。用剑鞘拔剑前请空出主手或留一格，否则手里的物品会掉在脚边。
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
 - **只在丸子星联机无需改模组配置**。丸子星、新单人实例和新服都用 Moog's 巨型要塞替换原版下界要塞。已生成的区块保持原样。玩[单人世界](#单人开图)还需在启动器添加道路参数，旧实例按表核对已有配置。
@@ -52,7 +53,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 | 死亡保留饰品 | `curios-server.toml` | `keepCurios = "ON"` |
 | 关闭留存图腾，保留 Quark 其他玩法 | [quark-common.toml](overrides/server/config/quark-common.toml) | 在 `[oddities]` 下设 `"Totem Of Holding" = false`，保留 `[oddities.totem_of_holding]` 下原有的领取限制 |
 | [YAGM 墓碑](#功能与资源重叠)收纳掉落物和原版死亡掉落的经验 | [yagm.yaml](overrides/server/config/yagm.yaml) | `enabledCompats` 只留 `sable`。`ownerOnlyAccess` 开启，`ownerOnlyDurationSeconds` 设为 `0`。`storeOnlyVanillaXp` 开启，`xpRetentionPercent` 设为 `100.0`，`spawnGravesWithKeepInventory` 关闭 |
-| 水流运物、仙人掌销毁掉落物 | `itemphysic.json` | `general` 下设 `vanillaFlowBehavior=true`、`disableCactusDamage=false` |
+| 掉落物上浮，静水减速，流水运物 | [itemphysic.json](overrides/server/config/itemphysic.json) | 在 `general` 下把 `swimmingItems` 整项改为 `{"entries": [], "isWhitelist": false}`，把 `vanillaFlowBehavior` 设为 `false`。保留 `disableCactusDamage=false`，让仙人掌仍能销毁物品 |
 | 启用踏云附魔效果 | `create-stuff-additions.toml` | `enableAboveCloudEnchant = true` |
 | 用 Moog's 巨型要塞替换原版下界要塞 | `moogs_structures.json` | `presets.mns.replace_nether_fortress` 设为 `true` |
 
@@ -62,7 +63,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 退出游戏，备份存档和配置。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
-手动升级时，按[单人开图](#单人开图)核对剑格挡和死亡设置。从 `.mrpack` 的 `overrides/kubejs/` 合并 `data/spawn/`、`startup_scripts/satchel_return.js`、`startup_scripts/alterna_return.js` 和 No Man’s Land 的三份修正（[鱼类标签](overrides/server/kubejs/data/c/tags/entity_type/fishes.json)、[蜂蜜苹果](overrides/server/kubejs/data/create/recipe/filling/honeyed_apple.json)、[制砖配方](overrides/server/kubejs/data/nomansland/recipe/building/mossy_siltstone_bricks.json)），重启游戏。按需对照[新实例默认值](#按键和画面)调整按键和画面，保留个人设置。
+手动升级时，按[单人开图](#单人开图)核对水中掉落物、剑格挡和死亡设置。已有的 `config/itemphysic.json` 不会被新实例预设覆盖。从 `.mrpack` 的 `overrides/kubejs/` 合并 `data/spawn/`、`startup_scripts/satchel_return.js`、`startup_scripts/alterna_return.js` 和 No Man’s Land 的三份修正（[鱼类标签](overrides/server/kubejs/data/c/tags/entity_type/fishes.json)、[蜂蜜苹果](overrides/server/kubejs/data/create/recipe/filling/honeyed_apple.json)、[制砖配方](overrides/server/kubejs/data/nomansland/recipe/building/mossy_siltstone_bricks.json)），重启游戏。按需对照[新实例默认值](#按键和画面)调整按键和画面，保留个人设置。
 
 **原地升级会保留已有按键和资源包选择。** 想用鼠标 4 键打开饰品栏，在「选项 → 控制 → 按键绑定」里先取消 Quark 的「返回」绑定，再给饰品栏设键。没有鼠标侧键时，可选其他空闲键。若把女仆语音改为 `X`，同时取消创造模式加载快捷栏的 `X` 键绑定。其他按键见[键位表](#按键和画面)。
 
@@ -146,7 +147,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **旧服如需避免[开伞后掉线](#联机和玩法)**，请先停服备份，在 `server.properties` 中将 `allow-flight` 设为 `true` 后再启动。这会放宽全服的悬空检查，影响所有玩家。
 
-新服已预设[单人和联机共用的玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留 `config/` 中已有的 `fight_club.toml`、`vouch/vouch.toml`、`moogs_structures.json`、`quark-common.toml`、`yagm.yaml` 和已建档世界的 FTA 地形包。旧服请手动核对 Vouch 设置，按[玩法表](#单人开图)合并剑格挡、巨型下界要塞和死亡收纳设置后重启。巨型要塞只在下界新区块生成。其他同名预置文件会被 `--force` 覆盖。
+新服已预设[单人和联机共用的玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留 `config/` 中已有的 `fight_club.toml`、`vouch/vouch.toml`、`moogs_structures.json`、`quark-common.toml`、`yagm.yaml` 和已建档世界的 FTA 地形包。旧服请手动核对 Vouch 设置，按[玩法表](#单人开图)合并剑格挡、巨型下界要塞和死亡收纳设置后重启。巨型要塞只在下界新区块生成。`--force` 会覆盖 `config/itemphysic.json` 等其他同名预置文件。只修复水中掉落物时，按表修改这份文件后重启即可。
 
 **旧服用 `--force` 前请备份 `config/curios-server.toml`。** 重装会覆盖整份文件，将 `keepCurios` 设为 `ON`。如有自定义设置，重启前请对照备份合并。
 
@@ -364,6 +365,19 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 
 标准配装对应 278 个已分组项目。另一个是内测服单独安装的 BlueMap。Heracles 和 REI 的客户端补丁按原项目核对，自制的 `wanzi-compat` 无对应收藏。`lib` 的 40 项均已使用，其中 Teal Lib 装双端，SWAY API 仅装客户端。3 个未分组项目保持原状，均未安装。
 
+按两端实际加载的版本递归核对 NeoForge 依赖声明，未发现缺失的硬前置。Duck Armor、两款指南针、Sussy Sniffers 和客户端 Iris 都把 Minecraft 版本范围写为 `[1.21,1.21.1)`，未包含 1.21.1。当前 NeoForge 21.1.268 实际能加载这些模组，升级加载器时需复测。
+
+**不装 Item Scroller。** 它的背包排序与 Quark 部分重叠，滚轮搬运是额外功能。Modrinth 上标注 1.21.1 的 10 个版本都只支持 Fabric，CurseForge 的 0.24.50 也一样。已取消这项收藏，不新增前置，不改存档或联机配装。
+
+<details>
+<summary>Item Scroller 和 MaLiLib 的版本限制与社区反馈</summary>
+
+[Item Scroller 0.24.60](https://modrinth.com/mod/JygyCSA4/version/BmE8Lr1a) 的客户端 JAR 要求 `malilib >=0.21.9-`。[MaLiLib 0.21.10](https://modrinth.com/mod/GcWjdA9I/version/C99LEy6r) 排除 Item Scroller ≤0.24.56，内嵌的网络模块 4.2.2 和资源加载模块 1.3.0 满足自身要求（分别为 ≥4.2.0 和任意版本）。两者的版本声明相容，但没有可直接用于 NeoForge 的组合。
+
+社区报告过 [Item Scroller 0.24.50 排序时颠倒不祥之兆等级](https://github.com/maruohon/itemscroller/issues/112)和 [MaLiLib 在 1.21.1 上的叠加层被其他 HUD 遮挡](https://github.com/maruohon/malilib/issues/163)。Item Scroller 0.24.60 放宽了排序时的悬停要求，MaLiLib 0.21.10 更新了界面和工具。发行说明未明确这两项反馈是否已解决，本包未实测。
+
+</details>
+
 <details>
 <summary>新增 11 个双端模组、6 个客户端模组和 2 个前置。Copper Grates Bubble 不适用</summary>
 
@@ -491,7 +505,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 | Quark Oddities 1.21.1 | 双端保留，仅关闭留存图腾 | 收藏中已有 Oddities、Quark 和 Zeta。Oddities 要求安装 Quark，不限具体版本。使用 [Quark 4.1-490](https://modrinth.com/mod/qnQsVE2z/version/EAcIW3dC)、[Zeta 1.1-41](https://modrinth.com/mod/MVARlG2f/version/K1ud4eOu)（≥ 1 且 < 1.2）和 Quark 内嵌的 Biolith 3.0.14（≥ 3.0.0 且 < 3.1.0）。NeoForge 21.1.268 满足 Quark 和 Zeta 中较高的下限 21.1.252，无需另装库。 |
 | Save My Shaky Network 1.4.5（双端） | 12-09 装上 | 拦截 Placebo、Aquamirae、Quark 的赞助者名单和更新检查请求，不影响正版验证、皮肤和连服。默认配置。1.4.4 配 Aquamirae 会崩（[#20](https://github.com/gizmo-ds/smsn-mod/issues/20)），1.4.5 已修。 |
 | Keep Some Inventory 2.0.1 | 不装 | 加载时强制 `keepInventory=true` 并改写死亡掉落，已移出收藏。Curios 保留饰品栏物品，本版用 YAGM 收纳死亡掉落。 |
-| ItemPhysic 1.8.17（双端） | 已装 | 掉落物以平躺的 3D 模型显示。发行说明记录修复 Sable 性能和日志问题。复用 CreativeCore 2.13.58（要求 ≥2.13.48）。服务端用 `vanillaFlowBehavior=true`、`disableCactusDamage=false` 保留水流运物和仙人掌销毁物品，拾取保持原版。 |
+| ItemPhysic 1.8.17（双端） | 已装 | 保留平躺的 3D 模型和原版拾取。发行说明记录修复 Sable 性能和日志问题。与 PlayerRevive 共用 CreativeCore 2.13.58，分别要求 ≥2.13.48、≥2.13.25。单人和专服用[同一预设](#单人开图)让所有掉落物上浮，并启用水中阻力。 |
 | Barehanded 1.6.6（徒手搬运） | 双端和收藏已移除 | 搬运操作繁琐，物理放置会让甘蔗和树苗掉落。未发现其他模组声明依赖它，保留 Sable 2.0.6 和其他附属。 |
 | Sable: MaidRagdoll 2.3.3-beta-hotfix、RagdollLib 1.6-beta | 12-12 已移除 | 不再使用女仆布娃娃效果。其余模组未声明依赖这两个项目，保留 Sable、车万女仆和 `tlm_sablecompat`。 |
 | Super Powers 1.72.1 | 12-11 移除 | 用户决定，已移出双端清单、内测服和收藏，并删除配套的 `kubejs/data` 命令回显规避脚本。 |
@@ -730,11 +744,12 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-- **发布包 `20261215-a33967a`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端和[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 均匹配[构建号 `49473842463.1`](https://github.com/p33333333333333l/realms-beyond/actions/runs/49473842463)和发行记录的 SHA-256、字节数。对比上一版 `20261215-09df3f5`，客户端只有索引里的版本号变化，服务端只更新了 `install_server.py`。构建核验 281 项下载，客户端索引的 278 个 SHA-512 与本地缓存逐项一致，双端 53 个共享预置文件内容相同。`wanzi-compat-1.1.0.jar` 与锁定清单一致。
+- **发布包 `20261215-464ca0b`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端和[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 均匹配[构建号 `49482581447.1`](https://github.com/p33333333333333l/realms-beyond/actions/runs/49482581447)和发行记录的 SHA-256、字节数。除客户端索引版本号外，双端仅更新 `itemphysic.json`。构建核验 281 项下载，客户端索引的 278 个 SHA-512 与本地缓存逐项一致，双端 53 个共享预置文件内容相同。`wanzi-compat-1.1.0.jar` 与锁定清单一致。
+- **掉落物上浮和减速**。旧预设只让白名单里的物品上浮。隔离专服中，苹果和橡木原木会浮，圆石、铁锭、黄铜锭、钻石和生鳕鱼会沉。只放开白名单，掉落物仍会沿抛出方向滑行。启用水中阻力后，单人副本中这 7 种物品都能浮到水面。隔离服里，静放的铁锭不横移，初速为 ±0.3 格/刻的圆石各移动约 1.8 格，第 100 至 600 刻位置保持稳定。短水道和两级落差的长水道都能把物品送进漏斗，仙人掌仍会销毁掉落物。
 - **安装验证**。隔离副本中，客户端 260 个 JAR 和 18 个外置包通过[实例校验](#校验已有实例)。服务端 ZIP 新装及 `--force` 重装均通过 205 个 JAR 校验。把新服地形包截到 96 字节，或在目标位置留空文件，安装器均在写入前停止。强制重装能修复未建档世界的损坏预设，保留已建档世界的地形包和已有的 Fight Club、Moog's、Quark、Vouch、YAGM 配置。丸子星已核对的七项新手任务和分组文件未变。
 - **新手任务**。单人副本和隔离专服均可用小键盘回车打开「新手入门」。单人勾选「查第一张配方」后收到完成通知，退出游戏后存档中有一项已完成。在隔离专服完成首项后，取得烟熏炉、挎包和锻造台，三个分支自动完成。重启隔离服后用同一角色重连，四项进度和三件物品都保留，能双击回看任务。组队进度和公网游玩仍待[联测](#首测清单)。
 - **隔离联机**。两台客户端在含 No Man’s Land 的隔离服完成[倒地救援和墓碑领取](#功能与资源重叠)，未启用 Vouch。同机运行客户端和专服曾在查询背包时触发看门狗，分机复测未再出现。
-- **丸子星**有 205 个标准 JAR，另装 BlueMap 5.7。新档启用 4 个外置数据包，保留正常难度和原版摔落伤害。启动后保存了全部 12 个维度。到 `Done` 为止有 19 条错误，与上版相同。No Man’s Land 有 5 个堆肥条目指向未注册物品，`PlayerRendererMixin` 在专服找不到客户端渲染类。Promaid 首刻扫描蓝图时停顿约 10 秒。两条公网线路各两次通过列表查询和 Pong，当前版本仍需实测游玩和重连。
+- **丸子星**有 205 个标准 JAR，另装 BlueMap 5.7。已核对运行中的 ItemPhysic 配置，保留原世界和登录数据。4 个外置数据包已启用，正常难度和原版摔落伤害不变。启动后保存了全部 12 个维度。到 `Done` 为止有 19 条错误，与上版相同。No Man’s Land 有 5 个堆肥条目指向未注册物品，`PlayerRendererMixin` 在专服找不到客户端渲染类。启动初期两次本地列表查询断开，Promaid 在主线程加载蓝图约 12 秒。BlueMap 加载后，本地及两条公网线路各两次通过列表查询和 Pong。水中拾取、游玩和重连仍待[联测](#首测清单)。
 - **配方对照**。丸子星启动日志显示 8,002 条配方。隔离服启动和重载均显示 8,002 条，启动完成后导出 8,107 个唯一配方 ID。与加入 No Man’s Land 前相比，新增 400 个 ID，停用 13 个原版 ID，13 种产物均有新配方。烟熏炉改用原木、树脂和熔炉，磁石需要指南针，蘑菇煲改用田野蘑菇。
 - **移除 Spider Overhaul 后**，隔离专服启动、重载、列表查询和保存全部维度均通过。内测服冷备中有 3 个区块含蜘蛛巢结构记录，玩家数据只查到配方书引用。用区块副本验证，首次加载会报 `Unknown structure start` 并丢弃失效引用，三个区块均可加载，保存后不再含这些记录。
 - **此前的隔离测试**中，完整专服预生成后正常保存全部维度，退出码为 0。另用关闭登录验证、移出 Vouch 的副本测试首次进服、手动放置大型结构和重连，两次均进入游戏画面。在未预生成的试验档中，放置曾等区块约 5 分钟。预生成后的副本同秒完成，位置和高度不同，远处新区块仍可能卡顿。
@@ -767,7 +782,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
     - 对照[已恢复的配方](#启动日志)，用 REI 核对三种帆和两种桶酿的材料。三种帆每次各产出两张，飞天茅台和獺祭用各自原料酿成，不产出占位物。
     - 加工页：用官网新版客户端进服、重连，对铁板按 `R` 应显示「冲压」和铁锭输入，再实际用动力冲压机压出铁板。抽查粉碎、混合搅拌和箱子配方填入。
     - 联机标签：进服和重连后各查一次不死图腾的 `curios:charm` 和铁板的两项标签，均应能展开。右键查图腾用途，应能看到深海头饰和图腾灌注台。若仍报错，按查询时间对照两端日志中的 `request_tags_c2s` 和 `request_tags_s2c`。
-5. **客户端外观**：逐个启用资源包和光影，核对光影设置及提示中文、望远镜缩放和遮罩、`Z` 键、设置界面及 SelectiveBounds 边界。Punchy 搭配 Fight Club、Vintage Animations 和望远镜时动作不重叠、不错位。3D Skin Layers 不闪烁、不穿模。ItemPhysic 掉落物在甲板、水流、传送带旁表现正常，能随水流进入收集口。
+5. **客户端外观**：逐个启用资源包和光影，核对光影设置及提示中文、望远镜缩放和遮罩、`Z` 键、设置界面及 SelectiveBounds 边界。Punchy 搭配 Fight Club、Vintage Animations 和望远镜时动作不重叠、不错位。3D Skin Layers 不闪烁、不穿模。在丸子星向静水两侧分别丢出圆石和黄铜锭，确认两名玩家都看到物品上浮后停止横移，能正常拾取。再核对甲板、传送带和流水收集口，物品应随水流进入漏斗。
    - 单人和联机重连后分别用单剑（副手空）和双剑对空右键。第一、第三人称都不应出现剑格挡动作。双持交替攻击和副手盾牌格挡应正常。
 6. **改键**：Controlling 和 Raw's Visual Keybinder 均能打开、搜索和改键。
 7. **结构包**：单人 FTA 世界重开后，Towers Regular、Hopo Better Ruined Portals 和 Panda Temple 仍启用，三类结构均能 `/locate`。隔离服已通过共同加载、重启、退出及高塔和熊猫神殿定位，待查废弃传送门。
