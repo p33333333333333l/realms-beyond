@@ -32,7 +32,7 @@ class ResourcePackDefaultsTests(unittest.TestCase):
             'builtin/spawn/respawned', 'builtin/spawn/respawned_eggs',
         })
         self.assertEqual(selected[0], fallback)
-        self.assertCountEqual(incompatible, ['file/Punchy Fix Swimming.zip', 'file/探险者指南针结构汉化 v3.3.zip'])
+        self.assertCountEqual(incompatible, ['file/Punchy Fix Swimming.zip', 'file/探险者指南针结构汉化 v3.4.zip'])
         self.assertTrue(set(incompatible) <= locked)
         self.assertLess(selected.index('mod_resources'), selected.index('mod/crittersandcompanions:resourcepacks/friendlyart'))
         self.assertLess(selected.index('mod_resources'), min(selected.index(p) for p in locked))
@@ -40,7 +40,7 @@ class ResourcePackDefaultsTests(unittest.TestCase):
         self.assertLess(selected.index('mod/punchy:resourcepacks/punchy'), selected.index('file/Punchy Fix Swimming.zip'))
         self.assertLess(selected.index('file/waystones_update_7.zip'), selected.index(online))
         self.assertLess(selected.index(online), selected.index('file/SodiumTranslations.zip'))
-        self.assertLess(selected.index(online), selected.index('file/探险者指南针结构汉化 v3.3.zip'))
+        self.assertLess(selected.index(online), selected.index('file/探险者指南针结构汉化 v3.4.zip'))
 
     def test_labpbr_is_enabled_for_the_locked_shader(self):
         defaults = ROOT / 'overrides/client/configureddefaults'

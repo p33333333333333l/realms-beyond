@@ -473,16 +473,16 @@
   },
   {
    "side": "both",
-   "path": "mods/collective-1.21.1-8.97.jar",
-   "sha256": "79b72939248f8e7f913c96ac2d55503f7785fc5bba274a6e8843a65cb71699d6",
-   "version": "1.21.1-8.97-fabric+forge+neo",
+   "path": "mods/collective-1.21.1-8.99.jar",
+   "sha256": "4eebeb8f60e0ca3a479c1059bcbbfad4ea602b35a998e226f0b67495e06a231a",
+   "version": "1.21.1-8.99-fabric+forge+neo",
    "source": {
     "provider": "modrinth",
     "project_id": "e0M1UDsY",
-    "version_id": "WeB7PDiq",
-    "url": "https://cdn.modrinth.com/data/e0M1UDsY/versions/WeB7PDiq/collective-1.21.1-8.97.jar",
-    "release_url": "https://modrinth.com/mod/e0M1UDsY/version/WeB7PDiq",
-    "sha512": "a896c7c7c5af697e47de5c5f7b544b12e300c1cc922bc62bfb5ca61a075cf4e1e489a55aa407f9ceb62f9ee91abc4a8890e6fbce3fd0af1856e4d090f40a96dd",
+    "version_id": "SU4OzVNQ",
+    "url": "https://cdn.modrinth.com/data/e0M1UDsY/versions/SU4OzVNQ/collective-1.21.1-8.99.jar",
+    "release_url": "https://modrinth.com/mod/e0M1UDsY/version/SU4OzVNQ",
+    "sha512": "85a03eefc03ae86607772deec11da02d9882907e8fbe6e29bae93dd2f912bda6846bc450ce41efd316c6d2cfb07e5df078804f699425b95593a1c972bdc30b00",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -543,17 +543,18 @@
   },
   {
    "side": "both",
-   "path": "mods/countryroads-1.0.0-beta.10-1.21.1-neoforge.jar",
-   "sha256": "7f1f977b15c0880ca9b250d7072b84983a74cf00c48a33260a2cc0d5bc069574",
-   "version": "1.0.0-beta.10+1.21.1-neoforge",
+   "path": "mods/countryroads-1.0.0-beta.19-1.21.1-neoforge.jar",
+   "sha256": "51a316f458ca7726670314df5ff0eb1d29dd5d79aa28b49e605c02905db00076",
+   "version": "1.0.0-beta.19+1.21.1-neoforge",
    "source": {
     "provider": "curseforge",
     "project_id": 1777943,
-    "file_id": 9967958,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/country-roads/files/9967958",
-    "filename": "countryroads-1.0.0-beta.10-1.21.1-neoforge.jar",
-    "download_url": "https://edge.forgecdn.net/files/9967/958/countryroads-1.0.0-beta.10-1.21.1-neoforge.jar",
-    "sha512": "991e7681e429b70ddf6b48bc88cab9c1bd291a31fec93a80fb308d2214350bd6bd12c990a61591553376903f71505ce4ff09b116d6d91e7f5f705d33a515dbdf"
+    "file_id": 10302682,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/country-roads/files/10302682",
+    "filename": "countryroads-1.0.0-beta.19-1.21.1-neoforge.jar",
+    "download_url": "https://edge.forgecdn.net/files/10302/682/countryroads-1.0.0-beta.19-1.21.1-neoforge.jar",
+    "sha512": "29d404cb090e3b08603eefa66362cbde8a1665d5fdf15232b954fb403d96addce04fa95d0347294c4527d45b700be0e4b436adb0f7344518943a45641d03d1ee",
+    "sha1": "67dd30d626e734e431f13f33acddb533354002de"
    }
   },
   {
@@ -1441,21 +1442,18 @@
   },
   {
    "side": "both",
-   "path": "mods/havingablast-0.2.17-1.21.1-neoforge.jar",
-   "sha256": "4ede2e93a093072a146d6fdf1124dacb18107eefc5915a3576a094b7e017ea4f",
-   "version": "0.2.17",
+   "path": "mods/havingablast-0.2.18-1.21.1-neoforge.jar",
+   "sha256": "523492735a3c37d140ad2348d4c61680976f3f4f4b06ba89a0c72621742e93f1",
+   "version": "0.2.18",
    "source": {
     "provider": "curseforge",
     "project_id": 1715908,
-    "file_id": 10108262,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/having-a-blast/files/10108262",
-    "filename": "havingablast-0.2.17-1.21.1-neoforge.jar",
-    "download_url": "https://mediafilez.forgecdn.net/files/10108/262/havingablast-0.2.17-1.21.1-neoforge.jar",
-    "sha512": "00d298a9314ad18257dfb95d039c35918e26069a735f2e61de2b114c6bb43a0ea4317df000eb8145d5040c8f1ced129cc4f8c28edbf5ceff2001fe26abf0ac41",
-    "sha1": "c15c5057360debe474f1f4a1b067fed0988a2056",
-    "official_hashes_verified": [
-     "sha1"
-    ]
+    "file_id": 10300814,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/having-a-blast/files/10300814",
+    "filename": "havingablast-0.2.18-1.21.1-neoforge.jar",
+    "download_url": "https://edge.forgecdn.net/files/10300/814/havingablast-0.2.18-1.21.1-neoforge.jar",
+    "sha512": "34f95afcafce551c0fefff81fc96ca80758c04af8c116982797ec57ff18a839d1a7c7d3a458a4f007de0f41262c7f6018684ce03c2ea638209ad0f988669383c",
+    "sha1": "b294c0ce93024f1c2ec733cd54449b2f3888a208"
    }
   },
   {
@@ -2280,6 +2278,24 @@
    }
   },
   {
+   "side": "client",
+   "path": "mods/MouseTweaks-neoforge-mc1.21-2.26.1.jar",
+   "sha256": "68e6f4201c5de97b77929a7215c9552495696ca6a3bf3ae4eacc34e135f6cc8b",
+   "version": "1.21-2.26.1-neoforge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "aC3cM3Vq",
+    "version_id": "9I21YYxf",
+    "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/9I21YYxf/MouseTweaks-neoforge-mc1.21-2.26.1.jar",
+    "release_url": "https://modrinth.com/mod/aC3cM3Vq/version/9I21YYxf",
+    "sha512": "f95c0cc881211ee0442434976775e07aae40b4a2ba4e3a85455bc57ca9d3c991e239cd98374a8abd442dc9c378dcd9001e2caa1bf69991d424b5652dd7f3483b",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
    "side": "both",
    "path": "mods/MultiplayerServerPause-1.21-NeoForge-1.3.3.jar",
    "sha256": "4bd9e1e0ed36861f55256ec544530028146a37d845adfd114e2da338250f8c8d",
@@ -2327,16 +2343,16 @@
   },
   {
    "side": "both",
-   "path": "mods/nomansland-1.6.3.jar",
-   "sha256": "65b16173cce4e8db952c7c722da423edc3d7ab74edbdb27ca3e037acbb5dbd9d",
-   "version": "1.6.3",
+   "path": "mods/nomansland-1.6.4.jar",
+   "sha256": "d103b5afaed5ae10d0920e06172cd0fa335888df893ef7ba6139f8bb251f5cc5",
+   "version": "1.6.4",
    "source": {
     "provider": "modrinth",
     "project_id": "kjZCvAn6",
-    "version_id": "xEOvRePP",
-    "url": "https://cdn.modrinth.com/data/kjZCvAn6/versions/xEOvRePP/nomansland-1.6.3.jar",
-    "release_url": "https://modrinth.com/mod/kjZCvAn6/version/xEOvRePP",
-    "sha512": "44cd94888052e8af3cd1fbe3d8f286df01a7cf42a3e723ae14a1cbe4b1f595978f419602ca486f630631a509810c174377ccc51130df998ae39bb9490c047eef",
+    "version_id": "x0xKFDQh",
+    "url": "https://cdn.modrinth.com/data/kjZCvAn6/versions/x0xKFDQh/nomansland-1.6.4.jar",
+    "release_url": "https://modrinth.com/mod/kjZCvAn6/version/x0xKFDQh",
+    "sha512": "4f1dff23d69133cfaada233a4d8e18ffeed274f88ddd39054632a35ac1d1f7a9243b0d6fff2fc4f38d55fb2958958a13e27db8a4a84e481dbeb66bd22ce37517",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -2696,16 +2712,16 @@
   },
   {
    "side": "both",
-   "path": "mods/relics-1.21.1-0.12.13.jar",
-   "sha256": "342d0664969b58cc5ab621a468af97be5b4c3384823c398e6a8ee47c8e5423fd",
-   "version": "0.12.13",
+   "path": "mods/relics-1.21.1-0.12.14.jar",
+   "sha256": "e72605b50675543bbc3f0b38e6f63e6ce65109e21b4c0fa4998b6d1a6fc50e76",
+   "version": "0.12.14",
    "source": {
     "provider": "modrinth",
     "project_id": "OCJRPujW",
-    "version_id": "T5GaOUso",
-    "url": "https://cdn.modrinth.com/data/OCJRPujW/versions/T5GaOUso/relics-1.21.1-0.12.13.jar",
-    "release_url": "https://modrinth.com/mod/OCJRPujW/version/T5GaOUso",
-    "sha512": "75437938dc126d8a1f197f163d7bd72115f601b205dedab70666c1ef04e7202ffa335fc5a61aff13fe9ab5db1c2159f3bddf748027f5f3183209888f2fdef360",
+    "version_id": "S9OA78Jl",
+    "url": "https://cdn.modrinth.com/data/OCJRPujW/versions/S9OA78Jl/relics-1.21.1-0.12.14.jar",
+    "release_url": "https://modrinth.com/mod/OCJRPujW/version/S9OA78Jl",
+    "sha512": "2849abb565d028e4a38f9ba53bd646023e46750fd0a3bbfc068354a60273ad9596a8fcefac85bba615e415c8ac28fafc7f17657acebb745067fc038844a4071d",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -2918,19 +2934,18 @@
   },
   {
    "side": "client",
-   "path": "mods/snappy_blocks-0.0.90-1.21.1-neoforge.jar",
-   "sha256": "c1c0ae12785e5f6a00898ec9d84d3e5805075f3676e8e0a26c98bcc9ae216aa6",
-   "version": "0.0.90+1.21.1-neoforge",
+   "path": "mods/snappy_blocks-0.0.95-1.21.1-neoforge.jar",
+   "sha256": "37f269ae79ecab6040df1626f051414bffaa783aa04e53807e83a99c929794ab",
+   "version": "0.0.95+1.21.1-neoforge",
    "source": {
     "provider": "curseforge",
     "project_id": 1779874,
-    "file_id": 10193963,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/snappy-blocks/files/10193963",
-    "filename": "snappy_blocks-0.0.90-1.21.1-neoforge.jar",
-    "download_url": "https://edge.forgecdn.net/files/10193/963/snappy_blocks-0.0.90-1.21.1-neoforge.jar",
-    "sha512": "1ff3c6b9459fa5e1c1f9c88bfb05700d9f09979a12dfcd80054e636e80cce9a05d01b7b614ffd98cb578cbce288e137020bcbdcf4b9f9fae4b0f0ea842a742d0",
-    "sha1": "4deed65a9970dc2473411d24ae49df9603c66bc9",
-    "modrinth_cross_check": null
+    "file_id": 10324718,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/snappy-blocks/files/10324718",
+    "filename": "snappy_blocks-0.0.95-1.21.1-neoforge.jar",
+    "download_url": "https://edge.forgecdn.net/files/10324/718/snappy_blocks-0.0.95-1.21.1-neoforge.jar",
+    "sha512": "8ff7cb4c4c754f36372b073721f4c2554a0a47295638565c1b2ae04eada117a85f9e50ff30d6bf4ee969c9b08281757c37919612de7ced8cc8a69774e1a7234f",
+    "sha1": "8d8e887fd22f0c26b2b187348c15f55cdb4b5fc5"
    }
   },
   {
@@ -3071,20 +3086,20 @@
   {
    "side": "both",
    "path": "mods/Starfield-Pastoral-verified.jar",
-   "sha256": "f9c8b3ae39d0be027fe2e3d9f8a1e2d761fa3333af217372b55dbd69d12b5eac",
-   "version": "0.7.0fix4",
+   "sha256": "254b0f961263dd82a2637bd84e2412195386aef5aed42ae8976e45beb342d8ef",
+   "version": "0.7.1",
    "source": {
     "provider": "curseforge",
     "project_id": 1525680,
-    "file_id": 10163952,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/starfield-pastoral/files/10163952",
-    "filename": "stardewcraft-0.7.0fix4-neoforge-1.21.1.jar",
-    "download_url": "https://edge.forgecdn.net/files/10163/952/stardewcraft-0.7.0fix4-neoforge-1.21.1.jar",
-    "sha512": "4b67bef2ead7350ba4a9c5ccbfea5354bb461fd5b4e9ff299535101c3e952ab2736b7832f66a1ff3ea808ae66d9443a55fd2e126d0b9fc4dc2284ae6f34ac0e5",
-    "sha1": "491f9f7953959314ea303e04d830a46d0f2a24da",
+    "file_id": 10300989,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/starfield-pastoral/files/10300989",
+    "filename": "stardewcraft-0.7.1.jar",
+    "download_url": "https://edge.forgecdn.net/files/10300/989/stardewcraft-0.7.1.jar",
+    "sha512": "7533bc07f689bbfc10b95bf1e92406bcb2d26edb62ba2f73456b77891aa7fcc6f92338e27f31f5b7f3b3eae7263fce1d8556c41a1227fb187f3f3a6f5f6df258",
+    "sha1": "5abf43c74d729dd44db6fda132c183067e08fb0a",
     "modrinth_cross_check": {
      "project_id": "i54Drdq8",
-     "version_number": "0.7.0fix4",
+     "version_number": "0.7.1",
      "matched": "sha1+sha512",
      "note": "CF 与 Modrinth neoforge 文件字节一致"
     }
@@ -3258,16 +3273,16 @@
   },
   {
    "side": "both",
-   "path": "mods/txnilib-2.0.0+1.21.1-neoforge.jar",
-   "sha256": "582e374c90995318d7a27aeb6eca7cdb5e31257c903ca7802880bda89f4b1a06",
-   "version": "2.0.0+1.21.1-neoforge",
+   "path": "mods/txnilib-2.1.0+1.21.1-neoforge.jar",
+   "sha256": "2fd805fd2c7fcc2640b3dfc369422cf6dae5451e273d265b53658c962dcce588",
+   "version": "2.1.0+1.21.1-neoforge",
    "source": {
     "provider": "modrinth",
     "project_id": "vBbPDuOs",
-    "version_id": "tbo2cy4H",
-    "url": "https://cdn.modrinth.com/data/vBbPDuOs/versions/tbo2cy4H/txnilib-2.0.0%2B1.21.1-neoforge.jar",
-    "release_url": "https://modrinth.com/mod/vBbPDuOs/version/tbo2cy4H",
-    "sha512": "0c10cfa40f6474fb40fe277417cb0b52ee5f925864a77d7fca303250c95129f441082f7df7c819891b82c885e3b86c6d1b784314ab9dc2fb55fdd490e40de9f5",
+    "version_id": "fqFbbxlH",
+    "url": "https://cdn.modrinth.com/data/vBbPDuOs/versions/fqFbbxlH/txnilib-2.1.0%2B1.21.1-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/vBbPDuOs/version/fqFbbxlH",
+    "sha512": "7aaa18856b781e50339fd407795d1b42aa2fa78308bb3db1ad7ffd259cfa2f71564372474cf9d3f07f9697d8b37a174bc838c3054728f57a99f5518dec15c413",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -3290,21 +3305,18 @@
   },
   {
    "side": "both",
-   "path": "mods/vanilla_timber-2.4.36-1.21.1-neoforge.jar",
-   "sha256": "15889cc407122108a7f8f858398d020d83d64b344dda40f579e9d13590733f1f",
-   "version": "2.4.36",
+   "path": "mods/vanilla_timber-2.4.38-1.21.1-neoforge.jar",
+   "sha256": "940e60140a84d6e7c2d0efab39d0727706927f314f21d8055da5fa09dee548ab",
+   "version": "2.4.38",
    "source": {
     "provider": "curseforge",
     "project_id": 1709833,
-    "file_id": 10109392,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/profets-timber/files/10109392",
-    "filename": "vanilla_timber-2.4.36-1.21.1-neoforge.jar",
-    "download_url": "https://mediafilez.forgecdn.net/files/10109/392/vanilla_timber-2.4.36-1.21.1-neoforge.jar",
-    "sha512": "1f5a0a66103e1047f9a4dfa2cf8558c521ca2c77b3623480c53c8340ed9f93fdfc5f582385a4f038c5cc4bdd9bca52c6369132bb10daa449a7d4c5be8f6cbe4f",
-    "sha1": "d249be56c0b0e5e8874af250b70beb2acf031a49",
-    "official_hashes_verified": [
-     "sha1"
-    ]
+    "file_id": 10298986,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/profets-timber/files/10298986",
+    "filename": "vanilla_timber-2.4.38-1.21.1-neoforge.jar",
+    "download_url": "https://edge.forgecdn.net/files/10298/986/vanilla_timber-2.4.38-1.21.1-neoforge.jar",
+    "sha512": "b65178a6567a7a95b6c48fe7a45e67362a17a6662d87e96dcaf756cafb62296dbe65f16679292022a387a42a081aa93206aa4b3ef11129359c411b00f0838279",
+    "sha1": "4bfc53976954692d30eb927ae36acfdb5cd6ad19"
    }
   },
   {
@@ -3679,19 +3691,18 @@
   },
   {
    "side": "both",
-   "path": "mods/reterraforged-0.0.37-neoforge-1.21.1.jar",
-   "sha256": "d331793d5449e767d117a08a16402f8b3063d84edcd5240eba2abbb8bb34411a",
-   "version": "0.0.37",
+   "path": "mods/reterraforged-0.0.38-neoforge-1.21.1.jar",
+   "sha256": "846ae307dfdc53f1b671000e59e559ea4698e7f50179bad990902526c582121d",
+   "version": "0.0.38",
    "source": {
     "provider": "curseforge",
     "project_id": 1749029,
-    "file_id": 10145748,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/reterraforged-from-the-ashes/files/10145748",
-    "filename": "reterraforged-0.0.37-neoforge-1.21.1.jar",
-    "download_url": "https://edge.forgecdn.net/files/10145/748/reterraforged-0.0.37-neoforge-1.21.1.jar",
-    "sha512": "c183e74458b32f28e7fd0a388a4516bbbc584d10ba7824141ace5c4603ddd206d545faa144ce110187034e39eba740ea8746941d93515190560021b3265c4e51",
-    "sha1": "82d9eedb524a43487c4a94bdd781ae72bffa50e9",
-    "modrinth_cross_check": null
+    "file_id": 10324726,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/reterraforged-from-the-ashes/files/10324726",
+    "filename": "reterraforged-0.0.38-neoforge-1.21.1.jar",
+    "download_url": "https://edge.forgecdn.net/files/10324/726/reterraforged-0.0.38-neoforge-1.21.1.jar",
+    "sha512": "10d7c3372587dc9db3e722ee3fcb6c80d6f27c3c29a6d41eae2fe762566af7807f03daaa9c80a0cd580aa4d90bb177de1c7f7ce7223a375b7bdc26999b5e7930",
+    "sha1": "1d7239e800bc23a6602d5bf9bff59e45eed119cd"
    }
   },
   {
@@ -3858,17 +3869,18 @@
   },
   {
    "side": "client",
-   "path": "resourcepacks/探险者指南针结构汉化 v3.3.zip",
-   "sha256": "eba794c14eaf1b6684bea3c2cc05ad6b1c89f287f999658ade740c4df86664d1",
-   "version": "v3.3",
+   "path": "resourcepacks/探险者指南针结构汉化 v3.4.zip",
+   "sha256": "e5024675f549e921592d0b8f90e6a5963ea3b52cafae37612135686be6a0f581",
+   "version": "v3.4",
    "source": {
     "provider": "modrinth",
     "project_id": "nphazg3u",
-    "version_id": "Qhg472r3",
-    "url": "https://cdn.modrinth.com/data/nphazg3u/versions/Qhg472r3/%E6%8E%A2%E9%99%A9%E8%80%85%E6%8C%87%E5%8D%97%E9%92%88%E7%BB%93%E6%9E%84%E6%B1%89%E5%8C%96%20v3.3.zip",
-    "release_url": "https://modrinth.com/project/nphazg3u/version/Qhg472r3",
-    "sha512": "1f818242e5d29f3ef9512ad104e81893538d779462625eaf9b9bcd7762783a85e73b936c875906310e0a9a7b63d09e5826ae263796ed46808566be8c096e45cf",
+    "version_id": "qwByQ0ye",
+    "url": "https://cdn.modrinth.com/data/nphazg3u/versions/qwByQ0ye/%E6%8E%A2%E9%99%A9%E8%80%85%E6%8C%87%E5%8D%97%E9%92%88%E7%BB%93%E6%9E%84%E6%B1%89%E5%8C%96%20v3.4.zip",
+    "release_url": "https://modrinth.com/project/nphazg3u/version/qwByQ0ye",
+    "sha512": "864cb445f36a9cf2d74a644a94472e047035f0c663f688b4d07303834fce27be169df2a3c6f25d66ca6f3a1d676869ef7b9b74f00aa4a76f1215586656cc0701",
     "official_hashes_verified": [
+     "sha1",
      "sha512"
     ]
    }
@@ -4401,16 +4413,16 @@
   },
   {
    "side": "client",
-   "path": "mods/dynamicrenderdistance-neoforge-1.21.1-1.3.2.jar",
-   "sha256": "b8368501ce9fde2d2efcecd25085c8890be1897f2c589575b3d2db3754955246",
-   "version": "1.3.2",
+   "path": "mods/dynamicrenderdistance-neoforge-1.21.1-1.4.0.jar",
+   "sha256": "fd76c9f222261ed482cedb850447fd8380110beb04718e89e0e066275cca0ebf",
+   "version": "1.4.0",
    "source": {
     "provider": "modrinth",
     "project_id": "iRY0NHSh",
-    "version_id": "PI4gXF2O",
-    "url": "https://cdn.modrinth.com/data/iRY0NHSh/versions/PI4gXF2O/dynamicrenderdistance-neoforge-1.21.1-1.3.2.jar",
-    "release_url": "https://modrinth.com/mod/iRY0NHSh/version/PI4gXF2O",
-    "sha512": "5a32cbb4255b697015240a0ded9d0d0bafa30f092ebe552ed1d84ead6d09ac01e38ed5f9cb8def6481c7199a2a91ea9d591e5bb24be1b6c1b670f57962e991bb",
+    "version_id": "YYInEJZP",
+    "url": "https://cdn.modrinth.com/data/iRY0NHSh/versions/YYInEJZP/dynamicrenderdistance-neoforge-1.21.1-1.4.0.jar",
+    "release_url": "https://modrinth.com/mod/iRY0NHSh/version/YYInEJZP",
+    "sha512": "11fe6932e6fd505dfe1ccc826a79123ca304b5747249aa7a8758c45c98a692a6a9ea805a4213f41e168fb153ec01929a34f4d54f436ba76c76e6371bef3b1c0d",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -4526,21 +4538,18 @@
   },
   {
    "side": "both",
-   "path": "mods/SC_Leather_Armors-4.4.2-neoforge-1.21.1.jar",
-   "sha256": "4a554094f48454a63a4125ace9bf6c02633fe2e8aa9bfe8eb88408e5d345af3e",
-   "version": "4.4.2",
+   "path": "mods/SC_Leather_Armors-5.1.0-neoforge-1.21.1.jar",
+   "sha256": "724192cf3e9e027af47f6d9cde25825abd6efa90c7d025105d6d8478fa602503",
+   "version": "5.1.0",
    "source": {
     "provider": "curseforge",
     "project_id": 1456887,
-    "file_id": 8219401,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/chained-leather-armor/files/8219401",
-    "filename": "SC_Leather_Armors-4.4.2-neoforge-1.21.1.jar",
-    "download_url": "https://edge.forgecdn.net/files/8219/401/SC_Leather_Armors-4.4.2-neoforge-1.21.1.jar",
-    "sha1": "eb77d69a04690c0122c53193531bbe56bc998531",
-    "sha512": "52f7016efd1cf72bb7d3f24c56ef12daa45dd73bf185d6329533e5d1be8de34d18a8369c2de06a059b64d4ffc44656a8ae2754bb77412b64fc209a8148c0d554",
-    "official_hashes_verified": [
-     "sha1"
-    ]
+    "file_id": 9994895,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/chained-leather-armor/files/9994895",
+    "filename": "SC_Leather_Armors-5.1.0-neoforge-1.21.1.jar",
+    "download_url": "https://edge.forgecdn.net/files/9994/895/SC_Leather_Armors-5.1.0-neoforge-1.21.1.jar",
+    "sha1": "0aae8033f30cf3685a18346f122efa31e5453d97",
+    "sha512": "6e3a71d0a367c2389e92db4bc7a58f8f87d6734cc2022af443b421258182f1aed9cccb3fb5edddf4c7c94fc94988106973ac59a26091a40c7023d276ac76be73"
    }
   },
   {
@@ -4581,16 +4590,16 @@
   },
   {
    "side": "client",
-   "path": "mods/sway-2.4.5-neoforge+1.21.1.jar",
-   "sha256": "85abe3b308c0d7d9b27e6274cc5ded55879d884298aeac5947d07d1cfe95581c",
-   "version": "2.4.5-neoforge+1.21.1",
+   "path": "mods/sway-2.5.0-neoforge+1.21.1.jar",
+   "sha256": "89f69f60849da709c66633b656e2de55738506f95575f28e3cdb088ccfecb33d",
+   "version": "2.5.0-neoforge+1.21.1",
    "source": {
     "provider": "modrinth",
     "project_id": "Gj6Yce3v",
-    "version_id": "uGTq42kW",
-    "url": "https://cdn.modrinth.com/data/Gj6Yce3v/versions/uGTq42kW/sway-2.4.5-neoforge%2B1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/Gj6Yce3v/version/uGTq42kW",
-    "sha512": "85d51a58b983f1ff8e0fc773d80db31921614dc3200e934c41c42ed24c1ce6ba20b69706d7a25e868066dc20028607979ae956c9e2c20505ed70ffc60741694f",
+    "version_id": "aDDjgGP6",
+    "url": "https://cdn.modrinth.com/data/Gj6Yce3v/versions/aDDjgGP6/sway-2.5.0-neoforge%2B1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/Gj6Yce3v/version/aDDjgGP6",
+    "sha512": "865467289429fb858ee7263b7947e121039272f4ba0de644d6249cd20e94d61e28ef094a17da5633b1da32b68cbe7a6358f1f94e935aa3f165bb24edaa48b2ec",
     "official_hashes_verified": [
      "sha1",
      "sha512"
