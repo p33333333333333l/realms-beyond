@@ -5,7 +5,9 @@
   "max_rolls": 6,
   "allow_duplicates": false,
   "entries": [
-    { "tag": "#extractrooms:chest_whitelist", "max_count": 7 }
+    { "tag": "#extractrooms:chest_whitelist", "weight": 4, "max_count": 7 },
+    { "tag": "#wanzi:backrooms_drawer", "weight": 3 },
+    { "tag": "#wanzi:backrooms_garden", "weight": 3, "min_count": 2, "max_count": 4 }
   ],
   "bonus_entries": [
     {
@@ -22,7 +24,7 @@
     { "item": "extractrooms:almond_water", "chance": 0.1, "consumes_roll": true },
     { "tag": "#extractrooms:chest_hazmat_rewards", "chance": 0.05, "consumes_roll": true },
     { "tag": "#wanzi:backrooms_drawer", "consumes_roll": true },
-    { "tag": "#wanzi:backrooms_keepsakes", "chance": 0.4, "consumes_roll": true },
+    { "tag": "#wanzi:backrooms_keepsakes", "chance": 0.65, "consumes_roll": true },
     { "tag": "#wanzi:backrooms_drawer", "chance": 0.65, "consumes_roll": true }
   ]
 }

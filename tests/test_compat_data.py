@@ -53,6 +53,7 @@ class CompatDataTests(unittest.TestCase):
             "#extractrooms:chest_whitelist", "#extractrooms:chest_hazmat_rewards",
             "#wanzi:backrooms_drawer", "#wanzi:backrooms_pantry",
             "#wanzi:backrooms_keepsakes",
+            "#wanzi:backrooms_garden", "#wanzi:backrooms_materials",
             "extractrooms:almond_water", "extractrooms:temporal_compass",
         ])
 
@@ -68,6 +69,12 @@ class CompatDataTests(unittest.TestCase):
                 "nomansland:bandage", "nomansland:sconce_torch", "livingwind:wind_vane",
                 "livingwind:anemometer", "spawn:casting_net", "kaleidoscope_tavern:stepladder",
                 "chimes:copper_chimes",
+                "livingwind:wind_compass", "create:sand_paper", "hexalia:ladle",
+                "hexalia:mortar_and_pestle", "hexalia:rustic_bottle", "untitledduckmod:empty_duck_sack",
+                "nomansland:antidote_bandage", "nomansland:medicinal_bandage", "crittersandcompanions:silk_lead",
+                "kaleidoscope_tavern:empty_bottle", "kaleidoscope_tavern:shaker", "spawn:clam_case_white",
+                "quark:moss_paste", "chimes:iron_chimes", "create_things_and_misc:empty_card",
+                "kaleidoscope_tavern:catnip_incense",
             ],
             "pantry": [
                 "spawn:date_cookie", "spawn:tuna_sandwich", "nomansland:pancake",
@@ -79,6 +86,12 @@ class CompatDataTests(unittest.TestCase):
                 "kaleidoscope_tavern:glassware_holder", "kaleidoscope_tavern:string_lights_colorless",
                 "kaleidoscope_tavern:tilted_rack", "nomansland:straw_bed", "quark:feeding_trough",
                 "quark:oak_leaf_carpet", "quark:stone_lamp", "create:oak_window",
+                "kaleidoscope_tavern:pressing_tub", "kaleidoscope_tavern:barrel", "kaleidoscope_tavern:bar_counter",
+                "kaleidoscope_tavern:bar_cabinet", "kaleidoscope_tavern:cellar_cabinet", "kaleidoscope_tavern:holder",
+                "kaleidoscope_tavern:trellis", "livingwind:windmill", "quark:white_stool",
+                "quark:crate", "hexalia:salt_lamp", "create:framed_glass_door",
+                "quark:hollow_oak_log", "quark:grate", "spawn:octoduct",
+                "nomansland:wooden_scaffolding",
             ],
             "keepsakes": [
                 "livingwind:kite", "livingwind:balloon", "livingwind:pinwheel", "livingwind:flag",
@@ -86,6 +99,33 @@ class CompatDataTests(unittest.TestCase):
                 "immersive_melodies:tiny_drum", "immersive_melodies:vielle", "immersive_melodies:trumpet",
                 "nightlights:frog_green", "nightlights:mushroom_red", "nightlights:octopus_pink",
                 "nightlights:fairy_lights_default", "nightlights:hanging_lights_default", "spawn:hamster_wheel",
+                "immersive_melodies:piano", "immersive_melodies:bagpipe", "immersive_melodies:handpan",
+                "immersive_melodies:didgeridoo", "winteroverhaul:top_hat", "winteroverhaul:red_scarf",
+                "kaleidoscope_tavern:great_wave_painting", "kaleidoscope_tavern:rabbit_painting",
+                "kaleidoscope_tavern:mondrian_painting", "kaleidoscope_tavern:sakura_incense",
+                "kaleidoscope_tavern:snow_incense", "chimes:amethyst_chimes",
+            ],
+            "garden": [
+                "nomansland:seashells", "nomansland:pebbles", "nomansland:clover_patch",
+                "nomansland:reeds", "nomansland:cattail", "nomansland:rose_vines",
+                "nomansland:ground_ivy", "nomansland:beard_moss", "nomansland:lavender_bush",
+                "nomansland:blue_lupine", "nomansland:yellow_flowerbed", "nomansland:autumn_crocus",
+                "nomansland:succulent", "nomansland:short_beachgrass", "nomansland:oat_grass",
+                "quark:oak_hedge", "quark:flowering_azalea_leaf_carpet", "quark:glow_shroom",
+                "hexalia:dahlia", "hexalia:begonia", "creeperoverhaul:tiny_cactus",
+                "spawn:tropical_wildflowers", "spawn:broad_grass", "nomansland:dried_grass",
+            ],
+            "materials": [
+                "quark:paper_wall", "quark:mud_brick_lattice", "quark:carved_mud_bricks",
+                "quark:bamboo_mat_carpet", "quark:oak_post", "quark:spruce_ladder",
+                "quark:vertical_oak_planks", "quark:oak_vertical_slab", "quark:dirty_glass",
+                "create:framed_glass", "create:spruce_window_pane", "create:small_andesite_bricks",
+                "create:layered_granite", "create:cut_limestone", "create:cut_dripstone",
+                "nomansland:earthen_tiles", "nomansland:coarse_bricks", "nomansland:wooden_platform",
+                "nomansland:thatch", "quark:shingles", "stoneworks:granite_pavers",
+                "stoneworks:andesite_plates", "stoneworks:stone_tiles", "stoneworks:mossy_cobbled_diorite",
+                "stoneworks:sandstone_bricks", "stoneworks:cobbled_tuff", "quark:cobblestone_bricks",
+                "nomansland:polished_stone",
             ],
         }.items():
             tag = self.load("tags/item", f"wanzi:backrooms_{group}")
@@ -93,9 +133,9 @@ class CompatDataTests(unittest.TestCase):
             self.assertCountEqual(tag["values"], items)
 
     def test_backrooms_specials_use_existing_rolls_after_survival_rewards(self):
-        for container, limits, group, chances in (
-            ("filing_cabinet", (3, 6), "drawer", [1, 0.4, 0.65]),
-            ("lobby_chest", (7, 15), "pantry", [1, 1, 1, 0.6, 0.75]),
+        for container, limits, group, chances, bundle, counts in (
+            ("filing_cabinet", (3, 6), "drawer", [1, 0.65, 0.65], "garden", (2, 4)),
+            ("lobby_chest", (7, 15), "pantry", [1, 1, 1, 0.8, 0.75], "materials", (4, 8)),
         ):
             name = f"extractrooms:base_{container}"
             pool = self.load("extractrooms_loot_pool", name)
@@ -103,7 +143,12 @@ class CompatDataTests(unittest.TestCase):
             self.assertEqual(pool["mode"], "replace")
             self.assertEqual((pool["min_rolls"], pool["max_rolls"]), limits)
             self.assertFalse(pool["allow_duplicates"])
-            self.assertEqual(pool["entries"], [{"tag": "#extractrooms:chest_whitelist", "max_count": 7}])
+            self.assertEqual(pool["entries"], [
+                {"tag": "#extractrooms:chest_whitelist", "weight": 4, "max_count": 7},
+                {"tag": f"#wanzi:backrooms_{group}", "weight": 3},
+                {"tag": f"#wanzi:backrooms_{bundle}", "weight": 3,
+                 "min_count": counts[0], "max_count": counts[1]},
+            ])
             bonus = pool["bonus_entries"]
             self.assertTrue(all(entry["consumes_roll"] for entry in bonus))
             for entry, state in zip(bonus[:2], ["missing", "lost"]):

@@ -1,0 +1,29 @@
+{
+  "replace": true,
+  "values": [
+    "nomansland:seashells",
+    "nomansland:pebbles",
+    "nomansland:clover_patch",
+    "nomansland:reeds",
+    "nomansland:cattail",
+    "nomansland:rose_vines",
+    "nomansland:ground_ivy",
+    "nomansland:beard_moss",
+    "nomansland:lavender_bush",
+    "nomansland:blue_lupine",
+    "nomansland:yellow_flowerbed",
+    "nomansland:autumn_crocus",
+    "nomansland:succulent",
+    "nomansland:short_beachgrass",
+    "nomansland:oat_grass",
+    "quark:oak_hedge",
+    "quark:flowering_azalea_leaf_carpet",
+    "quark:glow_shroom",
+    "hexalia:dahlia",
+    "hexalia:begonia",
+    "creeperoverhaul:tiny_cactus",
+    "spawn:tropical_wildflowers",
+    "spawn:broad_grass",
+    "nomansland:dried_grass"
+  ]
+}

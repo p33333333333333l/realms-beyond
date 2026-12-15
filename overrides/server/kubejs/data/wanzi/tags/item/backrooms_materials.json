@@ -1,0 +1,33 @@
+{
+  "replace": true,
+  "values": [
+    "quark:paper_wall",
+    "quark:mud_brick_lattice",
+    "quark:carved_mud_bricks",
+    "quark:bamboo_mat_carpet",
+    "quark:oak_post",
+    "quark:spruce_ladder",
+    "quark:vertical_oak_planks",
+    "quark:oak_vertical_slab",
+    "quark:dirty_glass",
+    "create:framed_glass",
+    "create:spruce_window_pane",
+    "create:small_andesite_bricks",
+    "create:layered_granite",
+    "create:cut_limestone",
+    "create:cut_dripstone",
+    "nomansland:earthen_tiles",
+    "nomansland:coarse_bricks",
+    "nomansland:wooden_platform",
+    "nomansland:thatch",
+    "quark:shingles",
+    "stoneworks:granite_pavers",
+    "stoneworks:andesite_plates",
+    "stoneworks:stone_tiles",
+    "stoneworks:mossy_cobbled_diorite",
+    "stoneworks:sandstone_bricks",
+    "stoneworks:cobbled_tuff",
+    "quark:cobblestone_bricks",
+    "nomansland:polished_stone"
+  ]
+}

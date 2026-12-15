@@ -24,6 +24,22 @@
     "quark:feeding_trough",
     "quark:oak_leaf_carpet",
     "quark:stone_lamp",
-    "create:oak_window"
+    "create:oak_window",
+    "kaleidoscope_tavern:pressing_tub",
+    "kaleidoscope_tavern:barrel",
+    "kaleidoscope_tavern:bar_counter",
+    "kaleidoscope_tavern:bar_cabinet",
+    "kaleidoscope_tavern:cellar_cabinet",
+    "kaleidoscope_tavern:holder",
+    "kaleidoscope_tavern:trellis",
+    "livingwind:windmill",
+    "quark:white_stool",
+    "quark:crate",
+    "hexalia:salt_lamp",
+    "create:framed_glass_door",
+    "quark:hollow_oak_log",
+    "quark:grate",
+    "spawn:octoduct",
+    "nomansland:wooden_scaffolding"
   ]
 }

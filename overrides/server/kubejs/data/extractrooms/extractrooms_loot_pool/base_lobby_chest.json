@@ -5,7 +5,9 @@
   "max_rolls": 15,
   "allow_duplicates": false,
   "entries": [
-    { "tag": "#extractrooms:chest_whitelist", "max_count": 7 }
+    { "tag": "#extractrooms:chest_whitelist", "weight": 4, "max_count": 7 },
+    { "tag": "#wanzi:backrooms_pantry", "weight": 3 },
+    { "tag": "#wanzi:backrooms_materials", "weight": 3, "min_count": 4, "max_count": 8 }
   ],
   "bonus_entries": [
     {
@@ -24,7 +26,7 @@
     { "tag": "#wanzi:backrooms_pantry", "consumes_roll": true },
     { "tag": "#wanzi:backrooms_pantry", "consumes_roll": true },
     { "tag": "#wanzi:backrooms_pantry", "consumes_roll": true },
-    { "tag": "#wanzi:backrooms_keepsakes", "chance": 0.6, "consumes_roll": true },
+    { "tag": "#wanzi:backrooms_keepsakes", "chance": 0.8, "consumes_roll": true },
     { "tag": "#wanzi:backrooms_pantry", "chance": 0.75, "consumes_roll": true }
   ]
 }
