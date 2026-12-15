@@ -6,7 +6,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**首次进服请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261215-bfa3ab6`。进入世界后按**小键盘回车**打开 Heracles 的「新手入门」，双击书本开始查配方。没有小键盘时，在「选项 → 控制 → 按键绑定」里搜索「打开任务」改键。新实例默认跳过右上角的新手提示。
+**首次进服请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261215-30cf471`。进入世界后按**小键盘回车**打开 Heracles 的「新手入门」，双击书本开始查配方。没有小键盘时，在「选项 → 控制 → 按键绑定」里搜索「打开任务」改键。新实例默认跳过右上角的新手提示。
 
 - **菜单精简**。主菜单已隐藏「加入 Akliz 推广计划」「支持者名单」和重载按钮，「模组」独占一行。视频设置不再显示捐赠按钮或弹窗。旧实例只需[更新一个客户端脚本](#升级旧客户端)。
 - **[第一人称手持动画](#客户端显示和输入)**。手持长矛长按左键蓄力、松手、换物品或右键交互时不再出现两把矛。已有实例请[替换客户端脚本](#升级旧客户端)，无需重装或删除资源包。
@@ -23,7 +23,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - **[网页地图](#网页地图)** 已修复车站屋顶等处的紫黑方块。如果重新打开地图还能看到旧图，按一次 `F5` 刷新即可，无需更新客户端。
 - **国内、海外线路**已调整，进服地址不变。国内已有玩家连续在线超过 10 分钟，未再出现[进服后超时](#卡顿)。海外已通过列表查询，仍待海外玩家实测。
 - **[简中汉化](#汉化)** 补齐了墓碑、挎包等 293 个缺译项和 60 个结构名。「魔女审判」的提示已改为用引雷三叉戟雷击苦力怕。客户端内置《海灵物语》和《翠绿魔典》的中文指南，书页排版和跳转待实测。
-- **[默认材质](#按键和画面)**。新实例已启用 Complementary Unbound 光影，进世界就能看到 Vanilla Ultra 和 Create Ultra 提供的表面凹凸和金属反光，无需另调光影。旧实例保留个人设置，按需[恢复预设](#升级旧客户端)。跳蛛外观、浅灰色蜡烛高光和默认光影下的箭模型已修正，联机显示待[实测](#首测清单)。
+- **[默认材质](#按键和画面)**。新实例默认开启 LabPBR 和近处视差。进世界后，斜看脚下的橡木板能看到板缝下凹，转动视角能看到金块和铜块反光。已有实例可[单独更新光影预设](#升级旧客户端)，不用重装。跳蛛外观、浅灰色蜡烛高光和默认光影下的箭模型已修正，联机显示待[实测](#首测清单)。
 - **种植与造船**：官网客户端和内测服已移除「徒手搬运」，种植时无需再按 `X` 切换模式。保留 Sable 和船只，[旧栅栏是否仍会滑动](#联机和玩法)待复测。
 - **Hopo 矿井的 45 张战利品表已恢复额外掉落**。只在丸子星联机的玩家无需为此更新客户端。单人原地升级请[补上三份规则](#升级旧客户端)。
 - **双端移除 ChunkyBorder 和独立版 Resourceful Config**。区块预生成仍用 Chunky。手动升级时按[文件清单](#升级旧客户端)移出这两个 JAR，保留 Resourceful Lib 和 Kaleidoscope Lib。
@@ -81,11 +81,13 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 在「选项 → 资源包」里核对「Alterna 鲑鱼」「Alterna 三叉戟」「Respawned」和「Respawned Eggs」，启用缺少的项。四个包都随模组提供，无需另行下载。
 
+**金属没有反光时**，先在「选项 → 资源包」启用 Vanilla Ultra 和 Create Ultra，把 Create Ultra 放在上方。再到「视频设置 → 光影包」启用 Complementary Unbound。在「光影包设置」里将「资源包支持」设为 `labPBR`，在「性能设置」里把「方块反射质量」设为「高」。
+
+**金属有反光，木板看起来仍然很平时**，在「光影包设置 → 材质 → labPBR/seuspbr 材质」打开「视差遮蔽映射」，将「POM 距离」设为 16，「法线贴图强度」设为 140%。站在橡木木板旁，斜着看板缝。帧率下降时可只关「视差遮蔽映射」，保留贴图光照和金属反光。
+
+原地升级会保留已有设置。要直接套用新预设，先退出游戏，备份实例 `shaderpacks/` 下的同名文件，再用[新版 ComplementaryUnbound_r5.10.1.zip.txt](overrides/client/configureddefaults/shaderpacks/ComplementaryUnbound_r5.10.1.zip.txt) 替换它。已导入 `20261215-30cf471` 或更新版本时，可直接从实例的 `configureddefaults/shaderpacks/` 复制。保留个人 `options.txt`。
+
 从 `20261214-bcd5c5c` 或更早版本原地升级单人实例时，把新版 `.mrpack` 中 `overrides/kubejs/data/lootintegrations/loot/` 下的[三份规则](overrides/server/kubejs/data/lootintegrations/loot/)复制到实例的 `kubejs/data/lootintegrations/loot/`。重启后对尚未结算的容器生效。
-**旧实例没有 PBR 效果时**，先在「选项 → 资源包」启用 Vanilla Ultra 和 Create Ultra，把 Create Ultra 放在上方。再到「视频设置 → 光影包」启用 Complementary Unbound。在「光影包设置」里将「资源包支持」设为 `labPBR`（不要选 `Integrated PBR+`），在「性能设置」里把「方块反射质量」设为「高」。
-
-想直接恢复光影预设，可退出游戏，备份实例 `shaderpacks/` 下的同名文件，再把 `configureddefaults/shaderpacks/` 下的 [ComplementaryUnbound_r5.10.1.zip.txt](overrides/client/configureddefaults/shaderpacks/ComplementaryUnbound_r5.10.1.zip.txt) 复制到 `shaderpacks/`。保留个人 `options.txt`。
-
 
 从 `20261214-6f6ad33` 升级时，还需从 `mods/` 移出 `ChunkyBorder-1.2.18.jar` 和 `resourcefulconfig-neoforge-1.21-3.0.11.jar`。保留 Chunky、Kaleidoscope Lib 和 Resourceful Lib。游戏模组列表仍会显示内嵌的 Resourceful Config 3.0.11。
 
@@ -195,7 +197,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 - 简体中文，帧率不限，视场角 100，界面尺寸 5（窗口不足时自动调低）。渲染距离 10，模拟距离 8，粒子减少，生物群系过渡 1，关闭实体阴影，云为快速。
 - [Diorama 小地图](overrides/client/configureddefaults/diorama/config.json)默认在左上角，边长 96 像素，北向朝上。每格 0.75 像素，文字大小 83%。显示指南针、坐标、群系、玩家、生物、掉落物、死亡点、床和路点。
-- [Iris](overrides/client/configureddefaults/config/iris.properties) 默认启用 [Complementary Unbound 预设](overrides/client/configureddefaults/shaderpacks/ComplementaryUnbound_r5.10.1.zip.txt)。LabPBR（`RP_MODE=3`）读取资源包的法线和高光贴图，法线强度 100%，方块反射质量「高」。默认关闭额外模拟深度的视差遮蔽映射（POM），保留凹凸光照和反光。阴影距离上限 32 区块，`SUN_MOON_STYLE_DEFINE=1`。
+- [Iris](overrides/client/configureddefaults/config/iris.properties) 默认启用 [Complementary Unbound 预设](overrides/client/configureddefaults/shaderpacks/ComplementaryUnbound_r5.10.1.zip.txt)。LabPBR（`RP_MODE=3`）读取资源包的法线和高光贴图，法线贴图强度 140%，方块反射质量「高」，视差遮蔽映射（POM）距离 16 格。橡木木板、砖块和石砖有高度变化，金块和铜块主要看反光。阴影距离上限 32 区块，`SUN_MOON_STYLE_DEFINE=1`。
 - [资源包顺序](overrides/client/configureddefaults/options.txt)从下到上为离线汉化、Serilum 翻译、Extract Rooms 的 Lootr 模型、Punchy 底包、原版、Fragmentum、模组资源、Friendly Art、Vanilla Ultra、Create Ultra、机械动力附属汉化、模组剑、Hyper Punchy、游泳修复、灯笼、药水、风弹、末影水晶、箭、Waystones、I18n、钠汉化、结构汉化、Alterna 鲑鱼、Alterna 三叉戟、Respawned、Respawned Eggs。游泳修复和结构汉化均预设为「不兼容仍启用」。游泳修复标注 1.21.9 以上格式，1.21.1 实测读到了其中的玩家动作文件。
 
 | 包 | 版本 | 用途 |
@@ -250,7 +252,7 @@ Spawn 自带的简中与在线汉化有 58 条译文不同。新实例[只排除
 
 ### 校验已有实例
 
-[锁定清单](pack.lock.json)共 281 项。202 个 JAR 装双端，58 个仅装客户端，3 个仅装专服（Vouch、官方 Heracles 和官方 REI）。客户端合计 260 个 JAR 和 18 个外置包，标准服务端 205 个 JAR。丸子星另装 BlueMap。离线译文包由构建生成，不计入下载项。校验官网版时请用同版服务端 ZIP 内的清单。
+[锁定清单](pack.lock.json)共 282 项。202 个 JAR 装双端，59 个仅装客户端，3 个仅装专服（Vouch、官方 Heracles 和官方 REI）。客户端合计 261 个 JAR 和 18 个外置包，标准服务端 205 个 JAR。丸子星另装 BlueMap。离线译文包由构建生成，不计入下载项。校验官网版时请用同版服务端 ZIP 内的清单。
 
 在仓库根目录运行，把参数换成实例目录。脚本只读核对 `mods/` 顶层 JAR 的文件名和 SHA-256，客户端也核对清单内的资源包、光影包和数据包。为兼容不区分大小写的文件系统，同一端的锁定路径不能仅大小写不同。随包复制的 FTA 预设是预置文件，独立于锁定清单。
 
@@ -592,7 +594,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 |---|---|---|
 | Create Ultra 2.8 | 客户端默认启用 | 发行支持 1.21.1，已有的 Create、Iris 与 Colorwheel 满足渲染要求。2.8 修正工业铁窗和飞行器贴图错位。采用 LabPBR，飞行器和机械材质待实测。[发行说明](https://modrinth.com/resourcepack/create-ultra-pbr/version/JYLtWbwN) |
 | [Vanilla Ultra 0.9](https://modrinth.com/resourcepack/vanilla-ultra-pbr/version/khI6BGOg) | 客户端默认启用 | Vanilla Ultra 支持 1.21.1，主要沿用原版底图，针对 Complementary 的 LabPBR 制作，可关闭 POM。方块法线和高光贴图中 2,211 张为 32×32。与 Create Ultra 2.8 有 10 张同名但内容不同的铜块和红石火把贴图，由上方的 Create Ultra 覆盖。项目页未列公开问题追踪器。 |
-| [SPBR Legacy 261207](https://modrinth.com/resourcepack/spbr/version/btgV0mwV) | 低分辨率备选，未启用 | 支持 1.21.1 和 LabPBR，1,973 张方块法线和高光贴图中 1,957 张宽 16 像素，但另有灯笼和药水模型与现有包重叠。社区曾在 1.21.1、Iris 1.8.1 下报告[下界岩视差异常](https://github.com/ShulkerSakura/SPBR/issues/15)，该问题已关闭，本包关闭 POM，未实机复现。 |
+| [SPBR Legacy 261207](https://modrinth.com/resourcepack/spbr/version/btgV0mwV) | 低分辨率备选，未启用 | 支持 1.21.1 和 LabPBR，1,973 张方块法线和高光贴图中 1,957 张宽 16 像素，但另有灯笼和药水模型与现有包重叠。社区曾在 1.21.1、Iris 1.8.1 下报告[下界岩视差异常](https://github.com/ShulkerSakura/SPBR/issues/15)，该问题已关闭，未用本包实测 SPBR。 |
 | UltimaCraft PBR 1.9 | 暂不装 | 贴图按 UltimaCraft 主包绘制。和 Vanilla Ultra 叠加时，多处法线或高光会套在不同的底图上。1.9 支持 1.21.1，附带的 OptiFine 专用材质不会由 Iris 加载。[项目说明](https://modrinth.com/resourcepack/ultimacraft-pbr) |
 | Mandala's GUI - Dark mode 2.1 | 12-09 不装 | 用户决定，已移出收藏。格式号 64 没写兼容范围，游戏标为不兼容；只改原版界面，模组界面仍是浅色。 |
 | Pixlli V58 2D Foliage 128x（仅客户端） | 移除 | 实测帧率过低，已移出收藏。附属 Pixlli Emiores V2 未装。 |
@@ -768,9 +770,9 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-- **发布包 `20261215-bfa3ab6`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端和[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 均匹配[构建号 `49526453934.1`](https://github.com/p33333333333333l/realms-beyond/actions/runs/49526453934)和发行记录的 SHA-256、字节数。与 `20261215-695f4a8` 解包对照，双端更新 7 项旧任务，新增 5 项，客户端另更新任务教程和索引版本号。构建核验 281 项下载，客户端索引的 278 个 SHA-512 与本地缓存逐项一致，双端 58 个共享预置文件内容相同。
+- **发布包 `20261215-30cf471`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端和[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的双端附件均匹配[构建号 `49538404063.1`](https://github.com/p33333333333333l/realms-beyond/actions/runs/49538404063)和发行记录的 SHA-256、字节数。与 `20261215-7c7e5ca` 解包对照，客户端只改了版本号和光影预设，279 项下载不变。服务端 ZIP 内 64 个文件内容相同，无需更新服务器。
 - **掉落物上浮和减速**。旧预设只让白名单里的物品上浮。隔离专服中，苹果和橡木原木会浮，圆石、铁锭、黄铜锭、钻石和生鳕鱼会沉。只放开白名单，掉落物仍会沿抛出方向滑行。启用水中阻力后，单人副本中这 7 种物品都能浮到水面。隔离服里，静放的铁锭不横移，初速为 ±0.3 格/刻的圆石各移动约 1.8 格，第 100 至 600 刻位置保持稳定。短水道和两级落差的长水道都能把物品送进漏斗，仙人掌仍会销毁掉落物。
-- **安装验证**。隔离副本中，客户端 260 个 JAR 和 18 个外置包通过[实例校验](#校验已有实例)。服务端 ZIP 新装及 `--force` 重装均通过 205 个 JAR 校验。把新服地形包截到 96 字节，或在目标位置留空文件，安装器均在写入前停止。强制重装能修复未建档世界的损坏预设，保留已建档世界的地形包和已有的 Fight Club、Moog's、Quark、Vouch、YAGM 配置。丸子星重启后，12 项新手任务和分组文件的 SHA-256 均与服务端 ZIP 一致，解压后的任务进度数据与停服冷备逐字节相同。12 个维度全部保存，国内和海外线路各通过两次列表查询和 Pong 检查。
+- **安装验证**。隔离副本中，客户端 261 个 JAR 和 18 个外置包通过[实例校验](#校验已有实例)。服务端 ZIP 新装及 `--force` 重装均通过 205 个 JAR 校验。把新服地形包截到 96 字节，或在目标位置留空文件，安装器均在写入前停止。强制重装能修复未建档世界的损坏预设，保留已建档世界的地形包和已有的 Fight Club、Moog's、Quark、Vouch、YAGM 配置。丸子星重启后，12 项新手任务和分组文件的 SHA-256 均与服务端 ZIP 一致，解压后的任务进度数据与停服冷备逐字节相同。12 个维度全部保存，国内和海外线路各通过两次列表查询和 Pong 检查。
 - **新手任务**。精简单人实例按小键盘回车可见 12 个图标。勾选书本任务后领到 6 个面包和 4 份树脂，重启后仍在。用测试指令给角色背包和基础滑翔伞，两项任务自动完成。点击领奖后得到 2 个木桶和 1 个水桶，两件装备都保留。背包任务在详情和解锁列表中均显示「做个大背包」。
   - 精简隔离专服上，旧角色保留 7 项进度并补领，新角色从零开始。两个模拟玩家都能完成 12 项任务，8 件目标物品未被扣除，背包任务各领到 2 个木桶。连续领取或重启后再领都不会重复发放。已在上一版预览中领过箱子的角色保留领奖记录，不会再领木桶。
   - 已核对机械动力 6.0.10 的物品保险库和流体储罐配方。两者都接受 `c:barrels/wooden`，NeoForge 21.1.268 将原版木桶列在这个标签里。完整配装下的生存合成和组队领奖仍待[联测](#首测清单)。
@@ -845,8 +847,9 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
     - 单人和联机都要实测：戴上挎包后按鼠标 5 键交换物品，再按一次应换回原位，重启后键位不变。
     - 联机时复测饰品栏，再检查 `X` 能否触发女仆语音，两个任务界面能否分别用[默认按键](#按键和画面)打开。单人、联机分别开单箱和双箱，整理按钮仅显示 Quark「整理容器」，点击和中键排序正常，中键在世界里仍能选取方块。
     - 在女仆建造预览中按 `]` 应只旋转蓝图。有权限时核对 Kubedex。分别在星野牧歌建筑预览、傀儡骑乘、Quark 变体选择和 REI 查配方时按 `R`，确认只触发当前场景的动作。旧实例升级后自定义键位应保留。
-18. **材质**：新实例不改设置，直接用默认光影进世界。Create Ultra 应位于 Vanilla Ultra 上方，LabPBR 开、POM 关。同一时段和路线预热后分别开关两包，对比帧时间、显存和反光。检查铜外壳、工业铁窗、传动轴、运行中的飞行器、木板、石材、铜块和红石火把，纹理对齐，无缺图、闪烁或明显卡顿增加。
-    - **隔离单人实测**：用客户端包内的预设首次启动，Iris 自动加载了金块、铜块、橡木木板、黄铜块、黄铜机壳和安山机壳的法线和高光贴图。保持光影开启，停用两个 Ultra 包后，金块和铜块的反光明显减弱。已有实例保留了关闭光影、资源包选择、反射质量和视野设置。测试使用精简客户端和软件渲染，完整客户端的动态机械和显卡性能仍待测。
+18. **材质**。用新实例直接进世界，确认 Create Ultra 在 Vanilla Ultra 上方，LabPBR 和 POM 均开启。近处斜看橡木板缝应有深度，转动视角时金块和铜块应有反光。完整客户端联机时，固定时段和路线，预热后单独开关 POM，再分别开关两个材质包，对比帧时间、显存和反光。检查铜外壳、工业铁窗、传动轴、运行中的飞行器、木板、石材、铜块和红石火把，纹理对齐，无缺图、闪烁或明显卡顿增加。
+    - **隔离单人实测**。精简客户端用 RTX 4070 在相同机位和光照下对照新旧预设。两版都自动加载了金块、铜块、橡木木板、黄铜块、黄铜机壳和安山机壳的法线与高光贴图。旧预设关闭视差，金属有反光，木板缝较平；新预设下板缝明显下凹。保持光影开启、停用两个 Ultra 包时，金块和铜块的反光明显减弱。模拟原地升级时，光影开关、资源包选择、反射质量和视野均保留了原值。
+    - **完整客户端首启**。261 个模组全部保留，降低测试视距后，Iris 自动启用 Complementary Unbound，读到了 LabPBR、140% 法线强度和 16 格视差距离。进图测试因可用内存不足中止，限制堆大小后重试超时。完整客户端的同机位画面对照和联机性能仍待实测。
     - 新实例和重启后均核对 14 个锁定资源包。对照四个内置包开关前后的鲑鱼物品、三叉戟、北极熊、鱿鱼和 Spawn 刷怪蛋，模型和贴图应随选择切换，重载后无缺图。在线汉化下载成功时，连同离线汉化共 16 个外置资源包。按 `F3+T` 重载后，Friendly Art 的跳蛛外观应保持不变，未点燃的浅灰色蜡烛应与其他颜色的蜡烛有相同的高光。
     - 完整客户端联机时，检查默认光影下普通箭、光灵箭和药水箭的物品外观与颜色。停用 Itemed arrows 后应恢复原版，重新启用并按 `F3+T` 后应恢复物品外观。检查传送石界面按钮、手持灯笼、空手游泳和手持末影水晶，贴图完整、动作不重叠，重载后效果保持。
 19. **Quark Oddities**。本版关闭留存图腾，保留其余六项。[背包和附魔台配方](#联机和玩法)已核对。单人和联机分别测试以下玩法。
