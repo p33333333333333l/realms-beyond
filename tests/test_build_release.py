@@ -411,6 +411,12 @@ class BuildReleaseTests(unittest.TestCase):
                             "key.cinematic_respawn.skip_cinematic"):
                     self.assertEqual([value for name, value in bindings if name == "key_" + key], ["key.keyboard.unknown"])
                 defaults = "overrides/configureddefaults/config/"
+                shader, = (path for path in load_lock(repo / "pack.lock.json")["client"] if path.startswith("shaderpacks/"))
+                for path in ("options.txt", "config/iris.properties", shader + ".txt"):
+                    preset_path = "configureddefaults/" + path
+                    self.assertEqual(client.read("overrides/" + preset_path), (root / "overrides/client" / preset_path).read_bytes())
+                    self.assertNotIn("overrides/" + path, client.namelist())
+                    self.assertFalse(any(name.endswith("/" + path) for name in server.namelist()))
                 spyglass = "config/spyglass-improvements/settings.json"
                 self.assertEqual(json.loads(client.read("overrides/configureddefaults/" + spyglass))["overlay"], 1)
                 self.assertNotIn("overrides/" + spyglass, client.namelist())

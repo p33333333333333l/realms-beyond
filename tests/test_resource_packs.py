@@ -42,7 +42,7 @@ class ResourcePackDefaultsTests(unittest.TestCase):
         self.assertLess(selected.index(online), selected.index('file/SodiumTranslations.zip'))
         self.assertLess(selected.index(online), selected.index('file/探险者指南针结构汉化 v3.4.zip'))
 
-    def test_labpbr_is_enabled_for_the_locked_shader(self):
+    def test_labpbr_and_nearby_parallax_are_enabled_for_the_locked_shader(self):
         defaults = ROOT / 'overrides/client/configureddefaults'
 
         def properties(path):
@@ -55,9 +55,10 @@ class ResourcePackDefaultsTests(unittest.TestCase):
         self.assertEqual(iris['shaderPack'], shader.removeprefix('shaderpacks/'))
         settings = properties(shader + '.txt')
         self.assertEqual(settings['RP_MODE'], '3')
-        self.assertEqual(settings['NORMAL_MAP_STRENGTH'], '100')
+        self.assertEqual(settings['NORMAL_MAP_STRENGTH'], '140')
         self.assertEqual(settings['BLOCK_REFLECT_QUALITY'], '3')
-        self.assertEqual(settings['POM'], 'false')
+        self.assertEqual(settings['POM'], 'true')
+        self.assertEqual(settings['POM_DISTANCE'], '16')
 
     def test_shader_check_excludes_only_the_game_advancement(self):
         with TemporaryDirectory() as directory:
