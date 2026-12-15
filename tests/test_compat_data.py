@@ -158,7 +158,7 @@ class CompatDataTests(unittest.TestCase):
                 ])
             self.assertEqual(bonus[2]["item"], "extractrooms:almond_water")
             self.assertEqual(bonus[3]["tag"], "#extractrooms:chest_hazmat_rewards")
-            self.assertEqual([e.get("chance", 1) for e in bonus], [1, 0.2, 0.1, 0.05] + chances)
+            self.assertEqual([e.get("chance", 1) for e in bonus], [1, 0.6, 0.1, 0.05] + chances)
             tags = [f"#wanzi:backrooms_{group}"] * len(chances)
             tags[-2] = "#wanzi:backrooms_keepsakes"
             self.assertEqual([entry["tag"] for entry in bonus[4:]], tags)

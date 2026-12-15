@@ -17,7 +17,7 @@
     },
     {
       "item": "extractrooms:temporal_compass",
-      "chance": 0.2,
+      "chance": 0.6,
       "consumes_roll": true,
       "conditions": ["extractrooms:timed_mode", "extractrooms:player_lost_temporal_compass"]
     },
