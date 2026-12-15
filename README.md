@@ -6,9 +6,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**首次进服请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261215-e420cf3`。进入世界后按**小键盘回车**打开 Heracles 的「新手入门」，双击书本开始查配方。没有小键盘时，在「选项 → 控制 → 按键绑定」里搜索「打开任务」改键。新实例默认跳过右上角的新手提示。
+**首次进服请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261215-0c4591c`。进入世界后按**小键盘回车**打开 Heracles 的「新手入门」，双击书本开始查配方。没有小键盘时，在「选项 → 控制 → 按键绑定」里搜索「打开任务」改键。新实例默认跳过右上角的新手提示。
 
-- **[第一人称手持动画](#客户端显示和输入)**。官网客户端已修复长矛右键交互时动作重叠、吃喝结束后食物和饮品短暂重现的问题。已有实例可[单独更新脚本](#升级旧客户端)，无需重装。
+- **[第一人称手持动画](#客户端显示和输入)**。手持长矛长按左键蓄力、松手、换物品或右键交互时不再出现两把矛。已有实例请[替换客户端脚本](#升级旧客户端)，无需重装或删除资源包。
 - **水中掉落物**。丸子星已修复物品沉底、在静水里沿抛出方向持续滑行的问题。掉落物会上浮，在静水里逐渐停下，遇到水流仍会顺流移动。只在丸子星联机无需为此重装客户端。旧单人实例和自建服请按[玩法表](#单人开图)修改 `itemphysic.json` 后重启。
 - **物品回收**。已修复忠诚三叉戟返回时覆盖快捷栏物品的问题。背包满时先腾出一格。用剑鞘拔剑前请空出主手或留一格，否则手里的物品会掉在脚边。
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
@@ -64,7 +64,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 退出游戏，备份存档和配置。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
-**只修复手持动画**：将 [hand_animations.js](overrides/client/kubejs/client_scripts/hand_animations.js) 保存到客户端实例的 `kubejs/client_scripts/`，有同名文件就替换，然后重启游戏。无需改服务端或关闭 Punchy。
+**只修复手持动画**：即使已装过长矛右键修复，也请用新版 [hand_animations.js](overrides/client/kubejs/client_scripts/hand_animations.js) 替换客户端实例的 `kubejs/client_scripts/hand_animations.js`，然后重启游戏。只保留一份脚本，无需改服务端、关闭 Punchy 或删除资源包。
 
 手动升级时，按[单人开图](#单人开图)核对水中掉落物、剑格挡和死亡设置。已有的 `config/itemphysic.json` 不会被新实例预设覆盖。从 `.mrpack` 的 `overrides/kubejs/` 合并 `data/spawn/`、`startup_scripts/satchel_return.js`、`startup_scripts/alterna_return.js` 和 No Man’s Land 的三份修正（[鱼类标签](overrides/server/kubejs/data/c/tags/entity_type/fishes.json)、[蜂蜜苹果](overrides/server/kubejs/data/create/recipe/filling/honeyed_apple.json)、[制砖配方](overrides/server/kubejs/data/nomansland/recipe/building/mossy_siltstone_bricks.json)），重启游戏。按需对照[新实例默认值](#按键和画面)调整按键和画面，保留个人设置。
 
@@ -449,7 +449,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 **[Fight Club 1.1.1](https://modrinth.com/mod/hfawgVIF/version/iXGyvSXt) 替换 Better Combat 2.4.0。** [作者说明](https://modrinth.com/mod/fight-club)支持共存，本包只保留一套战斗系统。同步移除依赖旧系统的 Better Mob Combat: Reimagined、Heavier Weapons、Better Combat Aeronautics Compatibility 和客户端的 Better Combat Punchy Fix。保留 Punchy、Vintage Animations 和后者所需的 Player Animator。
 
 - **配方**保留 Fight Club，随 Basic Weapons 一并移除处理重复配方的脚本。
-- **剑格挡**。有玩家反馈格挡动画冲突。Fight Club 和 Punchy 3.2c 都会修改第一人称手持渲染，冲突原因尚未确认。[双端预设](overrides/server/config/fight_club.toml)只关闭剑格挡。用 Fight Club 1.1.1 读取预设、模拟同步和重读配置，双持攻击、盾击和动画仍开启。游戏内表现见[首测清单](#首测清单)。
+- **剑格挡**。有玩家反馈格挡动画冲突，尚未确认与[长矛重叠](#客户端显示和输入)同源。[双端预设](overrides/server/config/fight_club.toml)只关闭剑格挡。用 Fight Club 1.1.1 读取预设、模拟同步和重读配置，双持攻击、盾击和动画仍开启。游戏内表现见[首测清单](#首测清单)。
 - **移除前的隔离联机测试**用单人旧世界的副本开专服，关闭光影、移出 Vouch。一个客户端首次进入、退出、重连均成功。再用两个客户端同时在线约 42 秒，画面可见另一位玩家和四颗金心。两轮都保存了全部维度，服务端正常退出。另一份测试存档曾[等待区块至少 70 秒](#卡顿)，移出当时测试的七项也能复现。
 - **动画仍需实测。** GeckoLib 4.9.6 加载 `fight_club:animations/poses.json` 和 `playfulcats:animations/transforms.json` 时提示缺少 `animations` 字段。两个模组也会自行读取这些文件。客户端能进世界，具体动作见[首测清单](#首测清单)。
 - **世界生成。** 隔离服能定位丛林竞技场和大小两种雪屋。旧世界需要探索新区块，地基和地下室仍待检查。
@@ -665,13 +665,15 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 | Village Spawn Point 6.1 | 有历史卡顿报告 [#3876](https://github.com/Serilum/.issue-tracker/issues/3876)。 |
 | Bigger Better Statue 1.0.0 | 引用客户端渲染类的 Mixin 放在通用段，专服放雕像时可能报 invalid dist。 |
 | Liubai 1.0.3（仅客户端） | 剔除实体、方块实体和粒子渲染，要和 Create、Sodium、Iris 一起看画面。 |
-| Punchy! 3.2c（仅客户端） | 闭源，只在 Discord 收问题，3.2c 的发行说明只写了“常规修复”。待看与 Vintage Animations、Spyglass Improvements 同屏时手部动作是否冲突；Create 的土豆加农炮、伸缩手、建造之杖手持时是否错位；Fight Club 的动作是否正常显示。不要装 Hold My Items，Punchy 会报冲突。 |
+| Punchy! 3.2c（仅客户端） | 闭源，只在 Discord 收问题，3.2c 的发行说明只写了“常规修复”。与 Fight Club 的[第一人称动作重叠](#客户端显示和输入)已修复，联机和第三人称待测。待看与 Vintage Animations、Spyglass Improvements 同屏时手部动作是否冲突，Create 的土豆加农炮、伸缩手、建造之杖手持时是否错位。不要装 Hold My Items，Punchy 会报冲突。 |
 
 ## 已知问题与补丁
 
 ### 客户端显示和输入
 
-- **长矛右键交互**。Punchy 3.2c 会播放交互动作，Fight Club 1.1.1 又把交互成功后的挥手画成突刺。[客户端脚本](overrides/client/kubejs/client_scripts/hand_animations.js)只在第一人称、两套动画都启用且主手长矛未被 Punchy 排除时，跳过对方块或实体交互的额外挥手。完整客户端开启默认光影后，主手持铁矛能开箱、开关拉杆、将展示框里的物品转一格，画面中只有一把矛。
+- **长矛蓄力和交互时出现两把矛**。不加载外置资源包也能复现：长按左键时，Fight Club 1.1.1 和 Punchy 3.2c 在同一帧各画一次主手物品。只跳过右键挥手不能解决蓄力重叠。关闭 Fight Club 动画又会失去蓄力姿势。
+  - [客户端脚本](overrides/client/kubejs/client_scripts/hand_animations.js)保留蓄力动作，不拦截按键。Fight Club 动画开启时，只要任一手拿着它识别的长矛、三叉戟、匕首、重锤、剑、长剑或盾，Punchy 就暂停绘制第一人称双手。换走最后一件后，等原物品收起（3 刻）且动作结束再恢复。副手常驻盾牌时，主手普通物品也用原版动作。
+  - 隔离单人逐帧核对铁矛蓄力：修复前 127 帧全部重叠，修复后 126 帧均只画一次。另测左撇子持铁矛配火把、钻石矛配盾，以及蓄力中切换物品，均未发现同一只手重复绘制。完整客户端开启默认光影后，两轮测试都能长按左键蓄满、右键开箱、拨拉杆、转展示框，画面中只有一把矛。一次进世界时出现 Punchy 回调耗时告警，未中断绘制，重启后未再出现。
 - **吃喝结束后手中仍有食物或饮品**。Punchy 在收手时仍会画出已消耗的物品。脚本只在对应手中的物品已变时隐藏这份缓存模型，不改背包。完整客户端开启默认光影后，8 组单人测试均未再绘制已消耗的物品：主手面包、金苹果和副手苹果吃完后空手，蘑菇煲、蜂蜜瓶、牛奶桶和水瓶用完后显示空容器，两份面包吃掉一份后仍能看到另一份。进食中途换成木棍也能正常停下并显示木棍。
 - **PackMenu 7.0.4**：旧版预先创建了只含支持者文本的目录，导致模组跳过解包。现改用 KubeJS 提供文本、原版全景替代占位背景、关闭示例徽标。隔离客户端从空目录启动时成功加载 10 个按钮，截图确认不再缺图。
 - **药水和风弹**：[客户端脚本](overrides/client/kubejs/client_scripts/compat_assets.js)只在启用对应资源包时修正 50 个饮用模型和 `wind_charge.json` 的非法角度，保留风弹纹理动画和更高优先级的用户覆盖。隔离启动不再出现这些模型的 `Invalid rotation`，手持和使用动作待实测。
@@ -749,7 +751,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-- **发布包 `20261215-e420cf3`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端和[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 均匹配[构建号 `49503633041.1`](https://github.com/p33333333333333l/realms-beyond/actions/runs/49503633041)和发行记录的 SHA-256、字节数。与上一版逐文件对照，双端更新了「挑几个顺手的键」和「多一排快捷栏」的任务说明，任务条件和奖励未变。客户端另更新索引版本号和切换挎包的默认按键。构建核验 281 项下载，客户端索引的 278 个 SHA-512 与本地缓存逐项一致，双端 53 个共享预置文件内容相同。
+- **发布包 `20261215-0c4591c`**。从[官网](https://mc.p3l.me/downloads/latest.mrpack)下载的客户端和[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)的服务端 ZIP 均匹配[构建号 `49508628644.1`](https://github.com/p33333333333333l/realms-beyond/actions/runs/49508628644)和发行记录的 SHA-256、字节数。与 `20261215-e420cf3` 逐文件对照，客户端仅更新索引版本号和[手持动画脚本](#客户端显示和输入)，服务端内容不变。构建核验 281 项下载，客户端索引的 278 个 SHA-512 与本地缓存逐项一致，双端 53 个共享预置文件内容相同。
 - **掉落物上浮和减速**。旧预设只让白名单里的物品上浮。隔离专服中，苹果和橡木原木会浮，圆石、铁锭、黄铜锭、钻石和生鳕鱼会沉。只放开白名单，掉落物仍会沿抛出方向滑行。启用水中阻力后，单人副本中这 7 种物品都能浮到水面。隔离服里，静放的铁锭不横移，初速为 ±0.3 格/刻的圆石各移动约 1.8 格，第 100 至 600 刻位置保持稳定。短水道和两级落差的长水道都能把物品送进漏斗，仙人掌仍会销毁掉落物。
 - **安装验证**。隔离副本中，客户端 260 个 JAR 和 18 个外置包通过[实例校验](#校验已有实例)。服务端 ZIP 新装及 `--force` 重装均通过 205 个 JAR 校验。把新服地形包截到 96 字节，或在目标位置留空文件，安装器均在写入前停止。强制重装能修复未建档世界的损坏预设，保留已建档世界的地形包和已有的 Fight Club、Moog's、Quark、Vouch、YAGM 配置。丸子星已同步两条按键提示，重启后七项新手任务和分组文件的 SHA-256 均与服务端 ZIP 一致。
 - **新手任务**。单人副本和隔离专服均可用小键盘回车打开「新手入门」。单人勾选「查第一张配方」后收到完成通知，退出游戏后存档中有一项已完成。在隔离专服完成首项后，取得烟熏炉、挎包和锻造台，三个分支自动完成。重启隔离服后用同一角色重连，四项进度和三件物品都保留，能双击回看任务。组队进度和公网游玩仍待[联测](#首测清单)。
@@ -788,7 +790,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
     - 加工页：用官网新版客户端进服、重连，对铁板按 `R` 应显示「冲压」和铁锭输入，再实际用动力冲压机压出铁板。抽查粉碎、混合搅拌和箱子配方填入。
     - 联机标签：进服和重连后各查一次不死图腾的 `curios:charm` 和铁板的两项标签，均应能展开。右键查图腾用途，应能看到深海头饰和图腾灌注台。若仍报错，按查询时间对照两端日志中的 `request_tags_c2s` 和 `request_tags_s2c`。
 5. **客户端外观**：逐个启用资源包和光影，核对光影设置及提示中文、望远镜缩放和遮罩、`Z` 键、设置界面及 SelectiveBounds 边界。Punchy 搭配 Fight Club、Vintage Animations 和望远镜时动作不重叠、不错位。3D Skin Layers 不闪烁、不穿模。在丸子星向静水两侧分别丢出圆石和黄铜锭，确认两名玩家都看到物品上浮后停止横移，能正常拾取。再核对甲板、传送带和流水收集口，物品应随水流进入漏斗。
-   - [手持动画](#客户端显示和输入)已在隔离单人环境验证。丸子星待两人分别开关光影复查：主手长矛右键开箱、拨拉杆、转展示框，交互生效且只显示一把矛；主副手分别吃掉最后一份食物、喝完饮品，双方都应看到空手或返回的容器。再检查第三人称和中途换物品的动作。
+   - [手持动画](#客户端显示和输入)已在隔离单人环境验证。丸子星待两人分别开关光影，交替用左、右手为惯用手，副手带盾和不带盾各试一次。长矛长按左键至蓄满、松开或中途换物品，再右键开箱、拨拉杆、转展示框。第一人称和旁观者都应只看到一把矛，动作与交互生效。再用主副手分别吃掉最后一份食物、喝完饮品，双方都应看到空手或返回的容器。
    - 单人和联机重连后分别用单剑（副手空）和双剑对空右键。第一、第三人称都不应出现剑格挡动作。双持交替攻击和副手盾牌格挡应正常。
 6. **改键**：Controlling 和 Raw's Visual Keybinder 均能打开、搜索和改键。
 7. **结构包**：单人 FTA 世界重开后，Towers Regular、Hopo Better Ruined Portals 和 Panda Temple 仍启用，三类结构均能 `/locate`。隔离服已通过共同加载、重启、退出及高塔和熊猫神殿定位，待查废弃传送门。
