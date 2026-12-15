@@ -349,6 +349,8 @@ class BuildReleaseTests(unittest.TestCase):
                     description = quest["display"]["description"]
                     if name == "satchel":
                         self.assertIn("鼠标 4 键打开饰品栏", "".join(description))
+                    if name in ("satchel", "keys"):
+                        self.assertIn("鼠标 5 键切换挎包", "".join(description))
                     if name in ("smoker", "satchel", "smithing"):
                         self.assertIn(f'<task quest="{quest_id}" task="{task_id}"/>', description)
                         self.assertEqual(quest["dependencies"], ["wanzi_recipes"])
@@ -371,7 +373,7 @@ class BuildReleaseTests(unittest.TestCase):
                             "key.mc2_interactivefoliage.open_config", "key.mc2_interactivefoliage.toggle",
                             "key.travelers_lantern.flame", "key.saveToolbarActivator", "key.loadToolbarActivator",
                             "quark.keybind.lock_rotation", "quark.keybind.back",
-                            "key.satchels.toggle_satchel", "key.cinematic_respawn.skip_cinematic"):
+                            "key.cinematic_respawn.skip_cinematic"):
                     self.assertEqual([value for name, value in bindings if name == "key_" + key], ["key.keyboard.unknown"])
                 defaults = "overrides/configureddefaults/config/"
                 self.assertFalse(json.loads(client.read(defaults + "dynamicrenderdistance.json"))["enabled"])
@@ -387,7 +389,7 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertCountEqual([name for name, value in bindings if value == "key.keyboard.z"],
                                       ["key_key.spyglass-improvements.use", "key_quark.keybind.change_hotbar"])
                 self.assertEqual([name for name, value in bindings if value == "key.mouse.4"], ["key_key.curios.open.desc"])
-                self.assertNotIn("key.mouse.5", dict(bindings).values())
+                self.assertEqual([name for name, value in bindings if value == "key.mouse.5"], ["key_key.satchels.toggle_satchel"])
                 heracles = json.loads(client.read("overrides/configureddefaults/heracles_options.json"))
                 self.assertIs(heracles["showTutorial"], False)
                 self.assertEqual([name for name, value in bindings if value == "key.keyboard.keypad.enter"],
