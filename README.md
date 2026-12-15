@@ -8,6 +8,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **首次进服请先[下载客户端](https://mc.p3l.me/downloads/latest.mrpack)，用 Axolotl Launcher 或 Prism Launcher 导入 `.mrpack`。** 当前版本 `20261215-464ca0b`。进入世界后按**小键盘回车**打开 Heracles 的「新手入门」，双击书本开始查配方。没有小键盘时，在「选项 → 控制 → 按键绑定」里搜索「打开任务」改键。新实例默认跳过右上角的新手提示。
 
+- **第一人称手持动画**。已修复长矛右键交互时动作重叠、吃喝结束后食物和饮品短暂重现的问题。官网当前版本尚未包含[手持动画补丁](#客户端显示和输入)，已有实例可[单独更新脚本](#升级旧客户端)。
 - **水中掉落物**。丸子星已修复物品沉底、在静水里沿抛出方向持续滑行的问题。掉落物会上浮，在静水里逐渐停下，遇到水流仍会顺流移动。只在丸子星联机无需为此重装客户端。旧单人实例和自建服请按[玩法表](#单人开图)修改 `itemphysic.json` 后重启。
 - **物品回收**。已修复忠诚三叉戟返回时覆盖快捷栏物品的问题。背包满时先腾出一格。用剑鞘拔剑前请空出主手或留一格，否则手里的物品会掉在脚边。
 - **进服**：在多人游戏中选「丸子星（国内线路）」`mc.p3l.me` 或「丸子星（海外线路）」`mc-global.p3l.me`。需要正版验证和本服独立密码。Vouch 0.4.1 可能把密码留在聊天历史里，内测请用一次性密码。
@@ -62,6 +63,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 ### 升级旧客户端
 
 退出游戏，备份存档和配置。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
+
+**只修复手持动画**：将 [hand_animations.js](overrides/client/kubejs/client_scripts/hand_animations.js) 保存到客户端实例的 `kubejs/client_scripts/`，有同名文件就替换，然后重启游戏。无需改服务端或关闭 Punchy。
 
 手动升级时，按[单人开图](#单人开图)核对水中掉落物、剑格挡和死亡设置。已有的 `config/itemphysic.json` 不会被新实例预设覆盖。从 `.mrpack` 的 `overrides/kubejs/` 合并 `data/spawn/`、`startup_scripts/satchel_return.js`、`startup_scripts/alterna_return.js` 和 No Man’s Land 的三份修正（[鱼类标签](overrides/server/kubejs/data/c/tags/entity_type/fishes.json)、[蜂蜜苹果](overrides/server/kubejs/data/create/recipe/filling/honeyed_apple.json)、[制砖配方](overrides/server/kubejs/data/nomansland/recipe/building/mossy_siltstone_bricks.json)），重启游戏。按需对照[新实例默认值](#按键和画面)调整按键和画面，保留个人设置。
 
@@ -253,7 +256,7 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 更新已有公开发行页时，先检查附件能否从公网下载，再切换双端链接。首次发布草稿时，先校验上传摘要，公开后立即检查下载。若此时检查失败，发行页已经公开，工作流会报错。请在下载恢复后重试，并按[模组更新核查](#模组更新核查)核对实际下载的两个文件。
 
-CI 校验文件摘要，运行 Python、道路、REI、箭模型、[物品回收](tests/test_item_returns.js)和 [Java 21 兼容测试](tools/wanzi_compat/test.py)。兼容测试还用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存和自有 JAR，留一个最小的第三方 JAR 由 ZIP 中的安装器实际下载，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
+CI 校验文件摘要，运行 Python、道路、REI、[手持动画](tests/test_hand_animations.js)、箭模型、[物品回收](tests/test_item_returns.js)和 [Java 21 兼容测试](tools/wanzi_compat/test.py)。兼容测试还用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存和自有 JAR，留一个最小的第三方 JAR 由 ZIP 中的安装器实际下载，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
 
 本地用 Python 3.15.2 运行服务端 ZIP 内的安装器，跳过 NeoForge 安装。新服地形包缺失、为空、被截断、被目录替代、文件或所在目录不可读时，安装器均在写入前停止。模拟磁盘写满时，安装器恢复了原 JAR 和配置。模拟发行页已验证两个链接同时指向旧版、附件被替换、固定版本配错和首次公开后下载失败的处理。物品回收测试覆盖 8 种事件组合，游戏内表现仍按[首测清单](#首测清单)核对。
 
@@ -668,6 +671,8 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 
 ### 客户端显示和输入
 
+- **长矛右键交互**。Punchy 3.2c 会播放交互动作，Fight Club 1.1.1 又把交互成功后的挥手画成突刺。[客户端脚本](overrides/client/kubejs/client_scripts/hand_animations.js)只在第一人称、两套动画都启用且主手长矛未被 Punchy 排除时，跳过对方块或实体交互的额外挥手。完整客户端开启默认光影后，主手持铁矛能开箱、开关拉杆、将展示框里的物品转一格，画面中只有一把矛。
+- **吃喝结束后手中仍有食物或饮品**。Punchy 在收手时仍会画出已消耗的物品。脚本只在对应手中的物品已变时隐藏这份缓存模型，不改背包。单人实测，主手面包、金苹果和副手苹果吃完不再重现。蘑菇煲、蜂蜜瓶、牛奶桶和水瓶用完后显示空容器。两份面包吃掉一份后仍能看到另一份。
 - **PackMenu 7.0.4**：旧版预先创建了只含支持者文本的目录，导致模组跳过解包。现改用 KubeJS 提供文本、原版全景替代占位背景、关闭示例徽标。隔离客户端从空目录启动时成功加载 10 个按钮，截图确认不再缺图。
 - **药水和风弹**：[客户端脚本](overrides/client/kubejs/client_scripts/compat_assets.js)只在启用对应资源包时修正 50 个饮用模型和 `wind_charge.json` 的非法角度，保留风弹纹理动画和更高优先级的用户覆盖。隔离启动不再出现这些模型的 `Invalid rotation`，手持和使用动作待实测。
 - **浅灰色蜡烛**。Vanilla Ultra 0.9 把未点燃时的高光贴图命名为 `Light_gray_candle_s.png`，游戏跳过了大写路径。客户端脚本仅在该包启用且缺少小写路径时，复用同包中内容相同的 `candle_s.png`。实测游戏读取的文件与原图逐字节一致。上游的路径警告仍会出现。
@@ -783,6 +788,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
     - 加工页：用官网新版客户端进服、重连，对铁板按 `R` 应显示「冲压」和铁锭输入，再实际用动力冲压机压出铁板。抽查粉碎、混合搅拌和箱子配方填入。
     - 联机标签：进服和重连后各查一次不死图腾的 `curios:charm` 和铁板的两项标签，均应能展开。右键查图腾用途，应能看到深海头饰和图腾灌注台。若仍报错，按查询时间对照两端日志中的 `request_tags_c2s` 和 `request_tags_s2c`。
 5. **客户端外观**：逐个启用资源包和光影，核对光影设置及提示中文、望远镜缩放和遮罩、`Z` 键、设置界面及 SelectiveBounds 边界。Punchy 搭配 Fight Club、Vintage Animations 和望远镜时动作不重叠、不错位。3D Skin Layers 不闪烁、不穿模。在丸子星向静水两侧分别丢出圆石和黄铜锭，确认两名玩家都看到物品上浮后停止横移，能正常拾取。再核对甲板、传送带和流水收集口，物品应随水流进入漏斗。
+   - [手持动画](#客户端显示和输入)已在隔离单人环境验证。丸子星待两人分别开关光影复查：主手长矛右键开箱、拨拉杆、转展示框，交互生效且只显示一把矛；主副手分别吃掉最后一份食物、喝完饮品，双方都应看到空手或返回的容器。再检查第三人称和中途换物品的动作。
    - 单人和联机重连后分别用单剑（副手空）和双剑对空右键。第一、第三人称都不应出现剑格挡动作。双持交替攻击和副手盾牌格挡应正常。
 6. **改键**：Controlling 和 Raw's Visual Keybinder 均能打开、搜索和改键。
 7. **结构包**：单人 FTA 世界重开后，Towers Regular、Hopo Better Ruined Portals 和 Panda Temple 仍启用，三类结构均能 `/locate`。隔离服已通过共同加载、重启、退出及高塔和熊猫神殿定位，待查废弃传送门。
