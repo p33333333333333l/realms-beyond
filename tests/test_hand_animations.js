@@ -1,48 +1,70 @@
 const assert = require('node:assert/strict')
 
-const main = 'MAIN_HAND'
 const hidden = Symbol('NO_STACK')
 const handlers = {}
 const forced = {}
-const settings = { firstPerson: true, fightClub: true, punchy: true, blacklisted: false }
+let animations = true
 const classes = {
-    InteractionHand: { MAIN_HAND: main },
-    HitResult$Type: { MISS: 'MISS' },
     HumanoidArm: { LEFT: 'left', RIGHT: 'right' },
-    PunchyApi: { NO_STACK: hidden, heldItemLook: (id, callback) => { handlers.look = callback } },
-    ConsumeStateMachine: { getForcedRenderStack: arm => forced[arm] },
-    WeaponKind: { SPEAR: 'spear', of: stack => stack.kind },
-    CombatConfig: { ANIMATIONS: 'animations', enabled: key => key === 'animations' && settings.fightClub },
-    PunchyConfig: {
-        isModEnabled: () => settings.punchy,
-        isHandBlacklisted: () => settings.blacklisted,
+    PunchyApi: {
+        NO_STACK: hidden,
+        leaveHandsToMinecraft: (id, predicate) => { handlers.leave = predicate },
+        heldItemLook: (id, callback) => { handlers.look = callback },
     },
+    ConsumeStateMachine: { getForcedRenderStack: arm => forced[arm] },
+    WeaponKind: { NONE: 'none', of: stack => stack.kind },
+    CombatConfig: { ANIMATIONS: 'animations', enabled: key => key === 'animations' && animations },
+    CombatClientPoses: { view: player => player.pose },
 }
 global.Java = { loadClass: name => classes[name.split('.').pop()] }
-global.NativeEvents = { onEvent: (name, listener) => { handlers[name.split('.').pop()] = listener } }
-global.Client = { options: { getCameraType: () => ({ isFirstPerson: () => settings.firstPerson }) } }
+global.NativeEvents = { onEvent: (name, listener) => { handlers[name] = listener } }
+global.Client = {}
 require('../overrides/client/kubejs/client_scripts/hand_animations.js')
 
-function swing({ kind = 'spear', use = true, hand = main, hit = 'BLOCK' } = {}) {
-    Client.player = { getMainHandItem: () => ({ kind }) }
-    Client.hitResult = hit && { getType: () => hit }
-    let enabled = true
-    handlers['InputEvent$InteractionKeyMappingTriggered']({
-        isUseItem: () => use, getHand: () => hand, setSwingHand: value => { enabled = value },
-    })
-    return enabled
+const tick = handlers['net.neoforged.neoforge.client.event.ClientTickEvent$Post']
+const main = { kind: 'none' }
+const off = { kind: 'none' }
+const player = { getMainHandItem: () => main, getOffhandItem: () => off, pose: null }
+Client.player = player
+function checkHands(expected, message) {
+    for (const mainHand of [true, false]) {
+        assert.equal(handlers.leave(player, mainHand), expected, message)
+    }
 }
 
-assert.equal(swing(), false)
-assert.equal(swing({ hit: 'ENTITY' }), false)
-for (const other of [{ use: false }, { hand: 'OFF_HAND' }, { kind: 'trident' }, { kind: 'sword' }, { hit: 'MISS' }, { hit: null }]) {
-    assert.equal(swing(other), true)
+// No input event or target: both arms must stay on one renderer throughout a hold.
+for (const hand of [main, off]) {
+    for (const kind of ['spear', 'trident', 'dagger', 'mace', 'longsword', 'sword', 'shield']) {
+        hand.kind = kind
+        checkHands(true, `equipped ${kind} between ticks`)
+        for (let i = 0; i < 80; i++) tick()
+        checkHands(true, `holding ${kind}`)
+        hand.kind = 'none'
+        for (let i = 0; i < 3; i++) {
+            checkHands(true, `lowering ${kind}, tick ${i}`)
+            tick()
+        }
+        checkHands(false, 'ordinary item after swap')
+    }
 }
-for (const option of Object.keys(settings)) {
-    settings[option] = !settings[option]
-    assert.equal(swing(), true, option)
-    settings[option] = !settings[option]
-}
+main.kind = 'spear'
+tick()
+animations = false
+checkHands(false, 'Fight Club animations disabled')
+animations = true
+main.kind = 'none'
+player.pose = {}
+for (let i = 0; i < 5; i++) tick()
+checkHands(true, 'pose outlasts the old item')
+player.pose = null
+checkHands(false, 'pose ended')
+off.kind = 'shield'
+tick()
+Client.player = null
+tick()
+off.kind = 'none'
+Client.player = player
+checkHands(false, 'no stale delay after leaving the world')
 
 function stack(item) {
     return { getItem: () => item, isEmpty: () => !item }
