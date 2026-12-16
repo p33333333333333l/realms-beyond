@@ -397,7 +397,7 @@
 	# Range: 0.0 ~ 1.0
 	tunnelWeathering = 1.0
 	#Build a masonry facade at tunnel entrances.
-	tunnelPortalFacade = true
+	tunnelPortalFacade = false
 	#Light tunnels with the tunnel light block. Only applies to tunnels built from now on.
 	tunnelLights = true
 	#Light block of tunnels. Empty = Railways Untold's lighting block.

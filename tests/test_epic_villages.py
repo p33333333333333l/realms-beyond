@@ -1,4 +1,4 @@
-"""Set EPIC_VILLAGES_JAR and MINECRAFT_UNPACKED_JAR for the full asset check."""
+"""Set EPIC_VILLAGES_JAR, MMV_JAR and MINECRAFT_UNPACKED_JAR for the full asset check."""
 
 import json
 import os
@@ -34,6 +34,18 @@ def generate(version):
 
 
 class EpicVillagesTest(unittest.TestCase):
+    @unittest.skipUnless(os.getenv('EPIC_VILLAGES_JAR') and os.getenv('MMV_JAR'), 'requires both village JARs')
+    def test_village_tag_covers_both_mods(self):
+        tag = SCRIPT.parents[1] / 'data/minecraft/tags/worldgen/structure/village.json'
+        villages = []
+        for namespace, env in [('epic', 'EPIC_VILLAGES_JAR'), ('mmv', 'MMV_JAR')]:
+            with ZipFile(os.environ[env]) as jar:
+                prefix = f'data/{namespace}/worldgen/structure/village_'
+                villages.extend(f'{namespace}:{Path(path).stem}' for path in jar.namelist()
+                                if path.startswith(prefix) and path.endswith('.json'))
+        self.assertEqual(len(villages), 8)
+        self.assertEqual(json.loads(tag.read_text()), {'replace': False, 'values': sorted(villages)})
+
     def test_scope(self):
         self.assertEqual(generate(''), {})
         self.assertEqual(generate('1.0.2'), {})

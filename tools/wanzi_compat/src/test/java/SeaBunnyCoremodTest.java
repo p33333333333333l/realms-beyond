@@ -20,12 +20,14 @@ import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import wanzi.compat.BlueprintWarmup;
+import wanzi.compat.VillageStations;
 
 public final class SeaBunnyCoremodTest {
     private static final String CRITTERS = "io/github/bonsaistudi0s/crittersandcompanions/common/mixin/LivingEntityMixin";
@@ -43,9 +45,9 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 20 || inputs.length == 22,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Punchy, server and optional client JARs and eight scripts");
-        var args = Arrays.copyOf(inputs, inputs.length - 8);
+        check(inputs.length == 23 || inputs.length == 25,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Punchy, server and optional client JARs and ten scripts");
+        var args = Arrays.copyOf(inputs, inputs.length - 10);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
@@ -53,7 +55,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 11, "Expected eleven coremod targets");
+            check(transforms.size() == 13, "Expected thirteen coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
             }
@@ -66,15 +68,20 @@ public final class SeaBunnyCoremodTest {
             try (var rooms = new JarFile(args[7]); var revive = new JarFile(args[8])) {
                 checkBackroomsDeath(transforms, rooms, revive);
             }
-            try (var punchy = new JarFile(args[9])) {
+            try (var rail = new JarFile(args[9])) {
+                checkVillageStations(transforms, rail);
+            }
+            try (var punchy = new JarFile(args[10])) {
                 checkPunchy(transforms, punchy);
             }
-            try (var server = new JarFile(args[10])) {
+            try (var server = new JarFile(args[11])) {
                 checkLocate(transforms, server);
+                checkEntrances(transforms, server);
             }
-            if (args.length == 14) {
-                try (var client = new JarFile(args[13])) {
+            if (args.length == 15) {
+                try (var client = new JarFile(args[14])) {
                     checkFonts(transforms, client);
+                    checkEntrances(transforms, client);
                 }
             }
             var c = read(critters, CRITTERS);
@@ -89,15 +96,69 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 11; i < Math.min(args.length, 13); i++) {
+            for (int i = 12; i < Math.min(args.length, 14); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                 }
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 14 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 15 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
+    }
+
+    private static void checkVillageStations(List<ITransformer<?>> transforms, JarFile rail) throws IOException {
+        var node = read(rail, "com/infiniterailways/graph/VillageNodeSource");
+        apply(transforms, node);
+        var cells = new ArrayList<String>();
+        int reads = 0, padded = 0;
+        for (var method : node.methods) {
+            boolean routing = method.name.equals("registerVillageCells");
+            boolean choosing = method.name.equals("resolveEntry");
+            for (var insn : method.instructions) {
+                if (!(insn instanceof MethodInsnNode call)) continue;
+                if (routing && call.owner.equals("com/infiniterailways/terrain/OccupancyIndex")) cells.add(call.name);
+                if (call.name.equals("placementCell")) choosing = false;
+                boolean cached = call.owner.equals("com/infiniterailways/graph/VillageNodeSavedData$Entry")
+                    && call.name.matches("village(Min|Max)[XZ]");
+                if (!cached && !(method.name.equals("resolveEntry") && call.name.matches("(min|max)[XZ]"))) continue;
+                reads++;
+                if (!cached && !choosing) {
+                    check(!(call.getNext() instanceof IntInsnNode), "Do not write padded bounds to the village cache");
+                    continue;
+                }
+                int distance = routing ? 16 : 96;
+                int expected = call.name.matches(".*[mM]in[XZ]") ? -distance : distance;
+                check(call.getNext() instanceof IntInsnNode delta && delta.operand == expected
+                    && delta.getNext().getOpcode() == Opcodes.IADD, "Incorrect village margin in " + method.name);
+                padded++;
+            }
+        }
+        check(reads == 40 && padded == 32, "Recheck cached and predicted village bounds");
+        var scan = node.methods.stream().filter(m -> m.name.equals("getStationsNear") &&
+            calls(m, "wanzi/compat/VillageStations", "overlaps", "([ILjava/util/List;)Z") == 1).findFirst().orElseThrow();
+        check(calls(scan, node.name, "confirmedBoxes", "(Lnet/minecraft/server/level/ServerLevel;)Ljava/util/List;") == 1 &&
+            calls(scan, "com/infiniterailways/graph/StationFootprint", "coarsePlacement", "(IIIIII)[I") == 1,
+            "Expected a check of snapped station centres against neighbouring villages");
+        var boxes = List.of(new int[]{-120, -96, 120, 96}, new int[]{220, -300, 460, -60});
+        check(VillageStations.overlaps(new int[]{320, -192}, boxes) &&
+            !VillageStations.overlaps(new int[]{220, -192}, boxes) &&
+            !VillageStations.overlaps(new int[]{320, 64}, boxes), "Station clearance at neighbouring villages");
+        check(cells.equals(List.of("registerVillageCell", "registerStationCell", "registerVillageCell", "registerVillageCell")),
+            "Only assembled village cells should block routes");
+        check(node.methods.stream().filter(m -> m.name.equals("getStationsNear"))
+            .mapToLong(m -> calls(m, "com/infiniterailways/graph/LineTier", "spawnOnBranch", "()Z")).sum() == 1,
+            "Spawn station grid selection missing");
+    }
+
+    private static void checkEntrances(List<ITransformer<?>> transforms, JarFile game) throws IOException {
+        var node = read(game, "net/minecraft/world/level/chunk/status/ChunkStatusTasks");
+        apply(transforms, node);
+        var method = node.methods.stream().filter(m -> m.name.equals("generateFeatures")).findFirst().orElseThrow();
+        var desc = "(Lnet/minecraft/server/level/WorldGenRegion;Lnet/minecraft/world/level/chunk/ChunkAccess;)V";
+        check(calls(method, "wanzi/compat/VillageEntrances", "clear", desc) == 1 &&
+            calls(method, "net/minecraft/world/level/levelgen/blending/Blender", "generateBorderTicks", desc) == 1,
+            "Expected village entrance check and original border ticks");
     }
 
     private static String[] deathPriority(ClassNode node, String name) {

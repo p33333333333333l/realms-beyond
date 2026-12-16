@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "epic:village_desert",
+    "epic:village_plains",
+    "epic:village_savanna",
+    "epic:village_snowy",
+    "epic:village_taiga",
+    "mmv:village_dark_forest",
+    "mmv:village_jungle",
+    "mmv:village_swamp"
+  ]
+}

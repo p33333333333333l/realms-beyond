@@ -292,6 +292,7 @@ class BuildReleaseTests(unittest.TestCase):
                     railway.read_string(archive.read(name).decode("utf-8"))
                     self.assertEqual(railway.getint("Performance", "backgroundThreads"), threads)
                     self.assertFalse(railway.getboolean("Performance", "avoidStructures"))
+                    self.assertFalse(railway.getboolean("Tunnels", "tunnelPortalFacade"))
                     self.assertEqual(railway.getint("Scanning", "precomputeRadius"), 8000)
                     self.assertEqual(railway.getint("Scanning", "rescanDistance"), 4000)
                     self.assertFalse(railway.getboolean("Network", "useMainLines"))

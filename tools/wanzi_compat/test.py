@@ -32,7 +32,7 @@ DEPENDENCIES = (
 )
 INPUTS = (("modrinth", "Yd4wb5wZ"), ("curseforge", 1750394), ("curseforge", 1777943), ("curseforge", 1707246),
           ("modrinth", "TcN3MJnS"), ("modrinth", "LNytGWDc"),
-          ("modrinth", "1DBmt9a2"), ("modrinth", "ABIMzABM"))
+          ("modrinth", "1DBmt9a2"), ("modrinth", "ABIMzABM"), ("modrinth", "vxjWPILz"))
 
 
 def patched_jar(libraries, side):
@@ -71,7 +71,7 @@ def main():
         parser.error(f"built artifact does not match pack.lock.json: {mod}")
     expected = {f"wanzi_compat_{name}": f"coremods/{name}.js"
                 for name in ("sea_bunny_travel", "road_gate", "blueprint_warmup", "font_reload", "locate",
-                             "punchy_catalog", "meal_finish", "backrooms_death")}
+                             "punchy_catalog", "meal_finish", "backrooms_death", "village_stations", "village_entrances")}
     with ZipFile(mod) as jar:
         scripts = json.loads(jar.read("META-INF/coremods.json"))
         if scripts != expected:

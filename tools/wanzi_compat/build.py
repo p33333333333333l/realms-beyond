@@ -17,13 +17,14 @@ def main():
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.3.1.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.0.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
         NEOFORGE / f"neoforge-21.1.268-{args.side}.jar",
         Path(f"net/minecraft/{args.side}/1.21.1-20240808.144430/{args.side}-1.21.1-20240808.144430-srg.jar"),
         NEOFORGE / "neoforge-21.1.268-universal.jar",
+        Path("com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar"),
         LOADER,
         Path("net/neoforged/mergetool/2.0.0/mergetool-2.0.0-api.jar"),
     )]

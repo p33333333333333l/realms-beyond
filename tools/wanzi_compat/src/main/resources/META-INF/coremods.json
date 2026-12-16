@@ -6,5 +6,7 @@
   "wanzi_compat_punchy_catalog": "coremods/punchy_catalog.js",
   "wanzi_compat_font_reload": "coremods/font_reload.js",
   "wanzi_compat_locate": "coremods/locate.js",
-  "wanzi_compat_backrooms_death": "coremods/backrooms_death.js"
+  "wanzi_compat_backrooms_death": "coremods/backrooms_death.js",
+  "wanzi_compat_village_stations": "coremods/village_stations.js",
+  "wanzi_compat_village_entrances": "coremods/village_entrances.js"
 }

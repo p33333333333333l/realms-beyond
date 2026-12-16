@@ -63,6 +63,7 @@ REQUIRED_OVERRIDES = {
     "client": ("configureddefaults/config/infiniterailways-common.toml",),
     "server": ("config/infiniterailways-common.toml", SERVER_PRESET, "config/DistantHorizons.toml",
                "kubejs/data/wanzi/recipe/matrix_enchanter.json",
+               "kubejs/data/minecraft/tags/worldgen/structure/village.json",
                "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
                *SHARED_CONFIGS, "config/vouch/vouch.toml", *SHARED_SCRIPTS),
 }

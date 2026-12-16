@@ -13,3 +13,6 @@
 [Performance]
 	backgroundThreads = 0
 	avoidStructures = false
+
+[Tunnels]
+	tunnelPortalFacade = false
