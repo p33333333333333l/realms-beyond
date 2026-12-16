@@ -50,7 +50,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 安装
 
-先看[丸子星的地形与交通](https://mc.p3l.me/#world)，再打开[实时地图](https://map.p3l.me/)选落脚点。铁路随探索[分批规划](#infinite-railways)，新路和地图可能晚于地形出现。第一次联机可按[入服指南](https://mc.p3l.me/#join)导入客户端、选择线路并注册。
+第一次联机请按[入服指南](https://mc.p3l.me/#join)导入客户端、选择线路并注册。找不到 Java 或进服时提示版本不匹配，见[常见问题](https://mc.p3l.me/#faq)。
+
+可以先看[丸子星的地形与交通](https://mc.p3l.me/#world)，再打开[实时地图](https://map.p3l.me/)选落脚点。铁路随探索[分批规划](#infinite-railways)，新路和地图可能晚于地形出现。
 
 启动器会下载模组和 Heracles、REI 的客户端补丁。若下载中断，先检查启动器是否限制 CurseForge 下载。客户端和服务端附件均见 [Releases](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)。
 
