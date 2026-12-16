@@ -3389,15 +3389,15 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.4.0.jar",
-   "sha256": "8531374573ae690b6577706a16da355fcb84fda100b1f977032617cafa60a33f",
-   "version": "1.4.0",
+   "path": "mods/wanzi-compat-1.4.1.jar",
+   "sha256": "c21fc1e323210441bc74fe8261ec79803caa999dcb0e26dbea9fbaa456d84dfa",
+   "version": "1.4.1",
    "source": {
     "provider": "github",
     "repository": "p33333333333333l/realms-beyond",
     "build_tool": "tools/wanzi_compat/build.py",
-    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/wanzi-compat-1.4.0.jar",
-    "sha512": "db77095a31cb024e444cc6d8c8e1e409bdfe346e7f514f6c75e432eb793067a366eed5d013100ba7f980f282adfab5f30c2a574d8b1f96d79b284b51ea1b0565"
+    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/wanzi-compat-1.4.1.jar",
+    "sha512": "d9f5de2d0c45787eca347b4310afb467ff41d2d117804d12b7aa720580c3836daf98286d293436719e608ca2266b0a245cd8d788ac9bd65eb71836d65ca65cd2"
    }
   },
   {
@@ -4684,24 +4684,6 @@
     "url": "https://cdn.modrinth.com/data/NLHMBSBK/versions/8IYU9JM7/LeadPhysics-NeoForge-1.21.1-1.0.0.jar",
     "release_url": "https://modrinth.com/mod/NLHMBSBK/version/8IYU9JM7",
     "sha512": "624f3ce48b651ea3202698414f1b05e8b80ed820bf0eadc4775c6f0a56cd8568f5682d86cd98409172b46c6a946b73fa69f4981085f89220f0beb12d412f6e21",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/subwild-1.0.5-1.21.1.jar",
-   "sha256": "1820fbd88f349b5588aef45f449723a793915ec9affe6a031227bc58dc4b6445",
-   "version": "1.0.5",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "wNDKEeyO",
-    "version_id": "eHW26PXn",
-    "url": "https://cdn.modrinth.com/data/wNDKEeyO/versions/eHW26PXn/subwild-1.0.5-1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/wNDKEeyO/version/eHW26PXn",
-    "sha512": "ca57121c7343e2aa3c696c58646f2f5f7a9481884d4496d23618bca1066ae3849ce93c8418e2ff1839b0bcfa3d185dbcf001b6d800ffcd5321bfbeb7e0c77480",
     "official_hashes_verified": [
      "sha1",
      "sha512"

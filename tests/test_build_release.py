@@ -367,13 +367,8 @@ class BuildReleaseTests(unittest.TestCase):
                     "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
                 ):
                     self.assertEqual(client.read(f"overrides/{shared}"), server.read(f"overrides/server/{shared}"))
-                subwild = root / "overrides/server/kubejs/data/subwild"
-                fixes = list(subwild.rglob("*.json"))
-                self.assertEqual(len(fixes), 28)
-                for path in fixes:
-                    shared = path.relative_to(root / "overrides/server").as_posix()
-                    self.assertEqual(client.read(f"overrides/{shared}"), path.read_bytes())
-                    self.assertEqual(server.read(f"overrides/server/{shared}"), path.read_bytes())
+                for archive in (client, server):
+                    self.assertFalse(any("/kubejs/data/subwild/" in name for name in archive.namelist()))
                 self.assertNotIn("server-resource-pack.json", server.namelist())
                 self.assertFalse(any(name.endswith("/lang/zh_cn.json") for name in server.namelist()))
                 source = root / "translations/zh_cn"

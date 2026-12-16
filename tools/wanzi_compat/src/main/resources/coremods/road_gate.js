@@ -72,6 +72,28 @@ function registerDeferred(node) {
     return node;
 }
 
+function patchCanopy(node, writes) {
+    var level = 'net/minecraft/server/level/ServerLevel';
+    var desc = '(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z';
+    for (var i = 0; i < node.methods.size(); i++) {
+        var method = node.methods.get(i);
+        if (!Object.prototype.hasOwnProperty.call(writes, method.name)) continue;
+        var code = method.instructions;
+        for (var call = code.getFirst(); call !== null; call = call.getNext()) {
+            if (call.getOpcode() !== Opcodes.INVOKEVIRTUAL || call.owner !== level ||
+                call.name !== 'setBlock' || call.desc !== desc) continue;
+            call.setOpcode(Opcodes.INVOKESTATIC);
+            call.owner = 'wanzi/compat/RoadCanopy';
+            call.desc = '(L' + level + ';' + desc.substring(1);
+            writes[method.name]--;
+        }
+    }
+    for (var name in writes) {
+        if (writes[name] !== 0) throw new Error('Recheck Country Roads canopy writes in ' + name);
+    }
+    return node;
+}
+
 function initializeCoreMod() {
     return {defaultDeferred: {
         target: {type: 'CLASS', name: 'io.github.profetgit.countryroads.plan.RoadGate'},
@@ -79,5 +101,15 @@ function initializeCoreMod() {
     }, registerDeferred: {
         target: {type: 'CLASS', name: 'io.github.profetgit.countryroads.gen.GenContext'},
         transformer: registerDeferred
+    }, clearTreeCanopy: {
+        target: {type: 'CLASS', name: 'io.github.profetgit.countryroads.paint.TreeClear'},
+        transformer: function(node) {
+            return patchCanopy(node, {'lambda$removeWithLeaves$0': 2, 'lambda$orphanLeaves$1': 1});
+        }
+    }, clearLiveCanopy: {
+        target: {type: 'CLASS', name: 'io.github.profetgit.countryroads.paint.Canvas$2'},
+        transformer: function(node) {
+            return patchCanopy(node, {'lambda$set$0': 1, 'lambda$setExact$1': 1});
+        }
     }};
 }

@@ -14,6 +14,8 @@ python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SER
 
 测试还会执行转换后的道路参数读取逻辑，检查补登记位置和 Promaid 的扫描调用点。模拟服务器验证每刻只执行一批、提前读取、换世界清理和普通重扫。真实蓝图数量、启动响应和道路补绘按[首测清单](../../README.md#首测清单)核对。
 
+升级 Country Roads 时，测试核对 `TreeClear` 的三处写入和 `Canvas.live` 的两处写入都经过 [RoadCanopy](src/main/java/wanzi/compat/RoadCanopy.java)，还原这五处调用后，两个类应与上游一致。升级 No Man’s Land 时另查冰锥的 `vertical_direction` 和支撑条件，在隔离服复测[雪林小径](../../README.md#道路补绘)。
+
 [村庄选址测试](src/test/java/SeaBunnyCoremodTest.java)检查出生站的网格、车站和线路各自的避让距离，以及写回缓存的原始村界。升级 Infinite Railways 时，确认 `getStationsNear` 按站台对齐后的中心检查邻村，再核对 `registerVillageCells` 中四处登记的顺序。只有已推算出布局的村庄用禁止穿越的网格。双端还要确认门口检查在地形装饰后执行，保留原版边界更新。实际铺轨前后的房屋对照和行车检查见[铁路](../../README.md#infinite-railways)。
 
 饮食测试核对 Dinnerware 的 `attemptEat` 和 Create 的 `DeployerHandler.activateInner` 各只替换一处 `finishUsingItem` 调用。餐盘自行扣餐和返还容器，机械手沿用手中的物品栈，饮品和自身使用物品的分支保持原样。[补丁](src/main/java/wanzi/compat/MealFinish.java)按单份食物向 NeoForge 发送一次进食完成事件。升级时先检查上游是否已发送事件，再按[首测清单](../../README.md#首测清单)核对容器和饮食进度。

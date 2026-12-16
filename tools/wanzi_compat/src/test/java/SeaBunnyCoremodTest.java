@@ -55,9 +55,10 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 13, "Expected thirteen coremod targets");
+            check(transforms.size() == 15, "Expected fifteen coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
+                checkCanopy(transforms, roads, mod);
             }
             try (var promaid = new JarFile(args[4])) {
                 checkBlueprints(transforms, promaid);
@@ -335,6 +336,37 @@ public final class SeaBunnyCoremodTest {
         }
         check(calls.equals(List.of("masks", "deferred", "undefer")), "Road gate order: " + calls);
         System.out.println("Checked Country Roads deferAll default, overrides, mismatch guard and deferred registration");
+    }
+
+    private static void checkCanopy(List<ITransformer<?>> transforms, JarFile roads, JarFile mod) throws IOException {
+        String paint = "io/github/profetgit/countryroads/paint/";
+        String level = "net/minecraft/server/level/ServerLevel";
+        String desc = "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z";
+        String wrapper = "(L" + level + ";" + desc.substring(1);
+        var helper = read(mod, "wanzi/compat/RoadCanopy");
+        check(helper.methods.stream().anyMatch(m -> m.name.equals("setBlock") && m.desc.equals(wrapper)
+            && (m.access & Opcodes.ACC_STATIC) != 0), "Missing canopy helper");
+        var writes = new ArrayList<String>();
+        for (String name : List.of("TreeClear", "Canvas$2")) {
+            var node = read(roads, paint + name);
+            apply(transforms, node);
+            for (var method : node.methods) {
+                for (var insn : method.instructions) {
+                    if (!(insn instanceof MethodInsnNode call) || !call.owner.equals(helper.name)) continue;
+                    check(call.getOpcode() == Opcodes.INVOKESTATIC && call.name.equals("setBlock")
+                        && call.desc.equals(wrapper), "Invalid canopy helper call");
+                    writes.add(name + "." + method.name);
+                    call.setOpcode(Opcodes.INVOKEVIRTUAL);
+                    call.owner = level;
+                    call.desc = desc;
+                }
+            }
+            check(Arrays.equals(bytes(node), bytes(read(roads, paint + name))), "Other road code changed in " + name);
+        }
+        writes.sort(null);
+        check(writes.equals(List.of("Canvas$2.lambda$set$0", "Canvas$2.lambda$setExact$1", "TreeClear.lambda$orphanLeaves$1",
+            "TreeClear.lambda$removeWithLeaves$0", "TreeClear.lambda$removeWithLeaves$0")), "Canopy writes: " + writes);
+        System.out.println("Checked Country Roads canopy clearing in all five live tree and road writes");
     }
 
     private static void checkRoadDefault(List<ITransformer<?>> transforms, ClassNode gate) throws Exception {
