@@ -14,7 +14,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - **[风滚草和脚印](#选装取舍)**。沙漠和恶地会出现能碰到的风滚草，默认不掉物品。落叶、水花和萤火虫照常显示。按 `Y` 切换背景音乐，`M` 和 `K` 仍打开地图和房屋目录。
 - **可以[抱幼崽、找新村庄和挑战强化凋灵](#收藏候选)**，还能看见生物身上的箭。空手潜行右键抱起小牛，再潜行右键点地面放下。用探险者指南针搜「史诗」找新村庄。凋灵仍可能破坏建筑，请远离聚落召唤。
 - **[资源包预设](#按键和画面)** 可以在「未至之境 · 默认」和「未至之境 · 轻材质」间切换。两套都保留[补充汉化](#汉化)、手持动画和状态图标。
-- **[摆餐、补吃和喂猫](#选装取舍)**。可以空手右键吃盘里的食物，饱了也能补吃。受伤后补吃普通食物，三格食物都够新鲜就能触发滋养。猫和豹猫也接受热带鱼。
+- **[摆餐、补吃和喂猫](#选装取舍)**。可以空手右键吃盘里的食物，饱了也能补吃。受伤后补吃普通食物，三格食物都够新鲜就能触发滋养。猫和豹猫也接受热带鱼。仓库已恢复手持食物时的饱和度预览，当前测试包可[单独更新客户端](#升级旧客户端)。
 - **[新洞穴、疾跑和拴绳](#选装取舍)**。出生区域已按新版洞穴规则生成。持续疾跑约 5 秒后，速度比原版疾跑快 25%。牵动物时，拴绳会自然下垂。
 - **后室开箱**。想种花就翻抽屉柜，想装修就开普通箱。两类箱柜共有 [160 种特色物品](#后室战利品)，已生成的战利品不变。计时模式下，错过或丢了指向出口的时序指南针，每开一个新箱柜有 **60%** 的机会再找到一枚。
 - **划船回弹**。丸子星已加装 I'm Fast 1.0.3，放宽了玩家和载具的移动限制。仍有回弹时，请记下发生时间、所用线路和船的种类。实际效果待[两人联测](#首测清单)。
@@ -98,7 +98,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **升级到含[餐盘和食物槽](#选装取舍)的版本时**，客户端和自建服按同版清单加入四个模组，替换旧版 Wanzi Compat。先用存档副本试开。回退时恢复备份，避免丢失餐具、盘内物品和饮食状态。
 
-新客户端已关闭 AppleSkin 与食物槽重叠的图层。旧实例同步[预设](overrides/client/configureddefaults/config/appleskin-client.toml)后，在 `config/appleskin-client.toml` 的 `[client]` 下把 `showSaturationHudOverlay`、`showFoodValuesHudOverlay`、`showFoodExhaustionHudUnderlay` 和 `showFoodHealthHudOverlay` 改为 `false`，保留其他个人设置。按住左 Shift 查看食物的加成和持续时间。
+**恢复手持食物的饱和度预览**。退出游戏，把 [food_preview.js](overrides/client/kubejs/client_scripts/food_preview.js) 放入客户端实例的 `kubejs/client_scripts/`。对照[预设](overrides/client/configureddefaults/config/appleskin-client.toml)，在 `config/appleskin-client.toml` 的 `[client]` 下把 `showFoodValuesHudOverlay` 改为 `true`，让 `showSaturationHudOverlay`、`showFoodExhaustionHudUnderlay` 和 `showFoodHealthHudOverlay` 保持 `false`。重启后拿起食物，食物槽上方常亮的黄色轮廓表示当前饱和度，闪烁的部分表示预计增量。按住左 Shift 仍可查看食物的加成和持续时间。
 
 **从 `20261216-62f0a20` 升级**时，按上面的步骤直接换到本版，不需要安装中间版本。[后室救援修复](#后室救援)从新一轮探索生效，无法恢复已被清除的返回点。
 
@@ -899,7 +899,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只重叠部分功能时，先核对移除后会失去什么。
 
 - **收割**：使用 Quark 的 `Simple Harvest` 和 `Hoe Harvesting`，普通锄和高级锄半径分别为 2 和 3。不再提供 Harvest Sweep 的条带收割、背包补种和甘蔗收割功能。单人和联机分别用空手和锄头右键成熟小麦，检查收割范围、掉落、补种和耐久是否正常，另测模组作物。
-- **物品提示**：新客户端预设由 Quark 显示食物和燃料信息。已有实例退出游戏，在 `config/appleskin-client.toml` 的 `[client]` 下把 `showFoodValuesInTooltip` 和 `showFoodValuesInTooltipAlways` 改为 `false`，在 `config/better-advanced-tooltips-client.toml` 中把 `fuel_tooltip` 改为 `false`。悬停食物和煤炭，开关 F3+H 检查食物、燃料提示各显示一次，手持食物时饥饿条仍有预览，高级提示仍能显示标签和组件。
+- **物品提示**由 Quark 显示食物和燃料信息。已有实例退出游戏，在 `config/appleskin-client.toml` 的 `[client]` 下把 `showFoodValuesInTooltip` 和 `showFoodValuesInTooltipAlways` 改为 `false`，在 `config/better-advanced-tooltips-client.toml` 中把 `fuel_tooltip` 改为 `false`。悬停食物和煤炭，开关 F3+H 检查食物、燃料提示各显示一次，高级提示仍能显示标签和组件。[手持食物的饱和度预览](#升级旧客户端)由 AppleSkin 单独控制。
 - **Loot Integrations 4.9 和 Hopo 附属 1.7**。[双端规则](overrides/server/kubejs/data/lootintegrations/loot/)修正 45 个矿井战利品表路径中重复的 `chests/`，保留原有的 12 个有效目标、各组追加数量和上限。启用四个外置数据包后，共匹配 57 张表。
   - 当前矿井版本没有 `villager_weaponsmith` 和 `villager_toolsmith` 两张表。走廊装饰罐只有一格，隔离服试加掉落时，12 次填充中有 10 次提示容器已满。三项均排除，保留装饰罐原掉落。
   - 隔离专服启动时每张表只注册一次。重载前后用 `/loot` 对每张表各抽 4 次，456 次追加数量均符合规则。装饰罐和未纳入规则的药水箱均无额外掉落。
@@ -948,7 +948,8 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 
 ### 客户端显示和输入
 
-- **食物槽上有两套图标**。AppleSkin 的饱和度轮廓会盖在食物图标上。新实例已关闭四个原版饮食图层，保留 F3 调试信息，旧实例可[合并设置](#升级旧客户端)。隔离客户端使用 Animated Hearts 时能看到额外红心、金心和食物图标，叠加的黄色轮廓已消失。上游[血条冲突反馈](https://github.com/iamthenoah/RenourishedDelightMod/issues/67)涉及其他血条模组。
+- **手持食物时看不到饱和度**。原来的预设为了避免 AppleSkin 盖住食物槽，连手持预览也关了。[客户端脚本](overrides/client/kubejs/client_scripts/food_preview.js)把预览移到食物槽上方，按 EternalAppetite 的比例和上限计入溢出的饥饿值。旧实例需[同时更新脚本和设置](#升级旧客户端)。
+  - 隔离客户端装有 Animated Hearts。饥饿值满、饱和度为 5 时拿起苹果，黄色轮廓从两格半闪到接近五格，吃下后饱和度为 9.4。副手拿面包也有预览，两手都有食物时优先显示主手。饱和度到 20 后不再闪烁，空手或只拿木棍时整行消失。水下气泡显示在预览上方，按 F1 可一起隐藏。额外红心、金心和 F3 调试信息保留。上游[血条冲突反馈](https://github.com/iamthenoah/RenourishedDelightMod/issues/67)涉及其他血条模组。
 
 - **长矛蓄力和交互时出现两把矛**。不加载外置资源包也能复现：长按左键时，Fight Club 1.1.1 和 Punchy 3.2c 在同一帧各画一次主手物品。只跳过右键挥手不能解决蓄力重叠。关闭 Fight Club 动画又会失去蓄力姿势。
   - [客户端脚本](overrides/client/kubejs/client_scripts/hand_animations.js)保留蓄力动作，不拦截按键。Fight Club 动画开启时，只要任一手拿着它识别的长矛、三叉戟、匕首、重锤、剑、长剑或盾，Punchy 就暂停绘制第一人称双手。换走最后一件后，等原物品收起（3 刻）且动作结束再恢复。副手常驻盾牌时，主手普通物品也用原版动作。
@@ -1144,7 +1145,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 - 在自然生成的国王城堡，两人先后打开同一只触发战斗的箱子，核对首领数量和战斗结束后的清理。遇到水车和风车时检查装配结果。开箱、装配和重连前后只查询[两项反馈规则](#结构命令反馈)，值应保持不变。
 - Wither’s Wrath 与 Having a Blast 同装，用 `/function wither:config` 核对额外地形破坏和天气干预都已关闭，远离建筑完整打一场。核对多人生命缩放、双方阶段和战报、下界之星掉落。让一人走到 100 格外，检查音乐范围、战后清理和世界规则。
 
-**[饮食、摆餐和喂猫](#选装取舍)待两人联测。** 两人轮流从同一盘吃不同食物，再同时取最后一份。只有吃到的人应增加尝新记录，每次只扣一份、返回一个对应容器。受伤后吃饱了再补吃，核对三格新鲜时的滋养和回血。搭建机械手喂食装置，检查喂食后和重连后的饱和度、食物槽、尝新记录、生命上限和盘内余量是否同步。用热带鱼喂猫和豹猫，每次应只扣一条鱼，PlayfulCats 互动结束后驯服的猫仍能跟随。
+**[饮食、摆餐和喂猫](#选装取舍)待两人联测。** 两人轮流从同一盘吃不同食物，再同时取最后一份。只有吃到的人应增加尝新记录，每次只扣一份、返回一个对应容器。受伤后吃饱了再补吃，核对三格新鲜时的滋养和回血。主副手分别拿苹果，核对食物槽上方的预览与吃下后 F3 显示的饱和度是否相符。搭建机械手喂食装置，检查喂食后和重连后的饱和度、食物槽、尝新记录、生命上限和盘内余量是否同步。用热带鱼喂猫和豹猫，每次应只扣一条鱼，PlayfulCats 互动结束后驯服的猫仍能跟随。
 
 **[洞穴、疾跑和拴绳](#选装取舍)待两人联测。** 一人探索新洞穴、触发碎石掉落，另一人留在已探索区开箱，观察是否持续掉刻或超时。疾跑约 5 秒后跨一格台阶，断线重连时应恢复普通速度和迈步高度，不回弹。开关光影，在栅栏和 Sable 甲板旁同时牵多只动物，检查绳段是否连续。
 

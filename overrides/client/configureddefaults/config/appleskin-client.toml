@@ -2,6 +2,6 @@
 	showFoodValuesInTooltip = false
 	showFoodValuesInTooltipAlways = false
 	showSaturationHudOverlay = false
-	showFoodValuesHudOverlay = false
+	showFoodValuesHudOverlay = true
 	showFoodExhaustionHudUnderlay = false
 	showFoodHealthHudOverlay = false
