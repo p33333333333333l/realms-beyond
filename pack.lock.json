@@ -3291,15 +3291,15 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.2.0.jar",
-   "sha256": "36566d8afd30ff90eb93dabd6ed45edfcbf58eab71dad1bb927716851d7105aa",
-   "version": "1.2.0",
+   "path": "mods/wanzi-compat-1.2.1.jar",
+   "sha256": "f6b1a2939039b9d49334de29d77e900d33585b8d561c53762452f8d8f951e990",
+   "version": "1.2.1",
    "source": {
     "provider": "github",
     "repository": "p33333333333333l/realms-beyond",
     "build_tool": "tools/wanzi_compat/build.py",
-    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/wanzi-compat-1.2.0.jar",
-    "sha512": "4fbe890324fccb562847778bb2926679cf26295b33a6b01eba62f6d562230f567f6aaf93a2cdd459aec3f085d615c1c1bf6b9ccdc46ae862c38458422f2f42aa"
+    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/wanzi-compat-1.2.1.jar",
+    "sha512": "4fad85ac5811513116461175dd1428677edf238451fdc08d4cb5f3bc8aab0e7b8a7291336d5fa58180fd3d9ac1ed9ae12d73983d0d320fc0e5dae52fb5ad3826"
    }
   },
   {

@@ -43,9 +43,9 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 14 || inputs.length == 16,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Punchy, server and optional client JARs and six scripts");
-        var args = Arrays.copyOf(inputs, inputs.length - 6);
+        check(inputs.length == 17 || inputs.length == 19,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Extractrooms, PlayerRevive, Punchy, server and optional client JARs and seven scripts");
+        var args = Arrays.copyOf(inputs, inputs.length - 7);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
@@ -53,21 +53,24 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 8, "Expected eight coremod targets");
+            check(transforms.size() == 9, "Expected nine coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
             }
             try (var promaid = new JarFile(args[4])) {
                 checkBlueprints(transforms, promaid);
             }
-            try (var punchy = new JarFile(args[5])) {
+            try (var rooms = new JarFile(args[5]); var revive = new JarFile(args[6])) {
+                checkBackroomsDeath(transforms, rooms, revive);
+            }
+            try (var punchy = new JarFile(args[7])) {
                 checkPunchy(transforms, punchy);
             }
-            try (var server = new JarFile(args[6])) {
+            try (var server = new JarFile(args[8])) {
                 checkLocate(transforms, server);
             }
-            if (args.length == 10) {
-                try (var client = new JarFile(args[9])) {
+            if (args.length == 12) {
+                try (var client = new JarFile(args[11])) {
                     checkFonts(transforms, client);
                 }
             }
@@ -83,15 +86,38 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 7; i < Math.min(args.length, 9); i++) {
+            for (int i = 9; i < Math.min(args.length, 11); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                 }
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 10 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 12 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
+    }
+
+    private static String[] deathPriority(ClassNode node, String name) {
+        var handler = node.methods.stream().filter(m -> m.name.equals(name)
+            && m.desc.equals("(Lnet/neoforged/neoforge/event/entity/living/LivingDeathEvent;)V")).findFirst().orElseThrow();
+        var sub = handler.visibleAnnotations.stream().filter(a -> a.desc.equals("Lnet/neoforged/bus/api/SubscribeEvent;"))
+            .findFirst().orElseThrow();
+        check(!Boolean.TRUE.equals(annotationValue(sub, "receiveCanceled")), name + " receives canceled deaths");
+        return (String[]) annotationValue(sub, "priority");
+    }
+
+    private static void checkBackroomsDeath(List<ITransformer<?>> transforms, JarFile rooms, JarFile revive) throws IOException {
+        var rescue = read(revive, "team/creative/playerrevive/server/ReviveEventServer");
+        check("HIGHEST".equals(deathPriority(rescue, "playerDied")[1]), "Recheck PlayerRevive death priority");
+        var node = read(rooms, "net/galaxihd/extractrooms/EventHandlers");
+        check("HIGHEST".equals(deathPriority(node, "onPlayerDeath")[1]), "Recheck Extractrooms death priority");
+        var original = bytes(node);
+        apply(transforms, node);
+        var priority = deathPriority(node, "onPlayerDeath");
+        check("HIGH".equals(priority[1]), "Extractrooms must run after PlayerRevive");
+        priority[1] = "HIGHEST";
+        check(Arrays.equals(original, bytes(node)), "Unexpected changes to Extractrooms death handling");
+        System.out.println("Checked PlayerRevive before Extractrooms, only death priority changed");
     }
 
     private static void loadScript(CoreModScriptingEngine engine, JarFile mod, String script) throws IOException {

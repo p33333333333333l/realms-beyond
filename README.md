@@ -74,6 +74,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 退出游戏，备份存档和配置。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
+**从 `20261216-62f0a20` 升级**只需在双端将 `wanzi-compat-1.2.0.jar` 换成 `wanzi-compat-1.2.1.jar`。单人世界和自建服也适用，无需换档。[后室救援修复](#后室救援)从新一轮探索生效，无法恢复已被清除的返回点。
+
 **从 `20261216-8148b70` 或更早版本进丸子星，先更新客户端。** 双端加入 Subterranean Wilderness Revival 和 Sprintify，客户端另加 LeadPhysics Reforged。手动升级时，按原路径复制新版的 `kubejs/data/subwild/` 和疾跑配置。客户端的预设在 `configureddefaults/config/`，服务端在 `config/`。已有 `config/sprintify-common.toml` 的单人实例和自建服请按[玩法表](#单人开图)合并设置。新洞穴只在新区块生成，远距离传送到未探索区域可能卡顿。回退请恢复备份，直接移除洞穴模组会丢失相关方块和物品。
 
 **旧存档请留在原实例。** 新版移除了星野牧歌的 7 个维度，相关物品、方块和附魔也会丢失。要试迁移，先在旧版回到主世界，把要保留的物品移出该模组的容器，再备份。只用副本试开，保留旧世界的地形预设。
@@ -152,7 +154,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **兼容补丁升级**时，从新版客户端合并 `overrides/`，按该版 `modrinth.index.json` 中 `mods/wanzi-compat-*.jar` 的下载地址取得补丁，移出旧版 JAR 再放入新版。不要同时保留两个版本。保留个人 `options.txt` 和存档。已有配置按下列步骤处理。
 
-**从 `20261215-30cf471` 升级**时，退出游戏，先用存档副本测试。客户端只需将 `wanzi-compat` 换成 1.2.0，并替换 `kubejs/client_scripts/` 下的 [rei_recipe_book.js](overrides/client/kubejs/client_scripts/rei_recipe_book.js)。单人世界无需再手动添加[道路参数](#单人开图)。自建服请停服备份，更新兼容补丁即可。
+**从 `20261215-30cf471` 升级**时，退出游戏，先用存档副本测试。客户端只需将 `wanzi-compat` 换成 1.2.1，并替换 `kubejs/client_scripts/` 下的 [rei_recipe_book.js](overrides/client/kubejs/client_scripts/rei_recipe_book.js)。单人世界无需再手动添加[道路参数](#单人开图)。自建服请停服备份，更新兼容补丁即可。
 
 - 在资源包已选列表最底部启用 `Wanzi-I18n-Fallback-1.21.1.zip`，将 I18n 自动生成的包放在它上面。退出游戏，在 `config/i18nupdatemod.json` 的 `excludeMods` 数组中加上 `"spawn"`，保留其他排除项和检查间隔。下次成功生成在线包后，检查创造栏是否显示「生机遍布」。
 - 已有实例会保留个人地图设置。要跟随新版小地图预设，在 `diorama/config.json` 中将 `minimapPixelsPerBlock` 改为 `0.75`，`minimapTextSize` 改为 `83`。
@@ -833,6 +835,10 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 
 ### 联机和玩法
 
+<a id="后室救援"></a>**后室倒地后获救，倒计时消失**。Extractrooms 2.3.0 和 PlayerRevive 2.1.3 原先都以最高优先级处理死亡。后室先把倒地玩家移出小队，清掉计时和返回点。附近有空位时玩家可能重新入队，但原来的返回点已经丢失。
+
+[Wanzi Compat 1.2.1](tools/wanzi_compat/src/main/resources/coremods/backrooms_death.js) 让 PlayerRevive 先判断能否救援。隔离服用模拟玩家测试，同队救援和满队玩家跨队救援都保留了原队伍和返回点，获救后服务器继续发送剩余时间。再次倒地并放弃后只结算一次。主世界的救援和放弃也通过了测试。画面显示和实际撤离待[两人联测](#首测清单)。
+
 - **开伞后掉线**。隔离专服测试 Gliders 1.1.8 时，木制滑翔伞放在 Curios 背部槽，胸甲栏留空。`allow-flight=false` 时从 30 格高处开伞，约 4 秒后收到 `Flying is not enabled on this server`。只将该项改为 `true` 后，同样高度能滑翔至落地。丸子星已重启并核对新值，国内和海外各通过两次列表查询和 Pong，实际开伞待联测。[上游同类报告 #102](https://github.com/Jeryn99/Gliders/issues/102)
 - **甘蔗种下就掉**：隔离服在同一块临水沙地测试，Barehanded 物理放置后第 1 个游戏刻就出现掉落物，常规站立或蹲下种植到第 60 个游戏刻仍在。玩家反馈切回常规后恢复正常。
 - **船上栅栏被推动**：从岸边左键敲击可能推动整船，这是 Sable 的行为。旧版物理放置在普通木板上的栅栏可成为独立结构，但直接点已组装的 Sable 甲板会跳过物理放置。原船是否只有栅栏滑动未确认，更新后需对照甲板复测新放和已有的栅栏。
@@ -903,7 +909,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 ### 道路补绘
 
 - **道路延后绘制**。已保存到洞穴雕刻阶段的区块可能绕过[延后登记](https://github.com/ProfetGit/country-roads/blob/b90b3c767315b1109c6ba9803825902991b9a9a2/src/main/java/io/github/profetgit/countryroads/mixin/ChunkGateMixin.java#L38-L44)，`ChunkMap.saveAllChunks` 又绕过 `ServerChunkCache` 的[两秒等待保护](https://github.com/ProfetGit/country-roads/blob/b90b3c767315b1109c6ba9803825902991b9a9a2/src/main/java/io/github/profetgit/countryroads/mixin/ChunkWaitMixin.java#L31-L65)。[兼容补丁](tools/wanzi_compat/src/main/resources/coremods/road_gate.js)在启用 `deferAll` 时于 `GenContext.begin` 补登记区块，避免同步等待规划。道路由模组后台补绘，远处新区块和桥头仍待实测。
-  - **默认值**。Wanzi Compat 1.2.0 仅在 `RoadGate` 读取 `countryroads.deferAll` 时将缺省值改为 `true`，不写入系统属性。Java 21 双端检查覆盖六项脚本注册、道路补登记和实际转换后的参数读取，确认省略参数时开启，显式值仍按 Java 布尔规则解析。单人新图的轨道和桥头待[实测](#首测清单)。
+  - **默认值**。Wanzi Compat 1.2.0 仅在 `RoadGate` 读取 `countryroads.deferAll` 时将缺省值改为 `true`，不写入系统属性。Java 21 双端检查覆盖七项脚本注册、道路补登记和实际转换后的参数读取，确认省略参数时开启，显式值仍按 Java 布尔规则解析。单人新图的轨道和桥头待[实测](#首测清单)。
 - **Country Roads 断路风险**：专服开启 `deferAll` 后，地形可能先于道路生成。模组只会[定期重查仍在延后列表里的区块](https://github.com/ProfetGit/country-roads/blob/b90b3c767315b1109c6ba9803825902991b9a9a2/src/main/java/io/github/profetgit/countryroads/retro/Retrofit.java#L110-L124)。如果区块已经加载，既没有处理记录也不在列表里，路面就可能一直缺一整段。
   - **整合包**：专服和单人世界共用[自动补绘脚本](overrides/server/kubejs/server_scripts/country_roads.js)。每 5 刻检查一行，轮流检查主世界出生点和玩家周围各 9×9 个区块，只把已加载且漏掉的区块交回模组。玩家无需执行命令或重进。保留 `roadsInOldChunks` 开关和模组对建筑、居住时间的检查，不强制加载区块。已有处理记录（含空记录）的地方不重画，也不延长原版村道。地形规划尚未完成时仍需等待。
   - **隔离服**：模拟丢失待办记录后，脚本自动补齐 16 行路面，两处高差 1 格，仍需跳跃。旧图副本两次补桥均有错位，北端约差 5 格、南端至少差 1.5 格，另一路段偏西 14 格。原因未确认，升级前请备份并在副本实看接头，不要只查标记。
@@ -976,6 +982,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
     - **进入世界**：用同一存档的副本交替测试 1.1.0 和 1.2.0。单人从选择存档计到能操作，专服从 `Done` 计到首条查询返回。分别测空闲启动、立即打开手册和恢复在建任务。空闲启动应更早响应且不再因扫描蓝图停顿 10 秒。提前读取时单独记录最长停顿，核对手册不缺图、能预览和下单、重启后能续建，切换世界后不会串用蓝图。
 2. **铁路**：核对[铁路配置](#infinite-railways)，同机、同种子分别用新旧单人 FTA 预设开图。首次规划应更快、卡顿不增加。检查车站、轨道、斜向石桥完整，初始列车能到相邻站。
 3. **两人联测**：已有玩家重连，打开普通地图和藏宝图，两人均不掉线。在 Sable 移动结构上按权限使用 Waystones，重连后目标正确。在旧存档副本核对酒馆家具，无丢失或重复。
+    - **[后室救援](#后室救援)**。在计时模式下记好入口和剩余时间，分别让同队和另一支满队的玩家救人。获救后倒计时应扣除倒地和救援所用的时间，队伍不变，撤离时回到原入口。再测放弃和流血超时，只有真正死亡的玩家退出，队友照常计时。
     - **后室开箱**。单人和联机分别打开未搜过的箱柜，按[箱柜清单](#后室战利品)核对总组数、种类和数量。园艺小物每组 2～4 个，建材每组 4～8 块，每箱柜至多 1 件共用收藏品。试种花、铺竹席、弹钢琴，吃一种没吃过的点心，核对互动和饮食记录。两人先后打开同一 Lootr 箱并取空，重开不应补货。检查无附魔、女仆 P 点或可取走的占位物。
     - **时序指南针**。计时模式下两人空手入场，逐人核对首个新箱柜必出一枚。一人漏拿，另一人带走后丢弃，分别连续搜查新箱柜，记录补发次数。拿到后确认随身携带不再补发，跟随指针能走到出口。
     - **划船回弹**。在隔离服用同一存档的副本，分别在未装和装有 I'm Fast 1.0.3 时沿同一路线驾驶普通船和橡木运输船。让另一名玩家观察船的位置，再试乘 Sable 飞艇和机械动力列车。两人看到的位置应一致，回弹应减少，日志中不应新增 Sable 碰撞箱异常。仅凭移动告警消失无法判断是否改善。
