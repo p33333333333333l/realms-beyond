@@ -124,20 +124,6 @@
   },
   {
    "side": "both",
-   "path": "mods/appleskin-neoforge-mc1.21-3.0.9.jar",
-   "sha256": "38b48dd6231341c9f964ce6e42c57ec866c6cc8f72bec938390a59bafb3922df",
-   "version": "3.0.9+mc1.21",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "EsAfCjCV",
-    "version_id": "uAKA6Laj",
-    "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/uAKA6Laj/appleskin-neoforge-mc1.21-3.0.9.jar",
-    "release_url": "https://modrinth.com/mod/EsAfCjCV/version/uAKA6Laj",
-    "sha512": "f4ea46273e407334b63e262e2555c9a8204f7b5e60f23f272fbaa83ad9e88800e0ee186aca840710df2dbe0a18b37758695fef2ae1a902c10b3706e3de772937"
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/Archeological-neoforge-1.21.1-1.2.2.jar",
    "sha256": "06e9a6b1d4cbdd2e9eddd4079e7ca0412ec63c0273ade7a425f43c5a4f9bbf48",
    "version": "1.2.2",

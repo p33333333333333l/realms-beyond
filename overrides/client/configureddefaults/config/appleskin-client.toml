@@ -1,7 +1,0 @@
-[client]
-	showFoodValuesInTooltip = false
-	showFoodValuesInTooltipAlways = false
-	showSaturationHudOverlay = false
-	showFoodValuesHudOverlay = true
-	showFoodExhaustionHudUnderlay = false
-	showFoodHealthHudOverlay = false

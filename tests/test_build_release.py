@@ -391,13 +391,11 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIn('B:"Draw Panorama"=true', menu)
                 self.assertIn('B:"Enable Logo"=false', menu)
                 self.assertNotIn("overrides/kubejs/client_scripts/wanzi_guide.js", client.namelist())
+                self.assertNotIn("overrides/kubejs/client_scripts/food_preview.js", client.namelist())
+                self.assertNotIn("overrides/configureddefaults/config/appleskin-client.toml", client.namelist())
+                self.assertNotIn("overrides/kubejs/assets/appleskin/lang/zh_cn.json", client.namelist())
                 self.assertFalse(any("/kubejs/client_scripts/" in name for name in server.namelist()))
-                apple_skin = ConfigParser()
-                apple_skin.read_string(client.read("overrides/configureddefaults/config/appleskin-client.toml").decode())
-                self.assertTrue(apple_skin.getboolean("client", "showFoodValuesHudOverlay"))
-                self.assertFalse(apple_skin.getboolean("client", "showSaturationHudOverlay"))
                 for path in ("kubejs/client_scripts/main_menu.js", "kubejs/client_scripts/hand_animations.js",
-                             "kubejs/client_scripts/food_preview.js",
                              "configureddefaults/config/heracles/tutorial.html",
                              "config/i18nupdatemod.json", "kubejs/assets/packmenu/texts/supporters.txt"):
                     self.assertEqual(client.read(f"overrides/{path}"), (root / "overrides/client" / path).read_bytes())
