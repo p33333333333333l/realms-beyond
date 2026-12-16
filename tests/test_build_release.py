@@ -1,4 +1,5 @@
 from configparser import ConfigParser
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -108,6 +109,7 @@ class TranslationPackTests(unittest.TestCase):
 
 
 class BuildReleaseTests(unittest.TestCase):
+    SCRIPTS = ("tools/install_server.py", "verify_pack.py")
     CLIENT_RAILWAY = "overrides/client/configureddefaults/config/infiniterailways-common.toml"
     SERVER_RAILWAY = "overrides/server/config/infiniterailways-common.toml"
 
@@ -171,7 +173,8 @@ class BuildReleaseTests(unittest.TestCase):
                             build_release.build()
                         fetch.assert_not_called()
 
-    def test_offline_build_packages_side_specific_presets_and_release_assets(self):
+    @contextmanager
+    def offline_build(self):
         repo = build_release.ROOT
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
@@ -179,8 +182,7 @@ class BuildReleaseTests(unittest.TestCase):
             cache.mkdir()
             for relative in ("overrides", "translations/zh_cn", "translations/i18n_fallback"):
                 shutil.copytree(repo / relative, root / relative, symlinks=True)
-            scripts = ("tools/install_server.py", "verify_pack.py")
-            for relative in scripts:
+            for relative in self.SCRIPTS:
                 (root / relative).parent.mkdir(exist_ok=True)
                 shutil.copyfile(repo / relative, root / relative)
             license_path = "licenses/offline-test.txt"
@@ -212,7 +214,52 @@ class BuildReleaseTests(unittest.TestCase):
                     patch.object(build_release.sys, "path", list(build_release.sys.path)), \
                     patch.dict(os.environ, GITHUB_REF_TYPE="tag", GITHUB_REF_NAME="v1"), \
                     patch("tools.install_server.download", side_effect=AssertionError("offline build attempted a download")):
-                self.assertEqual(build_release.build(), 0)
+                yield root, dist
+
+    def test_failed_release_replacement_restores_previous_assets(self):
+        with self.offline_build() as (_, dist):
+            client = dist / "realms-beyond-v1.mrpack"
+            client.write_bytes(b"previous build")
+            (dist / "RELEASE_NOTES.md").mkdir()
+            with self.assertRaises((OSError, ValueError)):
+                build_release.build()
+            self.assertEqual(client.read_bytes(), b"previous build")
+            self.assertFalse((dist / "realms-beyond-server-v1.zip").exists())
+
+    def test_shared_preset_cannot_overwrite_locked_client_pack(self):
+        with self.offline_build() as (root, dist):
+            lock = root / "pack.lock.json"
+            data = json.loads(lock.read_bytes())
+            manual, = (entry for entry in data["files"] if entry["source"] is None)
+            manual["path"] = "datapacks/RETERRAFORGED-preset-1.21.1.zip"
+            lock.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "locked client.*reterraforged"):
+                build_release.build()
+            self.assertFalse((dist / "realms-beyond-v1.mrpack").exists())
+
+    def test_missing_patch_url_names_the_affected_jar(self):
+        entry = {"path": "mods/patched.jar", "source": {"provider": "github"}}
+        with self.assertRaisesRegex(ValueError, "mods/patched.jar: missing official download URL"):
+            build_release.self_hosted([entry])
+
+    def test_different_patches_cannot_share_one_release_filename(self):
+        with self.offline_build() as (root, dist):
+            lock = root / "pack.lock.json"
+            data = json.loads(lock.read_bytes())
+            client, = (item for item in data["files"] if item["path"] == "mods/patched.jar")
+            digest = hashlib.sha256(b"server patch").hexdigest()
+            data["files"].append(dict(client, side="server", sha256=digest))
+            lock.write_text(json.dumps(data), encoding="utf-8")
+            (build_release.CACHE / digest).write_bytes(b"server patch")
+            with self.assertRaisesRegex(ValueError, "conflicting.*patched.jar"):
+                build_release.build()
+            self.assertFalse((dist / "patched.jar").exists())
+
+    def test_offline_build_packages_side_specific_presets_and_release_assets(self):
+        repo = build_release.ROOT
+        with self.offline_build() as (root, dist):
+            lock = (root / "pack.lock.json").read_bytes()
+            self.assertEqual(build_release.build(), 0)
 
             client_asset = "realms-beyond-v1.mrpack"
             server_asset = "realms-beyond-server-v1.zip"
@@ -232,7 +279,7 @@ class BuildReleaseTests(unittest.TestCase):
                     {"client": "required", "server": "required"},
                 ])
                 self.assertEqual(server.read("pack.lock.json"), lock)
-                for relative in scripts:
+                for relative in self.SCRIPTS:
                     self.assertEqual(server.read(Path(relative).name), (root / relative).read_bytes())
 
                 client_rail = "overrides/configureddefaults/config/infiniterailways-common.toml"
@@ -495,7 +542,7 @@ class BuildReleaseTests(unittest.TestCase):
             self.assertEqual((dist / "patched.jar").read_bytes(), b"mods/patched.jar")
             notes = (dist / "RELEASE_NOTES.md").read_text(encoding="utf-8")
             for text in (client_asset, server_asset, "补充汉化随客户端更新", "mods/manual.jar", "Fixture license",
-                         "allow-flight=true", "server.properties"):
+                         "allow-flight=true", "server.properties", "星野牧歌", "只用副本"):
                 self.assertIn(text, notes)
             self.assertNotIn("-zh_cn-", notes)
 

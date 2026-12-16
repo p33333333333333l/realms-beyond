@@ -14,10 +14,12 @@ from urllib.parse import urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 if __package__:
-    from .install_server import INSTALL_IF_MISSING, TERRAIN_PRESET, check_terrain_preset, fetch_mods, override_sources
+    from .install_server import (INSTALL_IF_MISSING, TERRAIN_PRESET, check_terrain_preset,
+                                 fetch_mods, override_sources, publish_files, source_url)
     from .i18n_fallback import add_client_i18n_fallback, language_files, resource_json, write_resource_entry
 else:
-    from install_server import INSTALL_IF_MISSING, TERRAIN_PRESET, check_terrain_preset, fetch_mods, override_sources
+    from install_server import (INSTALL_IF_MISSING, TERRAIN_PRESET, check_terrain_preset,
+                                fetch_mods, override_sources, publish_files, source_url)
     from i18n_fallback import add_client_i18n_fallback, language_files, resource_json, write_resource_entry
 
 
@@ -38,20 +40,23 @@ SHARED_CONFIGS = (
     "config/quark-common.toml",
     "config/sprintify-common.toml",
 )
+SHARED_SCRIPTS = (
+    "kubejs/server_scripts/country_roads.js",
+    "kubejs/server_scripts/epic_villages.js",
+    "kubejs/server_scripts/ltab_functions.js",
+    "kubejs/startup_scripts/ltab_mills.js",
+    "kubejs/server_scripts/quest_hint.js",
+    "kubejs/startup_scripts/satchel_return.js",
+    "kubejs/startup_scripts/alterna_return.js",
+    "kubejs/startup_scripts/maid_friendly_fire.js",
+    "kubejs/startup_scripts/backrooms_loot.js",
+)
 # Shared files kept once under overrides/server/ and copied into the client .mrpack at build time.
 CLIENT_SHARED_FROM_SERVER = (
     (SERVER_PRESET, f"datapacks/{Path(SERVER_PRESET).name}"),
     *((path, f"configureddefaults/{path}") for path in SHARED_CONFIGS),
     ("config/heracles", "configureddefaults/config/heracles"),
-    ("kubejs/server_scripts/country_roads.js", "kubejs/server_scripts/country_roads.js"),
-    ("kubejs/server_scripts/epic_villages.js", "kubejs/server_scripts/epic_villages.js"),
-    ("kubejs/server_scripts/ltab_functions.js", "kubejs/server_scripts/ltab_functions.js"),
-    ("kubejs/startup_scripts/ltab_mills.js", "kubejs/startup_scripts/ltab_mills.js"),
-    ("kubejs/server_scripts/quest_hint.js", "kubejs/server_scripts/quest_hint.js"),
-    ("kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/satchel_return.js"),
-    ("kubejs/startup_scripts/alterna_return.js", "kubejs/startup_scripts/alterna_return.js"),
-    ("kubejs/startup_scripts/maid_friendly_fire.js", "kubejs/startup_scripts/maid_friendly_fire.js"),
-    ("kubejs/startup_scripts/backrooms_loot.js", "kubejs/startup_scripts/backrooms_loot.js"),
+    *((path, path) for path in SHARED_SCRIPTS),
     ("kubejs/data", "kubejs/data"),
 )
 REQUIRED_OVERRIDES = {
@@ -59,11 +64,7 @@ REQUIRED_OVERRIDES = {
     "server": ("config/infiniterailways-common.toml", SERVER_PRESET, "config/DistantHorizons.toml",
                "kubejs/data/wanzi/recipe/matrix_enchanter.json",
                "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
-               *SHARED_CONFIGS, "config/vouch/vouch.toml", "kubejs/server_scripts/country_roads.js",
-               "kubejs/server_scripts/quest_hint.js", "kubejs/server_scripts/epic_villages.js",
-               "kubejs/server_scripts/ltab_functions.js", "kubejs/startup_scripts/ltab_mills.js",
-               "kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/alterna_return.js",
-               "kubejs/startup_scripts/maid_friendly_fire.js", "kubejs/startup_scripts/backrooms_loot.js"),
+               *SHARED_CONFIGS, "config/vouch/vouch.toml", *SHARED_SCRIPTS),
 }
 SIDE_NAMES = {"client": "仅客户端", "server": "仅服务端", "both": "双端"}
 
@@ -230,7 +231,7 @@ def make_index(entries, downloads, baseline, version):
 
 def self_hosted(entries):
     """Return (entry, asset name) for patched JARs served from this repo's releases."""
-    return [(entry, Path(urlsplit(entry["source"]["url"]).path).name)
+    return [(entry, Path(urlsplit(source_url(entry)).path).name)
             for entry in entries
             if entry["source"] is not None and entry["source"].get("provider") == "github"]
 
@@ -256,6 +257,9 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
     lines += [f"- `{entry['path']}`（{entry['version']}）" for entry in packs]
     lines.append(f"- `datapacks/{Path(SERVER_PRESET).name}`（FTA 地形预设）")
     lines += ["", "补充汉化随客户端更新，单人和联机都能用。请先更新客户端，再升级服务端停止旧版汉化推送。"]
+    lines += ["", "**旧存档请留在原实例。** 新版移除了星野牧歌的 7 个维度，相关物品、方块和附魔也会丢失。"
+              "迁移前请在旧版回到主世界，取出模组容器里的物品，清空旧墓碑，退出游戏或停服后备份。"
+              "请按[升级说明](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)迁移，只用副本试开。"]
     lines += ["", "## 手动安装", ""]
     if not manual:
         lines.append("本版本无需手动补装模组 JAR。自建服的世界数据包见[安装服务端](#安装服务端)。")
@@ -284,7 +288,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         f"1. 下载 `{client_asset}`，用支持 NeoForge 和 `.mrpack` 的启动器（如 Axolotl Launcher 或 Prism Launcher）导入。",
         "2. 使用 Java 21，补齐上文标注为客户端或双端的手动安装项后启动。部分启动器可能限制 CurseForge 下载链接。",
         "3. 单人世界默认延后绘制道路，无需添加 Java 参数。保留 `config/countryroads.json` 中的 `roadsInOldChunks=true`，让已加载的区块能补绘道路。",
-        "4. 本版移除海灵物语系列和 YAGM。旧档请先在旧版取空墓碑、备份存档，再按[升级说明](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)用副本测试。复活后左键敲自己的 Quark 留存图腾取回掉落物，图腾不保存经验。",
+        "4. 新版已移除海灵物语系列和 YAGM。复活后左键敲自己的 Quark 留存图腾取回掉落物，图腾不保存经验。",
         "5. 首次进入世界时，聊天栏会提示默认按 `H` 查看任务。在「新手入门」里双击书本图标开始。旧实例可在按键绑定里搜索「打开任务」改键。",
         "6. 默认按鼠标 4 键打开饰品栏，按鼠标 5 键切换挎包。原地升级会保留已有键位，改键方法见[升级旧客户端](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)。",
         "", "## 安装服务端", "",
@@ -299,7 +303,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         "   - 已有 `config/sprintify-common.toml` 时，核对 `[common]` 下的 `ticks_to_max_speed = 100`、`max_speed_multiplier = 0.25` 和 `max_step_height_addition = 0.6`。",
         "   - 旧服可在 `config/fight_club.toml` 的 `[gameplay]` 下设 `sword_blocking = false`。",
         "   - `config/vouch/vouch.toml` 的 `[ui.effects]` 下应有 `hide_from_tab_list=false`。",
-        '   - 旧服请先用旧版取空墓碑。移出 Aquamirae、BOSA、Fragmentum、YAGM 和旧结构规则，按[玩法表](https://github.com/p33333333333333l/realms-beyond#单人开图)在 `config/quark-common.toml` 的 `[oddities]` 下设 `"Totem Of Holding" = true`，核对领取权限。',
+        '   - 旧服请按[升级说明](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)移出星野牧歌、Aquamirae、BOSA、Fragmentum、YAGM 和旧结构规则，替换配方并更新后室规则。按[玩法表](https://github.com/p33333333333333l/realms-beyond#单人开图)在 `config/quark-common.toml` 的 `[oddities]` 下设 `"Totem Of Holding" = true`，核对领取权限。',
     ]
     if datapacks:
         lines.append("   - 新世界只自动安装 FTA 地形包。要生成高塔、改版废弃传送门和熊猫神殿，首次启动前从同版客户端实例的 `datapacks/` 复制下列 ZIP，或按链接下载。放入 `<level-name>/datapacks/`，不要解压。旧世界保留原地形预设，新增结构只在新区块生成。")
@@ -330,9 +334,15 @@ def build():
     client_asset = f"{SLUG}-{version}.mrpack"
     server_asset = f"{SLUG}-server-{version}.zip"
     notes_asset = "RELEASE_NOTES.md"
+    hosted = self_hosted(entries)
+    patches = {}
+    for entry, asset in hosted:
+        identity = (asset, entry["sha256"].lower())
+        if patches.setdefault(asset.casefold(), identity) != identity:
+            raise ValueError(f"conflicting release asset: {asset}")
     CACHE.mkdir(exist_ok=True)
     # Before the first release the newly compiled JAR exists only in dist/.
-    local = {entry["sha256"]: DIST / asset for entry, asset in self_hosted(entries)
+    local = {entry["sha256"]: DIST / asset for entry, asset in hosted
              if entry["source"].get("build_tool") and (DIST / asset).is_file()}
 
     def artifact(entry):
@@ -357,6 +367,10 @@ def build():
             add_client_i18n_fallback(archive, ROOT / "translations" / "i18n_fallback")
             for source_rel, target_rel in CLIENT_SHARED_FROM_SERVER:
                 add_override_tree(archive, ROOT / "overrides" / "server" / source_rel, f"overrides/{target_rel}")
+            locked = {f"overrides/{path}".casefold() for path in by_side["client"]}
+            for name in archive.namelist():
+                if name.casefold() in locked:
+                    raise ValueError(f"override conflicts with locked client file: {name}")
         with ZipFile(staging / server_asset, "w", ZIP_DEFLATED) as archive:
             archive.write(ROOT / "tools" / "install_server.py", "install_server.py")
             archive.write(lock, "pack.lock.json")
@@ -365,12 +379,14 @@ def build():
             add_wither_overrides(archive, "overrides/server", changes)
         (staging / notes_asset).write_text(
             release_notes(entries, BASELINE, version, client_asset, server_asset), encoding="utf-8")
-        extra = []
-        for entry, asset in self_hosted(entries):
+        for entry, asset in hosted:
             shutil.copyfile(artifact(entry), staging / asset)
-            extra.append(asset)
-        for name in (client_asset, server_asset, notes_asset, *dict.fromkeys(extra)):
-            (staging / name).replace(DIST / name)
+        assets = (client_asset, server_asset, notes_asset, *(name for name, _ in patches.values()))
+        with publish_files() as (replace, commit):
+            for name in assets:
+                replace(staging / name, DIST / name)
+            commit()
+        for name in assets:
             print(f"dist/{name}")
     return 0
 

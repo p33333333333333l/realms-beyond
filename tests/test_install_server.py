@@ -609,6 +609,21 @@ class InstallServerTests(unittest.TestCase):
                 patch("sys.stdout", io.StringIO()):
             return install_server.install(args)
 
+    def test_override_jar_cannot_replace_verified_mod_even_with_force(self):
+        entry = self.jar_entry("present.jar", b"locked")
+        jar = self.instance / entry["path"]
+        jar.parent.mkdir(parents=True)
+        jar.write_bytes(b"locked")
+        stale = self.bundle / "overrides/server" / entry["path"]
+        stale.parent.mkdir()
+        stale.write_bytes(b"old")
+        with patch.object(install_server, "install_neoforge") as java:
+            with self.assertRaisesRegex(ValueError, "JAR.*present.jar"):
+                self.install_jars([entry], force=True, skip_neoforge=False)
+            java.assert_not_called()
+        self.assertEqual(jar.read_bytes(), b"locked")
+        self.assertFalse(self.target.exists())
+
     def test_disk_full_at_eula_restores_jar_and_configs_then_retry_commits_all(self):
         entry = self.jar_entry("upgrade.jar", b"new")
         jar = self.instance / entry["path"]

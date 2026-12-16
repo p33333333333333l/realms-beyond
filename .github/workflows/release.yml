@@ -55,8 +55,10 @@ jobs:
           unzip -q dist/*-server-*.zip -d "$work/bundle"
           # Leave one small download for the packaged installer to exercise.
           python3 -B - "$work/server" <<'PY'
+          import os
           from pathlib import Path
           import shutil
+          import subprocess
           import sys
           from tools.build_release import CACHE, DIST, self_hosted
           from verify_pack import load_lock
@@ -65,6 +67,14 @@ jobs:
           hosted = {entry['path']: DIST / asset for entry, asset in self_hosted(server.values())}
           cached = {path: CACHE / entry['sha256'].lower() for path, entry in server.items()
                     if entry['source'] is not None and path not in hosted}
+          # These checks need the real upstream data, unavailable during the offline tests.
+          mods = {server[path]['source'].get('project_id'): jar for path, jar in cached.items()}
+          vanilla, = (Path(sys.argv[1]) / 'libraries/net/minecraft/server').glob('*/*-unpacked.jar')
+          subprocess.run([sys.executable, '-B', '-m', 'unittest', '-v',
+                          'tests.test_epic_villages.EpicVillagesTest.test_only_missing_templates_change',
+                          'tests.test_withers_wrath.WitherRulesTest.test_upstream'], check=True,
+                         env=dict(os.environ, EPIC_VILLAGES_JAR=str(mods['3PvUBn3u']),
+                                  WITHERS_WRATH_JAR=str(mods['qqIrLnDt']), MINECRAFT_UNPACKED_JAR=str(vanilla)))
           if cached:
               probe = min(cached, key=lambda path: cached[path].stat().st_size)
               size = cached.pop(probe).stat().st_size

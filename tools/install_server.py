@@ -207,7 +207,7 @@ def stage_mod(entry, mods, staging):
 
 @contextmanager
 def publish_files():
-    """Keep original JARs and configuration until the entire install commits."""
+    """Keep the original files until the entire batch commits."""
     backups = {}
     published = {}
     committed = False
@@ -248,7 +248,7 @@ def publish_files():
                     rollback_errors.append(f"{target}: {exc}")
         if rollback_errors:
             recovery = "\n".join(f"recovery directory: {path}" for path in backups.values())
-            raise OSError(f"installation rollback failed\n{recovery}\n" + "\n".join(rollback_errors))
+            raise OSError(f"file rollback failed\n{recovery}\n" + "\n".join(rollback_errors))
         for directory in backups.values():
             try:
                 shutil.rmtree(directory)
@@ -304,6 +304,8 @@ def plan_overrides(instance, *, force=False):
         relative = source.relative_to(overrides)
         if relative in RETIRED_OVERRIDES:
             continue
+        if source.suffix.lower() == ".jar":
+            raise ValueError(f"JAR not allowed in overrides: {relative}")
         if regular_file_mode(source) is None:
             raise ValueError(f"missing override file: {source}")
         if relative == TERRAIN_PRESET:

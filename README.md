@@ -351,9 +351,14 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 CI 校验文件摘要，运行 Python、道路、[首次进世界提醒](tests/test_quest_hint.js)、REI、[手持动画](tests/test_hand_animations.js)、箭模型、[物品回收](tests/test_item_returns.js)、[结构命令反馈](tests/test_ltab.js)和 [Java 21 兼容测试](tools/wanzi_compat/test.py)。兼容测试还用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存和自有 JAR，留一个最小的第三方 JAR 由 ZIP 中的安装器实际下载，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
 
-本地用 Python 3.15.2 运行服务端 ZIP 内的安装器，跳过 NeoForge 安装。新服地形包缺失、为空、被截断、被目录替代、文件或所在目录不可读时，安装器均在写入前停止。模拟磁盘写满时，安装器恢复了原 JAR 和配置。模拟发行页已验证两个链接同时指向旧版、附件被替换、固定版本配错和首次公开后下载失败的处理。物品回收测试覆盖 8 种事件组合，游戏内表现仍按[首测清单](#首测清单)核对。
+离线测试缺少原包时，会跳过[村庄模板](tests/test_epic_villages.py)和[凋灵规则](tests/test_withers_wrath.py)的上游比对。发布工作流在构建后用锁定的模组和原版服务端 JAR 补跑这两项。本地复测时，分别把 `EPIC_VILLAGES_JAR`、`WITHERS_WRATH_JAR` 和 `MINECRAFT_UNPACKED_JAR` 指向两个模组原包和 NeoForge 安装目录下的 `libraries/net/minecraft/server/*/*-unpacked.jar`，导出这三个变量后运行 `python3 -B -m unittest discover -s tests -v`。
+
+本地用构建缓存和 Java 21 重建双端包，村庄和凋灵的上游比对均通过。按 `.mrpack` 清单组装的临时客户端通过了 272 个 JAR 和 19 个外置包的校验。用 Python 3.15.2 运行服务端 ZIP 内的安装器，跳过 NeoForge 安装。新装和模拟旧服 `--force` 升级都通过了 211 个 JAR 的校验，升级保留了原有的 Quark 配置和世界地形预设。
+
+新服地形包缺失、为空、被截断、被目录替代、文件或所在目录不可读时，安装器均在写入前停止。`overrides/server/` 中夹带 JAR 时，即使加了 `--force`，安装器也会停止。模拟磁盘写满时，安装器恢复了原 JAR 和配置。模拟发行页已验证两个链接同时指向旧版、附件被替换、固定版本配错和首次公开后下载失败的处理。物品回收测试覆盖 8 种事件组合，游戏内表现仍按[首测清单](#首测清单)核对。
 
 - 本地运行 `python3 -B tools/build_release.py`，产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。构建在下载前检查 FTA 地形包。预置或汉化目录不可读、包内目标路径重复（包括仅大小写不同）时，构建会报错，不会替换已有产物。双端共享文件只放在 `overrides/server/`，不要在客户端再放一份。
+- 客户端预置文件与锁定清单中的安装路径冲突，或同名补丁的 SHA-256 不一致时，构建会停止。模拟写入发行说明失败时，构建脚本恢复了 `dist/` 中的旧客户端，并撤回了本次新增的服务端 ZIP。
 - 兼容 JAR 首次构建或变更时，使用 JDK 21 和 NeoForge 21.1.268 执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server`。构建优先验证 `dist/` 中的同名 JAR。补丁变更时换文件名，先发布到 `latest` 并确认能按锁定清单下载，再发版本标签。
 - 构建依赖 `latest` 中的 Heracles 和 REI 补丁。若误删 Release，先恢复它和补丁。补充汉化及署名只随客户端发布，含 CurseForge 下载链接的包无法上传到 Modrinth 网站。CurseForge 优先用 `edge.forgecdn.net`，Spice of Life: Carrot Edition 的路径用 `/files/7374/98/`。
 
