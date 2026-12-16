@@ -80,8 +80,6 @@ key_placebo.toggleWings:key.keyboard.keypad.8
 key_simulated.keyinfo.rotate_mode:key.keyboard.tab
 key_simulated.keyinfo.scroll_up:key.keyboard.unknown
 key_simulated.keyinfo.scroll_down:key.keyboard.unknown
-key_key.relics.research_relic:key.keyboard.left.shift
-key_key.relics.active_abilities_list:key.keyboard.left.alt
 key_fpsreducer.key.openGui:key.keyboard.end
 key_fpsreducer.key.forceIdle:key.keyboard.pause
 key_key.touhou_little_maid.stt_chat.desc:key.keyboard.x

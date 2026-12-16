@@ -2426,7 +2426,7 @@
    }
   },
   {
-   "side": "both",
+   "side": "client",
    "path": "mods/OctoLib-NEOFORGE-0.6.3.3+1.21.jar",
    "sha256": "4fce90ffca127c9a591d487e82abbb0752cc0030caf60d7150100e8ba69325f9",
    "version": "0.6.3.3",
@@ -2770,24 +2770,6 @@
     "url": "https://cdn.modrinth.com/data/7wEDGkiK/versions/dJvweSUq/rejei-1.2.0.jar",
     "release_url": "https://modrinth.com/mod/7wEDGkiK/version/dJvweSUq",
     "sha512": "9a62f178d793064fa36966bd9254bd4349e7e3a20613c6dc059fc452d7ced98d74ecc249d111f19696b85d96a388dfed64ace71f060320d164990e8155bef0eb",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/relics-1.21.1-0.12.14.jar",
-   "sha256": "e72605b50675543bbc3f0b38e6f63e6ce65109e21b4c0fa4998b6d1a6fc50e76",
-   "version": "0.12.14",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "OCJRPujW",
-    "version_id": "S9OA78Jl",
-    "url": "https://cdn.modrinth.com/data/OCJRPujW/versions/S9OA78Jl/relics-1.21.1-0.12.14.jar",
-    "release_url": "https://modrinth.com/mod/OCJRPujW/version/S9OA78Jl",
-    "sha512": "2849abb565d028e4a38f9ba53bd646023e46750fd0a3bbfc068354a60273ad9596a8fcefac85bba615e415c8ac28fafc7f17657acebb745067fc038844a4071d",
     "official_hashes_verified": [
      "sha1",
      "sha512"
