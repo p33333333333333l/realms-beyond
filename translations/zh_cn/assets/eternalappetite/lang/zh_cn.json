@@ -1,0 +1,5 @@
+{
+  "item.eternalappetite.eternal_food": "永恒食物",
+  "tooltip.eternalappetite.stored_hunger": "已储存的饥饿值：%d",
+  "tooltip.eternalappetite.stored_saturation": "已储存的饱和度：%s"
+}

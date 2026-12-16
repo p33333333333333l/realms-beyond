@@ -1,0 +1,3 @@
+[general.enabledEffects]
+	# Interactive tumbleweeds come from Tumbleweeds on the server.
+	tumbleweeds = false

@@ -1,0 +1,20 @@
+{
+  "packed_packs.folder.recall": "调回",
+  "packed_packs.profile.archive": "归档",
+  "packed_packs.profile.archive.info": "归档预设",
+  "packed_packs.profile.default.resource_pack.load": "加载条件",
+  "packed_packs.profile.default.resource_pack.load.info": "设置何时加载默认预设。",
+  "packed_packs.profile.default.resource_pack.load.no_options": "缺少选项文件",
+  "packed_packs.profile.default.resource_pack.load.no_options.info": "缺少 options.txt 时加载默认预设。",
+  "packed_packs.profile.default.resource_pack.load.no_options_or_version": "缺少选项文件或版本文件",
+  "packed_packs.profile.default.resource_pack.load.no_options_or_version.info": "缺少 options.txt 或 packed_packs 配置目录中的 __version.json 时加载默认预设。",
+  "packed_packs.profile.dialog.edit": "编辑预设",
+  "packed_packs.profile.dialog.name": "名称",
+  "packed_packs.profile.dialog.description": "描述",
+  "packed_packs.sort.none": "无",
+  "packed_packs.options.max_width": "最大宽度",
+  "packed_packs.options.folders_module_by_default": "默认锁定文件夹",
+  "packed_packs.options.swap_folder_actions": "交换文件夹操作",
+  "packed_packs.options.swap_folder_actions.unlocked_only": "仅限未锁定的文件夹",
+  "packed_packs.options.swap_folder_actions.info": "交换“显示包”按钮与快速转移或转移图标的操作。"
+}

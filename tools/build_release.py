@@ -44,6 +44,9 @@ CLIENT_SHARED_FROM_SERVER = (
     *((path, f"configureddefaults/{path}") for path in SHARED_CONFIGS),
     ("config/heracles", "configureddefaults/config/heracles"),
     ("kubejs/server_scripts/country_roads.js", "kubejs/server_scripts/country_roads.js"),
+    ("kubejs/server_scripts/epic_villages.js", "kubejs/server_scripts/epic_villages.js"),
+    ("kubejs/server_scripts/ltab_functions.js", "kubejs/server_scripts/ltab_functions.js"),
+    ("kubejs/startup_scripts/ltab_mills.js", "kubejs/startup_scripts/ltab_mills.js"),
     ("kubejs/server_scripts/quest_hint.js", "kubejs/server_scripts/quest_hint.js"),
     ("kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/satchel_return.js"),
     ("kubejs/startup_scripts/alterna_return.js", "kubejs/startup_scripts/alterna_return.js"),
@@ -57,7 +60,8 @@ REQUIRED_OVERRIDES = {
                "kubejs/data/wanzi/recipe/matrix_enchanter.json",
                "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
                *SHARED_CONFIGS, "config/vouch/vouch.toml", "kubejs/server_scripts/country_roads.js",
-               "kubejs/server_scripts/quest_hint.js",
+               "kubejs/server_scripts/quest_hint.js", "kubejs/server_scripts/epic_villages.js",
+               "kubejs/server_scripts/ltab_functions.js", "kubejs/startup_scripts/ltab_mills.js",
                "kubejs/startup_scripts/satchel_return.js", "kubejs/startup_scripts/alterna_return.js",
                "kubejs/startup_scripts/maid_friendly_fire.js", "kubejs/startup_scripts/backrooms_loot.js"),
 }
@@ -145,6 +149,57 @@ def add_client_translations(archive, root):
         target = f"overrides/kubejs/{name}"
         if target.casefold() in written:
             raise ValueError(f"duplicate client resource: {target}")
+        write_resource_entry(archive, target, content)
+        written.add(target.casefold())
+
+
+def add_pack_profiles(archive):
+    # Keep both restore points in sync with the actual first-run selection.
+    options = archive.read('overrides/configureddefaults/options.txt').decode().splitlines()
+    packs = json.loads(next(line.split(':', 1)[1] for line in options if line.startswith('resourcePacks:')))
+    base = 'overrides/configureddefaults/config/packed_packs/profiles/resourcepacks/'
+    for key, title, description in (
+        ('default', '未至之境 · 默认', '恢复整合包的资源包顺序，含原版和机械动力的 PBR 材质。'),
+        ('light', '未至之境 · 轻材质', '去掉两套 Ultra 材质，保留汉化、手持动画和状态图标。光影需在视频设置里单独关闭。'),
+    ):
+        target = f'{base}realms-beyond-{key}.profile.json'
+        if target.casefold() in {name.casefold() for name in archive.namelist()}:
+            raise ValueError(f'duplicate profile: {target}')
+        # Packed Packs stores the visible, highest-priority-first list. Options stores the reverse.
+        selected = [p for p in reversed(packs) if key == 'default' or not p.startswith(('file/Vanilla_Ultra_', 'file/Create_Ultra_'))]
+        profile = dict(name=title, description=description, locked=True, packIds=selected)
+        write_resource_entry(archive, target, resource_json(profile))
+
+
+def wither_overrides(entries, artifact):
+    if __package__:
+        from . import wither_text, withers_wrath
+    else:
+        import wither_text, withers_wrath
+
+    for entry in entries:
+        source = entry['source'] or {}
+        if source.get('project_id') != 'qqIrLnDt':
+            continue
+        if source.get('version_id') != 'frzQvaZN' or entry['side'] != 'both':
+            raise ValueError("Review Wither's Wrath rules and translations for the new version")
+        with ZipFile(artifact(entry)) as jar:
+            original = {name: jar.read(name).decode() for name in jar.namelist()
+                        if re.fullmatch(r'data/wither/[a-z0-9_/-][a-z0-9_./-]*\.(?:mcfunction|json)', name)
+                        and '..' not in name}
+        files = original.copy()
+        withers_wrath.patch_rules(files)
+        wither_text.translate(files)
+        return {name: text.encode() for name, text in files.items() if text != original[name]}
+    return {}
+
+
+def add_wither_overrides(archive, prefix, changes):
+    written = {name.casefold() for name in archive.namelist()}
+    for name, content in changes.items():
+        target = f'{prefix}/kubejs/{name}'
+        if target.casefold() in written:
+            raise ValueError(f'duplicate override: {target}')
         write_resource_entry(archive, target, content)
         written.add(target.casefold())
 
@@ -284,6 +339,7 @@ def build():
         return local.get(entry["sha256"], CACHE / entry["sha256"].lower())
 
     downloads = fetch_mods(entries, artifact, strict_cache=True)
+    changes = wither_overrides(entries, artifact)
     computed = sum(entry["source"] is not None and "sha512" not in entry["source"] for entry in entries)
     print(f"Verified {len(downloads)} downloadable file(s) against SHA-256, "
           f"including {len(downloads) - computed} against a locked SHA-512.")
@@ -295,6 +351,8 @@ def build():
         with ZipFile(staging / client_asset, "w", ZIP_DEFLATED) as archive:
             archive.writestr("modrinth.index.json", json.dumps(index, indent=2, ensure_ascii=False) + "\n")
             add_overrides(archive, "client", "overrides")
+            add_pack_profiles(archive)
+            add_wither_overrides(archive, "overrides", changes)
             add_client_translations(archive, ROOT / "translations" / "zh_cn")
             add_client_i18n_fallback(archive, ROOT / "translations" / "i18n_fallback")
             for source_rel, target_rel in CLIENT_SHARED_FROM_SERVER:
@@ -304,6 +362,7 @@ def build():
             archive.write(lock, "pack.lock.json")
             archive.write(ROOT / "verify_pack.py", "verify_pack.py")
             add_overrides(archive, "server", "overrides/server")
+            add_wither_overrides(archive, "overrides/server", changes)
         (staging / notes_asset).write_text(
             release_notes(entries, BASELINE, version, client_asset, server_asset), encoding="utf-8")
         extra = []

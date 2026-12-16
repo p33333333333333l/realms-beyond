@@ -307,6 +307,9 @@ class BuildReleaseTests(unittest.TestCase):
                 for shared in (
                     "kubejs/server_scripts/country_roads.js",
                     "kubejs/server_scripts/quest_hint.js",
+                    "kubejs/server_scripts/epic_villages.js",
+                    "kubejs/server_scripts/ltab_functions.js",
+                    "kubejs/startup_scripts/ltab_mills.js",
                     "kubejs/startup_scripts/satchel_return.js",
                     "kubejs/startup_scripts/alterna_return.js",
                     "kubejs/startup_scripts/maid_friendly_fire.js",
@@ -351,6 +354,7 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIn("新手入门", server.read(f"overrides/server/{group}").decode().splitlines())
                 targets = {
                     "smoker": "minecraft:smoker", "satchel": "satchels:satchel",
+                    "oak_plate": "dinnerware:oak_plate",
                     "smithing": "minecraft:smithing_table", "backpack": "quark:backpack",
                     "glider": "vc_gliders:paraglider_wood", "lantern": "minecraft:lantern",
                     "spyglass": "minecraft:spyglass", "natures_compass": "naturescompass:naturescompass",
@@ -358,6 +362,8 @@ class BuildReleaseTests(unittest.TestCase):
                     "tap": "nomansland:tap", "explorers_compass": "explorerscompass:explorerscompass",
                 }
                 names = ("recipes", "grave", "map", "keys", *targets)
+                self.assertEqual({p.stem for p in (repo / 'overrides/server' / quests).glob('*.json')},
+                                 {'wanzi_' + name for name in names})
                 positions = set()
                 rewards = {}
                 for name in names:
@@ -407,7 +413,7 @@ class BuildReleaseTests(unittest.TestCase):
                         self.assertEqual((task["item"], task["amount"]), (target, 1))
                         self.assertEqual(quest["display"]["icon"]["item"]["id"], targets[name])
                         self.assertIn(f'<task quest="{quest_id}" task="{task_id}"/>', description)
-                        self.assertEqual(quest["dependencies"], ["wanzi_recipes"])
+                        self.assertEqual(quest["dependencies"], ["wanzi_smoker" if name == "oak_plate" else "wanzi_recipes"])
                         self.assertEqual((task["type"], task["collection"]), ("heracles:item", "AUTOMATIC"))
                     else:
                         self.assertFalse(quest.get("dependencies"))
@@ -420,6 +426,7 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertEqual(rewards["tap"], {"minecraft:cauldron": 1})
                 self.assertEqual(rewards["explorers_compass"], {"minecraft:compass": 1})
                 self.assertEqual(rewards["smoker"], {"minecraft:leather": 3, "minecraft:gold_ingot": 1})
+                self.assertEqual(rewards["oak_plate"], {"minecraft:apple": 1})
                 self.assertEqual(rewards["satchel"]["quark:ravager_hide"], 1)
                 self.assertEqual(rewards["smithing"]["vc_gliders:reinforced_paper"], 3)
                 self.assertNotIn("overrides/configureddefaults/config/i18nupdatemod.json", client.namelist())
@@ -427,6 +434,17 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIn(f"overrides/resourcepacks/{fallback}", client.namelist())
                 self.assertNotIn(f"overrides/server/resourcepacks/{fallback}", server.namelist())
                 options = client.read("overrides/configureddefaults/options.txt").decode().splitlines()
+                packs = json.loads(next(line.split(':', 1)[1] for line in options if line.startswith('resourcePacks:')))
+                profile_dir = 'overrides/configureddefaults/config/packed_packs/profiles/resourcepacks/'
+                for name in ('default', 'light'):
+                    profile = json.loads(client.read(f'{profile_dir}realms-beyond-{name}.profile.json'))
+                    self.assertTrue(profile['locked'])
+                    expected = packs.copy()
+                    if name == 'light':
+                        expected.remove('file/Vanilla_Ultra_0.9.zip')
+                        expected.remove('file/Create_Ultra_2.8.zip')
+                    self.assertEqual(profile['packIds'][::-1], expected)
+                self.assertFalse(any('packed_packs/profiles/' in p for p in server.namelist()))
                 self.assertIn("tutorialStep:none", options)
                 self.assertIn("joinedFirstServer:true", options)
                 bindings = [line.split(":", 1) for line in options if line.startswith("key_")]

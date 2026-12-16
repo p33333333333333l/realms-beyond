@@ -39,6 +39,7 @@ jobs:
           node tests/test_hand_animations.js
           node tests/test_itemed_arrows.js
           node tests/test_item_returns.js
+          node tests/test_ltab.js
       - name: Build both packs and verify the server bundle with Java 21
         shell: bash
         run: |

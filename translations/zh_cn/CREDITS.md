@@ -23,6 +23,9 @@
 | [FancyToasts](https://github.com/Bivrik/FancyToasts) | Bivrik | MIT | 121 | fancytoasts |
 | [Simulated-Mods-zh_CN 3.0.0](https://github.com/LogicWheat/Simulated-Mods-zh_CN-resourcepack) | LogicWheat | MIT | 52 | flywheel、ponder |
 | CurseForge 资源包「punchy汉化包」（文件 7935497） | 未署名 | 未声明 | 21 | punchy |
+| [Wither’s Wrath 1.17.1](https://modrinth.com/mod/qqIrLnDt/version/frzQvaZN) | ImHer0 | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | 42 | wither |
+
+《凋灵之怒》的进度、附魔、战报、战利品、召唤物名称和战斗提示由整合包维护者根据上述版本的英文原文翻译。构建时将公开文本改为可翻译的组件，并保留英文原文作为回退。管理员配置菜单沿用原文。
 
 其余语言表条目由本整合包维护者自行翻译，术语参照原版和各模组的简体中文译名。
 

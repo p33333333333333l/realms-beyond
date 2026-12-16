@@ -43,9 +43,9 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 17 || inputs.length == 19,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Extractrooms, PlayerRevive, Punchy, server and optional client JARs and seven scripts");
-        var args = Arrays.copyOf(inputs, inputs.length - 7);
+        check(inputs.length == 20 || inputs.length == 22,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Punchy, server and optional client JARs and eight scripts");
+        var args = Arrays.copyOf(inputs, inputs.length - 8);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
@@ -53,24 +53,27 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 9, "Expected nine coremod targets");
+            check(transforms.size() == 11, "Expected eleven coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
             }
             try (var promaid = new JarFile(args[4])) {
                 checkBlueprints(transforms, promaid);
             }
-            try (var rooms = new JarFile(args[5]); var revive = new JarFile(args[6])) {
+            try (var dinnerware = new JarFile(args[5]); var create = new JarFile(args[6])) {
+                checkMeals(transforms, dinnerware, create, mod);
+            }
+            try (var rooms = new JarFile(args[7]); var revive = new JarFile(args[8])) {
                 checkBackroomsDeath(transforms, rooms, revive);
             }
-            try (var punchy = new JarFile(args[7])) {
+            try (var punchy = new JarFile(args[9])) {
                 checkPunchy(transforms, punchy);
             }
-            try (var server = new JarFile(args[8])) {
+            try (var server = new JarFile(args[10])) {
                 checkLocate(transforms, server);
             }
-            if (args.length == 12) {
-                try (var client = new JarFile(args[11])) {
+            if (args.length == 14) {
+                try (var client = new JarFile(args[13])) {
                     checkFonts(transforms, client);
                 }
             }
@@ -86,14 +89,14 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 9; i < Math.min(args.length, 11); i++) {
+            for (int i = 11; i < Math.min(args.length, 13); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                 }
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 12 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 14 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
     }
 
@@ -129,6 +132,92 @@ public final class SeaBunnyCoremodTest {
             }
             public Reader readCoreMod() throws IOException { return getAdditionalFile(script); }
         });
+    }
+
+    private static void checkMeals(List<ITransformer<?>> transforms, JarFile jar, JarFile create, JarFile mod) throws IOException {
+        String plate = "net/v972/dinnerware/block/custom/PlateBlock";
+        String inventory = "net/v972/dinnerware/block/entity/PlateBlockBlockEntity";
+        String stack = "net/minecraft/world/item/ItemStack";
+        String item = "L" + stack + ";";
+        String level = "Lnet/minecraft/world/level/Level;";
+        String finish = level + "L" + ENTITY + ";)" + item;
+        String helper = "wanzi/compat/MealFinish";
+        String desc = "(" + item + finish;
+        String hooks = "net/neoforged/neoforge/event/EventHooks";
+        String event = "(L" + ENTITY + ";" + item + "I" + item + ")" + item;
+        var expected = read(jar, plate);
+        var eat = expected.methods.stream().filter(m -> m.name.equals("attemptEat") && m.desc.equals("(" + level
+            + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/BlockHitResult;L" + inventory
+            + ";Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/InteractionResult;")).findFirst().orElseThrow();
+        check(calls(eat, stack, "finishUsingItem", "(" + finish) == 1 && calls(eat, hooks, "onItemUseFinish", event) == 0
+            && calls(eat, inventory, "eatFromSlot", "(I)V") == 1, "Dinnerware changed its consumption path");
+        var anchor = Arrays.stream(eat.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
+            && call.name.equals("finishUsingItem") && call.owner.equals(stack)).findFirst().orElseThrow();
+        check(anchor.getOpcode() == Opcodes.INVOKEVIRTUAL && anchor.getNext().getOpcode() == Opcodes.POP,
+            "Dinnerware now uses the return stack");
+        var arg = anchor.getPrevious();
+        for (int slot : new int[]{5, 1, 7}) {
+            check(arg instanceof VarInsnNode load && load.getOpcode() == Opcodes.ALOAD && load.var == slot,
+                "Unexpected Dinnerware player, level or food");
+            arg = arg.getPrevious();
+        }
+        eat.instructions.set(anchor, new MethodInsnNode(Opcodes.INVOKESTATIC, helper, "fromPlate", desc, false));
+        var actual = read(jar, plate);
+        apply(transforms, actual);
+        check(Arrays.equals(bytes(expected), bytes(actual)), "Expected only a single redirected plate finish call");
+
+        String deployer = "com/simibubi/create/content/kinetics/deployer/";
+        String handler = deployer + "DeployerHandler";
+        expected = read(create, handler);
+        var activate = expected.methods.stream().filter(m -> m.name.equals("activateInner") && m.desc.equals("(L" + deployer
+            + "DeployerFakePlayer;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/Vec3;L"
+            + deployer + "DeployerBlockEntity$Mode;)V")).findFirst().orElseThrow();
+        var uses = Arrays.stream(activate.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
+            && call.owner.equals(stack) && call.name.equals("finishUsingItem") && call.desc.equals("(" + finish)).toList();
+        check(uses.size() == 3, "Expected Create food, drink and self-use calls");
+        for (int i = 0; i < uses.size(); i++) {
+            var use = uses.get(i);
+            check(use.getOpcode() == Opcodes.INVOKEVIRTUAL && use.getNext() instanceof MethodInsnNode set
+                && set.owner.equals(deployer + "DeployerFakePlayer") && set.name.equals("setItemInHand"),
+                "Create changed how it returns the used stack");
+            arg = use.getPrevious();
+            for (int slot : new int[]{i == 2 ? 0 : 17, 10, 8}) {
+                check(arg instanceof VarInsnNode load && load.getOpcode() == Opcodes.ALOAD && load.var == slot,
+                    "Unexpected Create consumer, level or held stack");
+                arg = arg.getPrevious();
+            }
+        }
+        var code = activate.instructions.toArray();
+        int first = activate.instructions.indexOf(uses.getFirst());
+        check(Arrays.stream(code, 0, first).anyMatch(i -> i instanceof FieldInsnNode field
+            && field.owner.equals("net/minecraft/core/component/DataComponents") && field.name.equals("FOOD")),
+            "Expected the food check before the first finish call");
+        check(Arrays.stream(code, first, activate.instructions.indexOf(uses.get(1)))
+            .anyMatch(i -> i instanceof FieldInsnNode field && field.getOpcode() == Opcodes.GETSTATIC
+            && field.name.equals("DEPLOYABLE_DRINK")), "Expected the drink branch after food");
+        activate.instructions.set(uses.getFirst(), new MethodInsnNode(Opcodes.INVOKESTATIC, helper, "finish", desc, false));
+        actual = read(create, handler);
+        apply(transforms, actual);
+        check(Arrays.equals(bytes(expected), bytes(actual)), "Expected only the Create food finish call to change");
+
+        var meals = read(mod, helper);
+        for (String name : List.of("fromPlate", "finish")) {
+            var method = meals.methods.stream().filter(m -> m.name.equals(name) && m.desc.equals(desc)
+                && (m.access & Opcodes.ACC_STATIC) != 0).findFirst().orElseThrow();
+            boolean serving = name.equals("fromPlate");
+            var steps = Arrays.stream(method.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
+                && (call.name.equals("copyWithCount") || call.name.equals("finishUsingItem")
+                    || call.name.equals("finish") || call.name.equals("onItemUseFinish")))
+                .map(MethodInsnNode.class::cast).toList();
+            check(calls(method, stack, "copyWithCount", "(I)" + item) == 1 && steps.getFirst().name.equals("copyWithCount")
+                && steps.getFirst().getPrevious().getOpcode() == Opcodes.ICONST_1, "Expected one copyWithCount(1) in " + name);
+            check(steps.size() == (serving ? 2 : 3) && steps.get(1).name.equals(serving ? "finish" : "finishUsingItem")
+                && steps.get(1).getOpcode() == (serving ? Opcodes.INVOKESTATIC : Opcodes.INVOKEVIRTUAL)
+                && calls(method, helper, "finish", desc) == (serving ? 1 : 0)
+                && calls(method, stack, "finishUsingItem", "(" + finish) == (serving ? 0 : 1)
+                && calls(method, hooks, "onItemUseFinish", event) == (serving ? 0 : 1), "Unexpected meal calls in " + name);
+        }
+        System.out.println("Checked Dinnerware and Create food redirects, single consumption and finish event");
     }
 
     private static void checkLocate(List<ITransformer<?>> transforms, JarFile jar) throws IOException {
