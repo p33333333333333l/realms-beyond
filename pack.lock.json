@@ -3863,24 +3863,6 @@
   },
   {
    "side": "client",
-   "path": "datapacks/Towers_Of_The_Wild_Reworked-v4.4.4+1.21-26.2-Regular.zip",
-   "sha256": "6ef8182cb47e1a06839bf25daddef97d897c74165423e4adb6a7ba11071cdffc",
-   "version": "v4.4.4",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "iqOgCgNa",
-    "version_id": "ZX6y4Poc",
-    "url": "https://cdn.modrinth.com/data/iqOgCgNa/versions/ZX6y4Poc/Towers_Of_The_Wild_Reworked-v4.4.4%2B1.21-26.2-Regular.zip",
-    "release_url": "https://modrinth.com/project/iqOgCgNa/version/ZX6y4Poc",
-    "sha512": "a656800226a4dc08eb3c5b71df37b436033ed8aed60112b7e8c654e7f47f017365fb1b58278e1121da0f38ea17ba347276da91a2f068ade77c4974d46d051d71",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "client",
    "path": "mods/skinlayers3d-neoforge-1.12.0-mc1.21.1.jar",
    "sha256": "ba10444a9ad39e84976b731a1048ee97ab16f378a1a0e71f4a3f3f817f774bd8",
    "version": "1.12.0",

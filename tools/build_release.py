@@ -45,6 +45,8 @@ SHARED_SCRIPTS = (
     "kubejs/server_scripts/ltab_functions.js",
     "kubejs/startup_scripts/ltab_mills.js",
     "kubejs/server_scripts/quest_hint.js",
+    "kubejs/server_scripts/recipe_conflicts.js",
+    "kubejs/startup_scripts/wither_drops.js",
     "kubejs/startup_scripts/satchel_return.js",
     "kubejs/startup_scripts/alterna_return.js",
     "kubejs/startup_scripts/maid_friendly_fire.js",
@@ -195,7 +197,28 @@ def wither_overrides(entries, artifact):
     return {}
 
 
-def add_wither_overrides(archive, prefix, changes):
+def tower_overrides(entries, artifact):
+    changes = {}
+    for entry in entries:
+        source = entry['source'] or {}
+        if source.get('project_id') != '54eqfZSC':
+            continue
+        if source.get('version_id') != '3XBeMgVM' or entry['side'] != 'both':
+            raise ValueError('Review Towers of the Wild Modded advancement conditions')
+        with ZipFile(artifact(entry)) as jar:
+            for kind in ('regular', 'jungle', 'ice', 'derelict', 'derelict_grass'):
+                name = f'data/totw_modded/advancement/{kind}_tower.json'
+                advancement = json.loads(jar.read(name))
+                location = advancement['criteria'][kind]['conditions']['player']['location']
+                if location != {'structure': f'totw_modded:{kind}'}:
+                    raise ValueError(f'Unexpected structure condition in {name}')
+                # 1.21.1 silently discards the singular field, leaving no location check.
+                location['structures'] = location.pop('structure')
+                changes[name] = resource_json(advancement)
+    return changes
+
+
+def add_data_overrides(archive, prefix, changes):
     written = {name.casefold() for name in archive.namelist()}
     for name, content in changes.items():
         target = f'{prefix}/kubejs/{name}'
@@ -246,6 +269,9 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
     lines = [
         f"# {NAME} {version}", "",
         f"Minecraft **{baseline['minecraft']}** · NeoForge **{baseline['neoforge']}** · Java **{baseline['java']}**", "",
+        "**升级前先用旧版取出 Relics 挎包里的物品。** 回到主世界，清空模组容器和旧墓碑，退出游戏或停服后备份原实例。"
+        "新版已移除 Relics、Hexalia、Subterranean Wilderness Revival 和星野牧歌。相关物品、方块、附魔和星野牧歌的 7 个维度会丢失，旧洞穴可能出现空洞。"
+        "按[升级说明](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)只用副本试开。", "",
         "| 安装端 | 锁定 JAR | 自动下载 | 手动安装 |", "| --- | ---: | ---: | ---: |",
     ]
     for side in ("client", "server"):
@@ -257,9 +283,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
     lines += [f"- `{entry['path']}`（{entry['version']}）" for entry in packs]
     lines.append(f"- `datapacks/{Path(SERVER_PRESET).name}`（FTA 地形预设）")
     lines += ["", "补充汉化随客户端更新，单人和联机都能用。请先更新客户端，再升级服务端停止旧版汉化推送。"]
-    lines += ["", "**旧存档请留在原实例。** 新版移除了星野牧歌的 7 个维度，相关物品、方块和附魔也会丢失。"
-              "迁移前请在旧版回到主世界，取出模组容器里的物品，清空旧墓碑，退出游戏或停服后备份。"
-              "请按[升级说明](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)迁移，只用副本试开。"]
+    lines += ["", "高塔由 Towers of the Wild Modded 生成。旧世界请在副本中停用 Reworked 数据包。单人和自建服升级前先结束凋灵战斗，合并新版 `kubejs/` 下的 `data/`、`server_scripts/` 和 `startup_scripts/`，再重启。凋灵函数和 `wither_drops.js` 必须一起更新。"]
     lines += ["", "## 手动安装", ""]
     if not manual:
         lines.append("本版本无需手动补装模组 JAR。自建服的世界数据包见[安装服务端](#安装服务端)。")
@@ -291,6 +315,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         "4. 新版已移除海灵物语系列和 YAGM。复活后左键敲自己的 Quark 留存图腾取回掉落物，图腾不保存经验。",
         "5. 首次进入世界时，聊天栏会提示默认按 `H` 查看任务。在「新手入门」里双击书本图标开始。旧实例可在按键绑定里搜索「打开任务」改键。",
         "6. 默认按鼠标 4 键打开饰品栏，按鼠标 5 键切换挎包。原地升级会保留已有键位，改键方法见[升级旧客户端](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)。",
+        "7. `J` 用于天使挑战投降，`G` 检视武器，`U` 观察地图。旧实例请解除旧版武器检视的 `J` 绑定。",
         "", "## 安装服务端", "",
         f"1. 安装 Python 3.8+ 和 Java 21，将 `{server_asset}` 解压到独立目录。",
         "2. 把服务端需要手动安装的 JAR 放进目标实例的 `mods/`。",
@@ -306,7 +331,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         '   - 旧服请按[升级说明](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)移出星野牧歌、Aquamirae、BOSA、Fragmentum、YAGM 和旧结构规则，替换配方并更新后室规则。按[玩法表](https://github.com/p33333333333333l/realms-beyond#单人开图)在 `config/quark-common.toml` 的 `[oddities]` 下设 `"Totem Of Holding" = true`，核对领取权限。',
     ]
     if datapacks:
-        lines.append("   - 新世界只自动安装 FTA 地形包。要生成高塔、改版废弃传送门和熊猫神殿，首次启动前从同版客户端实例的 `datapacks/` 复制下列 ZIP，或按链接下载。放入 `<level-name>/datapacks/`，不要解压。旧世界保留原地形预设，新增结构只在新区块生成。")
+        lines.append("   - 新世界只自动安装 FTA 地形包。要生成改版废弃传送门和熊猫神殿，首次启动前从同版客户端实例的 `datapacks/` 复制下列 ZIP，或按链接下载。放入 `<level-name>/datapacks/`，不要解压。旧世界保留原地形预设，新增结构只在新区块生成。")
         for entry in datapacks:
             filename = Path(entry["path"]).name
             url = (entry["source"] or {}).get("release_url")
@@ -350,6 +375,7 @@ def build():
 
     downloads = fetch_mods(entries, artifact, strict_cache=True)
     changes = wither_overrides(entries, artifact)
+    changes.update(tower_overrides(entries, artifact))
     computed = sum(entry["source"] is not None and "sha512" not in entry["source"] for entry in entries)
     print(f"Verified {len(downloads)} downloadable file(s) against SHA-256, "
           f"including {len(downloads) - computed} against a locked SHA-512.")
@@ -362,7 +388,7 @@ def build():
             archive.writestr("modrinth.index.json", json.dumps(index, indent=2, ensure_ascii=False) + "\n")
             add_overrides(archive, "client", "overrides")
             add_pack_profiles(archive)
-            add_wither_overrides(archive, "overrides", changes)
+            add_data_overrides(archive, "overrides", changes)
             add_client_translations(archive, ROOT / "translations" / "zh_cn")
             add_client_i18n_fallback(archive, ROOT / "translations" / "i18n_fallback")
             for source_rel, target_rel in CLIENT_SHARED_FROM_SERVER:
@@ -376,7 +402,7 @@ def build():
             archive.write(lock, "pack.lock.json")
             archive.write(ROOT / "verify_pack.py", "verify_pack.py")
             add_overrides(archive, "server", "overrides/server")
-            add_wither_overrides(archive, "overrides/server", changes)
+            add_data_overrides(archive, "overrides/server", changes)
         (staging / notes_asset).write_text(
             release_notes(entries, BASELINE, version, client_asset, server_asset), encoding="utf-8")
         for entry, asset in hosted:

@@ -1,10 +1,14 @@
 """Focused checks for the Wither's Wrath 1.17.1 build patch."""
 
 import os
+from pathlib import Path
 import re
+import shutil
+import subprocess
 import unittest
 import zipfile
 
+from tools.wither_text import translate
 from tools.withers_wrath import ROOT, _command, _defaults, patch_rules
 
 
@@ -54,6 +58,60 @@ class WitherRulesTest(unittest.TestCase):
         line = 'execute at @s run summon wither_skeleton ~ ~ ~ {}'
         self.assertEqual(_command(line), line)
 
+    hook = Path(__file__).resolve().parents[1] / 'overrides/server/kubejs/startup_scripts/wither_drops.js'
+
+    def test_rhino_loop_scope(self):
+        # Node accepts repeated block declarations that fail on the server's Rhino.
+        source = self.hook.read_text(encoding='utf-8')
+        self.assertNotRegex(source, r'\b(?:while|for)\s*\([^{}]*\)\s*\{[^}]*\b(?:const|let)\s+')
+
+    @unittest.skipUnless(shutil.which('node'), 'node required for the startup hook mock')
+    def test_drop_source(self):
+        subprocess.run(['node', '-e', '''
+const assert = require('node:assert/strict')
+let listener
+global.NativeEvents = {onEvent(name, callback) {
+    assert(name.endsWith('.LivingDropsEvent'))
+    listener = callback
+}}
+require(process.argv[1])
+const commands = [], callbacks = []
+const server = {
+    scheduleInTicks(ticks, fn) { assert.equal(ticks, 1); callbacks.push(fn) },
+    runCommandSilent(command) { commands.push(command) }
+}
+function item(uuid, count = 1, id = 'minecraft:nether_star') {
+    return {getStringUuid: () => uuid, getItem: () => ({id, getCount: () => count}), isAlive: () => true}
+}
+function death(tag, drops, hit = true) {
+    listener({entity: {type: 'minecraft:wither', server, getTags: () => ({contains: t => t === tag})},
+        isRecentlyHit: () => hit, getDrops: () => ({
+            removeIf(test) { for (let i = drops.length - 1; i >= 0; --i) if (test(drops[i])) drops.splice(i, 1) },
+            iterator() { let i = 0; return {hasNext: () => i < drops.length, next: () => drops[i++]} }
+        })})
+}
+const other = item('other', 1, 'minecraft:diamond')
+const drops = [item('extra'), other]
+death('wanzi_wrath_extra', drops, false)
+assert.deepEqual(drops, [other])
+death('', [item('unrelated')])
+death('Bedrock', [item('uncredited')], false)
+death('Bedrock', [other])
+death('Bedrock', [item('stack', 2)])
+death('Bedrock', [item('a'), item('b')])
+assert.equal(callbacks.length, 0)
+const gone = item('gone')
+death('Bedrock', [gone])
+gone.isAlive = () => false
+const ids = ['14213d35-b3cf-49d7-90aa-309cb690ea1c', '20d002d4-7573-4293-8655-f3cbed683fbe']
+death('Bedrock', [other, item(ids[0]), item('last', 1, 'minecraft:bone')])
+death('Bedrock', [item(ids[1])])
+assert.equal(commands.length, 0)
+callbacks.forEach(fn => fn({server}))
+assert.deepEqual(commands, ids.map(id =>
+    `execute as ${id} at @s run function wither:nether_star/main {star:"${id}"}`))
+''', str(self.hook)], check=True)
+
     @unittest.skipUnless(os.environ.get('WITHERS_WRATH_JAR'), 'set WITHERS_WRATH_JAR for upstream audit')
     def test_upstream(self):
         with zipfile.ZipFile(os.environ['WITHERS_WRATH_JAR']) as jar:
@@ -63,9 +121,25 @@ class WitherRulesTest(unittest.TestCase):
         patch_rules(files)
         self.assertEqual(files.keys(), original.keys())
         self.assertEqual(files[ROOT + 'load.mcfunction'], original[ROOT + 'load.mcfunction'])
-        self.assertEqual(sum(files[key] != original[key] for key in files), 23)
+        self.assertEqual(sum(files[key] != original[key] for key in files), 53)
         cleanup = files[ROOT + 'wither/lifecycle/cleanup.mcfunction']
-        self.assertIn('kill @e[tag=wSkel]', cleanup)
+        self.assertNotIn('nether_star', cleanup)
+        main = files[ROOT + 'nether_star/main.mcfunction']
+        self.assertIn('kill @e[tag=wSkel,distance=..128]', main)
+        self.assertIn('star:"$(star)"', main)
+        self.assertIn('unless data storage wither:options {toggleanimation:Bedrock} run function wither:nether_star/trophy', main)
+        self.assertIn('run data merge entity @s {Motion:[0.0,0.1,0.0],Age:-32768s}', main)
+        self.assertIn('as $(star) at @s run function wither:nether_star/tick_star', files[ROOT + 'nether_star/endloop.mcfunction'])
+        self.assertIn('tag @s add wanzi_wrath_extra\nkill @s', files[ROOT + 'wither/lifecycle/prevent_multiple.mcfunction'])
+        tear = files[ROOT + 'wither/fight_start/showcase/tear_fx.mcfunction']
+        self.assertEqual(tear.count('minecraft:air replace'), 2)
+        self.assertNotIn('kill ', tear)
+        self.assertIn('effect clear @a[tag=wanzi_wrath_lift]', files[ROOT + 'wither/midpoint/particles/clearlev.mcfunction'])
+        timer = files[ROOT + 'xp/xp.mcfunction']
+        for i, delay in enumerate((6, 7, 10, 13, 16, 19, 22, 25, 28, 31), 1):
+            self.assertIn(f'matches {delay} run function wither:xp/xp{i}\n', timer)
+            self.assertIn('execute at @s run summon minecraft:experience_orb ~ ~ ~ {Value:145,',
+                          files[ROOT + f'xp/xp{i}.mcfunction'])
         self.assertNotRegex(cleanup, r'kill @e\[type=(?:minecraft:)?(?:zombie|creeper|wither_skeleton)[,\]]')
         self.assertIn('tag=wanzi_wrath_skull,distance=96..', files[ROOT + 'wither/passive/skull.mcfunction'])
         for key, text in files.items():
@@ -76,6 +150,10 @@ class WitherRulesTest(unittest.TestCase):
                 if line.strip().startswith('#'):
                     continue
                 self.assertNotRegex(line, r'\bgamerule \w+ (?:true|false)')
+                self.assertNotRegex(line, r'@e\[type=(?:minecraft:)?item[,\]]|kill @e\[type=experience_orb')
+                self.assertNotRegex(line, r'effect clear @a |execute as @a run stopsound|stopsound @a record\s*$')
+                self.assertNotIn('type=minecraft:small_fireball]', line)
+                self.assertNotIn('schedule function wither:nether_star/main', line)
                 if re.search(r'\bsummon (?:minecraft:)?wither_skull ', line):
                     self.assertIn('"wanzi_wrath_skull"', line)
                 if re.search(r'\bsummon (?:minecraft:)?wither_skeleton ', line):
@@ -90,6 +168,14 @@ class WitherRulesTest(unittest.TestCase):
                     self.assertIn('{toggledestruction:Enabled}', line)
         with self.assertRaises(ValueError):
             patch_rules(files)
+        translate(files)
+        self.assertIn('wanzi.wither.trophy', files[ROOT + 'nether_star/trophy.mcfunction'])
+        self.assertEqual(files[ROOT + 'nether_star/main.mcfunction'], main)
+        changed = original.copy()
+        path = ROOT + 'wither/lifecycle/prevent_multiple.mcfunction'
+        changed[path] = changed[path].replace('sort=nearest', 'sort=random')
+        with self.assertRaises(ValueError):
+            patch_rules(changed)
         del original[ROOT + 'wither/unstuck/push.mcfunction']
         before = original.copy()
         with self.assertRaises(ValueError):

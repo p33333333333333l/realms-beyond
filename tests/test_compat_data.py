@@ -196,9 +196,29 @@ class CompatDataTests(unittest.TestCase):
             "ingredients": [item("minecraft:apple"), {"type": "neoforge:tag", "tag": "c:honey", "amount": 250}],
             "results": [{"id": "create:honeyed_apple"}],
         })
-        self.assertEqual(self.load("recipe", "nomansland:building/mossy_siltstone_bricks"), {
-            CONDITIONS: [{"type": "neoforge:false"}],
-        })
+
+    def test_distinct_book_pancake_dye_and_leaf_inputs(self):
+        book = self.load("recipe", "solmaid:food_book")
+        pancake = self.load("recipe", "nomansland:food/pancake")
+        purple = self.load("recipe", "archeological:purple_aquatic_stone_petroglyph_recipe")
+        for recipe, ingredients, output in (
+            (book, [item("minecraft:book"), item("minecraft:carrot"), item("minecraft:sugar")], "solmaid:food_book"),
+            (pancake, [item("minecraft:wheat"), item("minecraft:egg"), item("nomansland:maple_syrup_bottle"),
+                       item("minecraft:milk_bucket")], "nomansland:pancake"),
+            (purple, [{"tag": "archeological:aquatic_stone_petroglyph"}, item("minecraft:purple_dye")],
+             "archeological:purple_aquatic_stone_petroglyph"),
+        ):
+            self.assertEqual(recipe["type"], "minecraft:crafting_shapeless")
+            self.assertCountEqual(recipe["ingredients"], ingredients)
+            self.assertEqual(recipe["result"], {"id": output, "count": 1})
+        self.assertEqual(pancake[CONDITIONS], [
+            {"type": "neoforge:not", "value": {"type": "neoforge:mod_loaded", "modid": "farmersdelight"}},
+        ])
+        leaves = self.load("recipe", "promenade:fallen_vermilion_maple_leaves")
+        self.assertEqual(leaves["type"], "minecraft:crafting_shaped")
+        self.assertEqual(leaves["pattern"], ["##"])
+        self.assertEqual(leaves["key"], {"#": item("promenade:vermilion_maple_leaves")})
+        self.assertEqual(leaves["result"], {"id": "promenade:fallen_vermilion_maple_leaves", "count": 2})
 
     def test_quark_furnaces_cannot_bypass_smoker_resin(self):
         for variant in ("blackstone", "deepslate"):

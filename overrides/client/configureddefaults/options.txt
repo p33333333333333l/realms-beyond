@@ -156,8 +156,8 @@ key_key.unlockIME:key.keyboard.right.shift
 key_key.presencefootsteps.settings:key.keyboard.f10
 key_key.pickup.item:key.keyboard.unknown
 key_key.punchy.triggerable.sword_inspect_rework:key.keyboard.g
-key_key.punchy.triggerable.sword_inspect_old:key.keyboard.j
-key_key.punchy.triggerable.hyperpunchy_map_look:key.keyboard.g
+key_key.punchy.triggerable.sword_inspect_old:key.keyboard.unknown
+key_key.punchy.triggerable.hyperpunchy_map_look:key.keyboard.u
 key_dynamicrenderdistance.key.open_config:key.keyboard.unknown
 key_dynamicrenderdistance.key.toggle_enabled:key.keyboard.unknown
 key_dynamicrenderdistance.key.toggle_hud:key.keyboard.unknown

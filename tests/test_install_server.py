@@ -278,6 +278,129 @@ class InstallServerTests(unittest.TestCase):
             self.assertEqual(self.install_jars([]), 0)
             self.assertEqual(path.read_bytes(), b"difficulty=normal\rallow-flight=true\r" + original)
 
+    def test_kubejs_upgrade_warns_once_for_preserved_files_and_rechecks_after_force(self):
+        tags = {
+            'kubejs/data/minecraft/tags/worldgen/structure/village.json': [
+                'epic:village_desert', 'epic:village_plains', 'epic:village_savanna',
+                'epic:village_snowy', 'epic:village_taiga'],
+            'kubejs/data/wanzi/tags/item/backrooms_drawer.json': [
+                'hexalia:shelf', 'hexalia:ladle', 'hexalia:mortar_and_pestle', 'hexalia:rustic_bottle'],
+            'kubejs/data/wanzi/tags/item/backrooms_pantry.json': ['hexalia:herb_jar', 'hexalia:salt_lamp'],
+            'kubejs/data/wanzi/tags/item/backrooms_garden.json': ['hexalia:dahlia', 'hexalia:begonia'],
+        }
+        current = b'{"values":["minecraft:example"]}'
+        for relative in tags:
+            source = self.bundle / 'overrides/server' / relative
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_bytes(current)
+        with patch('sys.stderr', io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([]), 0)
+        self.assertEqual(stderr.getvalue(), '')
+
+        originals = {path: json.dumps({'values': ids + ['custom:extra']}).encode() for path, ids in tags.items()}
+        script = 'kubejs/server_scripts/epic_villages.js'
+        originals[script] = (b"const mod = 'mr_epic_structuresvillagesstandaloneedition'\n"
+                             b"event.json('epic:worldgen/template_pool/' + path, {})")
+        for relative, data in originals.items():
+            target = self.instance / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        with patch('sys.stderr', io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([]), 0)
+        warning = stderr.getvalue()
+        self.assertEqual(warning.count('warning:'), 1)
+        for phrase in ('Back up', 'replace or merge', 'move the old Epic Villages script'):
+            self.assertIn(phrase, warning)
+        for relative, data in originals.items():
+            self.assertIn(str(Path(relative)), warning)
+            self.assertEqual((self.instance / relative).read_bytes(), data)
+            for identifier in tags.get(relative, []):
+                self.assertIn(identifier, warning)
+
+        with patch('sys.stderr', io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([], force=True), 0)
+        self.assertIn(str(Path(script)), stderr.getvalue())
+        self.assertEqual((self.instance / script).read_bytes(), originals[script])
+        for relative in tags:
+            self.assertNotIn(str(Path(relative)), stderr.getvalue())
+            self.assertEqual((self.instance / relative).read_bytes(), current)
+
+    def test_kubejs_upgrade_ignores_custom_script_and_optional_or_unrelated_ids(self):
+        custom = {
+            install_server.EPIC_SCRIPT: b"console.log('custom')",
+            install_server.VILLAGE_TAG: b'{"values":["epic:igloo","epic:village_custom"],"note":"epic:village_desert"}',
+            install_server.BACKROOMS_TAGS[0]: b'{"values":[{"id":"hexalia:shelf","required":false}]}',
+        }
+        for relative, data in custom.items():
+            target = self.instance / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        with patch('sys.stderr', io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([]), 0)
+        self.assertEqual(stderr.getvalue(), '')
+        for relative, data in custom.items():
+            self.assertEqual((self.instance / relative).read_bytes(), data)
+
+    def test_kubejs_upgrade_reports_unreadable_tag_and_continues_checking(self):
+        drawer, pantry, _ = install_server.BACKROOMS_TAGS
+        (self.instance / drawer).parent.mkdir(parents=True)
+        (self.instance / drawer).write_bytes(b'\xff')
+        (self.instance / pantry).write_bytes(b'{"values":[{"id":"hexalia:herb_jar"}]}')
+        with patch('sys.stderr', io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([]), 0)
+        self.assertIn(f'{drawer}: could not check', stderr.getvalue())
+        self.assertIn('hexalia:herb_jar', stderr.getvalue())
+        self.assertEqual((self.instance / drawer).read_bytes(), b'\xff')
+
+    def test_wither_upgrade_only_warns_for_different_preserved_files(self):
+        functions = [Path('kubejs/data/wither/function/boss') / name for name in ('a.mcfunction', 'b.mcfunction')]
+        script = Path('kubejs/startup_scripts/wither_drops.js')
+        for relative in [script, *functions]:
+            source = self.bundle / 'overrides/server' / relative
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_bytes(b'current')
+        for _ in range(2):
+            with patch('sys.stderr', io.StringIO()) as stderr:
+                self.assertEqual(self.install_jars([]), 0)
+            self.assertEqual(stderr.getvalue(), '')
+
+        for relative in functions:
+            (self.instance / relative).write_bytes(b'older function')
+        with patch('sys.stderr', io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([]), 0)
+        self.assertEqual(stderr.getvalue().count('Merge the complete kubejs/data/wither/'), 1)
+        self.assertIn(str(script), stderr.getvalue())
+        for relative in functions:
+            self.assertEqual((self.instance / relative).read_bytes(), b'older function')
+        with patch('sys.stderr', io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([], force=True), 0)
+        self.assertEqual(stderr.getvalue(), '')
+
+    def test_towers_upgrade_checks_only_configured_world_and_preserves_datapacks(self):
+        world = self.instance / 'saves' / 'custom'
+        world.mkdir(parents=True)
+        (world / 'level.dat').write_bytes(b'initialized')
+        (self.instance / 'server.properties').write_bytes(b'level-name=saves/custom\n')
+        name = 'Towers_Of_The_Wild_Reworked-v4.4.4+1.21-26.2-Regular.zip'
+        unrelated = self.instance / 'world/datapacks' / name
+        unrelated.parent.mkdir(parents=True)
+        unrelated.write_bytes(b'unrelated')
+        with patch('sys.stderr', io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([]), 0)
+        self.assertEqual(stderr.getvalue(), '')
+        towers = world / 'datapacks' / name
+        towers.parent.mkdir()
+        terrain = towers.parent / TERRAIN_PRESET_NAME
+        towers.write_bytes(b'old Towers')
+        terrain.write_bytes(b'original terrain')
+        with patch('sys.stderr', io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([], force=True), 0)
+        self.assertIn(str(towers.relative_to(self.instance)), stderr.getvalue())
+        self.assertIn('Back up', stderr.getvalue())
+        self.assertIn('only on a copy', stderr.getvalue())
+        self.assertEqual(towers.read_bytes(), b'old Towers')
+        self.assertEqual(terrain.read_bytes(), b'original terrain')
+
     def test_install_removes_exact_retired_files_and_ignores_stale_bundle_copies(self):
         retired = {RETIRED_LOAD_TAG: PUBLISHED_LOAD_TAG, RETIRED_FUNCTION: PUBLISHED_FUNCTION}
         for relative, published in retired.items():

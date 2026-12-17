@@ -216,6 +216,33 @@ class BuildReleaseTests(unittest.TestCase):
                     patch("tools.install_server.download", side_effect=AssertionError("offline build attempted a download")):
                 yield root, dist
 
+    def test_tower_advancements_require_their_own_structure_on_both_sides(self):
+        with self.offline_build() as (root, dist):
+            jar = root / 'towers.jar'
+            expected = {}
+            with ZipFile(jar, 'w') as archive:
+                for kind in ('regular', 'jungle', 'ice', 'derelict', 'derelict_grass'):
+                    path = f'data/totw_modded/advancement/{kind}_tower.json'
+                    location = {'structure': f'totw_modded:{kind}'}
+                    criterion = {'trigger': 'minecraft:location', 'conditions': {'player': {'location': location}}}
+                    data = {'criteria': {kind: criterion}, 'parent': 'totw_modded:root'}
+                    archive.writestr(path, json.dumps(data))
+                    location['structures'] = location.pop('structure')
+                    expected[path] = data
+            digest = hashlib.sha256(jar.read_bytes()).hexdigest()
+            jar.rename(root / '.release-cache' / digest)
+            lock = root / 'pack.lock.json'
+            data = json.loads(lock.read_bytes())
+            data['files'].append({'side': 'both', 'path': 'mods/towers.jar', 'version': '1.1.3', 'sha256': digest,
+                                  'source': {'provider': 'modrinth', 'project_id': '54eqfZSC',
+                                             'version_id': '3XBeMgVM', 'url': 'https://cdn.modrinth.com/towers.jar'}})
+            lock.write_text(json.dumps(data), encoding='utf-8')
+            build_release.build()
+            for file, prefix in (('realms-beyond-v1.mrpack', 'overrides'), ('realms-beyond-server-v1.zip', 'overrides/server')):
+                with ZipFile(dist / file) as archive:
+                    for path, advancement in expected.items():
+                        self.assertEqual(json.loads(archive.read(f'{prefix}/kubejs/{path}')), advancement)
+
     def test_failed_release_replacement_restores_previous_assets(self):
         with self.offline_build() as (_, dist):
             client = dist / "realms-beyond-v1.mrpack"
@@ -355,6 +382,8 @@ class BuildReleaseTests(unittest.TestCase):
                 for shared in (
                     "kubejs/server_scripts/country_roads.js",
                     "kubejs/server_scripts/quest_hint.js",
+                    "kubejs/server_scripts/recipe_conflicts.js",
+                    "kubejs/startup_scripts/wither_drops.js",
                     "kubejs/data/minecraft/tags/worldgen/structure/village.json",
                     "kubejs/server_scripts/ltab_functions.js",
                     "kubejs/startup_scripts/ltab_mills.js",
@@ -500,6 +529,7 @@ class BuildReleaseTests(unittest.TestCase):
                             "key.mc2_interactivefoliage.open_config", "key.mc2_interactivefoliage.toggle",
                             "key.travelers_lantern.flame", "key.saveToolbarActivator", "key.loadToolbarActivator",
                             "quark.keybind.lock_rotation", "quark.keybind.back",
+                            "key.punchy.triggerable.sword_inspect_old",
                             "key.cinematic_respawn.skip_cinematic"):
                     self.assertEqual([value for name, value in bindings if name == "key_" + key], ["key.keyboard.unknown"])
                 defaults = "overrides/configureddefaults/config/"
@@ -518,6 +548,9 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIn(b"enableAutoScale = false", client.read(defaults + "guiscaler-client.toml").splitlines())
                 for key, action in (
                     ("h", "key_key.heracles.open_quests"),
+                    ("j", "key_key.promaid.angel_surrender"),
+                    ("g", "key_key.punchy.triggerable.sword_inspect_rework"),
+                    ("u", "key_key.punchy.triggerable.hyperpunchy_map_look"),
                     ("k", "key_key.rpgprefabhouses.open_catalogue"),
                     ("x", "key_key.touhou_little_maid.stt_chat.desc"),
                     ("left.bracket", "key_key.rpgprefabhouses.rotate"),
@@ -630,7 +663,10 @@ class BuildReleaseTests(unittest.TestCase):
         client = load_lock(build_release.ROOT / "pack.lock.json")["client"]
         packs = [entry for path, entry in client.items() if path.startswith("datapacks/")]
         self.assertTrue(packs)
+        self.assertFalse(any('Towers_Of_The_Wild_Reworked' in entry['path'] for entry in packs))
         notes = build_release.release_notes(packs, BASELINE, "v1", "c.mrpack", "s.zip")
+        for reminder in ('取出 Relics 挎包', 'Hexalia', 'Subterranean Wilderness Revival', '星野牧歌', '只用副本试开'):
+            self.assertIn(reminder, notes.split('| 安装端 |')[0])
         server = notes.split("## 安装服务端", 1)[1]
         kept = next(line for line in server.splitlines() if "`--force`" in line)
         self.assertEqual(set(re.findall(r"`(config/[^`]+)`", kept)), {

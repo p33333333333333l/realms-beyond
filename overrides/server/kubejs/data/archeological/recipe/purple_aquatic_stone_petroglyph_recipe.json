@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {"tag": "archeological:aquatic_stone_petroglyph"},
+    {"item": "minecraft:purple_dye"}
+  ],
+  "result": {"id": "archeological:purple_aquatic_stone_petroglyph", "count": 1}
+}

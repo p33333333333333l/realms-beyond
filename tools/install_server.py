@@ -341,6 +341,7 @@ def atomic_output(target, mode, replace=None):
 
 
 def apply_overrides(instance, files, force, *, replace=None):
+    kept = {}
     for source, target in files:
         if source == BUNDLE / "overrides" / "server" / TERRAIN_PRESET and world_initialized(target.parent.parent):
             continue
@@ -348,11 +349,78 @@ def apply_overrides(instance, files, force, *, replace=None):
         target = instance_path(instance, relative)
         mode = regular_file_mode(target)
         if mode is not None and (not force or relative in INSTALL_IF_MISSING):
+            kept[relative] = source
             print(f"Kept existing {relative}")
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         with source.open("rb") as stream, atomic_output(target, mode, replace) as output:
             shutil.copyfileobj(stream, output)
+    return kept
+
+
+# Required tag entries and the script left by 20261217-1f9b704.
+VILLAGE_TAG = Path("kubejs/data/minecraft/tags/worldgen/structure/village.json")
+EPIC_SCRIPT = Path("kubejs/server_scripts/epic_villages.js")
+BACKROOMS_TAGS = [Path(f"kubejs/data/wanzi/tags/item/backrooms_{name}.json")
+                  for name in ("drawer", "pantry", "garden")]
+EPIC_IDS = {f"epic:village_{biome}" for biome in ("desert", "plains", "savanna", "snowy", "taiga")}
+HEXALIA_IDS = {"hexalia:shelf", "hexalia:ladle", "hexalia:mortar_and_pestle", "hexalia:rustic_bottle",
+               "hexalia:herb_jar", "hexalia:salt_lamp", "hexalia:dahlia", "hexalia:begonia"}
+
+
+WITHER_FUNCTIONS = Path("kubejs/data/wither/function")
+WITHER_SCRIPT = Path("kubejs/startup_scripts/wither_drops.js")
+OLD_TOWERS = "Towers_Of_The_Wild_Reworked-v4.4.4+1.21-26.2-Regular.zip"
+
+
+def warn_upgrade_files(instance, kept):
+    issues = []
+    for relative in (VILLAGE_TAG, *BACKROOMS_TAGS, EPIC_SCRIPT):
+        try:
+            target = instance_path(instance, relative)
+            if regular_file_mode(target) is None:
+                continue
+            text = target.read_text(encoding="utf-8-sig")
+            if relative == EPIC_SCRIPT:
+                if "mr_epic_structuresvillagesstandaloneedition" in text and "epic:worldgen/template_pool/" in text:
+                    issues.append(f"{relative}: move the old Epic Villages script outside kubejs/")
+                continue
+            tag = json.loads(text)
+            values = tag.get("values") if isinstance(tag, dict) else None
+            if not isinstance(values, list):
+                raise ValueError("expected a tag values array")
+            required = set()
+            for entry in values:
+                if isinstance(entry, dict) and entry.get("required", True):
+                    entry = entry.get("id")
+                if isinstance(entry, str):
+                    required.add(entry)
+            stale = required & (EPIC_IDS if relative == VILLAGE_TAG else HEXALIA_IDS)
+            if stale:
+                issues.append(f"{relative}: replace or merge from overrides/server/ to remove {', '.join(sorted(stale))}")
+        except (OSError, ValueError, RuntimeError) as exc:
+            issues.append(f"{relative}: could not check file, please inspect manually ({exc})")
+    try:
+        if regular_file_mode(BUNDLE / "overrides/server" / WITHER_SCRIPT) is not None:
+            for relative, source in kept.items():
+                if relative != WITHER_SCRIPT and WITHER_FUNCTIONS not in relative.parents:
+                    continue
+                target = instance_path(instance, relative)
+                if regular_file_mode(target) is None or target.read_bytes() != source.read_bytes():
+                    issues.append(f"{relative} differs from this release. Merge the complete kubejs/data/wither/ "
+                                  f"and {WITHER_SCRIPT} together from overrides/server/")
+                    break
+    except (OSError, ValueError, RuntimeError) as exc:
+        issues.append(f"could not check Wither functions and {WITHER_SCRIPT}, please inspect manually ({exc})")
+    try:
+        towers = configured_world(instance) / "datapacks" / OLD_TOWERS
+        if regular_file_mode(instance_path(instance, towers)) is not None:
+            issues.append(f"{towers}: disable this old Towers pack only on a copy of the world")
+    except (OSError, ValueError, RuntimeError) as exc:
+        issues.append(f"could not check {OLD_TOWERS}, please inspect manually ({exc})")
+    if issues:
+        print("warning: installation succeeded, but upgrade files need review before startup. "
+              "Back up the instance first:\n  " + "\n  ".join(issues), file=sys.stderr)
 
 
 def remove_retired_overrides(instance):
@@ -604,7 +672,7 @@ def install(args):
             report_mod_errors(instance, manual, errors, allowed)
             if any(error not in allowed for error in errors):
                 return 1
-            apply_overrides(instance, overrides, args.force, replace=replace)
+            kept = apply_overrides(instance, overrides, args.force, replace=replace)
             ensure_jvm_args(instance_path(instance, "user_jvm_args.txt"), replace=replace)
             update_server_properties(instance_path(instance, "server.properties"), replace=replace)
             if args.accept_eula:
@@ -616,6 +684,7 @@ def install(args):
         remove_retired_overrides(instance)
     except OSError as exc:
         print(f"warning: installation succeeded, but retired override cleanup failed: {exc}", file=sys.stderr)
+    warn_upgrade_files(instance, kept)
     print(f"server: verified {len(expected) - len(errors)} of {len(expected)} locked JAR(s)")
     return 0
 
