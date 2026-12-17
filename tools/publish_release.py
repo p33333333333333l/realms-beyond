@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Publish verified assets before changing the public pack selection."""
 
+from datetime import date
 import hashlib
 import json
 import os
@@ -8,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 from urllib.parse import quote
 
 
@@ -18,6 +20,9 @@ POINTER = "wanzi-pack-release:"
 VERSION = "wanzi-pack-version:"
 ARCHIVES = "wanzi-pack-archives:"
 SHA = r"[0-9a-f]{40}"
+BUILD_SUFFIX = r"([0-9]{8})-[0-9a-f]{7}(?:-[0-9]+\.[0-9]+)?"
+PACK_NAME = re.compile(rf"(?:{re.escape(SLUG)}|{re.escape(LEGACY_SLUG)})-"
+                       rf"(?:{BUILD_SUFFIX}\.mrpack|server-{BUILD_SUFFIX}\.zip)")
 
 
 class GitHub:
@@ -52,6 +57,10 @@ class GitHub:
         subprocess.run(["gh", "api", f"{url}?name={quote(name, safe='')}", "--method", "POST",
                         "--input", str(path), "-H", "Content-Type: application/octet-stream", "--silent"],
                        capture_output=True, text=True, check=True)
+
+    def wait_for_download_cache(self):
+        # The website caches the selected filenames for 120 seconds.
+        time.sleep(125)
 
     def public_url(self, tag, name):
         return f"{self.downloads}/{quote(tag, safe='')}/{quote(name, safe='')}"
@@ -130,9 +139,8 @@ def check_asset(assets, name, identity):
         raise ValueError(f"Published digest, size or state differs for {name}. Use a new filename for new content.")
 
 
-def ensure_assets(github, release, files):
+def ensure_assets(github, release, files, existing):
     expected = {name: asset_identity(path) for path, name in files}
-    existing = github.assets(release)
     for name, asset in existing.items():
         if name in expected and asset["state"] != "starter":
             check_asset(existing, name, expected[name])
@@ -189,11 +197,10 @@ def archive_record(identities):
     return f"<!-- {ARCHIVES} {files} -->"
 
 
-def selection_available(github, release, tag, selected=None, jars=()):
-    assets = github.assets(release)
+def verified_selection(github, release, tag, assets, selected=None):
     pair = selected_pair(github, release, tag, assets, selected)
     if not pair:
-        return False
+        return None
     # Rebuilt archives can differ in timestamps. Check the selected uploads, not the rebuilds.
     identities = {}
     for name in pair:
@@ -201,28 +208,49 @@ def selection_available(github, release, tag, selected=None, jars=()):
         if asset.get("state") != "uploaded" or not isinstance(asset.get("size"), int) or asset["size"] <= 0:
             if tag != "latest":
                 raise ValueError(f"Missing or incomplete published attachment: {tag}/{name}")
-            return False
+            return None
         identities[name] = (asset.get("digest"), asset["size"])
     records = [line for line in (release["body"] or "").splitlines() if ARCHIVES in line]
     # Pre-rename releases had no archive record. Keep their read-only migration check.
     if (records or not pair[0].startswith(f"{LEGACY_SLUG}-")) and records != [archive_record(identities)]:
-        return False
-    for path in jars:
-        if path.name not in assets or assets[path.name]["state"] == "starter":
-            return False
-        check_asset(assets, path.name, asset_identity(path))
-    for name in (*pair, *(path.name for path in jars)):
+        return None
+    for name in pair:
         github.check_public(tag, name, assets[name]["size"])
+    return identities
+
+
+def rolling_pack(name):
+    match = PACK_NAME.fullmatch(name)
+    if not match:
+        return False
+    try:
+        date.fromisoformat(match[1] or match[2])
+    except ValueError:
+        return False
     return True
 
 
-def verify_latest_patches(github, jars):
-    # Both installers resolve locked patch JARs through the stable latest tag.
-    latest = github.api(f"{github.repo}/releases/tags/latest")
-    published = github.assets(latest)
-    for path in jars:
-        check_asset(published, path.name, asset_identity(path))
-        github.check_public("latest", path.name, path.stat().st_size)
+def prune_latest(github, release, commit, existing, expected):
+    if os.environ.get("RB_KEEP_OLD_PACKS") == "1":
+        return
+    old = {name: asset["id"] for name, asset in existing.items()
+           if name not in expected and rolling_pack(name) and asset.get("id")}
+    if not old:
+        return
+    github.wait_for_download_cache()
+    client, server = expected
+    assets = github.assets(release)
+    for name, identity in expected.items():
+        check_asset(assets, name, identity)
+    latest = github.release("latest")
+    if (not latest or latest["id"] != release["id"] or latest["draft"]
+            or current_selection(latest) != (commit, client)
+            or selected_pair(github, latest, "latest", assets, client) != (client, server)
+            or [line for line in latest["body"].splitlines() if ARCHIVES in line] != [archive_record(expected)]):
+        raise ValueError("Cannot confirm latest selection before cleanup")
+    for name, asset_id in old.items():
+        if assets.get(name, {}).get("id") == asset_id:
+            github.api(f"{github.repo}/releases/assets/{asset_id}", method="DELETE")
 
 
 def publish(github, tag, commit, run, directory=Path("dist")):
@@ -233,7 +261,7 @@ def publish(github, tag, commit, run, directory=Path("dist")):
         verify_version_tag(github, tag, commit)
 
     release = github.release(tag)
-    jars = sorted(directory.glob("*.jar"))
+    existing = None
     clients = list(directory.glob("*.mrpack"))
     if rolling:
         public = release is not None and not release["draft"]
@@ -242,7 +270,11 @@ def publish(github, tag, commit, run, directory=Path("dist")):
             # A consistent pair can still belong to a different build. Keep pre-rename checks intact.
             matches = selected.startswith(f"{LEGACY_SLUG}-") or (
                 len(clients) == 1 and re.fullmatch(rf"{re.escape(clients[0].stem)}-[0-9]+\.[0-9]+\.mrpack", selected))
-            if matches and selection_available(github, release, tag, selected, jars):
+            existing = github.assets(release)
+            verified = matches and verified_selection(github, release, tag, existing, selected)
+            if verified:
+                if ARCHIVES in release["body"]:
+                    prune_latest(github, release, commit, existing, verified)
                 print(f"Already published: {commit}")
                 return
         # The tag is only a migration baseline. From the first pointer onward, use its commit.
@@ -261,9 +293,8 @@ def publish(github, tag, commit, run, directory=Path("dist")):
     if not rolling and release and not release["draft"]:
         if published_version_commit(release) != commit:
             raise ValueError(f"Tag {tag} no longer identifies the published commit")
-        if not selection_available(github, release, tag):
+        if not verified_selection(github, release, tag, github.assets(release)):
             raise ValueError(f"Cannot verify matching published client and server attachments for {tag}")
-        verify_latest_patches(github, jars)
         print(f"Already published: {tag}")
         return
 
@@ -285,18 +316,16 @@ def publish(github, tag, commit, run, directory=Path("dist")):
     body = f"{heading}\n\n" + notes.replace(client.name, client_name).replace(server.name, server_name)
     if rolling:
         body = f"<!-- {POINTER} {commit} {client_name} -->\n\n{body}"
-
     else:
         body = f"<!-- {VERSION} {commit} -->\n\n{body}"
-        verify_latest_patches(github, jars)
     if not release:
         payload = {"tag_name": tag, "name": title, "draft": True, "target_commitish": commit}
         release = github.api(f"{github.repo}/releases", method="POST", data=payload)
 
-    expected = ensure_assets(github, release, [(client, client_name), (server, server_name),
-                                              *((path, path.name) for path in jars)])
-    archives = {name: expected[name] for name in (client_name, server_name)}
-    body = body.rstrip() + "\n\n" + archive_record(archives)
+    if existing is None:
+        existing = github.assets(release)
+    expected = ensure_assets(github, release, [(client, client_name), (server, server_name)], existing)
+    body = body.rstrip() + "\n\n" + archive_record(expected)
     draft = release["draft"]
 
     def check_downloads():
@@ -315,6 +344,8 @@ def publish(github, tag, commit, run, directory=Path("dist")):
     github.edit(release, name=title, body=body, draft=False, make_latest="true" if rolling else "false", **draft_target)
     if draft:
         check_downloads()
+    if rolling:
+        prune_latest(github, release, commit, existing, expected)
 
 
 if __name__ == "__main__":

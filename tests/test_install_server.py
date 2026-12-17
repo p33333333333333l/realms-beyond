@@ -642,20 +642,29 @@ class InstallServerTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), original)
         self.assertEqual(list(self.instance.iterdir()), [path])
 
-    def test_patch_downloads_resolve_only_to_renamed_repository(self):
+    def test_current_lock_bundles_patches_without_github_downloads(self):
         lock = json.loads((Path(__file__).resolve().parents[1] / "pack.lock.json").read_text(encoding="utf-8"))
-        patches = [entry for entry in lock["files"] if (entry["source"] or {}).get("provider") == "github"]
-        repository = "p33333333333333l/realms-beyond"
-        assets = ("heracles-neoforge-1.21.1-2.0.3-patch1.jar", "RoughlyEnoughItems-16.0.799-neoforge-tagfix1.jar",
-                  "wanzi-compat-1.4.2.jar")
-        self.assertCountEqual([entry["source"]["url"] for entry in patches],
-                              [f"https://github.com/{repository}/releases/download/latest/{name}" for name in assets])
-        for entry in patches:
-            source = entry["source"]
-            url = source["url"]
-            self.assertEqual(source["repository"], repository)
-            self.assertEqual(install_server.source_url(entry), url)
-            source["url"] = url.replace("realms-beyond", "modpack-neoforge-1.21.1")
+        bundled = []
+        for entry in lock["files"]:
+            source = entry["source"] or {}
+            self.assertNotEqual(source.get("provider"), "github", entry["path"])
+            if source.get("provider") == "bundled":
+                self.assertNotIn("url", source)
+                self.assertNotIn("download_url", source)
+                bundled.append((entry["side"], entry["path"]))
+        self.assertCountEqual(bundled, [
+            ("client", "mods/heracles-neoforge-1.21.1-2.0.3.jar"),
+            ("client", "mods/RoughlyEnoughItems-16.0.799-neoforge.jar"),
+            ("both", "mods/wanzi-compat-1.4.2.jar"),
+        ])
+        for repository in ("realms-beyond", "modpack-neoforge-1.21.1"):
+            self.assertNotIn(f"https://github.com/p33333333333333l/{repository}/releases/download/", json.dumps(lock))
+
+    def test_legacy_patch_downloads_resolve_only_to_renamed_repository(self):
+        name = "wanzi-compat-1.4.2.jar"
+        url = f"https://github.com/p33333333333333l/realms-beyond/releases/download/latest/{name}"
+        for raw in (url, url.replace("realms-beyond", "modpack-neoforge-1.21.1")):
+            entry = {"path": f"mods/{name}", "source": {"provider": "github", "url": raw}}
             self.assertEqual(install_server.source_url(entry), url)
 
     def test_source_url_validates_host_scheme_and_quotes_spaces(self):
@@ -731,6 +740,67 @@ class InstallServerTests(unittest.TestCase):
         with patch("verify_pack.load_lock", return_value={"server": {entry["path"]: entry for entry in entries}}), \
                 patch("sys.stdout", io.StringIO()):
             return install_server.install(args)
+
+    def bundled_jar(self):
+        entry = self.jar_entry("compat.jar", b"locked", with_sha512=True)
+        entry["source"] = {"provider": "bundled", "sha512": entry["source"]["sha512"]}
+        source = self.bundle / "bundled" / entry["path"]
+        source.parent.mkdir(parents=True)
+        return entry, source
+
+    def test_bundled_jar_installs_offline_and_skips_matching_target(self):
+        entry, source = self.bundled_jar()
+        source.write_bytes(b"locked")
+        target = self.instance / entry["path"]
+        with patch.object(install_server, "urlopen") as network:
+            self.assertEqual(self.install_jars([entry]), 0)
+            self.assertEqual(target.read_bytes(), b"locked")
+            source.unlink()
+            self.assertEqual(self.install_jars([entry]), 0)
+            network.assert_not_called()
+
+    def test_invalid_bundled_jar_preserves_existing_install(self):
+        entry, source = self.bundled_jar()
+        target = self.instance / entry["path"]
+        target.parent.mkdir(parents=True)
+        target.write_bytes(b"old")
+        with patch.object(install_server, "urlopen") as network:
+            with self.assertRaisesRegex(ValueError, "missing"):
+                self.install_jars([entry])
+            source.mkdir()
+            with self.assertRaisesRegex(ValueError, "regular file"):
+                self.install_jars([entry])
+            source.rmdir()
+            source.with_name("Compat.jar").write_bytes(b"locked")
+            with self.assertRaisesRegex(ValueError, "incorrectly cased"):
+                self.install_jars([entry])
+            source.with_name("Compat.jar").unlink()
+            source.write_bytes(b"corrupt")
+            with self.assertRaisesRegex(ValueError, "SHA256 mismatch"):
+                self.install_jars([entry])
+            source.write_bytes(b"locked")
+            entry["source"]["sha512"] = "0" * 128
+            with self.assertRaisesRegex(ValueError, "SHA512 mismatch"):
+                self.install_jars([entry])
+            network.assert_not_called()
+        self.assertEqual(target.read_bytes(), b"old")
+        self.assertFalse(self.target.exists())
+        self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_bundled_jar_rejects_file_and_parent_symlinks(self):
+        entry, source = self.bundled_jar()
+        other = self.bundle / "other" / source.name
+        other.parent.mkdir()
+        other.write_bytes(b"locked")
+        source.symlink_to(other)
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.install_jars([entry])
+        source.unlink()
+        source.parent.rmdir()
+        source.parent.symlink_to(other.parent, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.install_jars([entry])
+        self.assertFalse((self.instance / entry["path"]).exists())
 
     def test_override_jar_cannot_replace_verified_mod_even_with_force(self):
         entry = self.jar_entry("present.jar", b"locked")

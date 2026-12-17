@@ -188,8 +188,32 @@ def fetch_mods(entries, target_for, *, strict_cache=False):
         fetch_mod, entry, target_for(entry), strict_cache=strict_cache))
 
 
+def stage_bundled_mod(relative, pending, expected):
+    source = BUNDLE
+    # Check the actual spelling even on case-insensitive filesystems.
+    for name in ("bundled", *relative.split("/")):
+        if not any(child.name == name for child in source.iterdir()):
+            raise ValueError(f"missing or incorrectly cased path: {source / name}")
+        source = source / name
+        if source.is_symlink():
+            raise ValueError(f"refusing to follow symlinks for {source}")
+    regular_file_mode(source)
+    with source.open("rb") as stream, pending.open("xb") as output:
+        hashes, _ = hash_stream(stream, output, algorithms=expected)
+    check_hashes(hashes, expected)
+
+
 def stage_mod(entry, mods, staging):
-    url = source_url(entry)
+    bundled = entry["source"].get("provider") == "bundled"
+    if bundled:
+        from verify_pack import JAR_PATH, SHA256
+
+        if not JAR_PATH.fullmatch(entry["path"]):
+            raise ValueError(f"invalid bundled JAR path: {entry['path']}")
+        digest = entry.get("sha256")
+        if not isinstance(digest, str) or not SHA256.fullmatch(digest):
+            raise ValueError(f"{entry['path']}: invalid SHA-256")
+    url = None if bundled else source_url(entry)
     expected = mod_hashes(entry)
     target = mods / Path(entry["path"]).name
     pending = staging / target.name
@@ -199,10 +223,13 @@ def stage_mod(entry, mods, staging):
                 hashes, _ = hash_stream(stream, algorithms=expected)
             if hashes == expected:
                 return None
-        download(url, pending, expected)
+        if bundled:
+            stage_bundled_mod(entry["path"], pending, expected)
+        else:
+            download(url, pending, expected)
         return pending, target
     except (ValueError, OSError, HTTPException) as exc:
-        raise ValueError(f"{entry['path']} ({url}): {exc}") from exc
+        raise ValueError(f"{entry['path']} ({url or 'bundled'}): {exc}") from exc
 
 
 @contextmanager
@@ -663,7 +690,7 @@ def install(args):
         staging = Path(directory)
         staged = run_mod_jobs(expected.values(), lambda pool, entry: pool.submit(stage_mod, entry, mods, staging))
         changes = [change for change in staged.values() if change is not None]
-        print(f"Checked {len(staged)} downloadable server JAR(s)")
+        print(f"Checked {len(staged)} automatically managed server JAR(s)")
 
         with publish_files() as (replace, commit):
             for pending, target in changes:

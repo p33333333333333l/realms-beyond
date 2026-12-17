@@ -1,5 +1,6 @@
-"""Build client and server release assets without bundling mod JARs."""
+"""Build both packs with their locked compatibility fixes included."""
 
+import argparse
 from collections import Counter
 from io import BytesIO
 import json
@@ -10,17 +11,15 @@ import stat
 import subprocess
 import sys
 import tempfile
-import shutil
-from urllib.parse import urlsplit
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 if __package__:
     from .install_server import (INSTALL_IF_MISSING, TERRAIN_PRESET, check_terrain_preset,
-                                 fetch_mods, override_sources, publish_files, source_url)
+                                 check_hashes, fetch_mods, hash_stream, mod_hashes, override_sources, publish_files)
     from .i18n_fallback import add_client_i18n_fallback, language_files, resource_json, write_resource_entry
 else:
     from install_server import (INSTALL_IF_MISSING, TERRAIN_PRESET, check_terrain_preset,
-                                fetch_mods, override_sources, publish_files, source_url)
+                                check_hashes, fetch_mods, hash_stream, mod_hashes, override_sources, publish_files)
     from i18n_fallback import add_client_i18n_fallback, language_files, resource_json, write_resource_entry
 
 
@@ -374,7 +373,7 @@ def make_index(entries, downloads, baseline, version):
         "files": [],
     }
     for entry in entries:
-        if entry["source"] is None:
+        if entry["source"] is None or bundled(entry):
             continue
         path, side = entry["path"], entry["side"]
         url, hashes, size = downloads[side, path]
@@ -388,11 +387,46 @@ def make_index(entries, downloads, baseline, version):
     return index
 
 
-def self_hosted(entries):
-    """Return (entry, asset name) for patched JARs served from this repo's releases."""
-    return [(entry, Path(urlsplit(source_url(entry)).path).name)
-            for entry in entries
-            if entry["source"] is not None and entry["source"].get("provider") == "github"]
+def bundled(entry):
+    return (entry["source"] or {}).get("provider") == "bundled"
+
+
+def bundled_jar(entry, server, artifact, libraries):
+    """Return the exact bytes checked against the lock, never an unchecked override."""
+    path = entry["path"]
+    source = entry["source"]
+    target = artifact(entry)
+
+    def checked(jar):
+        if not jar.is_file() or jar.is_symlink():
+            raise ValueError(f"Missing or invalid {path}. Build Wanzi Compat and pass --libraries to rebuild client patches.")
+        content = jar.read_bytes()
+        hashes, _ = hash_stream(BytesIO(content))
+        check_hashes(hashes, mod_hashes(entry))
+        return content
+
+    if (source.get("build_tool") == "tools/wanzi_compat/build.py" and entry["side"] == "both"
+            and path.startswith("mods/")):
+        return checked(DIST / Path(path).name)
+    tool = source.get("patch_tool")
+    if entry["side"] != "client" or tool not in ("tools/PatchHeracles.java", "tools/PatchReiTags.java"):
+        raise ValueError(f"Unsupported bundled patch: {path}")
+    if libraries is None:
+        return checked(target)
+    asm = libraries / "org/ow2/asm/asm/9.10.1/asm-9.10.1.jar"
+    with tempfile.TemporaryDirectory(dir=CACHE) as work:
+        raw = Path(work) / "patched.jar"
+        output = Path(work) / "locked.jar"
+        subprocess.run(["java", "-cp", asm, ROOT / tool, artifact(server[path]), raw], check=True)
+        # Only the outer .mrpack uses compression. Different JVMs ship different deflaters.
+        with ZipFile(raw) as patched, ZipFile(output, "w") as jar:
+            for name in patched.namelist():
+                info = ZipInfo(name)
+                info.create_system = 3
+                jar.writestr(info, patched.read(name))
+        content = checked(output)
+        output.replace(target)
+        return content
 
 
 def release_notes(entries, baseline, version, client_asset, server_asset):
@@ -409,7 +443,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         "先放下背着的玩家，结束预制房屋施工。旧档中来自 A Man With Plushies、RPG Prefab Houses、Untitled Duck Mod、Duck Armor 和森罗厨房 Colombia 的方块、物品和生物会丢失。"
         "新版已移除 Relics、Hexalia、Subterranean Wilderness Revival 和星野牧歌。相关物品、方块、附魔和星野牧歌的 7 个维度会丢失，旧洞穴可能出现空洞。"
         "按[升级说明](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)只用副本试开。", "",
-        "| 安装端 | 锁定 JAR | 自动下载 | 手动安装 |", "| --- | ---: | ---: | ---: |",
+        "| 安装端 | 锁定 JAR | 自动安装 | 手动安装 |", "| --- | ---: | ---: | ---: |",
     ]
     for side in ("client", "server"):
         total = counts[side] + counts["both"]
@@ -427,19 +461,21 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
     for entry in manual:
         path = entry["path"]
         lines.append(f"- `{path}`（{SIDE_NAMES[entry['side']]}，锁定清单没有自动下载来源）。取得匹配的文件后放入实例对应路径。SHA-256 `{entry['sha256']}`。")
-    hosted = self_hosted(entries)
-    if hosted:
-        lines += ["", "## 随包发布的补丁版", ""]
-        for entry, asset in hosted:
+    included = [entry for entry in entries if bundled(entry)]
+    if included:
+        lines += ["", "## 内置补丁", "", "重新安装请用本页的整合包。旧安装包依赖的独立补丁已停止提供，已装好的实例不受影响。", ""]
+        for entry in included:
+            asset = Path(entry["path"]).name
             if entry["source"].get("build_tool"):
                 lines.append(f"- `{asset}`（{SIDE_NAMES[entry['side']]}）：整合包自有兼容模组，"
-                             f"由 `{entry['source']['build_tool']}` 构建，安装时自动下载。")
+                             f"由 `{entry['source']['build_tool']}` 构建。")
                 continue
             upstream = entry["source"].get("upstream", {})
             tool = entry["source"].get("patch_tool")
-            origin = f"整合包补丁 `{tool}`" if tool else f"上游补丁提交 `{upstream.get('patch_commit', '?')}`"
+            origin = (f"上游补丁提交 `{upstream['patch_commit']}`" if "patch_commit" in upstream
+                      else f"整合包补丁 `{tool}`")
             lines.append(f"- `{asset}`（{SIDE_NAMES[entry['side']]}）：{origin}，"
-                         "导入 `.mrpack` 时启动器会自动下载，不用手动放。上游许可证全文：")
+                         "导入 `.mrpack` 时自动安装。上游许可证全文见下方。")
             license_path = ROOT / entry["source"]["license"]
             license_text = license_path.read_text(encoding="utf-8").strip()
             lines += ["", f"<details><summary>{license_path.stem}</summary>", "", "```text", license_text, "```", "", "</details>", ""]
@@ -482,7 +518,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
     return "\n".join(lines)
 
 
-def build():
+def build(libraries=None):
     check_required_overrides()
     sys.path.insert(0, str(ROOT))
     from verify_pack import BASELINE, load_lock
@@ -496,27 +532,21 @@ def build():
     client_asset = f"{SLUG}-{version}.mrpack"
     server_asset = f"{SLUG}-server-{version}.zip"
     notes_asset = "RELEASE_NOTES.md"
-    hosted = self_hosted(entries)
-    patches = {}
-    for entry, asset in hosted:
-        identity = (asset, entry["sha256"].lower())
-        if patches.setdefault(asset.casefold(), identity) != identity:
-            raise ValueError(f"conflicting release asset: {asset}")
     CACHE.mkdir(exist_ok=True)
-    # Before the first release the newly compiled JAR exists only in dist/.
-    local = {entry["sha256"]: DIST / asset for entry, asset in hosted
-             if entry["source"].get("build_tool") and (DIST / asset).is_file()}
 
     def artifact(entry):
-        return local.get(entry["sha256"], CACHE / entry["sha256"].lower())
+        return CACHE / entry["sha256"].lower()
 
-    downloads = fetch_mods(entries, artifact, strict_cache=True)
+    external = [entry for entry in entries if not bundled(entry)]
+    downloads = fetch_mods(external, artifact, strict_cache=True)
+    jars = {entry["path"]: bundled_jar(entry, by_side["server"], artifact, libraries)
+            for entry in entries if bundled(entry)}
     changes = wither_overrides(entries, artifact)
     changes.update(tower_overrides(entries, artifact))
     changes.update(nether_loot_overrides(entries, artifact))
     changes.update(maid_loot_overrides(entries, artifact))
     changes.update(sickle_overrides(entries, artifact))
-    computed = sum(entry["source"] is not None and "sha512" not in entry["source"] for entry in entries)
+    computed = sum(entry["source"] is not None and "sha512" not in entry["source"] for entry in external)
     print(f"Verified {len(downloads)} downloadable file(s) against SHA-256, "
           f"including {len(downloads) - computed} against a locked SHA-512.")
     index = make_index(sorted(by_side["client"].values(), key=lambda entry: entry["path"]),
@@ -537,17 +567,24 @@ def build():
             for name in archive.namelist():
                 if name.casefold() in locked:
                     raise ValueError(f"override conflicts with locked client file: {name}")
+            for path, entry in by_side["client"].items():
+                if bundled(entry):
+                    archive.writestr(f"overrides/{path}", jars[path])
+                    if "license" in entry["source"]:
+                        license_path = entry["source"]["license"]
+                        archive.write(ROOT / license_path, license_path)
         with ZipFile(staging / server_asset, "w", ZIP_DEFLATED) as archive:
             archive.write(ROOT / "tools" / "install_server.py", "install_server.py")
             archive.write(lock, "pack.lock.json")
             archive.write(ROOT / "verify_pack.py", "verify_pack.py")
             add_overrides(archive, "server", "overrides/server")
             add_data_overrides(archive, "overrides/server", changes)
+            for path, entry in by_side["server"].items():
+                if bundled(entry):
+                    archive.writestr(f"bundled/{path}", jars[path])
         (staging / notes_asset).write_text(
             release_notes(entries, BASELINE, version, client_asset, server_asset), encoding="utf-8")
-        for entry, asset in hosted:
-            shutil.copyfile(artifact(entry), staging / asset)
-        assets = (client_asset, server_asset, notes_asset, *(name for name, _ in patches.values()))
+        assets = (client_asset, server_asset, notes_asset)
         with publish_files() as (replace, commit):
             for name in assets:
                 replace(staging / name, DIST / name)
@@ -558,7 +595,9 @@ def build():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--libraries", type=Path, help="NeoForge libraries for rebuilding both client patches with Java 21")
     try:
-        sys.exit(build())
+        sys.exit(build(parser.parse_args().libraries))
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         sys.exit(f"error: {exc}")

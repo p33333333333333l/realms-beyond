@@ -1505,21 +1505,19 @@
   {
    "side": "client",
    "path": "mods/heracles-neoforge-1.21.1-2.0.3.jar",
-   "sha256": "512f35619a23e60e3fd0e7a2f190daa131408bca4da71002ce31dd7bc098a473",
+   "sha256": "7622940fb52cf3a77facaa00064b1ec9b660ca04d7368e74362f207ba9d3e6b2",
    "version": "2.0.3",
    "source": {
-    "provider": "github",
-    "repository": "p33333333333333l/realms-beyond",
-    "release_tag": "latest",
-    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/heracles-neoforge-1.21.1-2.0.3-patch1.jar",
+    "provider": "bundled",
+    "patch_tool": "tools/PatchHeracles.java",
     "upstream": {
      "provider": "modrinth",
      "project_id": "lo90fZoB",
      "version_id": "DYaRmc9w",
      "patch_commit": "0f71ee80"
     },
-    "sha1": "db72df22b78123cc15eaa82eacbef9d914b50a9e",
-    "sha512": "d4c208460c8566c7ab42e2ec52ecf17daedce7bab1eae73e446dcd88bfa550b6cbecdf27bb509eff8afb63138bb1e1c830402cca9628a2ee7cbe5913c973a0c8",
+    "sha1": "0e68d827c6dad7a1519fa3edeebebcad8c8e4db9",
+    "sha512": "191337c046d2f9e75e0e52b8f2509ee4bd17fa1d269151bd6f8dc1398be7fa4996a1cfd030dfab9ad26307941749f3898cde574bb384082ea87f7fc4bb18f93c",
     "license": "licenses/Heracles-MIT.txt"
    }
   },
@@ -2841,21 +2839,18 @@
   {
    "side": "client",
    "path": "mods/RoughlyEnoughItems-16.0.799-neoforge.jar",
-   "sha256": "f9ff6644aff899a6f75dd1fe583116d5fc79beb7b4186aa53aaa76ff4bd65720",
+   "sha256": "d72dd1d54218005022e387d7a8fa007459685e8a0ef80d2d9bd0e77e8085d887",
    "version": "16.0.799+neoforge",
    "source": {
-    "provider": "github",
-    "repository": "p33333333333333l/realms-beyond",
-    "release_tag": "latest",
-    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/RoughlyEnoughItems-16.0.799-neoforge-tagfix1.jar",
+    "provider": "bundled",
     "upstream": {
      "provider": "modrinth",
      "project_id": "nfn13YXA",
      "version_id": "b8gfS9Je"
     },
     "patch_tool": "tools/PatchReiTags.java",
-    "sha1": "0a86433b878da2bfed79d429551e0454a0bf5183",
-    "sha512": "3ec06f54a7525f843a06357b2eb4e4e6524a3861a60a85e3b59e28212c149be08ea83bae916594961a19804d497f74c4b2e921e4207357f83e2dec10fb6dcb53",
+    "sha1": "19babeb3f03a1885fe595cd5efbbcbbf4aba3e7c",
+    "sha512": "ad8c5f130f931e23e39b1e34c5f9615f2233ed8712c7d4b1c1c6c07aee43ada18a551492c9311fe198e455829769043c96ec1c7dc3bfd3d7ae95d5d79284c091",
     "license": "licenses/REI-MIT.txt"
    }
   },
@@ -3376,10 +3371,8 @@
    "sha256": "f8b221660b7c35491bbc25f27b5a4dd377a4efb3e022a2e86f4a639d9b833675",
    "version": "1.4.2",
    "source": {
-    "provider": "github",
-    "repository": "p33333333333333l/realms-beyond",
+    "provider": "bundled",
     "build_tool": "tools/wanzi_compat/build.py",
-    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/wanzi-compat-1.4.2.jar",
     "sha512": "884a5e3da44cffafcd4c0df75ccc62966e92c1fe19be2d9add3a430959ec363f1ffccc4bcb0c72ef86a672aa7be0802820168313ddd701e14a8e824c86019ef7"
    }
   },

@@ -102,7 +102,9 @@ def main():
     rei, = (entry for entry in by_side["client"].values() if (entry["source"] or {}).get("patch_tool") == rei_tool)
     original = by_side["server"][rei["path"]]
     CACHE.mkdir(exist_ok=True)
-    fetch_mods([*inputs, original, rei], cache_path, strict_cache=True)
+    fetch_mods([*inputs, original], cache_path, strict_cache=True)
+    if sha256_of(cache_path(rei)) != mod_hashes(rei)["sha256"]:
+        parser.error("REI patch does not match pack.lock.json")
     with tempfile.TemporaryDirectory(prefix="wanzi-compat-test-") as temporary:
         work = Path(temporary).resolve()
         classes = work / "classes"

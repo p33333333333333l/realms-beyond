@@ -52,7 +52,7 @@ jobs:
           mkdir -p "$work/server/mods"
           python3 -B -c 'from pathlib import Path; import sys; from tools.install_server import install_neoforge; from verify_pack import BASELINE; install_neoforge(Path(sys.argv[1]), BASELINE["neoforge"])' "$work/server"
           python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$work/server/libraries" --side server
-          python3 -B tools/build_release.py
+          python3 -B tools/build_release.py --libraries "$work/server/libraries"
           python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$work/server/libraries"
           unzip -q dist/*-server-*.zip -d "$work/bundle"
           # Leave one small download for the packaged installer to exercise.
@@ -62,13 +62,12 @@ jobs:
           import shutil
           import subprocess
           import sys
-          from tools.build_release import CACHE, DIST, self_hosted
+          from tools.build_release import CACHE, bundled
           from verify_pack import load_lock
 
           server = load_lock(Path('pack.lock.json'))['server']
-          hosted = {entry['path']: DIST / asset for entry, asset in self_hosted(server.values())}
           cached = {path: CACHE / entry['sha256'].lower() for path, entry in server.items()
-                    if entry['source'] is not None and path not in hosted}
+                    if entry['source'] is not None and not bundled(entry)}
           # These checks need the real upstream data, unavailable during the offline tests.
           mods = {server[path]['source'].get('project_id'): jar for path, jar in cached.items()}
           vanilla, = (Path(sys.argv[1]) / 'libraries/net/minecraft/server').glob('*/*-unpacked.jar')
@@ -82,7 +81,7 @@ jobs:
               probe = min(cached, key=lambda path: cached[path].stat().st_size)
               size = cached.pop(probe).stat().st_size
               print(f'Installer will download {probe} ({size} bytes)')
-          for path, source in {**cached, **hosted}.items():
+          for path, source in cached.items():
               shutil.copyfile(source, Path(sys.argv[1]) / path)
           PY
           python3 -B "$work/bundle/install_server.py" "$work/server" --skip-neoforge

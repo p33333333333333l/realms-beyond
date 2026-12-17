@@ -13,7 +13,6 @@ from unittest.mock import patch
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from tools import build_release
-from tools.install_server import GITHUB_PREFIX
 from verify_pack import BASELINE, load_lock
 
 
@@ -190,12 +189,13 @@ class BuildReleaseTests(unittest.TestCase):
             (root / license_path).parent.mkdir()
             (root / license_path).write_text("Fixture license", encoding="utf-8")
 
-            patched_url = f"https://github.com{GITHUB_PREFIX}latest/patched.jar"
             dist.mkdir()
             fixtures = (
-                ("both", "mods/shared.jar", {"provider": "github", "url": f"https://github.com{GITHUB_PREFIX}latest/shared.jar",
+                ("both", "mods/shared.jar", {"provider": "bundled",
                                              "build_tool": "tools/wanzi_compat/build.py"}),
-                ("client", "mods/patched.jar", {"provider": "github", "url": patched_url, "license": license_path}),
+                ("client", "mods/patched.jar", {"provider": "bundled", "patch_tool": "tools/PatchReiTags.java",
+                                                "license": license_path}),
+                ("both", "mods/external.jar", {"provider": "modrinth", "url": "https://cdn.modrinth.com/external.jar"}),
                 ("server", "mods/server.jar", {"provider": "modrinth", "url": "https://cdn.modrinth.com/server.jar"}),
                 ("client", "mods/manual.jar", None),
             )
@@ -363,23 +363,25 @@ class BuildReleaseTests(unittest.TestCase):
                 build_release.build()
             self.assertFalse((dist / "realms-beyond-v1.mrpack").exists())
 
-    def test_missing_patch_url_names_the_affected_jar(self):
-        entry = {"path": "mods/patched.jar", "source": {"provider": "github"}}
-        with self.assertRaisesRegex(ValueError, "mods/patched.jar: missing official download URL"):
-            build_release.self_hosted([entry])
+    def test_missing_local_jar_fails_without_release_download(self):
+        with self.offline_build() as (_, dist):
+            (dist / "shared.jar").unlink()
+            with self.assertRaisesRegex(ValueError, "mods/shared.jar"):
+                build_release.build()
 
-    def test_different_patches_cannot_share_one_release_filename(self):
+    def test_bundled_jar_must_match_both_locked_hashes(self):
         with self.offline_build() as (root, dist):
             lock = root / "pack.lock.json"
             data = json.loads(lock.read_bytes())
             client, = (item for item in data["files"] if item["path"] == "mods/patched.jar")
-            digest = hashlib.sha256(b"server patch").hexdigest()
-            data["files"].append(dict(client, side="server", sha256=digest))
+            client["source"]["sha512"] = "0" * 128
             lock.write_text(json.dumps(data), encoding="utf-8")
-            (build_release.CACHE / digest).write_bytes(b"server patch")
-            with self.assertRaisesRegex(ValueError, "conflicting.*patched.jar"):
+            with self.assertRaisesRegex(ValueError, "SHA512 mismatch"):
                 build_release.build()
-            self.assertFalse((dist / "patched.jar").exists())
+            (build_release.CACHE / client["sha256"]).write_bytes(b"wrong patch")
+            with self.assertRaisesRegex(ValueError, "SHA256 mismatch"):
+                build_release.build()
+            self.assertFalse((dist / "realms-beyond-v1.mrpack").exists())
 
     def test_offline_build_packages_side_specific_presets_and_release_assets(self):
         repo = build_release.ROOT
@@ -394,16 +396,18 @@ class BuildReleaseTests(unittest.TestCase):
                 for archive in (client, server):
                     names = archive.namelist()
                     self.assertEqual(len(names), len(set(names)))
-                    self.assertFalse(any(name.lower().endswith(".jar") for name in names))
                     self.assertIsNone(archive.testzip())
 
                 index = json.loads(client.read("modrinth.index.json"))
                 self.assertEqual(index["versionId"], "v1")
-                self.assertEqual([entry["path"] for entry in index["files"]], ["mods/patched.jar", "mods/shared.jar"])
-                self.assertEqual([entry["env"] for entry in index["files"]], [
-                    {"client": "required", "server": "unsupported"},
-                    {"client": "required", "server": "required"},
-                ])
+                self.assertEqual([entry["path"] for entry in index["files"]], ["mods/external.jar"])
+                for archive, prefix, files in ((client, "overrides", ["mods/patched.jar", "mods/shared.jar"]),
+                                               (server, "bundled", ["mods/shared.jar"])):
+                    self.assertEqual({n for n in archive.namelist() if n.lower().endswith(".jar")},
+                                     {f"{prefix}/{path}" for path in files})
+                    for path in files:
+                        self.assertEqual(archive.read(f"{prefix}/{path}"), path.encode())
+                self.assertEqual(client.read("licenses/offline-test.txt"), b"Fixture license")
                 self.assertEqual(server.read("pack.lock.json"), lock)
                 for relative in self.SCRIPTS:
                     self.assertEqual(server.read(Path(relative).name), (root / relative).read_bytes())
@@ -679,9 +683,8 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertEqual(packs[0], f"file/{fallback}")
 
             self.assertEqual(set(path.name for path in dist.iterdir()), {
-                client_asset, server_asset, "RELEASE_NOTES.md", "patched.jar", "shared.jar",
+                client_asset, server_asset, "RELEASE_NOTES.md", "shared.jar",
             })
-            self.assertEqual((dist / "patched.jar").read_bytes(), b"mods/patched.jar")
             notes = (dist / "RELEASE_NOTES.md").read_text(encoding="utf-8")
             for text in (client_asset, server_asset, "补充汉化随客户端更新", "mods/manual.jar", "Fixture license",
                          "allow-flight=true", "server.properties", "星野牧歌", "只用副本"):
@@ -802,8 +805,7 @@ class BuildReleaseTests(unittest.TestCase):
                 "version": "1.0",
                 "sha256": "0" * 64,
                 "source": {
-                    "provider": "github",
-                    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/patched-1.jar",
+                    "provider": "bundled",
                     "upstream": {"patch_commit": "deadbeef"},
                     "license": "licenses/Custom-Apache-2.0.txt",
                 },

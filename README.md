@@ -58,7 +58,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 内测服的[地形与交通](https://mc.p3l.me/#world)可在[实时地图](https://map.p3l.me/)上查看。铁路随探索[分批规划](#infinite-railways)，新路和地图可能晚于地形出现。
 
-启动器会下载模组和 Heracles、REI 的客户端补丁。若下载中断，先检查启动器是否限制 CurseForge 下载。客户端和服务端附件均见 [Releases](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)。
+重新安装请从 [Releases](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest) 下载最新客户端或服务端。旧安装包依赖的独立补丁已停止提供，已装好的实例可以继续使用。新版客户端内置 Heracles、REI 补丁和 Wanzi Compat。其余模组由启动器下载，若下载中断，先检查启动器是否限制 CurseForge 下载。
 
 ### 单人开图
 
@@ -209,7 +209,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **从 `20261213-0832868` 升级**时，移出下表中的 Better Combat 和四个附属，补齐[这次新增的 10 项](#选装取舍)。从新版 `overrides/` 复制 `configureddefaults/options.txt` 到实例的对应路径，保留个人 `options.txt`。
 
-**兼容补丁升级**时，从新版客户端合并 `overrides/`，按该版 `modrinth.index.json` 中 `mods/wanzi-compat-*.jar` 的下载地址取得补丁，移出旧版 JAR 再放入新版。不要同时保留两个版本。保留个人 `options.txt` 和存档。已有配置按下列步骤处理。
+**兼容补丁升级**时，先移出旧版 `mods/wanzi-compat-*.jar`，再从新版 `.mrpack` 合并 `overrides/`，其中 `mods/` 已含三个补丁。每个模组只留一份。保留个人 `options.txt` 和存档。已有配置按下列步骤处理。
 
 **从 `20261215-30cf471` 升级**时，退出游戏，先用存档副本测试。完成上述升级后，客户端还需替换 `kubejs/client_scripts/` 下的 [rei_recipe_book.js](overrides/client/kubejs/client_scripts/rei_recipe_book.js)。单人世界无需再手动添加[道路参数](#单人开图)。自建服请停服备份，按上文同步更新模组和脚本。
 
@@ -219,7 +219,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - 单人和专服均按[远景说明](#启动日志)合并 `config/DistantHorizons.toml` 的两个生成选项，保留原来的线程数和画面设置。
 - 从曾安装 Super Powers 的版本升级时，在实例的 `kubejs/data/` 中移出旧版 `wanzi/function/command_feedback.mcfunction`，并从 `minecraft/tags/function/load.json` 的 `values` 中移除 `wanzi:command_feedback`。如果它是唯一一项，可以移出整份标签。保留自己添加的其他加载项。
 
-**REI 16.0.799 的版本号和安装文件名没有变化。** 如果已有机械动力加工页，只需用[标签补丁](https://github.com/p33333333333333l/realms-beyond/releases/download/latest/RoughlyEnoughItems-16.0.799-neoforge-tagfix1.jar)替换客户端 `mods/RoughlyEnoughItems-16.0.799-neoforge.jar`，保留这个安装文件名，不要同时放两份。服务端继续用官方版。
+**REI 16.0.799 的版本号和安装文件名没有变化。** 如果已有机械动力加工页，只需用新版 `.mrpack` 中的 `overrides/mods/RoughlyEnoughItems-16.0.799-neoforge.jar` 替换客户端 `mods/` 下的同名文件。服务端继续用官方版。
 
 <details>
 <summary>检查旧文件、资源包和自定义设置</summary>
@@ -247,7 +247,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ### 安装服务端
 
-解压服务端 ZIP，用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为新世界补齐缺少的 `difficulty=normal` 和 `allow-flight=true`。即使用 `--force`，也不会改写这两项的已有设置，或为已建档世界补上这两项。
+请完整解压服务端 ZIP，保留 `bundled/mods/`。安装器从这里校验并安装 Wanzi Compat，其余模组仍从上游下载。
+
+在解压目录用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为新世界补齐缺少的 `difficulty=normal` 和 `allow-flight=true`。即使用 `--force`，也不会改写这两项的已有设置，或为已建档世界补上这两项。
 
 **新服首次启动前，确认 `world/datapacks/reterraforged-preset-1.21.1.zip` 已装好。** 自定义世界请把 `world` 换成 `level-name` 的值。安装器在写入前检查随包的 FTA 地形包，也检查目标目录中将保留的同名文件。它会校验 ZIP 内容能否完整读出，以及 `pack.mcmeta` 和 `preset.json` 中是否有 `pack` 和 `world` 对象。
 
@@ -387,26 +389,30 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 [未至之境仓库](https://github.com/p33333333333333l/realms-beyond)的客户端附件名为 `realms-beyond-<版本>-<构建号>.mrpack`，服务端附件名为 `realms-beyond-server-<版本>-<构建号>.zip`。已有克隆可运行 `git remote set-url origin https://github.com/p33333333333333l/realms-beyond.git` 更新远程地址。
 
-向 `main` 推送构建相关改动会更新 `latest`。每次发布在发行页源码的 `wanzi-pack-archives` 注释中记录双端文件名、SHA-256 和字节数。若附件缺失、版本或构建号不匹配、摘要或大小有变，从当前 `main` 手动运行[发布工作流](.github/workflows/release.yml)。同一提交重发时，即使两个链接和附件记录相互吻合，也要核对它们是否对应本次构建的版本，构建号是否为「任务编号.尝试次数」。异常时用新构建号补发，保留旧附件。只有双端附件和补丁 JAR 均通过校验且可下载时才跳过上传。旧任务重跑会沿用原来的发布逻辑。
+向 `main` 推送构建相关改动会更新 `latest`。每次只上传客户端 `.mrpack` 和服务端 ZIP。补丁和汉化随包安装。GitHub 自动列出的两份源码压缩包不计入上传附件。
 
-推送 `v*` 标签时，双端文件名中的版本必须与标签一致。重试已发布的版本时，工作流只读核对原提交、标签、双端附件记录和下载状态，以及安装器依赖的 `latest` 补丁。标签移动、原提交无法核实、附件缺失或校验失败都会报错，保留原发行页。仓库改名前没有摘要记录的旧包沿用原有配对和下载检查。要发布新内容，请使用新标签。
+发行页源码的 `wanzi-pack-archives` 注释记录双端文件名、SHA-256 和字节数。若附件缺失、版本或构建号不匹配、摘要或大小有变，从当前 `main` 手动运行[发布工作流](.github/workflows/release.yml)。同一提交重发时，即使链接和附件记录相互吻合，也要核对版本和「任务编号.尝试次数」构建号。只有双端附件均通过校验且可下载时才跳过上传，否则用新构建号补发。旧任务重跑会沿用原来的发布逻辑。
+
+推送 `v*` 标签时，双端文件名中的版本必须与标签一致。重试已发布的版本时，工作流只读核对原提交、标签、双端附件记录和下载状态。标签移动、原提交无法核实、附件缺失或校验失败都会报错，保留原发行页。仓库改名前没有摘要记录的旧包沿用原有配对和下载检查。要发布新内容，请使用新标签。
 
 更新已有公开发行页时，先检查附件能否从公网下载，再切换双端链接。首次发布草稿时，先校验上传摘要，公开后立即检查下载。若此时检查失败，发行页已经公开，工作流会报错。请在下载恢复后重试，并按[模组更新核查](#模组更新核查)核对实际下载的两个文件。
 
-CI 校验文件摘要，运行 Python、道路、[首次进世界提醒](tests/test_quest_hint.js)、REI、[手持动画](tests/test_hand_animations.js)、箭模型、[脚印贴图重载](tests/test_soft_imprints.js)、[物品回收](tests/test_item_returns.js)、[结构命令反馈](tests/test_ltab.js)和 [Java 21 兼容测试](tools/wanzi_compat/test.py)。兼容测试还用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存和自有 JAR，留一个最小的第三方 JAR 由 ZIP 中的安装器实际下载，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
+`latest` 只保留最新一对构建包。切换后，工作流等官网两分钟的文件名缓存过期，复核发行页指向的提交、双端链接和附件摘要，再按原附件 ID 清理旧构建。清理中断时可重跑同一提交。固定版本和无关附件不参与清理。
+
+CI 校验文件摘要，运行 Python、道路、[首次进世界提醒](tests/test_quest_hint.js)、REI、[手持动画](tests/test_hand_animations.js)、箭模型、[脚印贴图重载](tests/test_soft_imprints.js)、[物品回收](tests/test_item_returns.js)、[结构命令反馈](tests/test_ltab.js)和 [Java 21 兼容测试](tools/wanzi_compat/test.py)。兼容测试还用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存，让 ZIP 中的安装器从包内安装 Wanzi Compat、从上游下载一个最小的第三方 JAR，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
 
 离线测试缺少原包时，会跳过对应的上游比对。发布工作流在构建后核对[原版和 Moog’s Missing Villages 的村庄标签](tests/test_villages.py)及[凋灵规则](tests/test_withers_wrath.py)。本地复测时，把 `MMV_JAR` 和 `WITHERS_WRATH_JAR` 分别指向 Moog’s Missing Villages 和 Wither’s Wrath 原包，把 `MINECRAFT_UNPACKED_JAR` 指向 NeoForge 安装目录下的 `libraries/net/minecraft/server/*/*-unpacked.jar`。导出这三个变量后运行 `python3 -B -m unittest discover -s tests -v`。
 
-本地用构建缓存重建双端包，154 项 Python 测试、9 组 JavaScript 测试和 Java 21 双端兼容检查全部通过，包含上述三项上游比对和[配方转换测试](tests/test_recipe_conflicts.js)。按 `.mrpack` 组装的客户端通过了 286 个 JAR 和 21 个外置包的校验，服务端 ZIP 安装后通过了 223 个 JAR 的校验。
+本地重建双端包，161 项 Python 测试、9 组 JavaScript 测试和 Java 21 双端兼容检查全部通过，包含上述三项上游比对和[配方转换测试](tests/test_recipe_conflicts.js)。按 `.mrpack` 组装的客户端通过了 286 个 JAR 和 21 个外置包的校验，服务端 ZIP 安装后通过了 223 个 JAR 的校验。Heracles 和 REI 改用无压缩 JAR 后，解压出的 986 和 1,308 个条目分别与原补丁逐项一致。旧实例若用新版清单校验，请先按[升级说明](#升级旧客户端)替换客户端这两个 JAR。
 
 用 `20261217-1f9b704` 的村庄与后室规则、`20261217-783fe20` 的凋灵函数和旧高塔包模拟升级。安装器列出残留引用、旧脚本、凋灵函数差异和自定义世界目录里的高塔包，保留全部 53 份测试文件。按提示合并并移出旧包后重跑，告警消失，原地形预设不变。
 
 新服地形包缺失、为空、被截断、被目录替代、文件或所在目录不可读时，安装器均在写入前停止。`overrides/server/` 中夹带 JAR 时，即使加了 `--force`，安装器也会停止。模拟磁盘写满时，安装器恢复了原 JAR 和配置。模拟发行页已验证两个链接同时指向旧版、附件被替换、固定版本配错和首次公开后下载失败的处理。物品回收测试覆盖 8 种事件组合，游戏内表现仍按[首测清单](#首测清单)核对。
 
-- 本地运行 `python3 -B tools/build_release.py`，产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。构建在下载前检查 FTA 地形包。预置或汉化目录不可读、包内目标路径重复（包括仅大小写不同）时，构建会报错，不会替换已有产物。双端共享文件只放在 `overrides/server/`，不要在客户端再放一份。
+- 本地首次构建或更新补丁时，使用 JDK 21 和 NeoForge 21.1.268。将 `JAVA_HOME` 指向 JDK，把 `$JAVA_HOME/bin` 放在 `PATH` 最前面，`SERVER_INSTANCE` 指向专服实例。依次执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server` 和 `python3 -B tools/build_release.py --libraries "$SERVER_INSTANCE/libraries"`。后一条命令从锁定的专服原包重建 [Heracles](tools/PatchHeracles.java) 和 [REI](tools/PatchReiTags.java) 客户端补丁。两个 JAR 内部不压缩，由 `.mrpack` 统一压缩，避免不同系统的压缩库改变锁定摘要。
+- 已有匹配的补丁缓存和 `dist/` 下的 Wanzi Compat 时，可直接运行 `python3 -B tools/build_release.py`。产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。构建在下载前检查 FTA 地形包。预置或汉化目录不可读、包内目标路径重复（包括仅大小写不同）时，构建会报错，不会替换已有产物。双端共享文件只放在 `overrides/server/`，不要在客户端再放一份。
 - 客户端预置文件与锁定清单中的安装路径冲突，或同名补丁的 SHA-256 不一致时，构建会停止。模拟写入发行说明失败时，构建脚本恢复了 `dist/` 中的旧客户端，并撤回了本次新增的服务端 ZIP。
-- 兼容 JAR 首次构建或变更时，使用 JDK 21 和 NeoForge 21.1.268 执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server`。构建优先验证 `dist/` 中的同名 JAR。补丁变更时换文件名，先发布到 `latest` 并确认能按锁定清单下载，再发版本标签。
-- 构建依赖 `latest` 中的 Heracles 和 REI 补丁。若误删 Release，先恢复它和补丁。补充汉化及署名只随客户端发布，含 CurseForge 下载链接的包无法上传到 Modrinth 网站。CurseForge 优先用 `edge.forgecdn.net`，Spice of Life: Carrot Edition 的路径用 `/files/7374/98/`。
+- 补充汉化及署名只随客户端发布，含 CurseForge 下载链接的包无法上传到 Modrinth 网站。CurseForge 优先用 `edge.forgecdn.net`，Spice of Life: Carrot Edition 的路径用 `/files/7374/98/`。
 
 ## 服务器维护
 
