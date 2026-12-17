@@ -1,0 +1,8 @@
+{
+  "providers": [
+    {"type": "ttf", "file": "profet_settings:five_bold.ttf", "size": 10, "oversample": 8, "shift": [0, 0]},
+    {"type": "reference", "id": "minecraft:include/default"},
+    {"type": "bitmap", "file": "profet_settings:font/installed.png", "ascent": 7, "height": 8, "chars": ["已安装"]},
+    {"type": "reference", "id": "minecraft:include/unifont"}
+  ]
+}

@@ -511,6 +511,18 @@ class BuildReleaseTests(unittest.TestCase):
                     target = f"overrides/kubejs/{path.relative_to(source).as_posix()}"
                     self.assertEqual(json.loads(client.read(target)), json.loads(path.read_bytes()))
                 self.assertEqual(client.read("overrides/kubejs/zh_cn-CREDITS.md"), (source / "CREDITS.md").read_bytes())
+                profet = "overrides/kubejs/assets/profet_settings"
+                for face in ("five", "five_bold", "ten"):
+                    providers = json.loads(client.read(f"{profet}/font/profet_{face}.json"))["providers"]
+                    self.assertEqual(providers[0]["file"], f"profet_settings:{face}.ttf")
+                    self.assertEqual(providers[-1], {"type": "reference", "id": "minecraft:include/unifont"})
+                    if face == "five_bold":
+                        bitmap = providers[-2]
+                        self.assertEqual(bitmap["chars"], ["已安装"])
+                        self.assertEqual(bitmap["file"], "profet_settings:font/installed.png")
+                        png = client.read(f"{profet}/textures/font/installed.png")
+                        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertFalse(any("/assets/profet_settings/" in name for name in server.namelist()))
                 self.assertIn("overrides/kubejs/assets/minecraft/lang/zh_cn.json", client.namelist())
                 self.assertNotIn("overrides/kubejs/assets/scabbards/lang/zh_cn.json", client.namelist())
                 # An existing packmenu/resources directory suppresses extraction of the built-in menu.

@@ -8,10 +8,12 @@ import os
 from pathlib import Path
 import re
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+import zlib
 
 if __package__:
     from .install_server import (INSTALL_IF_MISSING, TERRAIN_PRESET, check_terrain_preset,
@@ -155,6 +157,33 @@ def add_client_translations(archive, root):
             raise ValueError(f"duplicate client resource: {target}")
         write_resource_entry(archive, target, content)
         written.add(target.casefold())
+
+
+def profet_sidebar_png():
+    # Profet draws 已安装 at 11–13 px. Downsampling 16px Unifont drops whole strokes.
+    rows = (
+        '........... .....#..... ...#...#...',
+        '.#########. .#########. .#.#.#####.',
+        '.........#. .#.......#. ..##...#...',
+        '.#.......#. ....#...... .#.#..###..',
+        '.#########. ....#...... #..#.#.....',
+        '.#......... ########### ###########',
+        '.#......... ...#...#... ....#.#....',
+        '.#......... ..###..#... ..##...#.#.',
+        '.#........# .....##.... ##.#....#..',
+        '.#........# ...##..##.. ...#.##..#.',
+        '..########. .##......#. ...##.....#',
+    )
+
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+
+    # Grayscale + alpha, one unfiltered scanline per row.
+    header = struct.pack('>IIBBBBB', 33, 11, 8, 4, 0, 0, 0)
+    pixels = b''.join(b'\0' + b''.join(b'\xff\xff' if c == '#' else b'\0\0' for c in row.replace(' ', ''))
+                      for row in rows)
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) + chunk(b'IDAT', zlib.compress(pixels))
+            + chunk(b'IEND', b''))
 
 
 def add_pack_profiles(archive):
@@ -556,6 +585,8 @@ def build(libraries=None):
         staging = Path(directory)
         with ZipFile(staging / client_asset, "w", ZIP_DEFLATED) as archive:
             archive.writestr("modrinth.index.json", json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+            write_resource_entry(archive, 'overrides/kubejs/assets/profet_settings/textures/font/installed.png',
+                                 profet_sidebar_png())
             add_overrides(archive, "client", "overrides")
             add_pack_profiles(archive)
             add_data_overrides(archive, "overrides", changes)
