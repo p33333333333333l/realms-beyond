@@ -1,0 +1,14 @@
+{
+  "flag": "mod:vanillabackport",
+  "name": "Springtime Stroll",
+  "category": "kaleidoscope_flora:farming",
+  "icon": "kaleidoscope_flora:textures/item/flower_tea/springtime_stroll.png",
+  "sortnum": 3,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Brew the matching flower tea bag with water in a teapot."
+    }
+  ]
+}

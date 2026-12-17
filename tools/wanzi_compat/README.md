@@ -6,13 +6,15 @@
 python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries"
 ```
 
-测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Punchy 和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
+测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Punchy 和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
 
 同时核对客户端时，在命令末尾加 `--client-libraries "$CLIENT_LIBRARIES"`，指向包含 `net/neoforged/neoforge/` 的客户端库目录。
 
 测试先读取兼容 JAR 中的 `SeaBunnyTravel`，核对海兔黏液块 ID 和脚下方块判定，再用 NeoForge CoreMods 检查 Critters 的第二处水中判定、Prestige 的两处重定向和 `LivingEntity.travel` 的调用顺序。16 种模拟输入覆盖水、岩浆和海兔黏液块的组合及短路顺序。实际移动效果需在游戏内验证。
 
 测试还会执行转换后的道路参数读取逻辑，检查补登记位置和 Promaid 的扫描调用点。模拟服务器验证每刻只执行一批、提前读取、换世界清理和普通重扫。真实蓝图数量、启动响应和道路补绘按[首测清单](../../README.md#首测清单)核对。
+
+升级 Slopstrocity 时，测试对比整个 `TreeFeatureMixin`，确认只在读取结构管理器后调用一次 [ArenaTrees](src/main/java/wanzi/compat/ArenaTrees.java)，保留上游竞技场边界和树木避让判断。若上游已改用生成区域的结构管理器，请移除这项补丁。退出时的实际保存和重进另测。
 
 升级 Country Roads 时，测试核对 `TreeClear` 的三处写入和 `Canvas.live` 的两处写入都经过 [RoadCanopy](src/main/java/wanzi/compat/RoadCanopy.java)，还原这五处调用后，两个类应与上游一致。升级 No Man’s Land 时另查冰锥的 `vertical_direction` 和支撑条件，在隔离服复测[雪林小径](../../README.md#道路补绘)。
 

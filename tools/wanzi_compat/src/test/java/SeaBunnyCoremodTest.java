@@ -45,9 +45,9 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 23 || inputs.length == 25,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Punchy, server and optional client JARs and ten scripts");
-        var args = Arrays.copyOf(inputs, inputs.length - 10);
+        check(inputs.length == 25 || inputs.length == 27,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Punchy, server and optional client JARs and eleven scripts");
+        var args = Arrays.copyOf(inputs, inputs.length - 11);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
@@ -55,7 +55,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 15, "Expected fifteen coremod targets");
+            check(transforms.size() == 16, "Expected sixteen coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
                 checkCanopy(transforms, roads, mod);
@@ -72,15 +72,18 @@ public final class SeaBunnyCoremodTest {
             try (var rail = new JarFile(args[9])) {
                 checkVillageStations(transforms, rail);
             }
-            try (var punchy = new JarFile(args[10])) {
+            try (var arena = new JarFile(args[10])) {
+                checkArenaTrees(transforms, arena, mod);
+            }
+            try (var punchy = new JarFile(args[11])) {
                 checkPunchy(transforms, punchy);
             }
-            try (var server = new JarFile(args[11])) {
+            try (var server = new JarFile(args[12])) {
                 checkLocate(transforms, server);
                 checkEntrances(transforms, server);
             }
-            if (args.length == 15) {
-                try (var client = new JarFile(args[14])) {
+            if (args.length == 16) {
+                try (var client = new JarFile(args[15])) {
                     checkFonts(transforms, client);
                     checkEntrances(transforms, client);
                 }
@@ -97,15 +100,39 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 12; i < Math.min(args.length, 14); i++) {
+            for (int i = 13; i < Math.min(args.length, 15); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                 }
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 15 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 16 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
+    }
+
+    private static void checkArenaTrees(List<ITransformer<?>> transforms, JarFile jar, JarFile mod) throws IOException {
+        String owner = "dev/ploats/slopstrocity/mixins/worldgen/TreeFeatureMixin";
+        String manager = "net/minecraft/world/level/StructureManager";
+        String helper = "wanzi/compat/ArenaTrees";
+        String signature = "(L" + manager + ";Lnet/minecraft/world/level/levelgen/feature/FeaturePlaceContext;)L" + manager + ";";
+        var placement = read(mod, helper).methods.stream().filter(m -> m.name.equals("forPlacement")
+            && m.desc.equals(signature) && (m.access & Opcodes.ACC_STATIC) != 0).findFirst().orElseThrow();
+        check(calls(placement, manager, "forWorldGenRegion", "(Lnet/minecraft/server/level/WorldGenRegion;)L" + manager + ";") == 1,
+            "Expected a region-local structure manager");
+        var expected = read(jar, owner);
+        var trees = expected.methods.stream().filter(m -> m.name.equals("slopstrocity$fuhOffTrees")).findFirst().orElseThrow();
+        check(calls(trees, manager, "hasAnyStructureAt", "(Lnet/minecraft/core/BlockPos;)Z") == 1, "Recheck Slopstrocity tree query");
+        var anchor = Arrays.stream(trees.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
+            && call.name.equals("structureManager")).findFirst().orElseThrow();
+        var local = new InsnList();
+        local.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        local.add(new MethodInsnNode(Opcodes.INVOKESTATIC, helper, "forPlacement", signature, false));
+        trees.instructions.insert(anchor, local);
+        var actual = read(jar, owner);
+        apply(transforms, actual);
+        check(Arrays.equals(bytes(expected), bytes(actual)), "Only the Slopstrocity tree query should change");
+        System.out.println("Checked Slopstrocity region-local tree query and unchanged arena exclusion");
     }
 
     private static void checkVillageStations(List<ITransformer<?>> transforms, JarFile rail) throws IOException {

@@ -1,0 +1,14 @@
+{
+  "flag": "mod:vanillabackport",
+  "name": "The Gaze",
+  "category": "kaleidoscope_flora:buff",
+  "icon": "kaleidoscope_flora:textures/item/flower_tea/the_gaze.png",
+  "sortnum": 6,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Brew the matching flower tea bag with water in a teapot."
+    }
+  ]
+}

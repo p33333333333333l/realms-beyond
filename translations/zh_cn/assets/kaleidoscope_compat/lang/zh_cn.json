@@ -1,0 +1,20 @@
+{
+  "config.kaleidoscope_compat.compat.quark_sickle_harvest_fix_enabled": "修复夸克与镰刀的收割冲突",
+  "config.kaleidoscope_compat.compat.quark_sickle_harvest_fix_enabled.comment": "启用后，手持镰刀时不会触发夸克的收割功能",
+  "config.kaleidoscope_compat.spectrum.chopping_board_item_handler_enabled": "切菜板节点传输",
+  "config.kaleidoscope_compat.spectrum.chopping_board_item_handler_enabled.comment": "是否允许节点传输切菜板上的物品",
+  "config.kaleidoscope_compat.spectrum.millstone_item_handler_enabled": "石磨节点传输",
+  "config.kaleidoscope_compat.spectrum.millstone_item_handler_enabled.comment": "是否允许节点传输石磨中的物品",
+  "config.kaleidoscope_compat.spectrum.pot_item_handler_enabled": "炒锅节点传输",
+  "config.kaleidoscope_compat.spectrum.pot_item_handler_enabled.comment": "是否允许节点传输炒锅中的物品",
+  "config.kaleidoscope_compat.spectrum.shawarma_spit_item_handler_enabled": "烤肉塔节点传输",
+  "config.kaleidoscope_compat.spectrum.shawarma_spit_item_handler_enabled.comment": "是否允许节点传输烤肉塔上的物品",
+  "config.kaleidoscope_compat.spectrum.steamer_item_handler_enabled": "蒸笼节点传输",
+  "config.kaleidoscope_compat.spectrum.steamer_item_handler_enabled.comment": "是否允许节点传输蒸笼中的物品",
+  "config.kaleidoscope_compat.spectrum.teapot_item_handler_enabled": "茶壶节点传输",
+  "config.kaleidoscope_compat.spectrum.teapot_item_handler_enabled.comment": "是否允许节点传输茶壶中的物品",
+  "config.kaleidoscope_compat.spectrum.trash_can_item_handler_enabled": "垃圾桶节点传输",
+  "config.kaleidoscope_compat.spectrum.trash_can_item_handler_enabled.comment": "是否允许节点传输垃圾桶中的物品",
+  "key.category.kaleidoscope_compat": "森罗厨房：兼容",
+  "key.kaleidoscope_compat.take_kitchen_item": "从动态结构取出厨具中的物品"
+}

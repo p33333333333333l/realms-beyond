@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LL"
+  ],
+  "key": {
+    "L": {
+      "item": "netherexotics:jabuticaba_log"
+    }
+  },
+  "result": {
+    "id": "netherexotics:jabuticaba_branch_empty",
+    "count": 8
+  }
+}

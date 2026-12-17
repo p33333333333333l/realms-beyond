@@ -1,6 +1,7 @@
 from configparser import ConfigParser
 from contextlib import contextmanager
 import hashlib
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -216,6 +217,104 @@ class BuildReleaseTests(unittest.TestCase):
                     patch("tools.install_server.download", side_effect=AssertionError("offline build attempted a download")):
                 yield root, dist
 
+    def test_better_loot_only_exempts_undamageable_items_in_worn_groups(self):
+        prefix = 'data/better_loot_zibura/better_loot_zibura/loot_pools/'
+        files = {'group.json': {'tools': [{'damage': [0.7, 0.8], 'items': ['materials',
+                                 {'id': 'minecraft:iron_axe'}, {'id': 'minecraft:hopper', 'ratio': 5}]}]},
+                 'common.json': {'materials': [{'id': 'minecraft:diamond', 'ratio': 10},
+                                               {'id': 'minecraft:shield', 'damage': 0.9}]},
+                 'other.json': {'decorations': [{'id': 'minecraft:diamond'}]}}
+        jar = BytesIO()
+        with ZipFile(jar, 'w') as archive:
+            for name, data in files.items():
+                archive.writestr(prefix + name, json.dumps(data))
+        with ZipFile(jar) as archive:
+            changed = build_release.undamageable_loot(archive)
+        files['group.json']['tools'][0]['items'][2]['damage'] = None
+        files['common.json']['materials'][0]['damage'] = None
+        del files['other.json']
+        self.assertEqual({name.removeprefix(prefix): json.loads(data) for name, data in changed.items()}, files)
+
+    def test_maid_rewards_restore_only_empty_stubs_and_avoid_second_rolls(self):
+        entries = [{'side': 'both', 'source': {'project_id': project, 'version_id': version}}
+                   for project, version in [('XdmLK51k', 'YeJuQGcu'), ('R0bDWFAW', 'OWz8ZVwo')]]
+        names = ['loot_modifiers/pillager_outpost_gift.json', 'loot_modifiers/woodland_mansion_bauble.json',
+                 'loot_table/chest/structure_spawn_maid_gift.json', 'loot_modifiers/simple_dungeon.json',
+                 *(f'loot_modifiers/test_{i}.json' for i in range(10))]
+
+        def generate(stub):
+            jars = {'XdmLK51k': BytesIO(), 'R0bDWFAW': BytesIO()}
+            with ZipFile(jars['XdmLK51k'], 'w') as loot, ZipFile(jars['R0bDWFAW'], 'w') as maid:
+                for name in names:
+                    path = 'data/touhou_little_maid/' + name
+                    loot.writestr('packs/touhou_little_maid/' + path, stub)
+                    maid.writestr(path, json.dumps({'table': name}))
+            return build_release.maid_loot_overrides(entries, lambda e: jars[e['source']['project_id']])
+
+        script = generate('{}')['server_scripts/maid_chests.js'].decode()
+        self.assertIn("generateData('last'", script)
+        self.assertEqual(script.count('event.text('), len(names))
+        for line in script.splitlines()[1:-1]:
+            target, text = json.loads('[' + line.strip()[11:-1] + ']')
+            record = json.loads(text)
+            self.assertEqual(target, 'touhou_little_maid:' + record['table'])
+            self.assertEqual(record.get('neoforge:conditions', []),
+                             [{'type': 'neoforge:false'}] if record['table'] in names[:2] else [])
+        with self.assertRaisesRegex(ValueError, 'nonempty'):
+            generate('{"pools": []}')
+        entries[1]['source']['version_id'] = 'next'
+        with self.assertRaisesRegex(ValueError, 'Review'):
+            generate('{}')
+
+    def test_nether_looting_uses_attacker_and_preserves_other_pools(self):
+        entry = {'side': 'both', 'source': {'project_id': 'O4YuhMsI', 'version_id': 'Xk6e2JID'}}
+        jar = BytesIO()
+        chance = {'condition': 'minecraft:random_chance', 'chance': 0.2}
+        pools = [{'rolls': 1}]
+        for level in (1, 2, 3):
+            enchant = {'enchantments': 'minecraft:looting', 'levels': {'min': level}}
+            tool = {'condition': 'minecraft:match_tool', 'predicate': {'enchantments': [enchant]}}
+            pools.append({'conditions': [chance, tool]})
+        with ZipFile(jar, 'w') as archive:
+            for mob in ('blaze', 'hoglin'):
+                archive.writestr(f'data/kaleidoscope_nether/loot_table/{mob}.json', json.dumps({'pools': pools}))
+        changed = build_release.nether_loot_overrides([entry], lambda _: jar)
+        self.assertEqual(len(changed), 2)
+        for content in changed.values():
+            patched = json.loads(content)['pools']
+            self.assertEqual(patched[0], pools[0])
+            for index, pool in enumerate(patched[1:], 1):
+                roll, check = pool['conditions']
+                self.assertEqual(roll, chance)
+                self.assertEqual((check['condition'], check['entity']), ('minecraft:entity_properties', 'attacker'))
+                weapon = check['predicate']['equipment']['mainhand']
+                self.assertEqual(weapon['predicates']['minecraft:enchantments'],
+                                 pools[index]['conditions'][1]['predicate']['enchantments'])
+
+    def test_sickle_filter_only_matches_the_two_empty_compat_tags(self):
+        entry = {'side': 'both', 'source': {'project_id': 'Xm1eP54z', 'version_id': 'K9qzZOOA'}}
+        paths = ['tags/block/sickle_breakable_no_drops.json', 'tags/block/sickle_breakable_with_drops.json']
+
+        def generate(content):
+            jar = BytesIO()
+            with ZipFile(jar, 'w') as archive:
+                for path in paths:
+                    archive.writestr('data/kaleidoscope_cookery/' + path, content)
+            return build_release.sickle_overrides([entry], lambda _: jar)['data/wanzi_sickle.zip']
+
+        with ZipFile(BytesIO(generate(b''))) as pack:
+            rule, = json.loads(pack.read('pack.mcmeta'))['filter']['block']
+        self.assertRegex('kaleidoscope_cookery', rule['namespace'])
+        self.assertNotRegex('other_kaleidoscope_cookery', rule['namespace'])
+        for path in paths:
+            self.assertRegex(path, rule['path'])
+            self.assertNotRegex(path + '.bak', rule['path'])
+        with self.assertRaisesRegex(ValueError, 'nonempty'):
+            generate(b'{"values": ["minecraft:wheat"]}')
+        entry['source']['version_id'] = 'new'
+        with self.assertRaisesRegex(ValueError, 'Review'):
+            generate(b'')
+
     def test_tower_advancements_require_their_own_structure_on_both_sides(self):
         with self.offline_build() as (root, dist):
             jar = root / 'towers.jar'
@@ -383,6 +482,8 @@ class BuildReleaseTests(unittest.TestCase):
                     "kubejs/server_scripts/country_roads.js",
                     "kubejs/server_scripts/quest_hint.js",
                     "kubejs/server_scripts/recipe_conflicts.js",
+                    "kubejs/server_scripts/kaleidoscope_compat.js",
+                    "kubejs/data/c/tags/item/flour.json",
                     "kubejs/startup_scripts/wither_drops.js",
                     "kubejs/data/minecraft/tags/worldgen/structure/village.json",
                     "kubejs/server_scripts/ltab_functions.js",
@@ -511,13 +612,18 @@ class BuildReleaseTests(unittest.TestCase):
                 options = client.read("overrides/configureddefaults/options.txt").decode().splitlines()
                 packs = json.loads(next(line.split(':', 1)[1] for line in options if line.startswith('resourcePacks:')))
                 profile_dir = 'overrides/configureddefaults/config/packed_packs/profiles/resourcepacks/'
-                for name in ('default', 'light'):
+                for name in ('default', 'light', 'spbr'):
                     profile = json.loads(client.read(f'{profile_dir}realms-beyond-{name}.profile.json'))
                     self.assertTrue(profile['locked'])
                     expected = packs.copy()
                     if name == 'light':
                         expected.remove('file/Vanilla_Ultra_0.9.zip')
                         expected.remove('file/Create_Ultra_2.8.zip')
+                    elif name == 'spbr':
+                        expected.remove('file/Vanilla_Ultra_0.9.zip')
+                        index = expected.index('file/Create_Ultra_2.8.zip')
+                        expected[index:index] = ['file/SPBR_Legacy-261207.zip', 'file/SPBR-GlowingOre.zip',
+                                                 'file/SPBR-Kaleidoscope Cookery1.1.0.zip']
                     self.assertEqual(profile['packIds'][::-1], expected)
                 self.assertFalse(any('packed_packs/profiles/' in p for p in server.namelist()))
                 self.assertIn("tutorialStep:none", options)

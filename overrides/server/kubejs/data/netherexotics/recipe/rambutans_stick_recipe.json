@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:false"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "a",
+    "a"
+  ],
+  "key": {
+    "a": {
+      "item": "netherexotics:rambutan_planks"
+    }
+  },
+  "result": {
+    "id": "minecraft:stick",
+    "count": 4
+  }
+}

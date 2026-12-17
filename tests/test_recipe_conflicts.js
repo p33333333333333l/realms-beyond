@@ -7,9 +7,17 @@ require('../overrides/server/kubejs/server_scripts/recipe_conflicts.js')
 function apply(active = () => true) {
     const removed = new Set()
     const conversions = new Map()
+    const paintings = new Set()
     const signatures = new Set()
     recipes({
         containsRecipe: ({ id }) => active(id) && !removed.has(id),
+        replaceInput: ({ id }, original, replacement) => {
+            assert(active(id) && !paintings.has(id))
+            assert.match(id, /^kaleidoscope_(tavern:|adventurer:|world_liquor:painting\/)[a-z0-9_]+_painting$/)
+            assert.equal(original, 'minecraft:item_frame')
+            assert.equal(replacement, 'minecraft:painting')
+            paintings.add(id)
+        },
         remove: ({ id }) => { if (active(id)) removed.add(id) },
         shapeless: (output, inputs) => ({ id(id) {
             assert(removed.has(id), id)
@@ -20,10 +28,13 @@ function apply(active = () => true) {
             conversions.set(output, inputs)
         } })
     })
-    return { removed, conversions }
+    return { removed, conversions, paintings }
 }
 
-const { removed, conversions } = apply()
+const { removed, conversions, paintings } = apply()
+assert.equal(paintings.size, 15)
+assert(paintings.has('kaleidoscope_tavern:mondrian_painting'))
+assert.equal(apply(id => !id.startsWith('kaleidoscope_')).paintings.size, 0)
 // Node permits block-scoped redeclarations that the pack's Rhino rejects on iteration two.
 assert.doesNotMatch(recipes.toString(), /\bfor\s*\([^)]*\)\s*\{[^{}]*\b(?:const|let)\b/)
 const quarkLectern = 'quark:building/crafting/bookshelves/lectern_with_variant_bookshelves'

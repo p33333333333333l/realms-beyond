@@ -1,0 +1,20 @@
+{
+  "name": "生鲜花饼",
+  "category": "kaleidoscope_flora:food",
+  "icon": "kaleidoscope_flora:raw_flower_cake",
+  "read_by_default": true,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_flora:raw_flower_cake",
+      "link_recipe": false,
+      "text": "用两朵小花或一株高花配一个生面团。做好后用熔炉、炒锅或蒸笼加热，熟了再吃。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_flora:raw_flower_cake_from_single_flowers",
+      "recipe2": "kaleidoscope_flora:raw_flower_cake_from_tall_flowers"
+    }
+  ]
+}

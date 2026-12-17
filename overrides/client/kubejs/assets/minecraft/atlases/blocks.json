@@ -1,0 +1,9 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "kaleidoscope_chinesefood:block/straw_bed",
+      "sprite": "minecraft:block/straw_bed_particle"
+    }
+  ]
+}

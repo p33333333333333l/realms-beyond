@@ -1,0 +1,14 @@
+{
+  "commands.kaleidoscope_drunk.blackout": "%s 醉倒了",
+  "commands.kaleidoscope_drunk.cleared": "%s 酒醒了",
+  "commands.kaleidoscope_drunk.level": "%s 现在的醉酒等级为 %s",
+  "commands.kaleidoscope_drunk.splash": "%s 被吐了一脸",
+  "commands.kaleidoscope_drunk.vomit": "%s 正在呕吐",
+  "effect.kaleidoscope_drunk.drunk": "醉酒",
+  "effect.kaleidoscope_drunk.hangover": "宿醉",
+  "effect.kaleidoscope_drunk.vomit_animation": "干呕",
+  "effect.kaleidoscope_drunk.vomit_splash": "呕吐物飞溅",
+  "subtitles.kaleidoscope_drunk.hiccup": "玩家：打嗝",
+  "subtitles.kaleidoscope_drunk.vomit": "玩家：呕吐",
+  "subtitles.kaleidoscope_drunk.vomit_splash": "呕吐物：溅到身上"
+}

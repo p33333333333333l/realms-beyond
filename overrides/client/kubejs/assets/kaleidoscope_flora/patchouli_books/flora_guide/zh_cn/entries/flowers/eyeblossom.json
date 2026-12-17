@@ -1,0 +1,14 @@
+{
+  "flag": "mod:vanillabackport",
+  "name": "凝视",
+  "category": "kaleidoscope_flora:buff",
+  "icon": "kaleidoscope_flora:textures/item/flower_tea/the_gaze.png",
+  "sortnum": 6,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "用对应的花茶包和清水在茶壶中冲泡。"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {"particle": "kaleidoscope_end:block/teacup/ender_dragon_tea", "tea": "kaleidoscope_end:block/teacup/ender_dragon_tea"},
+  "elements": [
+    {"from": [1.8, 5.25, 3.8], "to": [4.2, 5.25, 6.2], "faces": {"up": {"texture": "#tea", "uv": [8, 3, 9.5, 4.5]}}}
+  ]
+}

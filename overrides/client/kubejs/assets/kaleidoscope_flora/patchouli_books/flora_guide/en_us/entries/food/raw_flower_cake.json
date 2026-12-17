@@ -1,0 +1,20 @@
+{
+  "name": "Raw Flower Cake",
+  "category": "kaleidoscope_flora:food",
+  "icon": "kaleidoscope_flora:raw_flower_cake",
+  "read_by_default": true,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_flora:raw_flower_cake",
+      "link_recipe": false,
+      "text": "Combine dough with two small flowers or one tall flower. Cook the cake in a furnace, pot or steamer before eating."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_flora:raw_flower_cake_from_single_flowers",
+      "recipe2": "kaleidoscope_flora:raw_flower_cake_from_tall_flowers"
+    }
+  ]
+}

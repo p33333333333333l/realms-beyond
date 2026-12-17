@@ -8,6 +8,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试构建](https://mc.p3l.me/downloads/latest.mrpack)已更新到 `20261217-142f156`。丸子星仍用 `20261217-783fe20`，以下配方、高塔和凋灵修复尚未部署到内测服。装过 Hexalia 或 Subterranean Wilderness Revival 的世界请[保留原实例和存档](#升级旧客户端)，只用副本试升。
 
+- **本地构建已加入 [21 项收藏](#收藏候选)**，包括森罗厨房、女仆餐厅、巨型作物和遗迹战利品调整。官网下载和丸子星内测服尚未更新。试用时请[另建实例](#升级旧客户端)，多人点餐、机械投料和断线重连还需[联测](#首测清单)。
 - **旧存档升级前请先清空 Relics 挎包。** 新版移除了 Relics，旧档里的遗物会消失。先用旧版把挎包内的物品取出来，备份存档，再按[升级说明](#升级旧客户端)用副本试开。
 - **高塔只保留 Modded 版。** 新世界启用 [3 个数据包](#单人开图)。旧世界请先结束凋灵战斗，在副本中停用重复的高塔包，按[升级说明](#升级旧客户端)同时更新凋灵函数和掉落脚本。
 - **[配方和按键](#功能与资源重叠)**。女仆食物手册多用一份糖，枫糖煎饼多用一桶牛奶。`J` 是天使挑战投降键，检视武器改用 `G`，观察地图用 `U`。旧实例请[手动解绑旧检视键](#升级旧客户端)。
@@ -17,7 +18,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - **已修复[结构自动修改游戏规则](#结构命令反馈)的问题。** 国王城堡、大小水车和风车保留世界原有的命令反馈设置。
 - **[风滚草和脚印](#选装取舍)**。沙漠和恶地会出现能碰到的风滚草，默认不掉物品。落叶、水花和萤火虫照常显示。按 `Y` 切换背景音乐，`M` 和 `K` 仍打开地图和房屋目录。
 - **可以[抱幼崽和挑战强化凋灵](#收藏候选)**，还能看见生物身上的箭。空手潜行右键抱起小牛，再潜行右键点地面放下。凋灵仍可能破坏建筑，请远离聚落召唤。
-- **[资源包预设](#按键和画面)** 可以在「未至之境 · 默认」和「未至之境 · 轻材质」间切换。两套都保留[补充汉化](#汉化)、手持动画和状态图标。
+- **[资源包预设](#按键和画面)**。本地构建新增可选的 SPBR 预设，开启发光矿石和森罗厨房材质。默认和轻材质的选择不变。
 - **[摆餐、补吃和喂猫](#选装取舍)**。可以空手右键吃盘里的食物，饱了也能补吃。受伤后补吃普通食物，三格食物都够新鲜就能触发滋养。猫和豹猫也接受热带鱼。新版移除了苹果皮的饱和度预览，旧实例请[一并移出预览脚本](#升级旧客户端)。
 - **[疾跑和拴绳](#选装取舍)**。持续疾跑约 5 秒后，速度比原版疾跑快 25%。牵动物时，拴绳会自然下垂。
 - **后室开箱**。想种花就翻抽屉柜，想装修就开普通箱。两类箱柜共有 [152 种特色物品](#后室战利品)，已生成的战利品不变。计时模式下，错过或丢了指向出口的时序指南针，每开一个新箱柜有 **60%** 的机会再找到一枚。
@@ -85,6 +86,11 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 ### 升级旧客户端
 
 旧测试实例请先退出游戏，备份存档和配置。含[星野牧歌](#选装取舍)的单人存档保留在原实例，只用副本试开。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
+
+**试用森罗厨房和新版战利品**时，建议将新包导入独立实例，只复制存档副本。新作物、方块和物品写入存档后，回退请同时恢复旧版和原档。客户端和自建服要用同一构建，两端都只保留 Wanzi Compat 1.4.2。
+
+- 原地升级副本时，合并包内 `kubejs/data/`、`kubejs/server_scripts/` 和两项新手任务 `wanzi_keys.json`、`wanzi_oak_plate.json`。保留个人设置和世界预设。只复制模组会漏掉镰刀标签、配方和女仆战利品修复。
+- 客户端还要更新 `kubejs/assets/`、离线汉化和资源包。将 `configureddefaults/config/packed_packs/profiles/resourcepacks/` 里的整合包预设复制到实例的 `config/packed_packs/profiles/resourcepacks/`，保留自建预设。在「按键绑定」里按[新默认值](#按键和画面)调整幽匿和移动厨房的三个键，不要覆盖整个 `options.txt`。
 
 **从 `20261217-783fe20` 或更早的版本升级**，先在旧版结束凋灵战斗，再退出游戏或停服备份。单人和自建服都只用副本试升。
 
@@ -270,12 +276,17 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ### 按键和画面
 
-**[切换资源包预设](https://mc.p3l.me/#resource-packs)**。加过其他资源包时，请先另存个人预设。打开「选项 → 资源包」，在 Packed Packs 的「已保存的预设」里选一套，再点「应用包」。「未至之境 · 轻材质」只停用 Vanilla Ultra 和 Create Ultra。「未至之境 · 默认」恢复这两套材质和整合包的加载顺序。两套预设都不改光影、世界数据包或按键。
+**[切换资源包预设](https://mc.p3l.me/#resource-packs)**。加过其他资源包时，请先另存个人预设。打开「选项 → 资源包」，在 Packed Packs 的「已保存的预设」里选一套，再点「应用包」。切换时保留汉化、手持动画和状态图标，不改光影、世界数据包或按键。
+
+- 「未至之境 · 默认」恢复 Vanilla Ultra、Create Ultra 和整合包的加载顺序。
+- 「未至之境 · 轻材质」停用这两个材质包。要关光影，请去视频设置。
+- 「未至之境 · SPBR」用 SPBR Legacy 替换 Vanilla Ultra，叠加发光矿石和森罗厨房材质，保留 Create Ultra。看发光和凹凸效果时请开启默认光影。
 
 | 操作 | 新实例默认设置 |
 |---|---|
 | 移动与地图 | 左 Ctrl 疾跑，`B` 切换提灯，`M` 打开地图，`N` 查看路径点列表，小键盘 `+` 添加路径点。改键时搜「在此处添加路径点」 |
 | 检视和挑战 | `G` 检视武器，`U` 观察手持地图，`J` 在天使挑战中投降。旧版武器检视默认未绑定 |
+| 幽匿和移动厨房 | 分号键 `;` 发动声波攻击，单引号键 `'` 使用魂幡夺魂，反斜杠键 `\` 从动态结构移除方块 |
 | 音乐和改键 | `Y` 切换背景音乐。从控制设置打开键盘图，默认不绑快捷键 |
 | 任务和思索 | `H` Heracles「新手入门」，主键盘 `0` Ponderer，句点 `.` 触发区域思索 |
 | 预制房屋和女仆建造 | `K` 打开预制房屋目录，`[` 旋转预制房屋，`]` 旋转女仆建造蓝图 |
@@ -296,7 +307,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - 简体中文，帧率不限，视场角 100，界面尺寸 5（窗口不足时自动调低）。渲染距离 10，模拟距离 8，粒子减少，生物群系过渡 1，关闭实体阴影，云为快速。
 - [Diorama 小地图](overrides/client/configureddefaults/diorama/config.json)默认在左上角，边长 96 像素，北向朝上。每格 0.75 像素，文字大小 83%。显示指南针、坐标、群系、玩家、生物、掉落物、死亡点、床和路点。
 - [Iris](overrides/client/configureddefaults/config/iris.properties) 默认启用 [Complementary Unbound 预设](overrides/client/configureddefaults/shaderpacks/ComplementaryUnbound_r5.10.1.zip.txt)。LabPBR（`RP_MODE=3`）读取资源包的法线和高光贴图，法线贴图强度 140%，方块反射质量「高」，视差遮蔽映射（POM）距离 16 格。橡木木板、砖块和石砖有高度变化，金块和铜块主要看反光。阴影距离上限 32 区块。
-- **太阳外观与光影**。默认日月风格 Reimagined（`SUN_MOON_STYLE_DEFINE=1`）沿用游戏的太阳贴图，当前 15 个外置资源包都没有替换它。检查 `logs/latest.log` 中 Iris 最后一次加载的结果。`Using shaderpack: ComplementaryUnbound_r5.10.1.zip` 表示已加载，`Falling back to normal rendering without shaders` 表示加载失败。若 `shaderpacks/` 里只有 `.zip.txt` 预设，需补齐同名的 `.zip` 光影包。
+- **太阳外观与光影**。默认日月风格 Reimagined（`SUN_MOON_STYLE_DEFINE=1`）沿用游戏的太阳贴图，当前 18 个锁定资源包都没有替换它。检查 `logs/latest.log` 中 Iris 最后一次加载的结果。`Using shaderpack: ComplementaryUnbound_r5.10.1.zip` 表示已加载，`Falling back to normal rendering without shaders` 表示加载失败。若 `shaderpacks/` 里只有 `.zip.txt` 预设，需补齐同名的 `.zip` 光影包。
 - **[官网首屏](https://mc.p3l.me/)实拍**用主世界副本，原版视距 13 区块，Distant Horizons 3.4.1 远景半径 64 区块。日志确认 27 项资源按预设顺序加载，Iris 启用 Complementary Unbound r5.10.1，进入主世界后未回退。固定时间和机位关闭远景，远处的桥拱、冰山和树林消失，重新开启后恢复。拍摄时把光影的 `ATM_FOG_DISTANCE` 设为 300、`ATM_FOG_MULT` 设为 0.50，未改变新实例默认设置。只有已生成且处理过的区块能显示远景。
 - [资源包顺序](overrides/client/configureddefaults/options.txt)从下到上为离线汉化、Serilum 翻译、Extract Rooms 的 Lootr 模型、Punchy 底包、原版、模组资源、Friendly Art、Vanilla Ultra、Create Ultra、机械动力附属汉化、模组剑、Hyper Punchy、游泳修复、灯笼、药水、风弹、末影水晶、箭、Waystones、Effect Icons Recrafted、I18n、钠汉化、结构汉化、Alterna 鲑鱼、Alterna 三叉戟、Respawned、Respawned Eggs。游泳修复和结构汉化均预设为「不兼容仍启用」。游泳修复标注 1.21.9 以上格式，1.21.1 实测读到了其中的玩家动作文件。
 
@@ -338,7 +349,7 @@ Spawn 自带的简中与在线汉化有 58 条译文不同。新实例[只排除
 <details>
 <summary>翻译范围、许可和维护</summary>
 
-- 166 个命名空间，11,462 个非下划线开头的键。约 2,400 条来自 CFPA 等公开汉化，其余自行翻译。许可和上游署名见[来源和署名](translations/zh_cn/CREDITS.md)。保留模组原译（含「群组：stone」），不另译调试字段、内部 ID、条件名和命令参数。
+- 176 个命名空间，11,833 个非下划线开头的键。约 2,400 条来自 CFPA 等公开汉化，其余自行翻译。许可和上游署名见[来源和署名](translations/zh_cn/CREDITS.md)。保留模组原译（含「群组：stone」），不另译调试字段、内部 ID、条件名和命令参数。
 - 已核对模组自带简中、I18n、CFPA、作者仓库和现有资源包。Diorama 和 Animated Hearts 沿用自带简中。
 - Dis-Enchanting Table 5.0.2 的[创造栏标题](translations/zh_cn/assets/disenchanting_table/lang/zh_cn.json)沿用物品名「祛魔台」。模组读取 `itemGroup.disenchantingTable`，I18n 提供的是 `itemGroup.disenchanting_table`。更新时核对两个键，进游戏确认标题和物品提示一致。
 - 未找到覆盖当前版本的维护译包，已补译[灵动之风](translations/zh_cn/assets/livingwind/lang/zh_cn.json)及其气球和仪表 362 条、[搏击俱乐部](translations/zh_cn/assets/fight_club/lang/zh_cn.json) 212 条、[驿车](translations/zh_cn/assets/stagecoach/lang/zh_cn.json) 200 条。另补 105 条，涵盖烂泥巨怪字幕、旅人灯笼快捷键、悬挂式告示牌、Punchy 姿势配置、下界遗构进度和 9 个指南针结构名等。
@@ -352,7 +363,7 @@ Spawn 自带的简中与在线汉化有 58 条译文不同。新实例[只排除
 
 ### 校验已有实例
 
-[锁定清单](pack.lock.json)共 293 项。205 个 JAR 装双端，66 个仅装客户端，4 个仅装专服（Vouch、I'm Fast、官方 Heracles 和官方 REI）。客户端合计 271 个 JAR 和 18 个外置包，标准服务端 209 个 JAR。丸子星另装 BlueMap。离线译文包由构建生成，不计入下载项。校验官网版时请用同版服务端 ZIP 内的清单。
+[锁定清单](pack.lock.json)共 317 项。225 个 JAR 装双端，67 个仅装客户端，4 个仅装专服（Vouch、I'm Fast、官方 Heracles 和官方 REI）。客户端合计 292 个 JAR 和 21 个外置包，标准服务端 229 个 JAR。丸子星另装 BlueMap。离线译文包由构建生成，不计入下载项。校验官网版时请用同版服务端 ZIP 内的清单。
 
 在仓库根目录运行，把参数换成实例目录。脚本只读核对 `mods/` 顶层 JAR 的文件名和 SHA-256，客户端也核对清单内的资源包、光影包和数据包。为兼容不区分大小写的文件系统，同一端的锁定路径不能仅大小写不同。随包复制的 FTA 预设是预置文件，独立于锁定清单。
 
@@ -377,7 +388,7 @@ CI 校验文件摘要，运行 Python、道路、[首次进世界提醒](tests/t
 
 离线测试缺少原包时，会跳过对应的上游比对。发布工作流在构建后核对[原版和 Moog’s Missing Villages 的村庄标签](tests/test_villages.py)及[凋灵规则](tests/test_withers_wrath.py)。本地复测时，把 `MMV_JAR` 和 `WITHERS_WRATH_JAR` 分别指向 Moog’s Missing Villages 和 Wither’s Wrath 原包，把 `MINECRAFT_UNPACKED_JAR` 指向 NeoForge 安装目录下的 `libraries/net/minecraft/server/*/*-unpacked.jar`。导出这三个变量后运行 `python3 -B -m unittest discover -s tests -v`。
 
-本地用构建缓存重建双端包，150 项 Python 测试、8 组 JavaScript 测试和 Java 21 双端兼容检查全部通过，包含上述三项上游比对和[配方转换测试](tests/test_recipe_conflicts.js)。按 `.mrpack` 组装的客户端通过了 271 个 JAR 和 18 个外置包的校验，服务端 ZIP 安装后通过了 209 个 JAR 的校验。
+本地用构建缓存重建双端包，154 项 Python 测试、8 组 JavaScript 测试和 Java 21 双端兼容检查全部通过，包含上述三项上游比对和[配方转换测试](tests/test_recipe_conflicts.js)。按 `.mrpack` 组装的客户端通过了 292 个 JAR 和 21 个外置包的校验，服务端 ZIP 安装后通过了 229 个 JAR 的校验。
 
 用 `20261217-1f9b704` 的村庄与后室规则、`20261217-783fe20` 的凋灵函数和旧高塔包模拟升级。安装器列出残留引用、旧脚本、凋灵函数差异和自定义世界目录里的高塔包，保留全部 53 份测试文件。按提示合并并移出旧包后重跑，告警消失，原地形预设不变。
 
@@ -581,7 +592,45 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 - 光束和 Benigamer's 都不装，移除候选前置 [Polytone 5.3.8](https://modrinth.com/mod/3qAYkBMB/version/Ty5Aowoi)。光束的版本页没列依赖，项目说明和包内配置均要求它。已内嵌 CodecUI 1.4.10，现有 Veil 4.3.2 满足可选要求 ≥ 4.0。上游 [5.0.2 加载崩溃](https://github.com/MehVahdJukaar/polytone/issues/402)已在 5.0.3 修复。
 - Create: Atmospherics 在平台上要求 Create Aeronautics，JAR 列为可选。按两边都满足核对，现有 Create 6.0.10、Sable 2.0.6 和 Create Aeronautics 1.3.3 分别落在 `[6.0.10,6.1)`、`[2.0.6,2.1)` 和 `[1.3.3,1.4)` 内。两款 Atmospherics、Particular 和 Wakes 均无需再加外置库。
 
-<a id="收藏候选"></a>**高塔去重后核对了 Axolotl 的 311 项收藏。** 307 项已分组，其中 288 项匹配标准配装，另有内测服单装的 BlueMap 和 18 项待核对的候选。按已确认的跨平台编号，配装中的 `amwplushies` 和 `piggyback` 尚未匹配到收藏，暂时保留配装。未分组的 4 项均未安装。Ecologics、Realm RPG: Fallen Adventurers 和 Universal Bone Meal 等新增候选待核对前置、区块生成与骨粉行为。
+<a id="收藏候选"></a>**22 项模组收藏中已加入 21 项。** Cinematic Cookery 只装客户端，另外 20 项装双端。另有 3 个新收藏的资源包组成可选的 [SPBR 预设](#按键和画面)。[Realm RPG: Fallen Adventurers 1.1.0](https://modrinth.com/mod/tu54PMAb/version/x1Blh0Gt) 最近一次发行是 2025 年 1 月 6 日，没有找到可核实的后续维护记录。保留在未分组，恢复维护后再核对遗骸密度和战利品。
+
+Axolotl 共 317 项收藏。312 项已分组，其中 311 项匹配标准配装，另有内测服单装的 BlueMap。未分组的 5 项均未安装，其中 4 项保持原来的选择。反查配装，`amwplushies`、`piggyback` 和 `rpgprefabhouses` 未匹配到收藏，保留原安装。
+
+| 已加入双端 | 实测与取舍 |
+| --- | --- |
+| [Ecologics 2.3.12](https://modrinth.com/mod/NCKpPR0Z/version/2aCTaWD7) | 增加枫树和沙漠遗迹。会移除平原的原版树木生成项，以及繁茂洞穴的藤蔓和扎根杜鹃树生成项。上游已修正 [2.3.10 启动崩溃](https://github.com/samedifferent/Ecologics/issues/191)，本包与 No Man’s Land 1.6.4 同启成功。待查 FTA、Promenade 和 Better Lush Caves 下的植被分布。 |
+| [Universal Bone Meal 21.1.0](https://modrinth.com/mod/66VIiT1y/version/5g9aZDW0) | 模拟生存玩家给地狱疣施肥，能催熟。发射器朝矢车菊发射三次，花从 1 株增至 4 株。两种用法的骨粉分别从 16、2、1 减至 15、1、0，未复现 [Fabric 1.21.1 发射器扣两份](https://github.com/Fuzss/universal-bone-meal/issues/11)的报告。 |
+| [森罗玩偶 1.4.2](https://modrinth.com/mod/vQLjjxNs/version/iRKxsLXR) 和 [玩偶工坊 1.0.5](https://modrinth.com/mod/a0N5leR0/version/t7QGFnLx) | 与现有毛绒玩具共存，新增抽奖和玩家皮肤玩偶。针对 [1.3.1 占用头饰槽的报告](https://github.com/KaleidoscopeMods/KaleidoscopeDoll/issues/21)，实测 Curios 9.6.1 的头饰校验接受工程师护目镜和玩家玩偶，拒绝石头。工坊的两份皮肤模型有文件名警告，待查实际显示。 |
+| [女仆餐厅 0.5.6](https://modrinth.com/mod/RTiyYo0U/version/y59EIwK8) | 不装森罗厨房也能加载。0.5.6 修复了委托中的菜品失效导致读档失败的问题。曾有 [1.21.1 女仆用汤锅煮粽子崩溃](https://github.com/MasterMarisa/MaidRestaurant/issues/19)的报告，需另测点餐、上菜和重连。 |
+
+<details>
+<summary>厨房、农业和战利品的修复范围与前置核对</summary>
+
+制作[森罗系列的 15 幅挂画](overrides/server/kubejs/server_scripts/recipe_conflicts.js)时，用原版画搭配原来的染料，摆法不变。换成物品展示框则给展示框染色。隔离专服逐幅核对了两种产物。另按每种原料的首个可选物品测试，含这 15 幅画在内的 654 组材料都只匹配一个配方。其他原料组合、自动化产量和多人同步待[联测](#首测清单)。
+
+| 已加入的模组 | 随包修复和待验证的内容 |
+| --- | --- |
+| [森罗厨房 1.7.0](https://modrinth.com/mod/v17FatAc/version/COtTVhOl) | `carryon:block_blacklist` 和 `kaleidoscope_cookery:cookery_mod_items` 都引用了 9 件未注册的 Quark 联动家具。只把缺失项改为可选后，厨房物品标签能加载 219 项。1.7.0 修复了自动石磨复制物品的问题，仍有[多人煎锅画面不同步的报告](https://github.com/KaleidoscopeMods/KaleidoscopeCookery/issues/244)。 |
+| [森罗物语：末地 1.1.4](https://modrinth.com/mod/8GKUHBM6/version/AtG3nlLO) | `c:cooked_eggs` 中缺失的煎蛋和水煮蛋改为可选，实测保留 1 项。补齐末影龙茶原先缺失的 80 个方块状态。杯数、茶量和朝向的实际外观待查。 |
+| [森罗物语：幽匿 1.5.0](https://modrinth.com/mod/ymmPNml2/version/Qa5GB1jc) 和 [Kaleidoscope Contraption 1.0.4](https://modrinth.com/mod/JCCAvv9N/version/6ugJY3s7) | 修复幽匿蛋糕吃到 `bites=4` 时缺失的模型。实测[新按键](#按键和画面)已生效，给女仆载具、检视和配方查询保留 `V`、`I`、`R`。移动厨房还需测试装配、拆卸和加热。 |
+| [Fair Chopping Board 1.0.0](https://modrinth.com/mod/Evdx2Me1/version/hwCutpbN) | NeoForge 版覆盖厨房 16 个砧板配方。单人确认生、熟鳕鱼都用了附属配方，切一条熟鱼从只给 3 根骨头变成另给 5 片刺身。先核对产量和自动切菜收益。 |
+| [花香四溢 1.0.0](https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-flora/files/9946943) 和 [Colombia 1.0.0](https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-colombia-neoforge/files/9881020) | 修正花茶手册的 4 个无效图标，改用小花和高花两条生鲜花饼配方。补齐柠檬幼苗模型和中文名。待查榨汁产量。 |
+| [沸鼎烟火 1.0.5](https://www.curseforge.com/minecraft/mc-mods/boiling-cauldron-forge/files/10184559) | 项目简介仍写 Forge 1.20.1，实际有 1.21.1 NeoForge 双端文件。新区块已生成该模组的方块，原版配方书不识别 3 条浸泡配方的分类。待核对 REI 查询、浸泡产物和三种增益叠加。 |
+| [Kaleidoscope: Drunk 3.2.0](https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-drunk/files/10267363) 和 [Cinematic Cookery 0.3.0](https://modrinth.com/mod/FmIy1OeK/version/aWkn0JfX) | 醉酒只需酒馆。已补中文。分别测试醉倒与救援、第一人称烹饪与手持动画，确认中断或重连后能恢复操作。 |
+| [Kaleidoscope Compat 2.9.7 Patch.2](https://modrinth.com/mod/Xm1eP54z/version/K9qzZOOA) | 按联动模组的安装情况[跳过缺少原料的 58 条配方](overrides/server/kubejs/server_scripts/kaleidoscope_compat.js)。构建时确认两份镰刀标签为空，再生成过滤包 `kubejs/data/wanzi_sickle.zip`。更新附属后需复查这两份标签和配方清单。 |
+| [森罗物语：下界 1.1.4 beta](https://modrinth.com/mod/O4YuhMsI/version/Xk6e2JID) | 修正肉类标签和镀金烤肉配方。给[空的面粉标签](overrides/server/kubejs/data/c/tags/item/flour.json)补上小麦粉，麻婆豆腐、火腿优格和诡异蛋糕都能选用森罗厨房或机械动力的面粉。诡异果汁未注册，停用对应压榨配方。烈焰人和疣猪兽按攻击者主手的抢夺等级计算额外掉落，移除重复的下界疣奖励。待查下界植被和回到死亡点的食物。 |
+| [森罗厨房：国味 1.2.1](https://modrinth.com/mod/cuIIkdlx/version/KLD8lOTr) | 实测 `doll_0` 至 `doll_5` 都没有注册物品或方块。给 6 张掉落表加上物品存在条件，保留其他掉落。 |
+| [Nether Exotics 1.3.1](https://www.curseforge.com/minecraft/mc-mods/nethers-exoticism/files/9459003) | 修正 `kiwano_sapling` 命名空间，实测掉落原幼苗。1 块嘉宝果原木做 4 块木板，横排 2 块做 8 根树枝。两种新木板沿用通用木棍配方。 |
+| [Overweight Farming 2.2.0](https://modrinth.com/mod/bCxmmxKN/version/9w8TG5JN) | 最近一次发行于 2025 年 11 月，页面标题为 2.1.0，JAR 声明为 2.2.0。实测巨型胡萝卜、马铃薯、甜菜和苹果均有碰撞，未复现[未注明版本的反馈](https://github.com/0rc1nus/Overweight-Farming/issues/90)。用锄头收获散装作物，空手得到整个方块。Create 把它们归入其他可收获方块，待实测机械收割。 |
+| [Better Loot Zibura 2.2.3](https://modrinth.com/mod/XdmLK51k/version/YeJuQGcu) | 修复女仆奖励冲突，恢复被空文件覆盖的资源，避免哨塔和林地府邸重复发奖。只对 58 种没有耐久的物品取消继承的耐久随机值。异常退出和真人联机仍有[开箱风险](#已装但有风险)。 |
+
+**前置核对**覆盖平台文件、双端 JAR 和内嵌库。部分附属没有公开问题页或完整发行说明，结论限于上述版本和测试范围。
+
+- 骨粉要求 Puzzles Lib ≥ 21.1.7，合并后需 ≥ 21.1.9，现有 [21.1.66](https://modrinth.com/mod/QAGBst4M/version/kmN5PWk9) 含 21.1.65 的附魔掉落回调修复。玩偶工坊要求 GeckoLib ≥ 4.7，合并后需 ≥ 4.9.1，现用 4.9.6。餐厅复用车万女仆 1.5.4，厨房为可选联动。
+- 花香四溢把厨房下限提高到 1.7.0。幽匿简介写 ≥ 1.4.1，JAR 要求 ≥ 1.5.0。酒馆 1.2.0 满足 `[1.2.0,1.3)`，Kaleidoscope Lib 1.4.0 满足 ≥ 1.3.0。公平砧板选 NeoForge JAR，无需另装 Fabric 版厨房。移动厨房复用 Create 6.0.10，合并范围 `[6.0.10,6.1.0)`，实际加载 Flywheel 1.0.6 和 Ponder 1.0.82。
+- Better Loot Zibura 2.2.3 的项目说明和平台文件把 Polymorph 列为必需，但 JAR 内的依赖声明已注释。双端未装 Polymorph，单人和专服均能加载，专服战利品对照通过。更新时需复查依赖。JEI 可选，本包保留 REI。
+
+</details>
 
 **结构与群系**。双端移除 Epic Structures: Villages 独立版、它的模板修正脚本和 Hexalia，保留独立的 Epic Structures: Igloo。铁路沿用原版 5 种村庄和 Moog’s Missing Villages 的 3 种村庄[标签](overrides/server/kubejs/data/minecraft/tags/worldgen/structure/village.json)。新增四项在 1.21.1、NeoForge 21.1.268 的单人副本和专服中共同加载，未发现缺少的必需外置前置。
 
@@ -885,7 +934,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 |---|---|---|
 | Create Ultra 2.8 | 客户端默认启用 | 发行支持 1.21.1，已有的 Create、Iris 与 Colorwheel 满足渲染要求。2.8 修正工业铁窗和飞行器贴图错位。采用 LabPBR，飞行器和机械材质待实测。[发行说明](https://modrinth.com/resourcepack/create-ultra-pbr/version/JYLtWbwN) |
 | [Vanilla Ultra 0.9](https://modrinth.com/resourcepack/vanilla-ultra-pbr/version/khI6BGOg) | 客户端默认启用 | Vanilla Ultra 支持 1.21.1，主要沿用原版底图，针对 Complementary 的 LabPBR 制作，可关闭 POM。方块法线和高光贴图中 2,211 张为 32×32。与 Create Ultra 2.8 有 10 张同名但内容不同的铜块和红石火把贴图，由上方的 Create Ultra 覆盖。项目页未列公开问题追踪器。 |
-| [SPBR Legacy 261207](https://modrinth.com/resourcepack/spbr/version/btgV0mwV) | 低分辨率备选，未启用 | 支持 1.21.1 和 LabPBR，1,973 张方块法线和高光贴图中 1,957 张宽 16 像素，但另有灯笼和药水模型与现有包重叠。社区曾在 1.21.1、Iris 1.8.1 下报告[下界岩视差异常](https://github.com/ShulkerSakura/SPBR/issues/15)，该问题已关闭，未用本包实测 SPBR。 |
+| [SPBR Legacy 261207](https://modrinth.com/resourcepack/spbr/version/btgV0mwV)、[发光矿石](https://modrinth.com/resourcepack/7rohkYfM/version/xDXvA1Hv)、[森罗厨房材质](https://modrinth.com/resourcepack/aKe2KpIs/version/MF5vKRyL) | 可选 SPBR 预设 | 低分辨率 LabPBR 材质。实测橡木木板法线、钻石矿石和红烧鱼的高光分别来自这三个包。灯笼和药水模型有重叠。社区曾在 1.21.1、Iris 1.8.1 下报告[下界岩视差异常](https://github.com/ShulkerSakura/SPBR/issues/15)，该问题已关闭，仍需实地对照。 |
 | UltimaCraft PBR 1.9 | 暂不装 | 贴图按 UltimaCraft 主包绘制。和 Vanilla Ultra 叠加时，多处法线或高光会套在不同的底图上。1.9 支持 1.21.1，附带的 OptiFine 专用材质不会由 Iris 加载。[项目说明](https://modrinth.com/resourcepack/ultimacraft-pbr) |
 | Mandala's GUI - Dark mode 2.1 | 12-09 不装 | 用户决定，已移出收藏。格式号 64 没写兼容范围，游戏标为不兼容；只改原版界面，模组界面仍是浅色。 |
 | Pixlli V58 2D Foliage 128x（仅客户端） | 移除 | 实测帧率过低，已移出收藏。附属 Pixlli Emiores V2 未装。 |
@@ -937,7 +986,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **内嵌前置**。两端均从 Kaleidoscope Lib 1.4.0 加载 Resourceful Config 3.0.11。它与原独立 JAR 的 SHA-256 相同，满足 Creeper、Enderman 和 Golem Overhaul 合并要求的 ≥ 3.0.7。以后升级或移除 Kaleidoscope Lib 时需复查这个前置。Gliders、KubeJS 内嵌的 Player Animator、Better Advanced Tooltips 与独立文件有差异，继续保留各自的独立版。
 - **保留双端前置**。客户端的 PackMenu、Rolling Tones 和 Satisfying Buttons 分别使用 Placebo、SnAssets 和 TxniLib。三项仍按原端别安装。
 - **汉化**：排除以 `_` 开头的键后，补充汉化与本次隔离客户端的 I18n 缓存有 121 个同名键，60 个译文不同。在线包内容随下载结果变化。此前对照时，Waystones 材质包的 144 个中文键在 I18n 中都有，136 个译文不同，按预设 I18n 优先；移除材质包也会失去其模型和贴图。机械动力附属汉化与钠汉化共用 88 个键，预设优先用钠汉化。
-- **外置资源包**包括 15 个锁定包和随包生成的离线汉化。I18n 下载成功后共 17 个，加上 10 个内置项，默认预设共 27 项。PackMenu 另行加载，不计入预设。Punchy Swimming Fix 提供玩家动作，Fresh End Crystal 提供末影水晶模型。两者的 `assets/minecraft/punchy/compat/tuning_template.json` 都出现在资源栈里，Punchy 3.2c 会合并配置。空手游泳和手持末影水晶的动作还需进游戏对照。
+- **外置资源包**共锁定 18 个，默认预设启用其中 15 个。加上随包生成的离线汉化、下载成功的 I18n 和 10 个内置项，默认预设共 27 项，轻材质 25 项，SPBR 29 项。PackMenu 另行加载，不计入预设。Punchy Swimming Fix 提供玩家动作，Fresh End Crystal 提供末影水晶模型。两者的 `assets/minecraft/punchy/compat/tuning_template.json` 都出现在资源栈里，Punchy 3.2c 会合并配置。空手游泳和手持末影水晶的动作还需进游戏对照。
 - **四个内置外观包**。三次启动都核对了游戏实际读取的 42 个文件。Alterna 提供 3 张鲑鱼物品贴图和 5 个三叉戟模型或贴图，Respawned 提供 5 张北极熊和鱿鱼贴图，Respawned Eggs 提供 29 个刷怪蛋模型。
 - **跳蛛和方块贴图**。Friendly Art 放在模组资源下方时，跳蛛模型和贴图会被主包覆盖。调整后，游戏读取的跳蛛模型和 8 张编号贴图都来自 Friendly Art。Vanilla Ultra 与 Create Ultra 重叠的 10 张贴图优先用 Create Ultra，已抽查铜块法线贴图。
 - **数据包**。单人和标准服务端的 FTA 预设哈希相同。熊猫神殿和废弃传送门需要手动启用。三包之间的 `data/` 文件没有同路径项。与客户端 JAR 根目录数据相比，仅 Hopo Better Ruined Portals 和 Lootr、Quark 共用 `minecraft:guarded_by_piglins` 方块标签，三方均追加条目，不替换整表。
@@ -952,7 +1001,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **远景**：Distant Horizons 3.4.1 处理远景地形，Separate Sable Render Distance 2.1.1-beta 延长 Sable 物理结构的显示距离。两者都带 `assets/distanthorizons/shaders/apply/blaze/frag.fsh`，内容不同。客户端日志确认后者已加载，未确认实际使用哪一份着色器。开启远景后，待检查飞行器跨越原版视距时是否消失或闪烁。
 - **结构**。Towers of the Wild、Formations 和 Explorify 都有塔。Hopo 和 Moog’s Ocean Structures 都增加海上探索内容。主题相似不表示建筑相同。
 - **冰区结构**。Epic Igloo 1.0.5 有接头引用缺失的 `epic:additions`，已有的 `epic:addon` 接头不匹配，未替换。雪屋附属房间可能缺失。
-- **配方**。本版客户端锁定的模组和外置数据包根目录下有 7,129 个配方 ID，只有 `create:filling/honeyed_apple` 重名。双端保留 Create 蜂蜜苹果配方。单人副本另查到了 6 条皮革回收和 22 条皮甲升级配方。两个酒馆系列模组都能合成蓝色吊灯，所需材料不同。
+- **配方**。本版客户端锁定的模组和外置数据包根目录下有 8,509 个配方 ID，17 个重名。蜂蜜苹果保留 Create 版，森罗厨房 16 条菜板配方采用 Fair Chopping Board 版。单人副本另查到了 6 条皮革回收和 22 条皮甲升级配方。两个酒馆系列模组都能合成蓝色吊灯，所需材料不同。
   - **食物和手册**。书加胡萝卜做玩家手册，多加一份糖做女仆手册。小麦、鸡蛋和枫糖浆瓶做两个枫糖馅饼，多加一桶牛奶做一个煎饼，返还玻璃瓶和空桶。
   - **装饰**。紫色水生石岩画用紫色染料。红枫落叶用两块红枫叶横排，绿枫叶只做绿色落叶。
   - **仓储**。14 种原料按九宫格合成 Crate Delight 的箱或袋。按[转换配方](overrides/server/kubejs/server_scripts/recipe_conflicts.js)，有 Quark 外观的加一根线，苹果箱和四种鱼箱也能加一根木棍换成 No Man’s Land 的苹果箱和鱼桶。保留原有拆解配方。
@@ -966,6 +1015,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 
 | 项目 | 待排除的风险 |
 |---|---|
+| [Better Loot Zibura 2.2.3](https://modrinth.com/mod/XdmLK51k) | 作者提示部分专服可能出现空箱，异常退出可能多刷。隔离服对 48 张战利品表各抽取 256 次，未见空结果。9 张表在不同游戏时刻的结果有差异。从同一存档快照用相同随机种子对照，无耐久物品修正前后，12,288 次抽取的物品种类、数量和损耗均一致。两个模拟玩家各自开同一个 Lootr 箱，一人取空。正常重启后，空箱未补货，另一人的物品未变。真人重连、异常断线和后室奖励还需[联测](#首测清单)。 |
 | Create: Let The Adventure Begin 4.1.1 | 上游的国王城堡开箱事件会关闭 `commandBlockOutput`，大小水车和风车的命令链会先关闭再开启 `sendCommandFeedback`。本包已[阻止这 7 处写入](#结构命令反馈)，保留世界当前设置。 |
 | 客户端字体重载 | 聊天文字绘制曾在 `BitmapProvider` 上传字形时报 `Image is not allocated.`。新版[同步字体缓存查询与重载](tools/wanzi_compat/src/main/resources/coremods/font_reload.js)，防止重载时回填旧缓存。默认光影下重连并连续两次按 `F3+T`，两次都收到中文聊天消息，未复现崩溃。仍需在长时间游玩中观察。 |
 | Quark Oddities 1.21.1 | 其他整合包在 NeoForge 21.1.230 上报告过[关闭背包界面后丢物品](https://github.com/VazkiiMods/Quark/issues/5658)。另有[留存图腾离开区块后消失](https://github.com/VazkiiMods/Quark/issues/5372)的报告，原作者后来未再复现。本版已启用留存图腾，首次离开区块和重连测试先用普通物品。 |
@@ -978,6 +1028,8 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 | Punchy! 3.2c（仅客户端） | 闭源，只在 Discord 收问题，3.2c 的发行说明只写了“常规修复”。与 Fight Club 的[第一人称动作重叠](#客户端显示和输入)已修复，联机和第三人称待测。待看与 Vintage Animations、Spyglass Improvements 同屏时手部动作是否冲突，Create 的土豆加农炮、伸缩手、建造之杖手持时是否错位。不要装 Hold My Items，Punchy 会报冲突。 |
 
 ## 已知问题与补丁
+
+**单人世界退出时卡在保存界面。** 两次线程快照都显示，Slopstrocity 1.0.0 在生成树木时等待主线程读区块，主线程在等区块卸载。[Wanzi Compat 1.4.2](tools/wanzi_compat/src/main/java/wanzi/compat/ArenaTrees.java) 让生成线程在当前生成区域里查结构，保留竞技场内的避树范围。普通世界里的树苗生长沿用原查询。更新后，同一份单人存档副本连续两次正常保存退出。竞技场内外的实际树木分布仍待[检查](#首测清单)。升级时请移出旧版兼容 JAR。
 
 ### 客户端显示和输入
 
@@ -1135,7 +1187,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 - **配方和高塔**。隔离服启用了 FTA、废弃传送门和熊猫神殿，89 项检查通过。实际合成覆盖 28 条转换、两种手册和甜点、容器返还、岩画及落叶。双端把高塔进度的 `structure` 改为 `structures`。在塔外，五项位置条件均不满足。临时加入普通塔的结构引用后只有普通塔满足，恢复引用后再次全部不满足。未验证真人进度授予。
 - **凋灵掉落**。隔离服的额外召唤退回 3 个头颅和 4 块灵魂沙，没有产生星、奖杯或奖励动画。模拟玩家击杀带强化标记的凋灵后，动画绑定本次掉落的唯一一颗星，生成一个凋灵玫瑰奖杯和 10 个各 145 点的额外经验球。附近另一颗星仍正常下落，经验标记按时消失。
 - **首次进世界提醒**。精简单人实例首次进入时，加载画面结束后能看到金色提示，按 `H` 打开了任务页。重启后读档没有重复提示。隔离专服模拟连接时，两个首次进入的测试角色各收到一次提醒。已进过该世界的角色、立即重连和重启后重连的角色均未收到。切换到另一世界后各收到一次。加装 Vouch 0.4.1 后首次进入和重连也通过。丸子星已加载脚本，待首次进世界时核对提醒。
-- **新手任务**。单人副本和隔离服均加载 17 项，含 4 项勾选和 13 项物品任务。隔离服新角色拿到烟熏炉和橡木盘后，「摆一桌饭」从锁定变为完成。两次请求领奖只得到一个苹果，任务显示已领取。单人副本重进后仍有进度，切换预设未多发奖励。
+- **新手任务**。单人副本和隔离服均加载 17 项，含 4 项勾选和 13 项物品任务。抽查按键、配方、烟熏炉和橡木盘四项，首次领取分别增加 5 根线、6 个面包、3 张皮革和 1 个苹果。重复领取、切换预设后重进单人世界、正常重启隔离服均未多发。对照原档，双端副本的 66 条游戏规则和 3 个外置数据包的启用状态未变。
   - 在原有 16 项任务中，剑鞘任务的分类显示「剑鞘或武器套」。用测试指令给角色腰挂剑鞘、捕鱼器、铁龙头和探险者指南针，四项自动完成。手动领到剪刀、2 张皮革、7 根线、炼药锅和指南针，四件物品都保留。捕鱼器的两份奖励需要分别点击。书本奖励重启后仍在，背包和基础滑翔伞任务可分别领 2 个木桶和 1 个水桶。
   - 精简隔离专服上，旧角色保留 12 项进度，两个新角色从零开始。三个模拟玩家分别拿到剑鞘、腰挂剑鞘和武器套，都能完成同一项任务，木棍不能触发。重启后三人均保留 16 项进度，重复点击和重新登录都不会再发奖励。已在早期预览中领过箱子的角色保留领奖记录，不会再领木桶。
   - 已核对机械动力 6.0.10 的物品保险库和流体储罐配方。两者都接受 `c:barrels/wooden`，NeoForge 21.1.268 将原版木桶列在这个标签里。完整配装下的生存合成和组队领奖仍待[联测](#首测清单)。
@@ -1172,6 +1224,12 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
 ## 首测清单
 
 本次升级先用副本检查凋灵掉落、配方、按键和高塔进度，再按 **2、9** 检查铁路和村庄。用可丢弃的物品测试。以下除注明已验证的部分外，均待实机确认。专服启停另按[服务器维护](#服务器维护)验收。
+
+**[新增的 21 项模组](#收藏候选)请用存档副本联测。**
+
+- 两人去新生成的平原、繁茂洞穴和沙漠，检查树木、藤蔓和道路，记录连续生成区块时的主线程耗时。靠近 Slopstrocity 竞技场，检查场内没有树木穿过建筑。生成新区块时退出再进，确认保存完成、区块可以重读。
+- 轮流佩戴玩家玩偶和工程师护目镜，让女仆接单、上菜，重连后核对皮肤、装备、原料和订单。一人用煎锅，另一人确认成品同步。用机械臂和溜槽投料，装拆移动厨房，确认不吞料、不复制、容器如数退回。分别用锄头和机械收割机收巨型作物，核对产量与补种。
+- 两人依次开同一个新生成的 Lootr 箱。一人取空，另一人留物，重连后核对各自的库存。检查哨塔、林地府邸的女仆奖励不重复，后室两类箱柜仍按各自的物品池出货。在可丢弃的副本上另测开箱时异常断线。
 
 **[风滚草、脚印和背部工具](#选装取舍)待两人联测。** 在沙漠和恶地等风滚草自然出现，两人应看到同一株，碰撞后不重复显示，默认不掉物品。确认到期清理、数量不超过 20。沙地和雪地并排跑动，互看披风、鞘翅和工具是否重叠。开关光影和远景，让大型 Sable 船入水、转向和靠岸，检查水花是否重复，并记录帧时间和服务端耗时。
 
@@ -1251,9 +1309,9 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
     - 在女仆建造预览中按 `]` 应只旋转蓝图。有权限时核对 Kubedex。分别在 Quark 变体选择和 REI 查配方时按 `R`，确认只触发当前场景的动作。旧实例升级后自定义键位应保留。
 18. **材质**。用新实例直接进世界，确认 Create Ultra 在 Vanilla Ultra 上方，LabPBR 和 POM 均开启。近处斜看橡木板缝应有深度，转动视角时金块和铜块应有反光。完整客户端联机时，固定时段和路线，预热后单独开关 POM，再分别开关两个材质包，对比帧时间、显存和反光。检查铜外壳、工业铁窗、传动轴、运行中的飞行器、木板、石材、铜块和红石火把，纹理对齐，无缺图、闪烁或明显卡顿增加。
     - **隔离单人实测**。精简客户端用 RTX 4070 在相同机位和光照下对照新旧预设。两版都自动加载了金块、铜块、橡木木板、黄铜块、黄铜机壳和安山机壳的法线与高光贴图。旧预设关闭视差，金属有反光，木板缝较平；新预设下板缝明显下凹。保持光影开启、停用两个 Ultra 包时，金块和铜块的反光明显减弱。模拟原地升级时，光影开关、资源包选择、反射质量和视野均保留了原值。
-    - **完整客户端首启**。此前保留全部 261 个模组，降低测试视距后，Iris 自动启用 Complementary Unbound，读到了 LabPBR、140% 法线强度和 16 格视差距离。进图测试因可用内存不足中止，限制堆大小后重试超时。完整客户端的同机位画面对照和联机性能仍待实测。
+    - **完整客户端**。单人副本开默认光影进图，按默认、轻材质、SPBR、默认的顺序切换，四次检查均能加载抽查的 301 个方块状态和 371 条补译。开关发光矿石、查看下界岩和森罗厨房餐具，另查实际光照下的外观和联机性能。
     - Create Ultra 的 `assets/` 内有 9,231 张 PNG，其中 7,264 张位于当前模组 JAR 未提供的 8 个资源命名空间。它们占压缩包约 17.8 MiB，不代表游戏会解码或上传全部贴图。先比较开关该包后的资源重载时间和显存占用，不按图片数估算帧率收益。
-    - 新实例和重启后均核对 15 个锁定资源包。对照四个内置包开关前后的鲑鱼物品、三叉戟、北极熊、鱿鱼和 Spawn 刷怪蛋，模型和贴图应随选择切换，重载后无缺图。在线汉化下载成功时，连同离线汉化共 17 个外置资源包。按 `F3+T` 重载后，Friendly Art 的跳蛛外观应保持不变，未点燃的浅灰色蜡烛应与其他颜色的蜡烛有相同的高光。
+    - 新实例和重启后均核对 18 个锁定资源包。对照四个内置包开关前后的鲑鱼物品、三叉戟、北极熊、鱿鱼和 Spawn 刷怪蛋，模型和贴图应随选择切换，重载后无缺图。在线汉化下载成功时，默认预设连同离线汉化共启用 17 个外置资源包。按 `F3+T` 重载后，Friendly Art 的跳蛛外观应保持不变，未点燃的浅灰色蜡烛应与其他颜色的蜡烛有相同的高光。
     - 完整客户端联机时，检查默认光影下普通箭、光灵箭和药水箭的物品外观与颜色。停用 Itemed arrows 后应恢复原版，重新启用并按 `F3+T` 后应恢复物品外观。检查传送石界面按钮、手持灯笼、空手游泳和手持末影水晶，贴图完整、动作不重叠，重载后效果保持。
 19. **Quark Oddities**。本版启用留存图腾，保留其余六项。[背包和附魔台配方](#联机和玩法)已核对。单人和联机分别测试以下玩法。
     - REI 查背包并合成，穿戴后多 27 格。放入普通物品，反复开关背包和饰品界面，重连后物品仍在，清空后能卸下。

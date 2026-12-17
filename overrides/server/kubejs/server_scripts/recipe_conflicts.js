@@ -45,4 +45,15 @@ ServerEvents.recipes(event => {
 
     // Only Quark's thatch unpacks to wheat. Keep dried grass out of that cycle.
     convert('nomansland:building/thatch', crafting + 'thatch', 'nomansland:thatch', ['quark:thatch', 'quark:thatch'])
+
+    // Leave item frames to dyeing. Preserve each painting's dyes, layout and result.
+    function paintings(prefix, names) {
+        names.forEach(name => {
+            const id = prefix + name + '_painting'
+            if (active(id)) event.replaceInput({ id: id }, 'minecraft:item_frame', 'minecraft:painting')
+        })
+    }
+    paintings('kaleidoscope_tavern:', ['cr019', 'david', 'master_marisa', 'mondrian', 'tartaric_acid', 'unknown', 'ysbb'])
+    paintings('kaleidoscope_adventurer:', ['bmt', 'dark_side_of_the_moon', 'yuemeng'])
+    paintings('kaleidoscope_world_liquor:painting/', ['bfxm', 'cha', 'chen', 'dream', 'qxxy'])
 })

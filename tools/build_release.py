@@ -1,6 +1,7 @@
 """Build client and server release assets without bundling mod JARs."""
 
 from collections import Counter
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -46,6 +47,7 @@ SHARED_SCRIPTS = (
     "kubejs/startup_scripts/ltab_mills.js",
     "kubejs/server_scripts/quest_hint.js",
     "kubejs/server_scripts/recipe_conflicts.js",
+    "kubejs/server_scripts/kaleidoscope_compat.js",
     "kubejs/startup_scripts/wither_drops.js",
     "kubejs/startup_scripts/satchel_return.js",
     "kubejs/startup_scripts/alterna_return.js",
@@ -157,20 +159,25 @@ def add_client_translations(archive, root):
 
 
 def add_pack_profiles(archive):
-    # Keep both restore points in sync with the actual first-run selection.
+    # Derive each preset from the actual first-run selection, lowest priority first.
     options = archive.read('overrides/configureddefaults/options.txt').decode().splitlines()
     packs = json.loads(next(line.split(':', 1)[1] for line in options if line.startswith('resourcePacks:')))
+    light = [p for p in packs if not p.startswith(('file/Vanilla_Ultra_', 'file/Create_Ultra_'))]
+    spbr = packs.copy()
+    index = spbr.index('file/Vanilla_Ultra_0.9.zip')
+    spbr[index:index + 1] = ['file/SPBR_Legacy-261207.zip', 'file/SPBR-GlowingOre.zip',
+                             'file/SPBR-Kaleidoscope Cookery1.1.0.zip']
     base = 'overrides/configureddefaults/config/packed_packs/profiles/resourcepacks/'
-    for key, title, description in (
-        ('default', '未至之境 · 默认', '恢复整合包的资源包顺序，含原版和机械动力的 PBR 材质。'),
-        ('light', '未至之境 · 轻材质', '去掉两套 Ultra 材质，保留汉化、手持动画和状态图标。光影需在视频设置里单独关闭。'),
+    for key, selected, title, description in (
+        ('default', packs, '未至之境 · 默认', '恢复整合包的资源包顺序，含原版和机械动力的 PBR 材质。'),
+        ('light', light, '未至之境 · 轻材质', '去掉两套 Ultra 材质，保留汉化、手持动画和状态图标。光影需在视频设置里单独关闭。'),
+        ('spbr', spbr, '未至之境 · SPBR', '换用 SPBR 原版材质，开启发光矿石和森罗厨房材质，保留机械动力的 Create Ultra。'),
     ):
         target = f'{base}realms-beyond-{key}.profile.json'
         if target.casefold() in {name.casefold() for name in archive.namelist()}:
             raise ValueError(f'duplicate profile: {target}')
         # Packed Packs stores the visible, highest-priority-first list. Options stores the reverse.
-        selected = [p for p in reversed(packs) if key == 'default' or not p.startswith(('file/Vanilla_Ultra_', 'file/Create_Ultra_'))]
-        profile = dict(name=title, description=description, locked=True, packIds=selected)
+        profile = dict(name=title, description=description, locked=True, packIds=selected[::-1])
         write_resource_entry(archive, target, resource_json(profile))
 
 
@@ -216,6 +223,135 @@ def tower_overrides(entries, artifact):
                 location['structures'] = location.pop('structure')
                 changes[name] = resource_json(advancement)
     return changes
+
+
+def nether_loot_overrides(entries, artifact):
+    # Entity loot contexts have an attacker, but no mining tool. Keep the three
+    # independent bonus rolls and check Looting on the attacker's main hand.
+    changes = {}
+    for entry in entries:
+        source = entry['source'] or {}
+        if source.get('project_id') != 'O4YuhMsI':
+            continue
+        if source.get('version_id') != 'Xk6e2JID' or entry['side'] != 'both':
+            raise ValueError('Review Kaleidoscope Nether looting conditions')
+        with ZipFile(artifact(entry)) as jar:
+            for mob in ('blaze', 'hoglin'):
+                name = f'data/kaleidoscope_nether/loot_table/{mob}.json'
+                table = json.loads(jar.read(name))
+                for level, pool in enumerate(table['pools'][-3:], 1):
+                    enchantments = [{'enchantments': 'minecraft:looting', 'levels': {'min': level}}]
+                    if pool['conditions'][1] != {'condition': 'minecraft:match_tool',
+                                                 'predicate': {'enchantments': enchantments}}:
+                        raise ValueError(f'Unexpected looting condition in {name}')
+                    weapon = {'predicates': {'minecraft:enchantments': enchantments}}
+                    pool['conditions'][1] = {'condition': 'minecraft:entity_properties', 'entity': 'attacker',
+                                             'predicate': {'equipment': {'mainhand': weapon}}}
+                changes[name] = resource_json(table)
+    return changes
+
+
+def undamageable_loot(loot):
+    # In 2.2.3 an omitted damage field inherits the group roll. Explicit null
+    # opts just that item out. These registered stacks have max damage zero.
+    items = {'minecraft:' + item for item in (
+        'andesite barrel bone bowl bucket chiseled_sandstone clay_ball cobblestone cobblestone_slab cod '
+        'compass cracked_stone_bricks cut_sandstone diamond diamond_horse_armor enchanted_golden_apple '
+        'feather flint flower_pot glass_bottle gold_ingot golden_apple golden_carrot golden_horse_armor '
+        'gravel hopper ink_sac iron_horse_armor kelp lead leather map oak_boat paper rotten_flesh saddle '
+        'salmon sand sandstone sea_pickle seagrass smooth_sandstone stick stone stone_bricks string tnt '
+        'tripwire_hook water_bucket').split()}
+    items.update({'explorerscompass:explorerscompass', 'naturescompass:naturescompass',
+                  'kaleidoscope_cookery:chopping_board', 'kaleidoscope_cookery:pot',
+                  'kaleidoscope_cookery:stockpot', 'kaleidoscope_end:end_stove',
+                  'touhou_little_maid:item_magnet_bauble', 'touhou_little_maid:maid_backpack_middle',
+                  'touhou_little_maid:wireless_io'})
+    prefix = 'data/better_loot_zibura/better_loot_zibura/loot_pools/'
+    files = {name: json.loads(loot.read(name)) for name in loot.namelist()
+             if name.startswith(prefix) and name.endswith('.json')}
+    pools = {key: (name, pool) for name, data in files.items() for key, pool in data.items()}
+    visited = set()
+    changed = set()
+
+    def visit(name, node, inherited=False):
+        if isinstance(node, list):
+            for value in node:
+                visit(name, value, inherited)
+        elif isinstance(node, dict):
+            if inherited and node.get('id') in items and 'damage' not in node:
+                node['damage'] = None
+                changed.add(name)
+            for key, value in node.items():
+                visit(name, value, inherited or (key == 'items' and 'damage' in node))
+        elif inherited and isinstance(node, str) and node in pools and node not in visited:
+            visited.add(node)
+            visit(*pools[node], True)
+
+    for name, data in files.items():
+        visit(name, data)
+    return {name: json.dumps(files[name], ensure_ascii=False, separators=(',', ':')).encode()
+            for name in sorted(changed)}
+
+
+def maid_loot_overrides(entries, artifact):
+    # Better Loot's required packs load above static KubeJS files. Restore the
+    # matching Maid resources in the last data event, without patching either JAR.
+    mods = {(entry['source'] or {}).get('project_id'): entry for entry in entries}
+    if 'XdmLK51k' not in mods:
+        return {}
+    for project, version in (('XdmLK51k', 'YeJuQGcu'), ('R0bDWFAW', 'OWz8ZVwo')):
+        entry = mods.get(project)
+        if not entry or entry['side'] != 'both' or entry['source'].get('version_id') != version:
+            raise ValueError('Review Better Loot and Touhou Little Maid chest rewards')
+
+    prefix = 'packs/touhou_little_maid/data/touhou_little_maid/'
+    # These two rewards already come from Better Loot's own pools.
+    duplicates = {'loot_modifiers/pillager_outpost_gift.json', 'loot_modifiers/woodland_mansion_bauble.json'}
+    script = ["ServerEvents.generateData('last', event => {"]
+    with ZipFile(artifact(mods['XdmLK51k'])) as loot, ZipFile(artifact(mods['R0bDWFAW'])) as maid:
+        changes = undamageable_loot(loot)
+        names = {name.removeprefix(prefix) for name in loot.namelist()
+                 if name.startswith(prefix) and name.endswith('.json')}
+        if len(names) != 14 or not duplicates <= names:
+            raise ValueError('Unexpected Better Loot overrides for Touhou Little Maid')
+        for name in sorted(names):
+            if json.loads(loot.read(prefix + name)) != {}:
+                raise ValueError(f'Refusing to replace nonempty Better Loot data: {name}')
+            original = json.loads(maid.read('data/touhou_little_maid/' + name))
+            if name in duplicates:
+                original['neoforge:conditions'] = [{'type': 'neoforge:false'}]
+            target = json.dumps('touhou_little_maid:' + name)
+            payload = json.dumps(resource_json(original).decode())
+            script.append(f'    event.text({target}, {payload})')
+    script.append('})')
+    changes['server_scripts/maid_chests.js'] = ('\n'.join(script) + '\n').encode()
+    return changes
+
+
+def sickle_overrides(entries, artifact):
+    # TagLoader parses every contributing file, even below a replacing tag.
+    # KubeJS loads ZIPs in data/ as packs, so their metadata can filter empty files.
+    names = {f'data/kaleidoscope_cookery/tags/block/sickle_breakable_{kind}_drops.json'
+             for kind in ('no', 'with')}
+    for entry in entries:
+        source = entry['source'] or {}
+        if source.get('project_id') != 'Xm1eP54z':
+            continue
+        if source.get('version_id') != 'K9qzZOOA' or entry['side'] != 'both':
+            raise ValueError('Review Kaleidoscope Compat sickle tags for the new version')
+        with ZipFile(artifact(entry)) as jar:
+            if any(jar.read(name) for name in names):
+                raise ValueError('Refusing to filter nonempty sickle tags')
+        metadata = {
+            'pack': {'pack_format': 48, 'description': '未至之境 · 森罗镰刀标签修复'},
+            'filter': {'block': [{'namespace': '^kaleidoscope_cookery$',
+                                  'path': r'^tags/block/sickle_breakable_(no|with)_drops\.json$'}]},
+        }
+        buffer = BytesIO()
+        with ZipFile(buffer, 'w') as pack:
+            write_resource_entry(pack, 'pack.mcmeta', resource_json(metadata))
+        return {'data/wanzi_sickle.zip': buffer.getvalue()}
+    return {}
 
 
 def add_data_overrides(archive, prefix, changes):
@@ -376,6 +512,9 @@ def build():
     downloads = fetch_mods(entries, artifact, strict_cache=True)
     changes = wither_overrides(entries, artifact)
     changes.update(tower_overrides(entries, artifact))
+    changes.update(nether_loot_overrides(entries, artifact))
+    changes.update(maid_loot_overrides(entries, artifact))
+    changes.update(sickle_overrides(entries, artifact))
     computed = sum(entry["source"] is not None and "sha512" not in entry["source"] for entry in entries)
     print(f"Verified {len(downloads)} downloadable file(s) against SHA-256, "
           f"including {len(downloads) - computed} against a locked SHA-512.")

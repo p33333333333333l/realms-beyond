@@ -23,7 +23,10 @@ class ResourcePackDefaultsTests(unittest.TestCase):
         online = 'file/Minecraft-Mod-Language-Modpack-Converted-1.21.1.zip'
 
         self.assertEqual(len(selected), len(set(selected)))
-        self.assertEqual({p for p in selected if p.startswith('file/')}, locked | {fallback, online})
+        optional = {'file/SPBR_Legacy-261207.zip', 'file/SPBR-GlowingOre.zip',
+                    'file/SPBR-Kaleidoscope Cookery1.1.0.zip'}
+        self.assertTrue(optional <= locked)
+        self.assertEqual({p for p in selected if p.startswith('file/')}, (locked - optional) | {fallback, online})
         self.assertEqual({p for p in selected if not p.startswith('file/')}, {
             'vanilla', 'mod_resources', 'serilum_mod_translations',
             'mod/extractrooms:resourcepacks/lootr_models', 'mod/punchy:resourcepacks/punchy',
@@ -35,7 +38,7 @@ class ResourcePackDefaultsTests(unittest.TestCase):
         self.assertCountEqual(incompatible, ['file/Punchy Fix Swimming.zip', 'file/探险者指南针结构汉化 v3.4.zip'])
         self.assertTrue(set(incompatible) <= locked)
         self.assertLess(selected.index('mod_resources'), selected.index('mod/crittersandcompanions:resourcepacks/friendlyart'))
-        self.assertLess(selected.index('mod_resources'), min(selected.index(p) for p in locked))
+        self.assertLess(selected.index('mod_resources'), min(selected.index(p) for p in locked - optional))
         self.assertLess(selected.index('file/Vanilla_Ultra_0.9.zip'), selected.index('file/Create_Ultra_2.8.zip'))
         self.assertLess(selected.index('mod/punchy:resourcepacks/punchy'), selected.index('file/Punchy Fix Swimming.zip'))
         self.assertLess(selected.index('file/waystones_update_7.zip'), selected.index(online))

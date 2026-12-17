@@ -3443,15 +3443,15 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.4.1.jar",
-   "sha256": "c21fc1e323210441bc74fe8261ec79803caa999dcb0e26dbea9fbaa456d84dfa",
-   "version": "1.4.1",
+   "path": "mods/wanzi-compat-1.4.2.jar",
+   "sha256": "f8b221660b7c35491bbc25f27b5a4dd377a4efb3e022a2e86f4a639d9b833675",
+   "version": "1.4.2",
    "source": {
     "provider": "github",
     "repository": "p33333333333333l/realms-beyond",
     "build_tool": "tools/wanzi_compat/build.py",
-    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/wanzi-compat-1.4.1.jar",
-    "sha512": "d9f5de2d0c45787eca347b4310afb467ff41d2d117804d12b7aa720580c3836daf98286d293436719e608ca2266b0a245cd8d788ac9bd65eb71836d65ca65cd2"
+    "url": "https://github.com/p33333333333333l/realms-beyond/releases/download/latest/wanzi-compat-1.4.2.jar",
+    "sha512": "884a5e3da44cffafcd4c0df75ccc62966e92c1fe19be2d9add3a430959ec363f1ffccc4bcb0c72ef86a672aa7be0802820168313ddd701e14a8e824c86019ef7"
    }
   },
   {
@@ -4864,6 +4864,418 @@
     "url": "https://cdn.modrinth.com/data/XDyDSNLP/versions/HRwr7zWu/tumbleweeds-1.1.0%2Bmc1.21-1.21.1.jar",
     "release_url": "https://modrinth.com/mod/XDyDSNLP/version/HRwr7zWu",
     "sha512": "10be8a959c3eba6a5c542d80476daa962dca0d2c1b859887f10ae7aa5a4100433d7d1ec0dd5e32ae4949279b7f67df5bf22a96b3941630a0ca05ac010e8328ec",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/better_loot_zibura-2.2.3-1.21.1-neoforge.jar",
+   "sha256": "685ae1052e8aa123cb78c61b5eeb12bccc690c249342ea6fc7501d6d647c48aa",
+   "version": "2.2.3",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "XdmLK51k",
+    "version_id": "YeJuQGcu",
+    "url": "https://cdn.modrinth.com/data/XdmLK51k/versions/YeJuQGcu/better_loot_zibura-2.2.3-1.21.1-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/XdmLK51k/version/YeJuQGcu",
+    "sha512": "b9b5b40ee00d30631a56862393eb759e16ed4d3f9c4f8d9374535331370e00f5c85ca7bc219084a4fa96ea97a934ec938c4508e8cff8c8ceebab81eacd5e807f",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/boiling-cauldron-1.0.5-neoforge.jar",
+   "sha256": "11d1d04ff119833f9c11d8c263ff6b33848d709c6863a38ac8843ed3bd37661e",
+   "version": "boiling-cauldron-1.0.5-neoforge.jar",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 1820442,
+    "project_slug": "boiling-cauldron-forge",
+    "file_id": 10184559,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/boiling-cauldron-forge/files/10184559",
+    "download_url": "https://edge.forgecdn.net/files/10184/559/boiling-cauldron-1.0.5-neoforge.jar"
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/cinematic-cookery-0.3.0-neoforge1.21.1.jar",
+   "sha256": "c6d746f3f70be6f10e7f324ad958beb7dfdcf5b9ebe8ee0d41ab511eb0d32a4e",
+   "version": "0.3.0+neoforge1.21.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "FmIy1OeK",
+    "version_id": "aWkn0JfX",
+    "url": "https://cdn.modrinth.com/data/FmIy1OeK/versions/aWkn0JfX/cinematic-cookery-0.3.0-neoforge1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/FmIy1OeK/version/aWkn0JfX",
+    "sha512": "9b5ef08b0622cb8f55ef672062a67b42ec5ee786bc9e069e50342deb96d15287d6572a6c798d059097024af63b7ae04f13bbdeeeb85278761c93e36bbdfea032",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/Ecologics-NeoForge-1.21.1-2.3.12.jar",
+   "sha256": "abf200cc7a3e6c5583845b7f69f12a9b22127b52aadd8a71848b22acbfa40340",
+   "version": "2.3.12-NeoForge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "NCKpPR0Z",
+    "version_id": "2aCTaWD7",
+    "url": "https://cdn.modrinth.com/data/NCKpPR0Z/versions/2aCTaWD7/Ecologics-NeoForge-1.21.1-2.3.12.jar",
+    "release_url": "https://modrinth.com/mod/NCKpPR0Z/version/2aCTaWD7",
+    "sha512": "b87db8313843a91e1efbbde680d33bc34f5a11fed785aec2a21519f8167ed5dc0ab43ff524cefc51bc33eb55de17384d036bb8368ddd0fad5664d591540be438",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscope-flora-1.0.0-mc1.21.1-neoforge.jar",
+   "sha256": "bb2dc602a4df74fe2cacb1df0b06fa20f1df9202abf5cb78866c24640243d1ac",
+   "version": "kaleidoscope-flora-1.0.0-mc1.21.1-neoforge.jar",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 1691074,
+    "project_slug": "kaleidoscope-flora",
+    "file_id": 9946943,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-flora/files/9946943",
+    "download_url": "https://edge.forgecdn.net/files/9946/943/kaleidoscope-flora-1.0.0-mc1.21.1-neoforge.jar"
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscope_chinesefood-1.2.1-neoforge+1.21.1.jar",
+   "sha256": "77b84d42680d0c35f04543ddaa09e13be61cbc0b86f9e9190c291c70201a490e",
+   "version": "1.2.1-neoforge+1.21.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "cuIIkdlx",
+    "version_id": "KLD8lOTr",
+    "url": "https://cdn.modrinth.com/data/cuIIkdlx/versions/KLD8lOTr/kaleidoscope_chinesefood-1.2.1-neoforge%2B1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/cuIIkdlx/version/KLD8lOTr",
+    "sha512": "3bb608a42b255c29efb2742c7eb889dfd880aa3e5f19813871a2257963ba1d9483b3edd68cb7fded0ee38a3511f1562034d6685051e5bdb6bdb76061900806db",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscope_colombia-1.21.1-1.0.0.jar",
+   "sha256": "e36ede1020f478fa6c878dd6b3a54561e9da8de3182cbe3b42f8cb4fac80007f",
+   "version": "kaleidoscope_colombia-1.21.1-1.0.0.jar",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 1838726,
+    "project_slug": "kaleidoscope-colombia-neoforge",
+    "file_id": 9881020,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-colombia-neoforge/files/9881020",
+    "download_url": "https://edge.forgecdn.net/files/9881/20/kaleidoscope_colombia-1.21.1-1.0.0.jar"
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscope_compat-2.9.7-neoforge+mc1.21.1-Patch.2.jar",
+   "sha256": "9876abc5bba1eaa06ea0c4ef140d1eb3b5a8fe9fa17150392a63e0449bc9eb34",
+   "version": "2.9.7-neoforge+mc1.21.1-Patch.2",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "Xm1eP54z",
+    "version_id": "K9qzZOOA",
+    "url": "https://cdn.modrinth.com/data/Xm1eP54z/versions/K9qzZOOA/kaleidoscope_compat-2.9.7-neoforge%2Bmc1.21.1-Patch.2.jar",
+    "release_url": "https://modrinth.com/mod/Xm1eP54z/version/K9qzZOOA",
+    "sha512": "c7aeb8c26cf8d27dafd7dc418a84818d90c369d89924a59657cb09a5b054db563b9b0dbc2443ed528aef5187023499901ec0a61939df36a90e27aa09cff9a660",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscope_contraption-1.0.4.jar",
+   "sha256": "015f0549001d8a34c9d04ba6ab0aa2e1bf9c60d34a4c440cd7932dba36cecaa4",
+   "version": "1.0.4",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "JCCAvv9N",
+    "version_id": "6ugJY3s7",
+    "url": "https://cdn.modrinth.com/data/JCCAvv9N/versions/6ugJY3s7/kaleidoscope_contraption-1.0.4.jar",
+    "release_url": "https://modrinth.com/mod/JCCAvv9N/version/6ugJY3s7",
+    "sha512": "6c164a09d1c97c61c8d35d37a70fbcecfbac7854b4086724898c7b38a91e3a53d4612a7f3e2cda6e2a2d29927c211c6e5ad9e9ef525d8c07b6a7dda9a433f963",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscope_doll_workshop-1.0.5-neoforge+mc1.21.1.jar",
+   "sha256": "ec9f37e6b1a35116324f444b28c36d2c82519e2887f3760e1daa2f9992508ac4",
+   "version": "1.0.5-neoforge+mc1.21.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "a0N5leR0",
+    "version_id": "t7QGFnLx",
+    "url": "https://cdn.modrinth.com/data/a0N5leR0/versions/t7QGFnLx/kaleidoscope_doll_workshop-1.0.5-neoforge%2Bmc1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/a0N5leR0/version/t7QGFnLx",
+    "sha512": "2fb9b0dcc47a2db9c8d41ca0edd863d081475cae43f3d6fdb7fb24468bc10434c193c2c66309a7a7adc54e1991abb6fdb0587aab2ce5479535e8d32860b7b014",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscope_drunk-3.2.0.jar",
+   "sha256": "f73b96bed2397a82e8fc1b17d489645178d1df9897d967dcbc8e85563b7fed6d",
+   "version": "kaleidoscope_drunk-3.2.0.jar",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 1789460,
+    "project_slug": "kaleidoscope-drunk",
+    "file_id": 10267363,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-drunk/files/10267363",
+    "download_url": "https://edge.forgecdn.net/files/10267/363/kaleidoscope_drunk-3.2.0.jar"
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscope_end-1.1.4-neoforge+mc1.21.1.jar",
+   "sha256": "1610ae4652e9e307c611e319fada77c4bbae361d3d31fd6335fd81046e331f6d",
+   "version": "1.1.4-neoforge+mc1.21.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "8GKUHBM6",
+    "version_id": "AtG3nlLO",
+    "url": "https://cdn.modrinth.com/data/8GKUHBM6/versions/AtG3nlLO/kaleidoscope_end-1.1.4-neoforge%2Bmc1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/8GKUHBM6/version/AtG3nlLO",
+    "sha512": "d113bd675d60e6e00bfc096f9207df5888c8b5f3184f94aadf65039a59930093fcd845bf0d524491223e200bd296000d1374f659687c92f4ee8600113c41e619",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscope_fairchoppingboard-1.0.0.jar",
+   "sha256": "6eb3386975f71e51f90d4e41a30a11f182c96b193bfadd7ab2c671d6ea0deb2f",
+   "version": "1.0.0+1.21.1Neo",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "Evdx2Me1",
+    "version_id": "hwCutpbN",
+    "url": "https://cdn.modrinth.com/data/Evdx2Me1/versions/hwCutpbN/kaleidoscope_fairchoppingboard-1.0.0.jar",
+    "release_url": "https://modrinth.com/mod/Evdx2Me1/version/hwCutpbN",
+    "sha512": "8ef331b50b519836d0ac26dfba869b613c778798d4a75aef5b6990f709162e1f02b63ffe4c7cacea8cf7f64eca01d9975c6ce9d8cc4de99ea5badd2f6839cad3",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscope_nether-1.1.4-neoforge+mc1.21.1.jar",
+   "sha256": "3faf163878c812b460895a9b66ec1f6023b765dc2eed99966898fada49f4ac92",
+   "version": "1.1.4-neoforge+mc1.21.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "O4YuhMsI",
+    "version_id": "Xk6e2JID",
+    "url": "https://cdn.modrinth.com/data/O4YuhMsI/versions/Xk6e2JID/kaleidoscope_nether-1.1.4-neoforge%2Bmc1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/O4YuhMsI/version/Xk6e2JID",
+    "sha512": "7bae7eb68b0132556e23420f5f20c52456482d53f5e3c6354c393c7ee7b33b48059b740cedb01eacd0847af2cf0182312b660660e0deeb780638471438d67002",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscope_sculk-1.5.0-mc1.21.1-neoforge.jar",
+   "sha256": "b7f1e49f57efef9eb2737deae262977007feb1071a810a5ce9b81ca7dbd4b093",
+   "version": "1.5.0-mc1.21.1-neoforge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "ymmPNml2",
+    "version_id": "Qa5GB1jc",
+    "url": "https://cdn.modrinth.com/data/ymmPNml2/versions/Qa5GB1jc/kaleidoscope_sculk-1.5.0-mc1.21.1-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/ymmPNml2/version/Qa5GB1jc",
+    "sha512": "f06121eb92040b9aaeae0da3724a8a60039507ff5ab69301c8165900751c7de145108dcc758a41fd29a0e590beba0afcc95c87edb28daedfa5175175fba5c1ac",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscopecookery-1.7.0-neoforge+mc1.21.1.jar",
+   "sha256": "49f61b54e38298d90bccd22d23af4ae2a43a5c260c97f2c90941845f11bd0aff",
+   "version": "1.7.0-neoforge+mc1.21.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "v17FatAc",
+    "version_id": "COtTVhOl",
+    "url": "https://cdn.modrinth.com/data/v17FatAc/versions/COtTVhOl/kaleidoscopecookery-1.7.0-neoforge%2Bmc1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/v17FatAc/version/COtTVhOl",
+    "sha512": "426dcca05c564c1235caf90382222d76bedfe82bc788ac744b16025808d8192899f9b33db1425b5e083c73851428edd7ed02a3212f687c7f309f0a2ce56ea2cf",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/kaleidoscopedoll-1.4.2-neoforge+mc1.21.1.jar",
+   "sha256": "f802743a879892b7d62210e43a1f25f46e7f4f94852ff1b531d8affb23da2951",
+   "version": "1.4.2-neoforge+mc1.21.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "vQLjjxNs",
+    "version_id": "iRKxsLXR",
+    "url": "https://cdn.modrinth.com/data/vQLjjxNs/versions/iRKxsLXR/kaleidoscopedoll-1.4.2-neoforge%2Bmc1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/vQLjjxNs/version/iRKxsLXR",
+    "sha512": "87d3db8e6b8fded00d72d81c9b7ee07bed2009937dbce8a6c0b34799caefffedd21db9c08fe504acf30fa77d8b7b6f28e804d46fa43ce23ec7dc553f49f89e87",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/maid_restaurant-0.5.6-1.21.1.jar",
+   "sha256": "b8200d7fad0f24d178fa4b99675f555c56d3a514b3f9d0e77fcb340b9b377c69",
+   "version": "0.5.6",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "RTiyYo0U",
+    "version_id": "y59EIwK8",
+    "url": "https://cdn.modrinth.com/data/RTiyYo0U/versions/y59EIwK8/maid_restaurant-0.5.6-1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/RTiyYo0U/version/y59EIwK8",
+    "sha512": "43378b6f8500fb0809597a05bca8f808ff4718bf901634189a8648688dfac13fb866b3528f4e4200d2f537459dbfb54a2978578910291e12735b49dfa88c7a46",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/netherexotics-1.21.1-1.3.1.jar",
+   "sha256": "1744f65c551920212627e9f193a220da17d504dcec9602c7f0a2a8d5a53df3ee",
+   "version": "netherexotics-1.21.1-1.3.1.jar",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 486029,
+    "project_slug": "nethers-exoticism",
+    "file_id": 9459003,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/nethers-exoticism/files/9459003",
+    "download_url": "https://edge.forgecdn.net/files/9459/3/netherexotics-1.21.1-1.3.1.jar"
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/OverweightFarming-1.21.1-2.2.0-NeoForge.jar",
+   "sha256": "69a98816850dcb42bb735c12c48b440670023067fe8ebe258a19b96040d842d4",
+   "version": "1.21.1-2.2.0-forge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "bCxmmxKN",
+    "version_id": "9w8TG5JN",
+    "url": "https://cdn.modrinth.com/data/bCxmmxKN/versions/9w8TG5JN/OverweightFarming-1.21.1-2.2.0-NeoForge.jar",
+    "release_url": "https://modrinth.com/mod/bCxmmxKN/version/9w8TG5JN",
+    "sha512": "32aaa8a506019ceefc9e6dfda2617b217911b92e25d11451d5afb7f022c0ad7274045e31230667421f1837193c04bd87dda0a80bf7ab0774c3fa96870f84a97a",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/UniversalBoneMeal-v21.1.0-1.21.1-NeoForge.jar",
+   "sha256": "18bcaeffe41f50babd00211d81e072a0986437b55780cc978a8ae10a53974cbc",
+   "version": "v21.1.0-1.21.1-NeoForge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "66VIiT1y",
+    "version_id": "5g9aZDW0",
+    "url": "https://cdn.modrinth.com/data/66VIiT1y/versions/5g9aZDW0/UniversalBoneMeal-v21.1.0-1.21.1-NeoForge.jar",
+    "release_url": "https://modrinth.com/mod/66VIiT1y/version/5g9aZDW0",
+    "sha512": "6569e6283ac424290e0b941bca5feb61c35c3a770ccd5a94fab64286423e2a36e60aa742c708b40be35c100f7ddb252bdf76ab26aabf8c7346b24614e8946fe2",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "resourcepacks/SPBR-GlowingOre.zip",
+   "sha256": "cb818c1c07c79eafbe116ac9a12c7af83cf6726e6cfb1982ea027b16fc01713b",
+   "version": "3",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "7rohkYfM",
+    "version_id": "xDXvA1Hv",
+    "url": "https://cdn.modrinth.com/data/7rohkYfM/versions/xDXvA1Hv/SPBR-GlowingOre.zip",
+    "release_url": "https://modrinth.com/resourcepack/7rohkYfM/version/xDXvA1Hv",
+    "sha512": "a5d1814f5061ac9c6546503eff332c11c569c560271de98c48ddaf8141403cf0a77ace60d4d0ff9842c739d8846ed32717b367707e44499ca18bd76e5138ec62",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "resourcepacks/SPBR-Kaleidoscope Cookery1.1.0.zip",
+   "sha256": "d2155a16c4b2293b8cc9d52b5936e23383be9f5cc9c03d581b8153898f88bce9",
+   "version": "1.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "aKe2KpIs",
+    "version_id": "MF5vKRyL",
+    "url": "https://cdn.modrinth.com/data/aKe2KpIs/versions/MF5vKRyL/SPBR-Kaleidoscope%20Cookery1.1.0.zip",
+    "release_url": "https://modrinth.com/resourcepack/aKe2KpIs/version/MF5vKRyL",
+    "sha512": "348461f223b72e3ded314d629a5924cffcddd4e1253f42e6322fce8f0366dbc8d776021912edc117bde7d8c14521a9a998a6572b48420d3a1bc893b6da3afebf",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "resourcepacks/SPBR_Legacy-261207.zip",
+   "sha256": "515053b5febfb72d77bd27f0b8db1c6a481f983586612bc6f742ce4212ed368c",
+   "version": "Legacy.261207",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "aNcOVoD7",
+    "version_id": "btgV0mwV",
+    "url": "https://cdn.modrinth.com/data/aNcOVoD7/versions/btgV0mwV/SPBR_Legacy-261207.zip",
+    "release_url": "https://modrinth.com/resourcepack/aNcOVoD7/version/btgV0mwV",
+    "sha512": "eaf33eaad89b9a236ce3306cd3355ec772c74c5577ffe98d65123b502e2e8643797acb1a4e5d1bce756a8fef436d64123e15f284bc63f33508ea9ef91bdf6429",
     "official_hashes_verified": [
      "sha1",
      "sha512"
