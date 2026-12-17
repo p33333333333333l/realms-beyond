@@ -140,9 +140,140 @@ function protectVillages(node) {
     return node;
 }
 
+var network = 'com/infiniterailways/network/RouteNetwork';
+var station = 'L' + graph + 'NodeGraph$StationNode;';
+var helper = 'wanzi/compat/VillageStations';
+var edge = network + '$EdgeToCompute';
+var exit = network + '$ExitPoint';
+var attempts = 'com/infiniterailways/network/RouteAttempts';
+var attempt = attempts + '$Attempt';
+
+function isSpawn() {
+    return new MethodInsnNode(Opcodes.INVOKESTATIC, graph + 'NodeGraph', 'isSpawnNode', '(' + station + ')Z', false);
+}
+
+function reopenSpawnRoutes(node) {
+    var checks = 0, clears = 0;
+    for (var i = 0; i < node.methods.size(); i++) {
+        var method = node.methods.get(i);
+        var code = method.instructions;
+        if (method.name === 'clearNetwork' && method.desc === '()V') {
+            code.insert(new MethodInsnNode(Opcodes.INVOKESTATIC, helper, 'clearNetwork', '()V', false));
+            clears++;
+        }
+        if (method.name !== 'collectProximityEdges') continue;
+        for (var key = code.getFirst(); key !== null; key = key.getNext()) {
+            if (key.getOpcode() !== Opcodes.INVOKESTATIC || key.owner !== network ||
+                key.name !== 'edgeKey' || key.desc !== '(' + station + station + ')J') continue;
+            var b = key.getPrevious(), a = b.getPrevious();
+            var store = key.getNext();
+            var submitted = store.getNext();
+            while (submitted.getOpcode() < 0) submitted = submitted.getNext();
+            var contains = submitted.getNext().getNext().getNext();
+            if (a.getOpcode() !== Opcodes.ALOAD || b.getOpcode() !== Opcodes.ALOAD ||
+                store.getOpcode() !== Opcodes.LSTORE || submitted.getNext().getOpcode() !== Opcodes.LLOAD ||
+                submitted.getNext().var !== store.var ||
+                submitted.owner !== network || submitted.name !== 'SUBMITTED' ||
+                contains.owner !== 'java/util/Set' || contains.name !== 'contains') {
+                throw new Error('Recheck proximity route cache');
+            }
+            var extra = new InsnList();
+            extra.add(new VarInsnNode(Opcodes.ALOAD, a.var));
+            extra.add(isSpawn());
+            extra.add(new VarInsnNode(Opcodes.ALOAD, b.var));
+            extra.add(isSpawn());
+            extra.add(new InsnNode(Opcodes.IOR));
+            extra.add(new FieldInsnNode(Opcodes.GETSTATIC, network, 'RESULTS', 'Ljava/util/concurrent/ConcurrentHashMap;'));
+            code.insertBefore(contains, extra);
+            code.set(contains, new MethodInsnNode(Opcodes.INVOKESTATIC, helper, 'alreadyPlanned',
+                '(Ljava/util/Set;Ljava/lang/Long;ZLjava/util/Map;)Z', false));
+            checks++;
+        }
+    }
+    if (checks !== 1 || clears !== 1) throw new Error('Recheck proximity scan and network reset');
+    return node;
+}
+
+// The normal ladder has exhausted both searches from the same platform end.
+// Reuse whole() with the ordinary proximity budget and the upstream exit rules.
+function retrySpawnExit(node) {
+    var patched = 0;
+    for (var i = 0; i < node.methods.size(); i++) {
+        var method = node.methods.get(i);
+        if (method.name !== 'lastResort' || method.desc !== '(L' + attempt +
+            ';Lcom/infiniterailways/network/RouteLadder$Rung;Lcom/infiniterailways/terrain/TerrainSampler;L' + network + '$Ctx;)I') continue;
+        var end = method.instructions.getLast();
+        while (end.getOpcode() < 0) end = end.getPrevious();
+        var zero = end.getPrevious();
+        var reason = zero.getPrevious();
+        while (reason.getOpcode() < 0) reason = reason.getPrevious();
+        if (end.getOpcode() !== Opcodes.IRETURN || zero.getOpcode() !== Opcodes.ICONST_0 ||
+            reason.getOpcode() !== Opcodes.PUTFIELD || reason.owner !== attempt ||
+            reason.name !== 'reason') throw new Error('Recheck last resort failure');
+        var code = new InsnList(), fail = new LabelNode(), retry = new LabelNode();
+        function loadEdge() {
+            code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            code.add(new FieldInsnNode(Opcodes.GETFIELD, attempt, 'edge', 'L' + edge + ';'));
+        }
+        loadEdge();
+        code.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, edge, 'aSide', '()I', false));
+        code.add(new JumpInsnNode(Opcodes.IFGE, fail)); // The main-line planner owns its exit assignments.
+        ['a', 'b'].forEach(function(side) {
+            var next = new LabelNode();
+            loadEdge();
+            code.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, edge, side, '()' + station, false));
+            code.add(isSpawn());
+            code.add(new JumpInsnNode(Opcodes.IFEQ, next));
+            var dir = method.maxLocals++;
+            code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            code.add(new FieldInsnNode(Opcodes.GETFIELD, attempt, side, 'L' + exit + ';'));
+            code.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, exit, 'forcedDir', '()I', false));
+            code.add(new VarInsnNode(Opcodes.ISTORE, dir));
+            code.add(new VarInsnNode(Opcodes.ILOAD, dir));
+            code.add(new JumpInsnNode(Opcodes.IFLT, fail));
+            code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            loadEdge();
+            code.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, edge, side, '()' + station, false));
+            // West (4) and north (6) need the positive exit. East (0) and south (2) need the negative one.
+            code.add(new VarInsnNode(Opcodes.ILOAD, dir));
+            code.add(new InsnNode(Opcodes.ICONST_2));
+            code.add(new InsnNode(Opcodes.IUSHR));
+            code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, network, 'stationExitOnSide', '(' + station + 'Z)L' + exit + ';', false));
+            code.add(new FieldInsnNode(Opcodes.PUTFIELD, attempt, side, 'L' + exit + ';'));
+            code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            code.add(new FieldInsnNode(Opcodes.GETFIELD, attempt, side, 'L' + exit + ';'));
+            code.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, exit, 'forcedDir', '()I', false));
+            code.add(new VarInsnNode(Opcodes.ILOAD, dir));
+            code.add(new JumpInsnNode(Opcodes.IF_ICMPEQ, fail)); // Single-ended station.
+            code.add(new JumpInsnNode(Opcodes.GOTO, retry));
+            code.add(next);
+        });
+        code.add(new JumpInsnNode(Opcodes.GOTO, fail));
+        code.add(retry);
+        code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        code.add(new FieldInsnNode(Opcodes.GETSTATIC, 'com/infiniterailways/network/RouteLadder', 'MAIN_ONLY',
+            'Lcom/infiniterailways/network/RouteLadder$Rung;'));
+        code.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        code.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, attempts, 'whole', method.desc, false));
+        code.add(new InsnNode(Opcodes.IRETURN));
+        code.add(fail);
+        method.instructions.insertBefore(zero, code);
+        patched++;
+    }
+    if (patched !== 1) throw new Error('Recheck Infinite Railways exit fallback');
+    return node;
+}
+
 function initializeCoreMod() {
     return {villageStations: {
         target: {type: 'CLASS', name: 'com.infiniterailways.graph.VillageNodeSource'},
         transformer: protectVillages
+    }, spawnRoutes: {
+        target: {type: 'CLASS', name: 'com.infiniterailways.network.RouteNetwork'},
+        transformer: reopenSpawnRoutes
+    }, spawnExit: {
+        target: {type: 'CLASS', name: 'com.infiniterailways.network.RouteAttempts'},
+        transformer: retrySpawnExit
     }};
 }

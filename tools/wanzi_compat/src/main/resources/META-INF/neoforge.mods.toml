@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "wanzi_compat"
-version = "1.4.2"
+version = "1.4.3"
 displayName = "Wanzi Compat"
 description = "Compatibility fixes for the Wanzi modpack."
 

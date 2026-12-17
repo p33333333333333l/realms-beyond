@@ -655,7 +655,7 @@ class InstallServerTests(unittest.TestCase):
         self.assertCountEqual(bundled, [
             ("client", "mods/heracles-neoforge-1.21.1-2.0.3.jar"),
             ("client", "mods/RoughlyEnoughItems-16.0.799-neoforge.jar"),
-            ("both", "mods/wanzi-compat-1.4.2.jar"),
+            ("both", "mods/wanzi-compat-1.4.3.jar"),
         ])
         for repository in ("realms-beyond", "modpack-neoforge-1.21.1"):
             self.assertNotIn(f"https://github.com/p33333333333333l/{repository}/releases/download/", json.dumps(lock))

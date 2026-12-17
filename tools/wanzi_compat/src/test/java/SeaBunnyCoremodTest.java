@@ -6,7 +6,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.jar.JarFile;
 
 import cpw.mods.modlauncher.api.ITransformer;
@@ -55,7 +57,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 16, "Expected sixteen coremod targets");
+            check(transforms.size() == 18, "Expected eighteen coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
                 checkCanopy(transforms, roads, mod);
@@ -71,6 +73,7 @@ public final class SeaBunnyCoremodTest {
             }
             try (var rail = new JarFile(args[9])) {
                 checkVillageStations(transforms, rail);
+                checkSpawnRoutes(transforms, rail);
             }
             try (var arena = new JarFile(args[10])) {
                 checkArenaTrees(transforms, arena, mod);
@@ -177,6 +180,35 @@ public final class SeaBunnyCoremodTest {
         check(node.methods.stream().filter(m -> m.name.equals("getStationsNear"))
             .mapToLong(m -> calls(m, "com/infiniterailways/graph/LineTier", "spawnOnBranch", "()Z")).sum() == 1,
             "Spawn station grid selection missing");
+    }
+
+    private static void checkSpawnRoutes(List<ITransformer<?>> transforms, JarFile rail) throws IOException {
+        var network = read(rail, "com/infiniterailways/network/RouteNetwork");
+        var attempts = read(rail, "com/infiniterailways/network/RouteAttempts");
+        apply(transforms, network);
+        apply(transforms, attempts);
+        var helper = "wanzi/compat/VillageStations";
+        var scan = network.methods.stream().filter(m -> m.name.equals("collectProximityEdges")).findFirst().orElseThrow();
+        var reset = network.methods.stream().filter(m -> m.name.equals("clearNetwork")).findFirst().orElseThrow();
+        check(calls(scan, helper, "alreadyPlanned", "(Ljava/util/Set;Ljava/lang/Long;ZLjava/util/Map;)Z") == 1 &&
+            calls(reset, helper, "clearNetwork", "()V") == 1, "Missing spawn failure recovery or session reset");
+        var last = attempts.methods.stream().filter(m -> m.name.equals("lastResort")).findFirst().orElseThrow();
+        check(calls(last, attempts.name, "whole", last.desc) == 1 &&
+            calls(last, network.name, "stationExitOnSide", "(Lcom/infiniterailways/graph/NodeGraph$StationNode;Z)L" +
+                network.name + "$ExitPoint;") == 2, "Retry either endpoint only after normal routing fails");
+
+        var submitted = Set.of(1L, 2L, 3L, 4L, 5L);
+        var results = Map.of(1L, false, 2L, true, 3L, false, 5L, false);
+        check(VillageStations.alreadyPlanned(submitted, 3L, false, results) &&
+            VillageStations.alreadyPlanned(submitted, 2L, true, results) &&
+            VillageStations.alreadyPlanned(submitted, 4L, true, results), "Keep unrelated, reached and in-flight routes");
+        check(!VillageStations.alreadyPlanned(submitted, 1L, true, results) &&
+            VillageStations.alreadyPlanned(submitted, 1L, true, results), "Retry a persisted spawn failure once per session");
+        check(!VillageStations.alreadyPlanned(Set.of(), 5L, true, Map.of()) &&
+            VillageStations.alreadyPlanned(submitted, 5L, true, results), "Do not immediately retry a fresh failure");
+        VillageStations.clearNetwork();
+        check(!VillageStations.alreadyPlanned(submitted, 1L, true, results), "Do not carry failures across worlds");
+        System.out.println("Checked spawn route recovery, fallback exits and session reset");
     }
 
     private static void checkEntrances(List<ITransformer<?>> transforms, JarFile game) throws IOException {
