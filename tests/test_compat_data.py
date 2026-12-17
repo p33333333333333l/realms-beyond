@@ -69,7 +69,7 @@ class CompatDataTests(unittest.TestCase):
                 "nomansland:bandage", "nomansland:sconce_torch", "livingwind:wind_vane",
                 "livingwind:anemometer", "spawn:casting_net", "kaleidoscope_tavern:stepladder",
                 "chimes:copper_chimes",
-                "livingwind:wind_compass", "create:sand_paper", "untitledduckmod:empty_duck_sack",
+                "livingwind:wind_compass", "create:sand_paper",
                 "nomansland:antidote_bandage", "nomansland:medicinal_bandage", "crittersandcompanions:silk_lead",
                 "kaleidoscope_tavern:empty_bottle", "kaleidoscope_tavern:shaker", "spawn:clam_case_white",
                 "quark:moss_paste", "chimes:iron_chimes", "create_things_and_misc:empty_card",

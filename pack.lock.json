@@ -128,20 +128,6 @@
   },
   {
    "side": "both",
-   "path": "mods/amwplushies-neoforge-1.21.1-5.0.3.jar",
-   "sha256": "09a6223cf03ba482f2f7ade00f79291912c4b92d6e63374345480af051a376c9",
-   "version": "5.0.3",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "EnHNgJd3",
-    "version_id": "mezaRu6I",
-    "url": "https://cdn.modrinth.com/data/EnHNgJd3/versions/mezaRu6I/amwplushies-neoforge-1.21.1-5.0.3.jar",
-    "release_url": "https://modrinth.com/mod/EnHNgJd3/version/mezaRu6I",
-    "sha512": "8d63f5eba73d87b1e0f6fe842f963860fbbe55a03572e00b92beb60dd3aa6767263c2e87a8d139cd0e7f43e9dc8752a23f1c8136ca416dfd044e6a4a2802f51a"
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/Archeological-neoforge-1.21.1-1.2.2.jar",
    "sha256": "06e9a6b1d4cbdd2e9eddd4079e7ca0412ec63c0273ade7a425f43c5a4f9bbf48",
    "version": "1.2.2",
@@ -1088,20 +1074,6 @@
     "url": "https://cdn.modrinth.com/data/9BgYgXE4/versions/UzZnJKSR/disenchanting_table-merged-1.21.1-5.0.2.jar",
     "release_url": "https://modrinth.com/mod/9BgYgXE4/version/UzZnJKSR",
     "sha512": "e572401caa0ac178aa1f55eec64510904aaf22924790039d9e8084e6f63bb545aa47904aa9da84e523ca44ea47a0f80440c68d94e369554261eefe58a0846dec"
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/duckarmor-neoforge-1.3.0.jar",
-   "sha256": "760deaef3053e888f5dec4c9b6613a7a7d4264fe4501350e34ce706e4501abef",
-   "version": "1.0.0",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "oDDtUl38",
-    "version_id": "YJndOxxb",
-    "url": "https://cdn.modrinth.com/data/oDDtUl38/versions/YJndOxxb/duckarmor-neoforge-1.3.0.jar",
-    "release_url": "https://modrinth.com/mod/oDDtUl38/version/YJndOxxb",
-    "sha512": "651fdafa4c0bc218926bd7494dba71b94c30ce7774e69bf684591fb77369198548467e55c63419b59c7cd6af084c58d34f3000492b05ae44e694d7d0b79f3090"
    }
   },
   {
@@ -2541,20 +2513,6 @@
   },
   {
    "side": "both",
-   "path": "mods/piggyback-neoforge-1.21.1-1.1.1.jar",
-   "sha256": "a9712c6d333302297db876beb973e105097e2660a22157c083c94954222c14eb",
-   "version": "1.1.1",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "yP77bAiA",
-    "version_id": "zBNKQZnP",
-    "url": "https://cdn.modrinth.com/data/yP77bAiA/versions/zBNKQZnP/piggyback-neoforge-1.21.1-1.1.1.jar",
-    "release_url": "https://modrinth.com/mod/yP77bAiA/version/zBNKQZnP",
-    "sha512": "5ba29acc66d5782af44d9d4e3807ad249e1c16a33e0be870e194b59f7d9b5d09ca88081585a91be306866ef3e1004adb83fcbe7a062b3fb842c09de6192d8991"
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/Placebo-1.21.1-9.9.4.jar",
    "sha256": "d8952c019d6e54befe37155bc9876985ec57bf73dd33872115c7a65ac6bceba0",
    "version": "1.21.1-9.9.4",
@@ -2917,21 +2875,6 @@
      "sha1",
      "sha512"
     ]
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/rpgprefabhouses-1.21.1-2.1.0.jar",
-   "sha256": "37eb8f92dfff7614f1d04a261aeb0675ad35f3ef1e02af1840594a121bccd06d",
-   "version": "2.1.0",
-   "source": {
-    "provider": "curseforge",
-    "project_id": 1728119,
-    "file_id": 9549162,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/rpg-prefab-houses/files/9549162",
-    "filename": "rpgprefabhouses-1.21.1-2.1.0.jar",
-    "download_url": "https://edge.forgecdn.net/files/9549/162/rpgprefabhouses-1.21.1-2.1.0.jar",
-    "sha512": "224fcccc4cf75ef2493f67701eb9ed15a72e2deaf04b9a6047c3fd713cf14141f13649b0678b915132cb3cf8d6a91096d019ec4c573f3ea747e7074d9e446713"
    }
   },
   {
@@ -3349,20 +3292,6 @@
      "sha1",
      "sha512"
     ]
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/untitledduckmod-1.7.1-neoforge-1.21.1.jar",
-   "sha256": "824072b6bed0637454030d083185bab14c4c612070a4f53eb357dc94503b4bc8",
-   "version": "1.7.1",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "ojFjz7JF",
-    "version_id": "vNlEAHKP",
-    "url": "https://cdn.modrinth.com/data/ojFjz7JF/versions/vNlEAHKP/untitledduckmod-1.7.1-neoforge-1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/ojFjz7JF/version/vNlEAHKP",
-    "sha512": "8101da3a0a37721d61360543b4a6af4b9a0b597d52dca915a26d9be3030fec835dca11d08296610343495e467f5d7ceacc4450067df46fe643eb97abfe2ba0b6"
    }
   },
   {
@@ -4968,20 +4897,6 @@
      "sha1",
      "sha512"
     ]
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/kaleidoscope_colombia-1.21.1-1.0.0.jar",
-   "sha256": "e36ede1020f478fa6c878dd6b3a54561e9da8de3182cbe3b42f8cb4fac80007f",
-   "version": "kaleidoscope_colombia-1.21.1-1.0.0.jar",
-   "source": {
-    "provider": "curseforge",
-    "project_id": 1838726,
-    "project_slug": "kaleidoscope-colombia-neoforge",
-    "file_id": 9881020,
-    "url": "https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-colombia-neoforge/files/9881020",
-    "download_url": "https://edge.forgecdn.net/files/9881/20/kaleidoscope_colombia-1.21.1-1.0.0.jar"
    }
   },
   {

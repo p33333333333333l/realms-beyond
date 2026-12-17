@@ -97,8 +97,6 @@ key_key.kaleidoscope_contraption.remove_block:key.keyboard.backslash
 key_key.spyglass-improvements.use:key.keyboard.z
 key_key.curios.open.desc:key.mouse.4
 key_key.golemoverhaul.netherite_golem_summon:key.keyboard.r
-key_key.rpgprefabhouses.open_catalogue:key.keyboard.k
-key_key.rpgprefabhouses.rotate:key.keyboard.left.bracket
 key_key.keybindatlas.open_keyboard:key.keyboard.unknown
 key_key.simple_music_control.next_music_track:key.keyboard.y
 key_key.jade.config:key.keyboard.keypad.0

@@ -406,6 +406,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         f"# {NAME} {version}", "",
         f"Minecraft **{baseline['minecraft']}** · NeoForge **{baseline['neoforge']}** · Java **{baseline['java']}**", "",
         "**升级前先用旧版取出 Relics 挎包里的物品。** 回到主世界，清空模组容器和旧墓碑，退出游戏或停服后备份原实例。"
+        "先放下背着的玩家，结束预制房屋施工。旧档中来自 A Man With Plushies、RPG Prefab Houses、Untitled Duck Mod、Duck Armor 和森罗厨房 Colombia 的方块、物品和生物会丢失。"
         "新版已移除 Relics、Hexalia、Subterranean Wilderness Revival 和星野牧歌。相关物品、方块、附魔和星野牧歌的 7 个维度会丢失，旧洞穴可能出现空洞。"
         "按[升级说明](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)只用副本试开。", "",
         "| 安装端 | 锁定 JAR | 自动下载 | 手动安装 |", "| --- | ---: | ---: | ---: |",

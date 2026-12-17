@@ -14,7 +14,6 @@
 | --- | --- | --- | ---: | --- |
 | [CFPA PR #5720](https://github.com/CFPAOrg/Minecraft-Mod-Language-Package/pull/5720) | ChuijkYahus | CC BY-NC-SA 4.0 | 510 | archeological |
 | [CFPA PR #5905](https://github.com/CFPAOrg/Minecraft-Mod-Language-Package/pull/5905) | blibilijojo | CC BY-NC-SA 4.0 | 223 | punchy |
-| [CFPA 汉化仓库](https://github.com/CFPAOrg/Minecraft-Mod-Language-Package) | CFPA 贡献者 | CC BY-NC-SA 4.0 | 283 | a_man_with_plushies |
 | [atm10-zh-cn](https://github.com/chiba233/atm10-zh-cn) | chiba233 | 未声明 | 392 | create、lootr、waystones 等 18 个 |
 | [NAS油条整合汉化包 1.3.7](https://modrinth.com/resourcepack/nasyt-zh-pack) | sfsyt233 | MIT | 258 | jade、quark 等 20 个 |
 | [Essence Odyssey](https://github.com/hydrogenfluoride233/Essence-Odyssey) | hydrogenfluoride233 | 未声明 | 249 | chat_heads、chimes、quark 等 6 个 |
