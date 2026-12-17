@@ -164,6 +164,5 @@ key_dynamicrenderdistance.key.toggle_enabled:key.keyboard.unknown
 key_dynamicrenderdistance.key.toggle_hud:key.keyboard.unknown
 key_key.mc2_interactivefoliage.open_config:key.keyboard.unknown
 key_key.mc2_interactivefoliage.toggle:key.keyboard.unknown
-key_key.scabbards.scabbard_key:key.keyboard.unknown
 key_key.satchels.toggle_satchel:key.mouse.5
 key_key.cinematic_respawn.skip_cinematic:key.keyboard.unknown

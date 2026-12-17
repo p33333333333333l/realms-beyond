@@ -4293,24 +4293,6 @@
   },
   {
    "side": "both",
-   "path": "mods/[1.6.1] Nimbu's Scabbards.jar",
-   "sha256": "f96b552e3dca5f2ec64ecc42ba68afb9a05421a78e9301eeeb8858b2d645487b",
-   "version": "1.6.1",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "Gk7CYFzA",
-    "version_id": "ykxfWQuL",
-    "url": "https://cdn.modrinth.com/data/Gk7CYFzA/versions/ykxfWQuL/%5B1.6.1%5D%20Nimbu%27s%20Scabbards.jar",
-    "release_url": "https://modrinth.com/mod/Gk7CYFzA/version/ykxfWQuL",
-    "sha512": "b98f0d363bf5cb8d6a1eedf621ea7625d97d13da30a8afa522a1f0854e283063605197f6f0b7eeb1a5824ddf3c520602eaa5951cbdc677a6cfd8e5731d4eff11",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/aeronauticsdiscovery-2.4.0.jar",
    "sha256": "526150807c9fd82fee79258c890de729e7a9fc23d5f38f9e06cc32bbd50cc099",
    "version": "2.4.0",
