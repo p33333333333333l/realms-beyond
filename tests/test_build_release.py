@@ -355,7 +355,7 @@ class BuildReleaseTests(unittest.TestCase):
                 for shared in (
                     "kubejs/server_scripts/country_roads.js",
                     "kubejs/server_scripts/quest_hint.js",
-                    "kubejs/server_scripts/epic_villages.js",
+                    "kubejs/data/minecraft/tags/worldgen/structure/village.json",
                     "kubejs/server_scripts/ltab_functions.js",
                     "kubejs/startup_scripts/ltab_mills.js",
                     "kubejs/startup_scripts/satchel_return.js",

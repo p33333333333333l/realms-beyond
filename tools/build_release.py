@@ -42,7 +42,6 @@ SHARED_CONFIGS = (
 )
 SHARED_SCRIPTS = (
     "kubejs/server_scripts/country_roads.js",
-    "kubejs/server_scripts/epic_villages.js",
     "kubejs/server_scripts/ltab_functions.js",
     "kubejs/startup_scripts/ltab_mills.js",
     "kubejs/server_scripts/quest_hint.js",

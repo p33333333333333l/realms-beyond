@@ -13,7 +13,6 @@
 | 来源 | 作者 | 许可 | 采用条目 | 命名空间 |
 | --- | --- | --- | ---: | --- |
 | [CFPA PR #5720](https://github.com/CFPAOrg/Minecraft-Mod-Language-Package/pull/5720) | ChuijkYahus | CC BY-NC-SA 4.0 | 510 | archeological |
-| [CFPA PR #5281](https://github.com/CFPAOrg/Minecraft-Mod-Language-Package/pull/5281) | ChuijkYahus | CC BY-NC-SA 4.0 | 182 | hexalia |
 | [CFPA PR #5905](https://github.com/CFPAOrg/Minecraft-Mod-Language-Package/pull/5905) | blibilijojo | CC BY-NC-SA 4.0 | 223 | punchy |
 | [CFPA 汉化仓库](https://github.com/CFPAOrg/Minecraft-Mod-Language-Package) | CFPA 贡献者 | CC BY-NC-SA 4.0 | 283 | a_man_with_plushies |
 | [atm10-zh-cn](https://github.com/chiba233/atm10-zh-cn) | chiba233 | 未声明 | 392 | create、lootr、waystones 等 18 个 |
@@ -29,36 +28,6 @@
 
 其余语言表条目由本整合包维护者自行翻译，术语参照原版和各模组的简体中文译名。
 
-挎包、皮甲升级、航空探索、Alterna、No Man’s Land、Spawn 等模组的补译及 60 个探险家指南针结构名均为整合包自译。原版「魔女审判」的说明按 Alterna 的实际进度条件改译。Spawn 优先沿用模组自带的「生机遍布」等译名，保留原作者署名和唱片曲名。
-
-## 手册
-
-- 《翠绿魔典》：按 Astralya Studios 的 Hexalia 1.3.8.3 手册编排，沿用 ChuijkYahus 的 [CFPA 旧版译文](https://github.com/CFPAOrg/Minecraft-Mod-Language-Package/pull/5281)（CC BY-NC-SA 4.0）中的标题和术语，按现版玩法重译正文并补译新增内容。
-
-《翠绿魔典》的原模组采用 MIT 许可。以下声明适用于来自原模组的内容。
-
-```text
-MIT License
-
-Hexalia: Astralya Studios
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
+挎包、皮甲升级、航空探索、Alterna、No Man’s Land、Spawn、Promenade 等模组的补译和探险家指南针缺少的结构名均为整合包自译。Promenade 补译 164 条，另为它和 AdoraBuild 补译 7 个结构名。原版「魔女审判」的说明按 Alterna 的实际进度条件改译。Spawn 优先沿用模组自带的「生机遍布」等译名，保留原作者署名和唱片曲名。
 
 如果你是上述译文的作者，希望修改署名或撤下内容，请在本仓库提 issue。

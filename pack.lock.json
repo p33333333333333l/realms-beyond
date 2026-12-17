@@ -60,6 +60,24 @@
   },
   {
    "side": "both",
+   "path": "mods/adorabuild-structures-2.11.0-neoforge-1.21.3.jar",
+   "sha256": "6f399680da36dbb95b9a0dbf8b600f173e650be4d6bc25f50fcac792dcce081e",
+   "version": "2.11.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "rYlnn25U",
+    "version_id": "l7GS6bZj",
+    "url": "https://cdn.modrinth.com/data/rYlnn25U/versions/l7GS6bZj/adorabuild-structures-2.11.0-neoforge-1.21.3.jar",
+    "release_url": "https://modrinth.com/mod/rYlnn25U/version/l7GS6bZj",
+    "sha512": "9e7e3f65dce3cf9216939bd81ca44412ddb7992ddfda33b8fdc444eda6c0b86b2072d5fc93c26ac399e961a15d07b35d290214b92abcda7721676c4cb87e5864",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
    "path": "mods/aeroworks-1.5.0.jar",
    "sha256": "7e9745569a75eb613a9f75c9308aa2c806d3f0fab3a272d98647a13d3fa41641",
    "version": "1.5.0",
@@ -346,6 +364,24 @@
     "url": "https://cdn.modrinth.com/data/mjGOuygR/versions/KIYfGvje/Chimes-v2.1.1-1.21.1-NeoForge.jar",
     "release_url": "https://modrinth.com/mod/mjGOuygR/version/KIYfGvje",
     "sha512": "d4b689f2e3e3f2ff1fb94de5a672c9d06a8198f589ba18b847094fb78cc9236ee3da501b607ea1bbf227cbca80a1e34feb08dc242ccef9313613d9b093b48042"
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/chloride-NEOFORGE-mc1.21.1-v2.0.3.jar",
+   "sha256": "ac769bcb6a1ba910ef2d77039ed7eccc42065b82d31296ef1eee0f10616d3afc",
+   "version": "NEOFORGE-mc1.21.1-v2.0.3",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "yD9qW65f",
+    "version_id": "eQJPqx5j",
+    "url": "https://cdn.modrinth.com/data/yD9qW65f/versions/eQJPqx5j/chloride-NEOFORGE-mc1.21.1-v2.0.3.jar",
+    "release_url": "https://modrinth.com/mod/yD9qW65f/version/eQJPqx5j",
+    "sha512": "f13c9e1d1279165c983a8aa128230a030cb768ec0fa88bb3bed85a370bb45471935bdbc8feb7ed906c05dfcfecb2ca81aa20d79a9b8826fdb602fce0f36bc22b",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
    }
   },
   {
@@ -1154,24 +1190,6 @@
   },
   {
    "side": "both",
-   "path": "mods/epic-structures-villages-standalone-edition-1.0.1.jar",
-   "sha256": "6d6e6ebdfbd661adc451fc428ab403eead3d90fe24ebac28be539e357fd011e6",
-   "version": "1.0.1+mod",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "3PvUBn3u",
-    "version_id": "Xe0e9VBX",
-    "url": "https://cdn.modrinth.com/data/3PvUBn3u/versions/Xe0e9VBX/epic-structures-villages-standalone-edition-1.0.1.jar",
-    "release_url": "https://modrinth.com/mod/3PvUBn3u/version/Xe0e9VBX",
-    "sha512": "bbe4896779b1148f32a29171f54521c7d02532860c2509e08e1bb550214e7336a494d805d313c12f89c84f5a801e4c76f1451fe39d4e44514f0e228528124f3e",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/eternalappetite-1.3.1.jar",
    "sha256": "023ee84aee36d28aee5f734a6aed0eb003e0c5051bab66f55ed0c45bbe18340a",
    "version": "1.3.1",
@@ -1840,6 +1858,24 @@
     "file_id": 9717183,
     "url": "https://www.curseforge.com/minecraft/mc-mods/moremaidtask/files/9717183",
     "download_url": "https://edge.forgecdn.net/files/9717/183/maidtask-1.21.1-1.2.0.jar"
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/promenade-neoforge-6.0.1.jar",
+   "sha256": "f535f64809053ae3cac0b43ec16826979da642325a09525a261a2b0fda7f4fdb",
+   "version": "6.0.1+neoforge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "GuE5FpvB",
+    "version_id": "giEoCx7h",
+    "url": "https://cdn.modrinth.com/data/GuE5FpvB/versions/giEoCx7h/promenade-neoforge-6.0.1.jar",
+    "release_url": "https://modrinth.com/mod/GuE5FpvB/version/giEoCx7h",
+    "sha512": "3f09439ca5b5a72f37e8301e042672c019104d96dc6e79635bb6420da50dd9d9844df9bd23e90edcab8d7657065631f7c320eb4e31af2a376e7e283ef40d5a86",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
    }
   },
   {
@@ -2673,6 +2709,24 @@
   },
   {
    "side": "both",
+   "path": "mods/totw_modded-neoforge-1.21-1.1.3.jar",
+   "sha256": "c45f098d62441aa8ec4fa703ba5b1c95b502fd8317b9d6cb5f12fd1550fad8dd",
+   "version": "1.1.3+1.21-neoforge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "54eqfZSC",
+    "version_id": "3XBeMgVM",
+    "url": "https://cdn.modrinth.com/data/54eqfZSC/versions/3XBeMgVM/totw_modded-neoforge-1.21-1.1.3.jar",
+    "release_url": "https://modrinth.com/mod/54eqfZSC/version/3XBeMgVM",
+    "sha512": "e91c3cbfd2f3ed306933d50f1315d5fb5edfbf29536db4e514c91abfaa22fbe934ebd155f1a5becfd83a43461f62312510829809b8878d25b7e81bfd6fda8aef",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
    "path": "mods/Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.4.0.jar",
    "sha256": "92d904060613559f4670b587a24f0454fd400ce96224d685995e3eef06462ee8",
    "version": "1.4.0",
@@ -3031,24 +3085,6 @@
   },
   {
    "side": "client",
-   "path": "mods/sodium-extra-neoforge-0.9.5+mc1.21.1.jar",
-   "sha256": "37c33efdee16fc515392fd422b6ec8769cbc1079f6a2eb6cff2072411d511faf",
-   "version": "0.9.5+mc1.21.1",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "PtjYWJkn",
-    "version_id": "T819dLGI",
-    "url": "https://cdn.modrinth.com/data/PtjYWJkn/versions/T819dLGI/sodium-extra-neoforge-0.9.5%2Bmc1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/PtjYWJkn/version/T819dLGI",
-    "sha512": "1f213565e110e39a3e70ce5327f31448b301d2365f7ea281e06535169fd088f7d635370db7417adc927b1278eaefd75c77def7519395408ed0f86f6be240c076",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "client",
    "path": "mods/sodium-neoforge-0.8.13+mc1.21.1.jar",
    "sha256": "575d187b15328d7bddd8a9b1bee64333c22c14735f5780ec49eac0cd5503c08d",
    "version": "0.8.13+mc1.21.1",
@@ -3347,6 +3383,24 @@
   },
   {
    "side": "both",
+   "path": "mods/villagesandpillages-neoforge-2.0.0+mc1.21.1.jar",
+   "sha256": "61cbcd1cf57cdb38eba89393c8f18ce9839d17d6e1cf5f7aa2616a82a2268e98",
+   "version": "neoforge-2.0.0+mc1.21.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "klXONLDA",
+    "version_id": "4wFzeVeV",
+    "url": "https://cdn.modrinth.com/data/klXONLDA/versions/4wFzeVeV/villagesandpillages-neoforge-2.0.0%2Bmc1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/klXONLDA/version/4wFzeVeV",
+    "sha512": "5454fa7d35cc24cd45dd149cd9ea3667bdeef7c0b44bf0bbd0686c97aa514be7c9aa89e63ea6727f64357eba7d2eff6340f481e87843089228a3fb329cfb6f6a",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
    "path": "mods/villagespawnpoint-1.21.1-6.1.jar",
    "sha256": "c92a357b39814857463920446f30b4ced847d33e665c74a3778ebeacc79496d4",
    "version": "6.1",
@@ -3504,24 +3558,6 @@
     "url": "https://cdn.modrinth.com/data/MVARlG2f/versions/K1ud4eOu/Zeta-1.1-41.jar",
     "release_url": "https://modrinth.com/mod/MVARlG2f/version/K1ud4eOu",
     "sha512": "a2953ae352d94a62a5d1f0a68cf858611eed2434ce66225aa85ad7720deda2264955a9152bd71a3fb78fda9063cf61cfe842c2068969d082bc70d39c6ab9af5b"
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/hexalia-1.3.8.3-1.21.1+neoforge.jar",
-   "sha256": "223129bf0254ac40e3566451dcc62d9ac1e26e5edcf3837cd02b6c868762b60e",
-   "version": "1.3.8.3+1.21.1",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "bkz5C0dQ",
-    "version_id": "ZtxcOhAm",
-    "url": "https://cdn.modrinth.com/data/bkz5C0dQ/versions/ZtxcOhAm/hexalia-1.3.8.3-1.21.1%2Bneoforge.jar",
-    "release_url": "https://modrinth.com/mod/bkz5C0dQ/version/ZtxcOhAm",
-    "sha512": "1b34afbee48f9fb0e8bbca047b76fe2c4951127c10ad09a9468068e8abe2fcdd8d5686d4b9ad5d857fae7c7a7d9fdc0d3cb5ea8eace7778c2d029156389bf156",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
    }
   },
   {

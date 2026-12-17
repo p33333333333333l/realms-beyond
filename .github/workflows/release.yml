@@ -71,10 +71,10 @@ jobs:
           mods = {server[path]['source'].get('project_id'): jar for path, jar in cached.items()}
           vanilla, = (Path(sys.argv[1]) / 'libraries/net/minecraft/server').glob('*/*-unpacked.jar')
           subprocess.run([sys.executable, '-B', '-m', 'unittest', '-v',
-                          'tests.test_epic_villages.EpicVillagesTest.test_only_missing_templates_change',
-                          'tests.test_epic_villages.EpicVillagesTest.test_village_tag_covers_both_mods',
+                          'tests.test_villages.VillageTagTest.test_vanilla_villages',
+                          'tests.test_villages.VillageTagTest.test_mmv_villages',
                           'tests.test_withers_wrath.WitherRulesTest.test_upstream'], check=True,
-                         env=dict(os.environ, EPIC_VILLAGES_JAR=str(mods['3PvUBn3u']), MMV_JAR=str(mods['spZb29SD']),
+                         env=dict(os.environ, MMV_JAR=str(mods['spZb29SD']),
                                   WITHERS_WRATH_JAR=str(mods['qqIrLnDt']), MINECRAFT_UNPACKED_JAR=str(vanilla)))
           if cached:
               probe = min(cached, key=lambda path: cached[path].stat().st_size)
