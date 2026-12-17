@@ -520,7 +520,9 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertNotIn("overrides/configureddefaults/config/appleskin-client.toml", client.namelist())
                 self.assertNotIn("overrides/kubejs/assets/appleskin/lang/zh_cn.json", client.namelist())
                 self.assertFalse(any("/kubejs/client_scripts/" in name for name in server.namelist()))
+                self.assertNotIn("overrides/server/kubejs/startup_scripts/soft_imprints.js", server.namelist())
                 for path in ("kubejs/client_scripts/main_menu.js", "kubejs/client_scripts/hand_animations.js",
+                             "kubejs/startup_scripts/soft_imprints.js",
                              "configureddefaults/config/heracles/tutorial.html",
                              "config/i18nupdatemod.json", "kubejs/assets/packmenu/texts/supporters.txt"):
                     self.assertEqual(client.read(f"overrides/{path}"), (root / "overrides/client" / path).read_bytes())
@@ -640,7 +642,7 @@ class BuildReleaseTests(unittest.TestCase):
                     self.assertEqual([value for name, value in bindings if name == "key_" + key], ["key.keyboard.unknown"])
                 defaults = "overrides/configureddefaults/config/"
                 shader, = (path for path in load_lock(repo / "pack.lock.json")["client"] if path.startswith("shaderpacks/"))
-                for path in ("options.txt", "config/iris.properties", shader + ".txt"):
+                for path in ("options.txt", "config/iris.properties", "config/chloride-client.toml", shader + ".txt"):
                     preset_path = "configureddefaults/" + path
                     self.assertEqual(client.read("overrides/" + preset_path), (root / "overrides/client" / preset_path).read_bytes())
                     self.assertNotIn("overrides/" + path, client.namelist())
@@ -650,6 +652,8 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertNotIn("overrides/" + spyglass, client.namelist())
                 self.assertFalse(any(name.endswith("/" + spyglass) for name in server.namelist()))
                 self.assertFalse(json.loads(client.read(defaults + "dynamicrenderdistance.json"))["enabled"])
+                self.assertEqual(client.read(defaults + "chloride-client.toml").splitlines(),
+                                 [b"[overlay.fps]", b'mode = "OFF"'])
                 self.assertIn(b"auto_respawn=false", client.read(defaults + "cinematic_respawn.properties").splitlines())
                 self.assertIn(b"enableAutoScale = false", client.read(defaults + "guiscaler-client.toml").splitlines())
                 for key, action in (
