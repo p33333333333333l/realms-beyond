@@ -1,0 +1,14 @@
+{
+  "parent": "archeological:the_archaeologist_dream",
+  "display": {
+    "icon": { "id": "archeological:dark_urn" },
+    "title": { "translate": "advancements.profound_discoveries.title" },
+    "description": { "translate": "advancements.profound_discoveries.descr" }
+  },
+  "criteria": {
+    "profound_discoveries_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "#archeological:dark_piece" }] }
+    }
+  }
+}

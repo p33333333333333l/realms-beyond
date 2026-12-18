@@ -1,0 +1,29 @@
+{
+  "parent": "wanzi:discovery/explore",
+  "display": {
+    "icon": {
+      "id": "create:track"
+    },
+    "title": "下一站，未知",
+    "description": "登上一列机械动力火车",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "train": {
+      "trigger": "minecraft:started_riding",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "vehicle": {
+                "type": "create:carriage_contraption"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+// Keybind components resolve on the player's client, including after a rebind.
+ItemEvents.modifyTooltips(event => {
+    const key = id => Text.yellow(Text.keybind(id))
+    const use = key('key.use')
+    const slots = key('key.curios.open.desc')
+    function hint(item, line) {
+        event.add(item, [Text.gray(line)])
+    }
+
+    hint('minecraft:lantern', Text.join('关掉背包，按 ', key('key.travelers_lantern.toggle'), ' 把灯挂在腰间'))
+    hint('minecraft:spyglass', Text.join('放在背包里也能用。按住 ', key('key.spyglass-improvements.use'), '，滚轮调远近'))
+    hint('satchels:satchel', Text.join('按 ', slots, ' 装到挎包槽，按 ', key('key.satchels.toggle_satchel'), ' 换一排快捷栏'))
+    hint('vc_gliders:paraglider_wood', Text.join('按 ', slots, ' 装到背饰槽，下落时按 ', key('key.jump'), ' 开伞'))
+    hint('quark:backpack', '穿在胸甲栏，清空后才能卸下')
+    hint('quark:bonded_leather', '做背包时，可以代替劫掠兽皮')
+    hint('minecraft:compass', '配树苗找群系，配蜘蛛网找遗迹')
+    hint('minecraft:map', Text.join('想记住这里？按 ', key('key.diorama.new_waypoint'), ' 标记，按 ', key('key.diorama.open_map'), ' 看地图'))
+    hint('fishermens_trap:fishtrap', '放进河里，旁边留一格水。试试用面包作饵')
+    hint('dinnerware:oak_plate', Text.join('先摆盘，再放上食物。空手按 ', use, ' 尝一口'))
+    hint('minecraft:smoker', '缺树脂？针叶林里偶尔能找到采脂人的营地')
+    hint('nomansland:tap', '装在云杉或松树的树干上，正下方放空炼药锅')
+    hint('nomansland:resin', Text.join('空手对着树下的锅按 ', use, '，每层能取两份'))
+})

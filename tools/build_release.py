@@ -47,7 +47,8 @@ SHARED_SCRIPTS = (
     "kubejs/server_scripts/country_roads.js",
     "kubejs/server_scripts/ltab_functions.js",
     "kubejs/startup_scripts/ltab_mills.js",
-    "kubejs/server_scripts/quest_hint.js",
+    "kubejs/server_scripts/field_guide.js",
+    "kubejs/startup_scripts/field_events.js",
     "kubejs/server_scripts/recipe_conflicts.js",
     "kubejs/server_scripts/kaleidoscope_compat.js",
     "kubejs/startup_scripts/wither_drops.js",
@@ -60,13 +61,15 @@ SHARED_SCRIPTS = (
 CLIENT_SHARED_FROM_SERVER = (
     (SERVER_PRESET, f"datapacks/{Path(SERVER_PRESET).name}"),
     *((path, f"configureddefaults/{path}") for path in SHARED_CONFIGS),
-    ("config/heracles", "configureddefaults/config/heracles"),
     *((path, path) for path in SHARED_SCRIPTS),
     ("kubejs/data", "kubejs/data"),
 )
 REQUIRED_OVERRIDES = {
-    "client": ("configureddefaults/config/infiniterailways-common.toml",),
+    "client": ("configureddefaults/config/infiniterailways-common.toml", "kubejs/client_scripts/field_guide.js",
+               "kubejs/client_scripts/field_ponder.js"),
     "server": ("config/infiniterailways-common.toml", SERVER_PRESET, "config/DistantHorizons.toml",
+               "kubejs/data/wanzi/advancement/discovery/root.json",
+               "kubejs/data/wanzi/structure/resin_camp.nbt",
                "kubejs/data/wanzi/recipe/matrix_enchanter.json",
                "kubejs/data/minecraft/tags/worldgen/structure/village.json",
                "kubejs/data/easymagic/tags/block/unaltered_enchanting_tables.json",
@@ -459,7 +462,7 @@ def bundled_jar(entry, server, artifact, libraries):
             and path.startswith("mods/")):
         return checked(DIST / Path(path).name)
     tool = source.get("patch_tool")
-    if entry["side"] != "client" or tool not in ("tools/PatchHeracles.java", "tools/PatchReiTags.java"):
+    if entry["side"] != "client" or tool != "tools/PatchReiTags.java":
         raise ValueError(f"Unsupported bundled patch: {path}")
     if libraries is None:
         return checked(target)
@@ -537,7 +540,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         "2. 使用 Java 21，补齐上文标注为客户端或双端的手动安装项后启动。部分启动器可能限制 CurseForge 下载链接。",
         "3. 单人世界默认延后绘制道路，无需添加 Java 参数。保留 `config/countryroads.json` 中的 `roadsInOldChunks=true`，让已加载的区块能补绘道路。",
         "4. 新版已移除海灵物语系列和 YAGM。复活后左键敲自己的 Quark 留存图腾取回掉落物，图腾不保存经验。",
-        "5. 首次进入世界时，聊天栏会提示默认按 `H` 查看任务。在「新手入门」里双击书本图标开始。旧实例可在按键绑定里搜索「打开任务」改键。",
+        "5. 拿到灯笼后，把鼠标移到它上面，看看怎么挂在腰间。想找些灵感，可以按 `L` 翻看「未至之境」进度。",
         "6. 默认按鼠标 4 键打开饰品栏，按鼠标 5 键切换挎包。原地升级会保留已有键位，改键方法见[升级旧客户端](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)。",
         "7. `J` 用于天使挑战投降，`G` 检视武器，`U` 观察地图。旧实例请解除旧版武器检视的 `J` 绑定。",
         "", "## 安装服务端", "",

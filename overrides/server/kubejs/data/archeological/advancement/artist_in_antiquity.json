@@ -1,0 +1,14 @@
+{
+  "parent": "archeological:the_archaeologist_dream",
+  "display": {
+    "icon": { "id": "archeological:circles_petroglyph" },
+    "title": { "translate": "advancements.artist_in_antiquity.title" },
+    "description": { "translate": "advancements.artist_in_antiquity.descr" }
+  },
+  "criteria": {
+    "artist_in_antiquity_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "#archeological:petroglyph" }] }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "parent": "archeological:the_archaeologist_dream",
+  "display": {
+    "icon": { "id": "archeological:runner_rune" },
+    "title": { "translate": "advancements.magician_from_a_different_era.title" },
+    "description": { "translate": "advancements.magician_from_a_different_era.descr" }
+  },
+  "criteria": {
+    "magician_from_a_different_era_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "#archeological:rune" }] }
+    }
+  }
+}

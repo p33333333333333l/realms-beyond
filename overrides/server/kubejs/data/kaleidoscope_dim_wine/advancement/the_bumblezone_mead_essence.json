@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "the_bumblezone" }],
+  "parent": "kaleidoscope_dim_wine:the_bumblezone_enter",
+  "criteria": {
+    "has_calming_essence": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [{ "items": "the_bumblezone:essence_calming" }] } },
+    "has_continuity_essence": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [{ "items": "the_bumblezone:essence_continuity" }] } },
+    "has_knowing_essence": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [{ "items": "the_bumblezone:essence_knowing" }] } },
+    "has_life_essence": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [{ "items": "the_bumblezone:essence_life" }] } },
+    "has_radiance_essence": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [{ "items": "the_bumblezone:essence_radiance" }] } },
+    "has_raging_essence": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [{ "items": "the_bumblezone:essence_raging" }] } }
+  },
+  "display": {
+    "description": { "translate": "advancements.kaleidoscope_dim_wine.the_bumblezone_mead_essence.desc" },
+    "frame": "challenge",
+    "icon": { "count": 1, "id": "kaleidoscope_dim_wine:mead_essence" },
+    "title": { "translate": "advancements.kaleidoscope_dim_wine.the_bumblezone_mead_essence.title" }
+  },
+  "requirements": [
+    ["has_raging_essence"], ["has_knowing_essence"], ["has_calming_essence"],
+    ["has_life_essence"], ["has_radiance_essence"], ["has_continuity_essence"]
+  ],
+  "rewards": { "loot": ["kaleidoscope_dim_wine:advancements/mead_essence"] },
+  "sends_telemetry_event": true
+}

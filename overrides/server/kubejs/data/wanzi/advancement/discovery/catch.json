@@ -1,0 +1,16 @@
+{
+  "parent": "wanzi:discovery/dinner",
+  "display": {
+    "icon": {
+      "id": "fishermens_trap:fishtrap"
+    },
+    "title": "愿者上钩",
+    "description": "从鱼栅的收获格里取一条鱼",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "catch": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

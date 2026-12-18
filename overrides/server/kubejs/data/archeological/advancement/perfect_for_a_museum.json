@@ -1,0 +1,17 @@
+{
+  "parent": "archeological:the_archaeologist_dream",
+  "display": {
+    "icon": { "id": "archeological:villager_idol" },
+    "title": { "translate": "advancements.perfect_for_a_museum.title" },
+    "description": { "translate": "advancements.perfect_for_a_museum.descr" }
+  },
+  "criteria": {
+    "perfect_for_a_museum_0": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "archeological:villager_idol_recipe" } },
+    "creeper": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "archeological:creeper_idol_recipe" } },
+    "zombie": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "archeological:zombie_idol_recipe" } },
+    "skeleton": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "archeological:skeketon_idol_recipe" } },
+    "enderman": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "archeological:enderman_idol_recipe" } },
+    "spider": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "archeological:spider_idol_recipe" } }
+  },
+  "requirements": [["perfect_for_a_museum_0", "creeper", "zombie", "skeleton", "enderman", "spider"]]
+}

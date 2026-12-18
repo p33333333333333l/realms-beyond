@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {"type": "zeta:flag", "flag": "backpack"},
+    {"type": "zeta:flag", "flag": "ravager_hide"},
+    {"type": "zeta:flag", "flag": "bonded_leather"}
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "leather": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": ["minecraft:leather", "quark:bonded_leather"]}]}
+    }
+  },
+  "rewards": {"recipes": ["wanzi:leather_backpack"]}
+}

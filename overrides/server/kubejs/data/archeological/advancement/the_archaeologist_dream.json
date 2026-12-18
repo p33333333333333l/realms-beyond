@@ -1,0 +1,19 @@
+{
+  "display": {
+    "background": "minecraft:textures/block/stone.png",
+    "icon": { "id": "archeological:archeology_table" },
+    "title": { "translate": "advancements.the_archaeologist_dream.title" },
+    "description": { "translate": "advancements.the_archaeologist_dream.descr" }
+  },
+  "criteria": {
+    "the_archaeologist_dream_0": {
+      "trigger": "minecraft:default_block_use",
+      "conditions": {
+        "location": [{
+          "condition": "minecraft:location_check",
+          "predicate": { "block": { "blocks": "archeological:archeology_table" } }
+        }]
+      }
+    }
+  }
+}

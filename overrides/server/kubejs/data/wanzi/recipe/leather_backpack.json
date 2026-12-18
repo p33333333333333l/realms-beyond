@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {"type": "zeta:flag", "flag": "backpack"},
+    {"type": "zeta:flag", "flag": "ravager_hide"},
+    {"type": "zeta:flag", "flag": "bonded_leather"}
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["LBL", "LCL", "LIL"],
+  "key": {
+    "L": {"tag": "c:leathers"},
+    "B": {"item": "quark:bonded_leather"},
+    "C": {"tag": "c:chests/wooden"},
+    "I": {"tag": "c:ingots/iron"}
+  },
+  "result": {"id": "quark:backpack"}
+}

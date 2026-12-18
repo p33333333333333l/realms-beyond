@@ -1,0 +1,11 @@
+{
+  "neoforge:conditions": [{"type": "nomansland:boolean_config", "option": "smoker", "enabled_when": true}],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "fire": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": ["minecraft:furnace", "nomansland:resin"]}]}
+    }
+  },
+  "rewards": {"recipes": ["nomansland:smoker"]}
+}

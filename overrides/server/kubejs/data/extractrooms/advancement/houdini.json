@@ -1,0 +1,16 @@
+{
+  "parent": "extractrooms:who_turned_out_the_lights",
+  "display": {
+    "icon": { "id": "extractrooms:red_warning_sign" },
+    "title": { "translate": "advancements.extractrooms.houdini.title" },
+    "description": { "translate": "advancements.extractrooms.houdini.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "houdini": { "trigger": "extractrooms:event", "conditions": { "event": "houdini" } }
+  },
+  "rewards": { "experience": 50 }
+}

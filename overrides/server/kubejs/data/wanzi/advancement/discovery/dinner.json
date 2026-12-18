@@ -1,0 +1,16 @@
+{
+  "parent": "wanzi:discovery/root",
+  "display": {
+    "icon": {
+      "id": "dinnerware:oak_plate"
+    },
+    "title": "趁热吃",
+    "description": "空手尝一口餐盘里的食物",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "dinner": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

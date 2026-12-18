@@ -1,0 +1,16 @@
+{
+  "parent": "wanzi:discovery/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:lantern"
+    },
+    "title": "腾出一只手",
+    "description": "把灯笼挂在腰间，照亮脚下的路",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "lantern": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

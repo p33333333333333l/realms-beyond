@@ -119,14 +119,21 @@ class BuildReleaseTests(unittest.TestCase):
     CLIENT_RAILWAY = "overrides/client/configureddefaults/config/infiniterailways-common.toml"
     SERVER_RAILWAY = "overrides/server/config/infiniterailways-common.toml"
 
+    def create_required_overrides(self, root, *, omit):
+        for side, paths in build_release.REQUIRED_OVERRIDES.items():
+            for relative in paths:
+                source = root / "overrides" / side / relative
+                if source == omit or omit in source.parents:
+                    continue
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.touch()
+
     def test_required_preset_cannot_be_a_directory(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            for relative in (self.CLIENT_RAILWAY, self.SERVER_RAILWAY):
-                source = root / relative
-                source.parent.mkdir(parents=True)
-                source.touch()
-            (root / "overrides/server" / build_release.SERVER_PRESET).mkdir(parents=True)
+            preset = root / "overrides/server" / build_release.SERVER_PRESET
+            self.create_required_overrides(root, omit=preset)
+            preset.mkdir(parents=True)
             with patch.object(build_release, "ROOT", root), \
                     patch.object(build_release, "fetch_mods") as fetch:
                 with self.assertRaisesRegex(ValueError, "regular server override file: .*reterraforged"):
@@ -154,15 +161,11 @@ class BuildReleaseTests(unittest.TestCase):
             for invalid in ("missing", "missing parent", "directory", "file link", "parent link"):
                 with self.subTest(path=relative, invalid=invalid), TemporaryDirectory() as directory:
                     root = Path(directory).resolve()
-                    for required in (self.CLIENT_RAILWAY, self.SERVER_RAILWAY):
-                        source = root / required
-                        source.parent.mkdir(parents=True)
-                        source.touch()
                     source = root / relative
-                    source.unlink()
-                    if invalid == "missing parent":
-                        source.parent.rmdir()
-                    elif invalid == "directory":
+                    self.create_required_overrides(root, omit=source.parent if invalid == "missing parent" else source)
+                    if invalid != "missing parent":
+                        source.parent.mkdir(parents=True, exist_ok=True)
+                    if invalid == "directory":
                         source.mkdir()
                     elif invalid == "file link":
                         target = root / "railway.toml"
@@ -371,7 +374,7 @@ class BuildReleaseTests(unittest.TestCase):
 
     def test_file_cannot_also_be_an_install_directory(self):
         for relative, conflict in (
-            ("client/configureddefaults/config/heracles/quests", "quests/wanzi"),
+            ("client/kubejs/data/wanzi/advancement", "advancement/discovery"),
             ("client/kubejs/assets/wither/lang/zh_cn.json/notes", "zh_cn.json/notes"),
             ("client/mods/PATCHED.jar/notes", "PATCHED.jar/notes"),
             ("server/mods", "mods/"),
@@ -461,6 +464,11 @@ class BuildReleaseTests(unittest.TestCase):
                 for name in server.namelist():
                     if name.startswith("overrides/server/kubejs/data/"):
                         self.assertEqual(client.read(name.replace("overrides/server/", "overrides/")), server.read(name))
+                server_root = root / "overrides/server"
+                for path in (server_root / "kubejs/data/wanzi/advancement").rglob("*.json"):
+                    relative = path.relative_to(server_root).as_posix()
+                    self.assertEqual(server.read(f"overrides/server/{relative}"), path.read_bytes(), relative)
+                    self.assertEqual(client.read(f"overrides/{relative}"), path.read_bytes(), relative)
                 self.assertEqual(client.read(f"overrides/datapacks/{preset}"),
                                  server.read(f"overrides/server/world/datapacks/{preset}"))
                 configs = {}
@@ -509,7 +517,10 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertTrue(vouch.getboolean("ui.effects", "hide_from_others"))
                 for shared in (
                     "kubejs/server_scripts/country_roads.js",
-                    "kubejs/server_scripts/quest_hint.js",
+                    "kubejs/server_scripts/field_guide.js",
+                    "kubejs/startup_scripts/field_events.js",
+                    "kubejs/data/wanzi/advancement/discovery/root.json",
+                    "kubejs/data/wanzi/structure/resin_camp.nbt",
                     "kubejs/server_scripts/recipe_conflicts.js",
                     "kubejs/server_scripts/kaleidoscope_compat.js",
                     "kubejs/data/c/tags/item/flour.json",
@@ -528,6 +539,8 @@ class BuildReleaseTests(unittest.TestCase):
                     self.assertEqual(client.read(f"overrides/{shared}"), server.read(f"overrides/server/{shared}"))
                 for archive in (client, server):
                     self.assertFalse(any("/kubejs/data/subwild/" in name for name in archive.namelist()))
+                    self.assertFalse(any("/heracles" in name or name.endswith("/quest_hint.js")
+                                         for name in archive.namelist()))
                 self.assertNotIn("server-resource-pack.json", server.namelist())
                 self.assertFalse(any(name.endswith("/lang/zh_cn.json") for name in server.namelist()))
                 source = root / "translations/zh_cn"
@@ -563,87 +576,10 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertNotIn("overrides/server/kubejs/startup_scripts/soft_imprints.js", server.namelist())
                 for path in ("kubejs/client_scripts/main_menu.js", "kubejs/client_scripts/hand_animations.js",
                              "kubejs/startup_scripts/soft_imprints.js",
-                             "configureddefaults/config/heracles/tutorial.html",
+                             "kubejs/client_scripts/field_guide.js",
+                             "kubejs/client_scripts/field_ponder.js",
                              "config/i18nupdatemod.json", "kubejs/assets/packmenu/texts/supporters.txt"):
                     self.assertEqual(client.read(f"overrides/{path}"), (root / "overrides/client" / path).read_bytes())
-                quests = "config/heracles/quests/wanzi/"
-                group = "config/heracles/groups.txt"
-                self.assertEqual(client.read(f"overrides/configureddefaults/{group}"), server.read(f"overrides/server/{group}"))
-                self.assertIn("新手入门", server.read(f"overrides/server/{group}").decode().splitlines())
-                targets = {
-                    "smoker": "minecraft:smoker", "satchel": "satchels:satchel",
-                    "oak_plate": "dinnerware:oak_plate",
-                    "smithing": "minecraft:smithing_table", "backpack": "quark:backpack",
-                    "glider": "vc_gliders:paraglider_wood", "lantern": "minecraft:lantern",
-                    "spyglass": "minecraft:spyglass", "natures_compass": "naturescompass:naturescompass",
-                    "fishtrap": "fishermens_trap:fishtrap",
-                    "tap": "nomansland:tap", "explorers_compass": "explorerscompass:explorerscompass",
-                }
-                names = ("recipes", "grave", "map", "keys", *targets)
-                self.assertEqual({p.stem for p in (repo / 'overrides/server' / quests).glob('*.json')},
-                                 {'wanzi_' + name for name in names})
-                positions = set()
-                rewards = {}
-                for name in names:
-                    quest_id = f"wanzi_{name}"
-                    path = f"{quests}{quest_id}.json"
-                    content = server.read(f"overrides/server/{path}")
-                    self.assertEqual(client.read(f"overrides/configureddefaults/{path}"), content)
-                    quest = json.loads(content)
-                    # Heracles 2.0.3 reads these as flat components. Spaces in plain titles yield "New Quest".
-                    for field in ("title", "subtitle"):
-                        self.assertNotRegex(quest["display"][field], r"\s", quest_id)
-                    position = tuple(quest["display"]["groups"]["新手入门"]["position"])
-                    self.assertNotIn(position, positions)
-                    positions.add(position)
-                    # Heracles silently falls back to paper for a plain string icon item.
-                    self.assertIn("id", quest["display"]["icon"]["item"])
-                    self.assertTrue(quest["settings"]["individual_progress"])
-                    self.assertFalse(quest["settings"].get("repeatable"))
-                    self.assertTrue(quest["rewards"], quest_id)
-                    rewards[name] = {}
-                    for reward in quest["rewards"].values():
-                        self.assertEqual(reward["type"], "heracles:item")
-                        item = reward["item"]
-                        self.assertGreater(item["count"], 0)
-                        self.assertNotIn(item["id"], targets.values())
-                        rewards[name][item["id"]] = item["count"]
-                    task_id, = quest["tasks"]
-                    task = quest["tasks"][task_id]
-                    description = quest["display"]["description"]
-                    if name == "smoker":
-                        for hint in ("查第一张配方", "铁龙头", "炼药锅", "空手"):
-                            self.assertIn(hint, "".join(description))
-                    if name == "satchel":
-                        self.assertIn("鼠标 4 键打开饰品栏", "".join(description))
-                    self.assertNotRegex(content.decode(), r"剑鞘|武器套|拔剑|收剑|scabbards?")
-                    if name == "explorers_compass":
-                        self.assertIn("剪刀", "".join(description))
-                    if name == "backpack":
-                        # Heracles saves claims by reward key, including in the first preview.
-                        self.assertEqual(set(quest["rewards"]), {"chests"})
-                        self.assertEqual(rewards[name], {"minecraft:barrel": 2})
-                    if name in ("satchel", "keys"):
-                        self.assertIn("鼠标 5 键切换挎包", "".join(description))
-                    if name in targets:
-                        self.assertEqual((task["item"], task["amount"]), (targets[name], 1))
-                        self.assertEqual(quest["display"]["icon"]["item"]["id"], targets[name])
-                        self.assertIn(f'<task quest="{quest_id}" task="{task_id}"/>', description)
-                        self.assertEqual(quest["dependencies"], ["wanzi_smoker" if name == "oak_plate" else "wanzi_recipes"])
-                        self.assertEqual((task["type"], task["collection"]), ("heracles:item", "AUTOMATIC"))
-                    else:
-                        self.assertFalse(quest.get("dependencies"))
-                        self.assertEqual(task["type"], "heracles:check")
-                        self.assertIn("「任务项」", "".join(description))
-                self.assertEqual(rewards["recipes"], {"minecraft:bread": 6, "nomansland:resin": 4})
-                self.assertEqual(rewards["keys"]["minecraft:string"], 5)
-                self.assertEqual(rewards["fishtrap"], {"minecraft:leather": 2, "minecraft:string": 7})
-                self.assertEqual(rewards["tap"], {"minecraft:cauldron": 1})
-                self.assertEqual(rewards["explorers_compass"], {"minecraft:compass": 1})
-                self.assertEqual(rewards["smoker"], {"minecraft:leather": 3, "minecraft:gold_ingot": 1})
-                self.assertEqual(rewards["oak_plate"], {"minecraft:apple": 1})
-                self.assertEqual(rewards["satchel"]["quark:ravager_hide"], 1)
-                self.assertEqual(rewards["smithing"]["vc_gliders:reinforced_paper"], 3)
                 self.assertNotIn("overrides/configureddefaults/config/i18nupdatemod.json", client.namelist())
                 fallback = "Wanzi-I18n-Fallback-1.21.1.zip"
                 self.assertIn(f"overrides/resourcepacks/{fallback}", client.namelist())
@@ -667,6 +603,9 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertFalse(any('packed_packs/profiles/' in p for p in server.namelist()))
                 self.assertIn("tutorialStep:none", options)
                 self.assertIn("joinedFirstServer:true", options)
+                tabs = json.loads(client.read("overrides/configureddefaults/config/PaginatedAdvancements.json5"))
+                self.assertEqual(tabs["LastSelectedTab"], "wanzi:discovery/root")
+                self.assertIn(tabs["LastSelectedTab"], tabs["PinnedTabs"])
                 bindings = [line.split(":", 1) for line in options if line.startswith("key_")]
                 self.assertEqual(len(bindings), len(dict(bindings)))
                 self.assertNotIn("key_key.scabbards.scabbard_key", dict(bindings))
@@ -676,7 +615,7 @@ class BuildReleaseTests(unittest.TestCase):
                             "key.travelers_lantern.flame", "key.saveToolbarActivator", "key.loadToolbarActivator",
                             "quark.keybind.lock_rotation", "quark.keybind.back",
                             "key.punchy.triggerable.sword_inspect_old",
-                            "key.cinematic_respawn.skip_cinematic"):
+                            "key.liubai.open_config", "key.cinematic_respawn.skip_cinematic"):
                     self.assertEqual([value for name, value in bindings if name == "key_" + key], ["key.keyboard.unknown"])
                 defaults = "overrides/configureddefaults/config/"
                 shader, = (path for path in load_lock(repo / "pack.lock.json")["client"] if path.startswith("shaderpacks/"))
@@ -695,7 +634,7 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIn(b"auto_respawn=false", client.read(defaults + "cinematic_respawn.properties").splitlines())
                 self.assertIn(b"enableAutoScale = false", client.read(defaults + "guiscaler-client.toml").splitlines())
                 for key, action in (
-                    ("h", "key_key.heracles.open_quests"),
+                    ("l", "key_key.advancements"),
                     ("j", "key_key.promaid.angel_surrender"),
                     ("g", "key_key.punchy.triggerable.sword_inspect_rework"),
                     ("u", "key_key.punchy.triggerable.hyperpunchy_map_look"),
@@ -708,10 +647,8 @@ class BuildReleaseTests(unittest.TestCase):
                     self.assertEqual([name for name, value in bindings if value == f"key.keyboard.{key}"], [action])
                 self.assertEqual([name for name, value in bindings if value == "key.mouse.4"], ["key_key.curios.open.desc"])
                 self.assertEqual([name for name, value in bindings if value == "key.mouse.5"], ["key_key.satchels.toggle_satchel"])
-                heracles = json.loads(client.read("overrides/configureddefaults/heracles_options.json"))
-                self.assertIs(heracles["showTutorial"], False)
                 self.assertFalse(any(name.startswith(("key_key.mcgcore.", "key_key.stardewcraft.", "key_key.relics.",
-                                                      "key_key.rpgprefabhouses."))
+                                                      "key_key.heracles.", "key_key.rpgprefabhouses."))
                                      for name, _ in bindings))
                 packs = json.loads(next(line.split(":", 1)[1] for line in options if line.startswith("resourcePacks:")))
                 self.assertEqual(packs[0], f"file/{fallback}")
@@ -724,6 +661,10 @@ class BuildReleaseTests(unittest.TestCase):
                          "allow-flight=true", "server.properties", "星野牧歌", "只用副本"):
                 self.assertIn(text, notes)
             self.assertNotIn("-zh_cn-", notes)
+            self.assertIn("5. 拿到灯笼后，把鼠标移到它上面，看看怎么挂在腰间。想找些灵感，可以按 `L` 翻看「未至之境」进度。",
+                          notes.splitlines())
+            for obsolete in ("Heracles", "按 `H`", "按 H", "查看任务", "新手入门", "双击书本", "打开任务"):
+                self.assertNotIn(obsolete, notes)
 
     def test_make_index_sets_env_and_skips_null_source(self):
         entries = [

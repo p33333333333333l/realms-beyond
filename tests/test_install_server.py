@@ -299,8 +299,8 @@ class InstallServerTests(unittest.TestCase):
         self.assertEqual(stderr.getvalue(), '')
 
         originals = {path: json.dumps({'values': ids + ['custom:extra']}).encode() for path, ids in tags.items()}
-        quest = Path('config/heracles/quests/wanzi/wanzi_scabbard.json')
-        originals[quest] = b'{"display":{"icon":{"item":{"id":"scabbards:scabbard"}}}}'
+        hint = Path('kubejs/server_scripts/quest_hint.js')
+        originals[hint] = "PlayerEvents.loggedIn(e => e.player.tell('默认按 H 查看任务。'))".encode()
         script = 'kubejs/server_scripts/epic_villages.js'
         originals[script] = (b"const mod = 'mr_epic_structuresvillagesstandaloneedition'\n"
                              b"event.json('epic:worldgen/template_pool/' + path, {})")
@@ -313,7 +313,7 @@ class InstallServerTests(unittest.TestCase):
         warning = stderr.getvalue()
         self.assertEqual(warning.count('warning:'), 1)
         for phrase in ('Back up', 'replace or merge', 'move the old Epic Villages script',
-                       'scabbards:scabbard', f'overrides/server/{quest.parent}/'):
+                       'move the old quest hint script'):
             self.assertIn(phrase, warning)
         for relative, data in originals.items():
             self.assertIn(str(Path(relative)), warning)
@@ -321,19 +321,17 @@ class InstallServerTests(unittest.TestCase):
             for identifier in tags.get(relative, []):
                 self.assertIn(identifier, warning)
 
-        task = b'{"tasks":{"get":{"item":"#scabbards:scabbard"}}}'
-        (self.instance / quest).write_bytes(task)
         with patch('sys.stderr', io.StringIO()) as stderr:
             self.assertEqual(self.install_jars([], force=True), 0)
-        self.assertIn(str(quest), stderr.getvalue())
-        self.assertEqual((self.instance / quest).read_bytes(), task)
+        self.assertIn(str(hint), stderr.getvalue())
+        self.assertEqual((self.instance / hint).read_bytes(), originals[hint])
         self.assertIn(str(Path(script)), stderr.getvalue())
         self.assertEqual((self.instance / script).read_bytes(), originals[script])
         for relative in tags:
             self.assertNotIn(str(Path(relative)), stderr.getvalue())
             self.assertEqual((self.instance / relative).read_bytes(), current)
 
-        (self.instance / quest).unlink()
+        (self.instance / hint).unlink()
         (self.instance / script).unlink()
         with patch('sys.stderr', io.StringIO()) as stderr:
             self.assertEqual(self.install_jars([]), 0)
@@ -346,8 +344,8 @@ class InstallServerTests(unittest.TestCase):
             install_server.BACKROOMS_TAGS[0]: (
                 b'{"values":[{"id":"hexalia:shelf","required":false},'
                 b'{"id":"untitledduckmod:empty_duck_sack","required":false}]}'),
-            install_server.SCABBARD_QUEST: (
-                b'{"display":{"title":"scabbards:scabbard"},"tasks":{"get":{"item":"minecraft:stick"}}}'),
+            install_server.OLD_QUEST_HINT: b"PlayerEvents.loggedIn(e => e.player.tell('custom'))",
+            Path('config/heracles/quests/wanzi/wanzi_scabbard.json'): b'{"item":"scabbards:scabbard"}',
         }
         for relative, data in custom.items():
             target = self.instance / relative
@@ -525,6 +523,15 @@ class InstallServerTests(unittest.TestCase):
         (mods / "extra.JAR").write_bytes(b"untracked")
         self.assert_install_stops_before_writes(r"extra: mods/extra\.JAR", force=True)
 
+    def test_old_heracles_jar_requires_manual_removal(self):
+        jar = self.instance / "mods/heracles-neoforge-1.21.1-2.0.3.jar"
+        jar.parent.mkdir(parents=True)
+        jar.write_bytes(b"old")
+        self.assert_install_stops_before_writes(r"extra: mods/heracles-.*move .* outside mods/", force=True)
+        self.assertEqual(jar.read_bytes(), b"old")
+        jar.rename(jar.with_suffix(".jar.disabled"))
+        self.assertEqual(self.install_jars([]), 0)
+
     def test_override_directory_in_place_of_file_stops_before_installation(self):
         self.target.mkdir(parents=True)
         for force in (False, True):
@@ -671,7 +678,6 @@ class InstallServerTests(unittest.TestCase):
                 self.assertNotIn("download_url", source)
                 bundled.append((entry["side"], entry["path"]))
         self.assertCountEqual(bundled, [
-            ("client", "mods/heracles-neoforge-1.21.1-2.0.3.jar"),
             ("client", "mods/RoughlyEnoughItems-16.0.799-neoforge.jar"),
             ("both", "mods/wanzi-compat-1.4.4.jar"),
         ])

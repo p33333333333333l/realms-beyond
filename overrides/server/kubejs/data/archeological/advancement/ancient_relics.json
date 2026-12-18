@@ -1,0 +1,11 @@
+{
+  "parent": "archeological:the_key_to_the_past",
+  "display": {
+    "icon": { "id": "archeological:ancient_vault" },
+    "title": { "translate": "advancements.ancient_relics.title" },
+    "description": { "translate": "advancements.ancient_relics.descr" }
+  },
+  "criteria": {
+    "ancient_relics_0": { "trigger": "minecraft:impossible" }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "parent": "wanzi:discovery/lantern",
+  "display": {
+    "icon": {
+      "id": "quark:backpack"
+    },
+    "title": "这下装得下了",
+    "description": "把大背包穿在胸甲栏",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "backpack": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

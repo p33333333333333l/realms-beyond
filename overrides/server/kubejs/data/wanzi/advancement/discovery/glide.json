@@ -1,0 +1,16 @@
+{
+  "parent": "wanzi:discovery/lantern",
+  "display": {
+    "icon": {
+      "id": "vc_gliders:paraglider_wood"
+    },
+    "title": "这不科学",
+    "description": "撑开滑翔伞，乘风而下",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "glide": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

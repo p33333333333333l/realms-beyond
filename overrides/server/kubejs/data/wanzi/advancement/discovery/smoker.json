@@ -1,0 +1,19 @@
+{
+  "parent": "wanzi:discovery/dinner",
+  "display": {
+    "icon": {
+      "id": "minecraft:smoker"
+    },
+    "title": "林间炊烟",
+    "description": "用四份树脂做一台烟熏炉",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "smoker": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "nomansland:smoker"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "parent": "archeological:the_archaeologist_dream",
+  "display": {
+    "icon": { "id": "archeological:ancient_key" },
+    "title": { "translate": "advancements.the_key_to_the_past.title" },
+    "description": { "translate": "advancements.the_key_to_the_past.descr" }
+  },
+  "criteria": {
+    "the_key_to_the_past_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "archeological:ancient_key" }] }
+    }
+  }
+}

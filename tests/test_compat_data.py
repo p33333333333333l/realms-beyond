@@ -5,7 +5,8 @@ from pathlib import Path
 import unittest
 
 
-DATA = Path(__file__).resolve().parents[1] / "overrides/server/kubejs/data"
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "overrides/server/kubejs/data"
 CONDITIONS = "neoforge:conditions"
 
 
@@ -315,6 +316,99 @@ class CompatDataTests(unittest.TestCase):
                     "random_sequence": resource_id,
                     "pools": [pool],
                 })
+
+    def test_bumblezone_branch_is_skipped_together_without_leaving_orphans(self):
+        for name in ("enter", "sugar_water_bucket", "wine", "mead_essence"):
+            with self.subTest(name=name):
+                entry = self.load("advancement", f"kaleidoscope_dim_wine:the_bumblezone_{name}")
+                self.assertEqual(entry[CONDITIONS], [{"type": "neoforge:mod_loaded", "modid": "the_bumblezone"}])
+
+    def test_powder_does_not_require_entering_the_bumblezone(self):
+        powder = self.load("advancement", "kaleidoscope_dim_wine:the_bumblezone_carbocretin_powder")
+        self.assertNotIn(CONDITIONS, powder)
+        self.assertEqual(powder["parent"], "kaleidoscope_dim_wine:root")
+        # Keep the upstream criterion ID so existing progress still matches.
+        self.assertEqual(powder["requirements"], [["has_rangers_satchel"]])
+        self.assertEqual(powder["criteria"]["has_rangers_satchel"], {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {"items": [{"items": "kaleidoscope_dim_wine:carbocretin_powder"}]},
+        })
+
+    def test_backrooms_escape_challenge_keeps_hidden_event_and_reward(self):
+        escape = self.load("advancement", "extractrooms:houdini")
+        self.assertEqual(escape["display"]["icon"]["id"], "extractrooms:red_warning_sign")
+        self.assertTrue(escape["display"]["hidden"])
+        self.assertEqual(escape["criteria"]["houdini"], {
+            "trigger": "extractrooms:event", "conditions": {"event": "houdini"},
+        })
+        self.assertEqual(escape["rewards"], {"experience": 50})
+
+    def test_archaeology_finds_are_independent_and_share_one_tab(self):
+        root = "archeological:the_archaeologist_dream"
+        table = self.load("advancement", root)
+        self.assertNotIn("parent", table)
+        use = table["criteria"]["the_archaeologist_dream_0"]
+        self.assertEqual(use["trigger"], "minecraft:default_block_use")
+        location, = use["conditions"]["location"]
+        self.assertEqual(location["predicate"]["block"]["blocks"], "archeological:archeology_table")
+        for name, item in (
+            ("artist_in_antiquity", "#archeological:petroglyph"),
+            ("magician_from_a_different_era", "#archeological:rune"),
+            ("profound_discoveries", "#archeological:dark_piece"),
+            ("remains_of_the_past", "#archeological:remain"),
+            ("the_key_to_the_past", "archeological:ancient_key"),
+        ):
+            with self.subTest(name=name):
+                find = self.load("advancement", f"archeological:{name}")
+                self.assertEqual(find["parent"], root)
+                self.assertEqual(find["criteria"][name + "_0"], {
+                    "trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": item}]},
+                })
+        vault = self.load("advancement", "archeological:ancient_relics")
+        self.assertEqual(vault["parent"], "archeological:the_key_to_the_past")
+        # AncientVaultKeyProcedure grants this itself; holding a key is insufficient.
+        self.assertEqual(vault["criteria"], {"ancient_relics_0": {"trigger": "minecraft:impossible"}})
+
+    def test_any_one_crafted_idol_completes_the_museum_advancement(self):
+        museum = self.load("advancement", "archeological:perfect_for_a_museum")
+        self.assertEqual(museum["parent"], "archeological:the_archaeologist_dream")
+        alternatives, = museum["requirements"]
+        self.assertCountEqual(alternatives, museum["criteria"].keys())
+        for criterion in museum["criteria"].values():
+            self.assertEqual(criterion["trigger"], "minecraft:recipe_crafted")
+        # The locked JAR really spells the skeleton recipe "skeketon".
+        self.assertCountEqual(
+            [c["conditions"]["recipe_id"] for c in museum["criteria"].values()],
+            [f"archeological:{name}_idol_recipe"
+             for name in ("villager", "zombie", "creeper", "spider", "enderman", "skeketon")],
+        )
+
+    def test_luck_challenge_matches_bottled_mixing_output_not_any_luck_buff(self):
+        challenge = self.load("advancement", "create_ltab:gladstone_gander")
+        self.assertEqual(challenge["parent"], "create_ltab:lucky")
+        criterion = challenge["criteria"]["gladstone_gander"]
+        self.assertEqual(criterion["trigger"], "minecraft:consume_item")
+        # Create: Let The Adventure Begin 4.1.1, create:potion_of_luck1.
+        self.assertEqual(criterion["conditions"]["item"], {
+            "items": "minecraft:potion",
+            "components": {"minecraft:potion_contents": {
+                "potion": "minecraft:water",
+                "custom_effects": [{"id": "minecraft:luck", "amplifier": 3, "duration": 12000}],
+            }},
+        })
+
+    def test_collection_challenges_have_readable_titles_and_goals(self):
+        path = "assets/kaleidoscope_world_liquor/lang"
+        for file in (ROOT / "translations/zh_cn" / path / "zh_cn.json",
+                     ROOT / "overrides/client/kubejs" / path / "en_us.json"):
+            lang = json.loads(file.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+            for name in ("kaleidoscope_twilight.collect_all_twilight_snack",
+                         "kaleidoscope_world_liquor.collect_all_liquor"):
+                for part in ("title", "description"):
+                    key = f"advancements.{name}.{part}"
+                    with self.subTest(file=file, key=key):
+                        self.assertTrue(lang[key].strip())
+                        self.assertNotEqual(lang[key], key)
 
     def test_advancement_loot_keeps_original_rewards_and_requires_optional_items(self):
         twilight_items = [f"twilightforest:{name}" for name in (
