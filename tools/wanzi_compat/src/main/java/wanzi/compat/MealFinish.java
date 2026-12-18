@@ -15,7 +15,7 @@ public final class MealFinish {
     }
 
     public static ItemStack finish(ItemStack food, Level level, LivingEntity player) {
-        // The deployer needs the actual remaining stack, including any returned container.
+        // The deployer and maid keep the remaining stack, including any returned container.
         ItemStack before = food.copyWithCount(1);
         ItemStack result = food.finishUsingItem(level, player);
         return EventHooks.onItemUseFinish(player, before, 0, result);

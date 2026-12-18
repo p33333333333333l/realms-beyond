@@ -8,6 +8,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试构建](https://mc.p3l.me/downloads/latest.mrpack)为 `20261218-4e4f9f8`。测试包和丸子星内测服都已安装 Wanzi Compat 1.4.3。双端已移除[毛绒玩具、预制房屋等 6 个模组](#收藏候选)。
 
+- **请先关掉女仆的「喂食」模式，改为自己吃。** 当前测试包里，女仆会不断消耗食物，主人的食物槽却不更新。[喂食补丁](#女仆喂食)已在隔离服通过测试，尚未部署到丸子星或官网测试包。
 - **官网测试包已修复 [Profet Mods 设置页的中文方框](#客户端显示和输入)**。四个模组的「已安装」「快速设置」和「已修改」均能正常显示。
 - **测试包和丸子星内测服都已移除[剑鞘模组](#收藏候选)**。旧存档里留在剑鞘或武器套中的武器会随容器一起消失。
 - **已加入 [20 项收藏](#收藏候选)**，包括森罗厨房、女仆餐厅、巨型作物和遗迹战利品调整。制作森罗系列的 15 幅挂画时，用原版画配染料，展示框仍可单独染色。试用时请[另建实例](#升级旧客户端)，多人点餐、机械投料和断线重连还需[联测](#首测清单)。
@@ -416,7 +417,7 @@ CI 校验文件摘要，运行 Python、道路、[首次进世界提醒](tests/t
 
 模拟发行页已验证两个链接同时指向旧版、附件被替换、固定版本配错和首次公开后下载失败的处理。固定版本草稿里只要还留着上次失败的客户端或服务端附件，重试就会停止，不上传也不删除文件。移出这两份附件后可重新发布，无关附件不变。
 
-- 本地首次构建或更新补丁时，使用 JDK 21 和 NeoForge 21.1.268。将 `JAVA_HOME` 指向 JDK，把 `$JAVA_HOME/bin` 放在 `PATH` 最前面，`SERVER_INSTANCE` 指向专服实例。依次执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server` 和 `python3 -B tools/build_release.py --libraries "$SERVER_INSTANCE/libraries"`。后一条命令从锁定的专服原包重建 [Heracles](tools/PatchHeracles.java) 和 [REI](tools/PatchReiTags.java) 客户端补丁。两个 JAR 内部不压缩，由 `.mrpack` 统一压缩，避免不同系统的压缩库改变锁定摘要。
+- 本地首次构建或更新补丁时，使用 JDK 21 和 NeoForge 21.1.268。将 `JAVA_HOME` 指向 JDK，把 `$JAVA_HOME/bin` 放在 `PATH` 最前面，`SERVER_INSTANCE` 指向专服实例。依次执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server` 和 `python3 -B tools/build_release.py --libraries "$SERVER_INSTANCE/libraries"`。前一条命令用锁定的 Renourished Delight 编译女仆喂食补丁，`.release-cache/` 缺少对应 JAR 时会联网下载并校验。后一条命令从锁定的专服原包重建 [Heracles](tools/PatchHeracles.java) 和 [REI](tools/PatchReiTags.java) 客户端补丁。两个 JAR 内部不压缩，由 `.mrpack` 统一压缩，避免不同系统的压缩库改变锁定摘要。
 - 已有匹配的补丁缓存和 `dist/` 下的 Wanzi Compat 时，可直接运行 `python3 -B tools/build_release.py`。产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。构建在下载前检查 FTA 地形包。预置或汉化目录不可读、包内目标路径重复（包括仅大小写不同）时，构建会报错，不会替换已有产物。双端共享文件只放在 `overrides/server/`，不要在客户端再放一份。
 - 构建会分别核对客户端和服务端的预置文件与锁定清单。安装路径重复、同一路径既要用作文件又要用作目录，或同名补丁的 SHA-256 不一致时，构建会停止。模拟写入发行说明失败时，构建脚本恢复了 `dist/` 中的旧客户端，并撤回了本次新增的服务端 ZIP。
 - 补充汉化及署名只随客户端发布，含 CurseForge 下载链接的包无法上传到 Modrinth 网站。CurseForge 优先用 `edge.forgecdn.net`，Spice of Life: Carrot Edition 的路径用 `/files/7374/98/`。
@@ -1100,6 +1101,10 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 
 升级时按[旧实例说明](#升级旧客户端)复制两份脚本。补丁保留现值，无法推断旧版曾改过哪些世界。只想核对时，在有权限的游戏内输入 `/gamerule commandBlockOutput` 和 `/gamerule sendCommandFeedback`，不用在末尾加值。更新模组时，重新对照四个函数和三个结构模板，运行 `node tests/test_ltab.js`。
 
+- <a id="女仆喂食"></a>**女仆反复喂食，食物槽不更新**。Renourished Delight 3.5.0 用三格食物槽替代原版饥饿条，`needsFood()` 始终返回真。车万女仆 1.5.4 据此判断主人还饿，又直接调用 `Item.finishUsingItem`，跳过了食物槽和尝新记录。饱和度仍会增加，达到 20 后再喂也不会更高。
+  - [Wanzi Compat 1.4.4](tools/wanzi_compat/src/main/java/wanzi/compat/MaidFeeding.java) 只让女仆用普通食物填空槽，同种食物的加成到期后才会再喂。玩家仍可自己续时或换菜。女仆[通过物品栈完成进食](tools/wanzi_compat/src/main/resources/coremods/meal_finish.js)，每份只触发一次进食完成事件。
+  - 隔离专服用模拟玩家连续触发 8 次喂食。修复前扣了 8 个苹果，食物槽和尝新记录都是空的。修复后只扣 1 个，两处都记下苹果，饱和度从 5 升到 9.4。加成到期后又喂了 1 个，尝新仍只算 1 种。给女仆 4 种普通食物时，前三种各扣 1 份，第四种没动。
+  - 主人生命不足一半时，即使三格已满，女仆仍能喂一个金苹果救急，不会接连消耗。蜂蜜解毒、牛奶解除虚弱都有效，空瓶、空桶和蘑菇煲的碗正常返还。
 - **餐盘和机械手喂食的尝新进度**。Dinnerware 1.1.1 和机械动力 6.0.10 在这两种情况下会消耗食物，漏发 NeoForge 进食完成事件。[Wanzi Compat 1.3.1](tools/wanzi_compat/src/main/java/wanzi/compat/MealFinish.java) 每份补发一次事件。餐盘自行扣餐和返还容器，机械手沿用手里的物品栈。升级任一模组时须复核[调用点](tools/wanzi_compat/src/main/resources/coremods/meal_finish.js)，避免重复结算。
   - 隔离专服分别试吃苹果、发光浆果、蘑菇煲、蜂蜜瓶和金苹果。每次从盘里扣一份、触发一次完成事件，饮食记录和手持一致。蘑菇煲和蜂蜜瓶分别在盘旁生成一个碗和一个玻璃瓶，金苹果正常给予生命恢复和伤害吸收。
   - 两个模拟玩家在同一游戏刻点击盘里的最后一份蘑菇煲，再交换顺序尝试蜂蜜瓶。两次都只有先点的人获得进度，盘中余量归零。吃到蘑菇煲的玩家又连吃了 12 份，仍只记 1 种食物。
@@ -1274,6 +1279,8 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
 - Wither’s Wrath 与 Having a Blast 同装，用 `/function wither:config` 核对额外地形破坏和天气干预都已关闭，远离建筑完整打一场。核对多人生命缩放、双方阶段和战报、下界之星掉落。让一人走到 100 格外，检查音乐范围、战后清理和世界规则。
 - 在战场外放一颗下界之星，出场位置附近另放普通掉落物。额外召唤只退材料，击杀后只有战场上的新星带动画，奖杯和经验也应留在战场。另一人远离战场播放唱片、用发射器发射火球并测试漂浮效果，确认三者不受阶段切换和战后清理影响。
 - 在 REI 查两本手册、枫糖甜点、岩画、落叶、仓储和建材，逐项对照[配方](#功能与资源重叠)手摆合成，检查每组材料只有预期产物，箱桶拆解不增产。天使挑战中主手持剑、副手持地图，分别按 `G` 和 `U`，确认两种动作都不会投降，再单独按 `J` 核对投降。
+
+**[女仆喂食](#女仆喂食)待单人和联机实测。** 用含 Wanzi Compat 1.4.4 的测试包，清空食物槽后给女仆一组苹果和另外三种普通食物。开启「喂食」，确认三格填满后停止扣餐，重连后仍只给主人保留对应加成和尝新记录。等一格到期，确认只补一份。
 
 **[饮食、摆餐和喂猫](#选装取舍)待两人联测。** 两人轮流从同一盘吃不同食物，再同时取最后一份。只有吃到的人应增加尝新记录，每次只扣一份、返回一个对应容器。受伤后吃饱了再补吃，核对三格新鲜时的滋养和回血。主副手换不同的食物，确认食物槽上方不再出现黄色预览。搭建机械手喂食装置，检查喂食后和重连后的饱和度、食物槽、尝新记录、生命上限和盘内余量是否同步。用热带鱼喂猫和豹猫，每次应只扣一条鱼，PlayfulCats 互动结束后驯服的猫仍能跟随。
 

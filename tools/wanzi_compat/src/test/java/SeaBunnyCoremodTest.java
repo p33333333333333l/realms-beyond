@@ -22,8 +22,10 @@ import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -47,8 +49,8 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 25 || inputs.length == 27,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Punchy, server and optional client JARs and eleven scripts");
+        check(inputs.length == 26 || inputs.length == 28,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, server and optional client JARs and eleven scripts");
         var args = Arrays.copyOf(inputs, inputs.length - 11);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
@@ -57,7 +59,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 18, "Expected eighteen coremod targets");
+            check(transforms.size() == 19, "Expected nineteen coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
                 checkCanopy(transforms, roads, mod);
@@ -78,15 +80,18 @@ public final class SeaBunnyCoremodTest {
             try (var arena = new JarFile(args[10])) {
                 checkArenaTrees(transforms, arena, mod);
             }
-            try (var punchy = new JarFile(args[11])) {
+            try (var maid = new JarFile(args[11])) {
+                checkMaidFeeding(transforms, maid, mod);
+            }
+            try (var punchy = new JarFile(args[12])) {
                 checkPunchy(transforms, punchy);
             }
-            try (var server = new JarFile(args[12])) {
+            try (var server = new JarFile(args[13])) {
                 checkLocate(transforms, server);
                 checkEntrances(transforms, server);
             }
-            if (args.length == 16) {
-                try (var client = new JarFile(args[15])) {
+            if (args.length == 17) {
+                try (var client = new JarFile(args[16])) {
                     checkFonts(transforms, client);
                     checkEntrances(transforms, client);
                 }
@@ -103,14 +108,14 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 13; i < Math.min(args.length, 15); i++) {
+            for (int i = 14; i < Math.min(args.length, 16); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                 }
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 16 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 17 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
     }
 
@@ -339,6 +344,60 @@ public final class SeaBunnyCoremodTest {
                 && calls(method, hooks, "onItemUseFinish", event) == (serving ? 0 : 1), "Unexpected meal calls in " + name);
         }
         System.out.println("Checked Dinnerware and Create food redirects, single consumption and finish event");
+    }
+
+    private static void checkMaidFeeding(List<ITransformer<?>> transforms, JarFile jar, JarFile mod) throws IOException {
+        String maid = "com/github/tartaricacid/touhoulittlemaid/";
+        String priority = maid + "api/task/IFeedTask$Priority";
+        String stack = "net/minecraft/world/item/ItemStack";
+        String player = "net/minecraft/world/entity/player/Player";
+        String item = "L" + stack + ";";
+        String args = "(" + item + "L" + player + ";)";
+        String finish = "(" + item + "Lnet/minecraft/world/level/Level;L" + ENTITY + ";)" + item;
+        String helper = "wanzi/compat/MaidFeeding";
+        int required = Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC;
+        check(read(mod, helper).methods.stream().anyMatch(m -> m.name.equals("canOffer") && m.desc.equals(args + "Z")
+            && (m.access & required) == required), "Missing public static MaidFeeding.canOffer");
+
+        var expected = read(jar, maid + "entity/task/TaskFeedOwner");
+        var rank = expected.methods.stream().filter(m -> m.name.equals("getPriority")
+            && m.desc.equals(args + "L" + priority + ";")).findFirst().orElseThrow();
+        // LOWEST still feeds an injured owner. Only NONE skips this slot.
+        var guard = new InsnList();
+        var allowed = new LabelNode();
+        guard.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        guard.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        guard.add(new MethodInsnNode(Opcodes.INVOKESTATIC, helper, "canOffer", args + "Z", false));
+        guard.add(new JumpInsnNode(Opcodes.IFNE, allowed));
+        guard.add(new FieldInsnNode(Opcodes.GETSTATIC, priority, "NONE", "L" + priority + ";"));
+        guard.add(new InsnNode(Opcodes.ARETURN));
+        guard.add(allowed);
+        rank.instructions.insert(guard);
+
+        var feed = expected.methods.stream().filter(m -> m.name.equals("feed") && m.desc.equals(args + item))
+            .findFirst().orElseThrow();
+        var code = Arrays.stream(feed.instructions.toArray()).filter(i -> i.getOpcode() >= 0).toList();
+        var tail = code.subList(code.size() - 8, code.size());
+        check(calls(feed, stack, "getDrinkingSound", "()Lnet/minecraft/sounds/SoundEvent;") == 1
+            && code.get(code.size() - 9) instanceof MethodInsnNode sound && sound.name.equals("playSound")
+            && calls(feed, "net/minecraft/world/item/Item", "finishUsingItem", finish) == 1
+            && calls(feed, "wanzi/compat/MealFinish", "finish", finish) == 0
+            && tail.get(1) instanceof MethodInsnNode get && get.owner.equals(stack) && get.name.equals("getItem")
+            && tail.get(4) instanceof FieldInsnNode level && level.getOpcode() == Opcodes.GETFIELD
+            && level.owner.equals(player) && level.name.equals("level")
+            && tail.get(6) instanceof MethodInsnNode use && use.name.equals("finishUsingItem")
+            && tail.get(7).getOpcode() == Opcodes.ARETURN, "Unexpected maid drinking or consumption path");
+        for (int i : new int[]{0, 2, 3, 5}) {
+            check(tail.get(i) instanceof VarInsnNode load && load.getOpcode() == Opcodes.ALOAD && load.var == (i < 3 ? 1 : 2),
+                "Unexpected maid food or player");
+        }
+        feed.instructions.remove(tail.get(0));
+        feed.instructions.remove(tail.get(1));
+        feed.instructions.set(tail.get(6), new MethodInsnNode(Opcodes.INVOKESTATIC, "wanzi/compat/MealFinish", "finish", finish, false));
+        var actual = read(jar, expected.name);
+        apply(transforms, actual);
+        check(Arrays.equals(bytes(expected), bytes(actual)), "Expected only the maid NONE guard and one finish redirect");
+        System.out.println("Checked maid canOffer/NONE guard, original drink sound and returned MealFinish stack");
     }
 
     private static void checkLocate(List<ITransformer<?>> transforms, JarFile jar) throws IOException {

@@ -3,21 +3,29 @@ import argparse
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 from zipfile import ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parents[1]))
+
+from tools.build_release import CACHE
+from tools.install_server import fetch_mod
+from verify_pack import load_lock
+
+
 NEOFORGE = Path("net/neoforged/neoforge/21.1.268")
 LOADER = Path("net/neoforged/fancymodloader/loader/4.0.45/loader-4.0.45.jar")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build the Wanzi compatibility mod offline with JDK 21.")
+    parser = argparse.ArgumentParser(description="Build Wanzi Compat with JDK 21 and the locked Renourished Delight API.")
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.3.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.4.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
@@ -36,6 +44,12 @@ def main():
     version = subprocess.check_output([javac, "-version"], text=True).strip()
     if version.split()[1].split(".")[0] != "21":
         parser.error(f"JDK 21 is required, found {version}")
+    entries = load_lock(ROOT.parents[1] / "pack.lock.json")[args.side].values()
+    diet, = (e for e in entries if e["side"] == "both" and (e["source"] or {}).get("project_id") == "YDWv8k6N")
+    CACHE.mkdir(exist_ok=True)
+    artifact = CACHE / diet["sha256"].lower()
+    fetch_mod(diet, artifact, strict_cache=True)
+    classpath.append(artifact)
     sources = sorted((ROOT / "src/main/java").rglob("*.java"))
     resources = ROOT / "src/main/resources"
     args.output.parent.mkdir(parents=True, exist_ok=True)

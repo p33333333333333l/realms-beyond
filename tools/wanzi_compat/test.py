@@ -33,7 +33,7 @@ DEPENDENCIES = (
 INPUTS = (("modrinth", "Yd4wb5wZ"), ("curseforge", 1750394), ("curseforge", 1777943), ("curseforge", 1707246),
           ("modrinth", "TcN3MJnS"), ("modrinth", "LNytGWDc"),
           ("modrinth", "1DBmt9a2"), ("modrinth", "ABIMzABM"), ("modrinth", "vxjWPILz"),
-          ("modrinth", "2LzatVny"))
+          ("modrinth", "2LzatVny"), ("modrinth", "R0bDWFAW"))
 
 
 def patched_jar(libraries, side):
