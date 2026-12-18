@@ -454,11 +454,11 @@ class BuildReleaseTests(unittest.TestCase):
                     self.assertEqual(railway.getint("Network", "maxConnectDist"), 4000)
 
                 client_dh = client.read("overrides/configureddefaults/config/DistantHorizons.toml").decode("utf-8")
-                self.assertNotRegex(client_dh, r"(?m)^\s*numberOfThreads\s*=")
                 self.assertRegex(client_dh, r"(?m)^\s*quickEnableRendering\s*=\s*false$")
                 for config in (client_dh, server.read("overrides/server/config/DistantHorizons.toml").decode()):
                     dh = ConfigParser()
                     dh.read_string("[root]\n" + config)
+                    self.assertEqual(dh.getint("common.multiThreading", "numberOfThreads"), 2)
                     self.assertEqual(dh["common.worldGenerator"]["generatorPlan"], '"CHUNKS_ONLY"')
                     self.assertEqual(dh["common.worldGenerator"]["chunkGeneratorMode"], '"PRE_EXISTING_ONLY"')
                 for name in server.namelist():
