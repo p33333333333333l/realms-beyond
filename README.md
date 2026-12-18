@@ -90,6 +90,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 旧测试实例请先退出游戏，备份存档和配置。含[星野牧歌](#选装取舍)的单人存档保留在原实例，只用副本试开。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
+**装过 Nimbu’s Scabbards 的实例，先用旧版取出剑鞘、腰挂剑鞘和武器套里的武器。** 否则武器会随容器一起消失。退出游戏或停服备份后，在副本中移出剑鞘模组。单人和自建服还要移出旧任务 `config/heracles/quests/wanzi/wanzi_scabbard.json`，合并[新版任务](overrides/server/config/heracles/quests/wanzi/)。同名任务有自定义内容时，只清理失效的剑鞘引用。
+
 **单独修复脚印周围的缺口**。把 [soft_imprints.js](overrides/client/kubejs/startup_scripts/soft_imprints.js) 放入客户端的 `kubejs/startup_scripts/`，完整重启游戏一次。之后可以在世界里切换预设或按 `F3+T` 重载资源。无需改动资源包、光影或服务端。
 
 **隐藏左上角的帧率**。升级会保留已有的 Chloride 设置。如果帧率与小地图重叠，在「视频设置 → 叠加层」里把「显示帧率」改为「关」。
@@ -263,11 +265,11 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 启动后用 `/datapack list enabled` 核对新世界的三个 ZIP。若结构包只出现在 `/datapack list available`，用 `/datapack enable "file/文件名.zip"` 启用，再重启核对。**旧世界保留原地形预设**，补装结构包前先停服备份，新增结构只在新区块生成。`verify_pack.py` 的服务端校验不检查世界数据包。
 
-原地安装完成后若看到 `upgrade files need review before startup`，先按提示核对旧村庄脚本、村庄与后室标签、凋灵函数和脚本、世界里的旧高塔包。按[升级步骤](#升级旧客户端)合并文件后再启动。安装器保留管理员的修改，JAR 校验通过也要处理这些提示。
+原地安装完成后若看到 `upgrade files need review before startup`，先按提示核对旧村庄脚本、村庄与后室标签、旧剑鞘任务、凋灵函数和脚本、世界里的旧高塔包。按[升级步骤](#升级旧客户端)合并文件后再启动。JAR 校验通过也要处理这些提示。即使用 `--force`，安装器也不会删除新版已不再提供的任务文件。
 
 **旧服如需避免[开伞后掉线](#联机和玩法)**，请先停服备份，在 `server.properties` 中将 `allow-flight` 设为 `true` 后再启动。这会放宽全服的悬空检查，影响所有玩家。
 
-**旧服先取出 Relics 挎包内的物品，再停服冷备。** 升级副本时，按[双端清理步骤](#升级旧客户端)移出[毛绒玩具等 6 个模组](#收藏候选)、Subterranean Wilderness Revival 及其数据修正、Relics、OctoLib 和苹果皮。仍装有星野牧歌的旧服还要移出该模组、替换四条配方并补齐后室规则。安装器会拒绝多余的 JAR，默认保留同名配置。旧世界沿用原有的 FTA 预设。安装后[校验服务端](#校验已有实例)，通知玩家同步更新客户端。
+**旧服先清空 Relics 挎包、剑鞘、腰挂剑鞘和武器套，再停服冷备。** 升级副本时，按[双端清理步骤](#升级旧客户端)移出[毛绒玩具等 6 个模组](#收藏候选)、Nimbu’s Scabbards、Subterranean Wilderness Revival 及其数据修正、Relics、OctoLib 和苹果皮。仍装有星野牧歌的旧服还要移出该模组、替换四条配方并补齐后室规则。安装器会拒绝多余的 JAR，默认保留同名配置。旧世界沿用原有的 FTA 预设。安装后[校验服务端](#校验已有实例)，通知玩家同步更新客户端。
 
 **移除星野牧歌时的旧世界副本实测**。首次加载时有七条已移除维度的解码错误，还发现失效的物品和附魔。保存再启动后五个维度都能正常保存，地形设置与当时的四个外置数据包保持不变。测试未带入玩家数据，无法保证旧背包或任务完整。
 
@@ -388,11 +390,13 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 [未至之境仓库](https://github.com/p33333333333333l/realms-beyond)的客户端附件名为 `realms-beyond-<版本>-<构建号>.mrpack`，服务端附件名为 `realms-beyond-server-<版本>-<构建号>.zip`。已有克隆可运行 `git remote set-url origin https://github.com/p33333333333333l/realms-beyond.git` 更新远程地址。
 
-向 `main` 推送构建相关改动会更新 `latest`。每次只上传客户端 `.mrpack` 和服务端 ZIP。补丁和汉化随包安装。GitHub 自动列出的两份源码压缩包不计入上传附件。
+向 `main` 推送构建相关改动会更新 `latest`。版本使用提交日期和提交哈希的前 7 位，不受 Git 缩写长度设置影响。每次只上传客户端 `.mrpack` 和服务端 ZIP。补丁和汉化随包安装。GitHub 自动列出的两份源码压缩包不计入上传附件。
 
 发行页源码的 `wanzi-pack-archives` 注释记录双端文件名、SHA-256 和字节数。若附件缺失、版本或构建号不匹配、摘要或大小有变，从当前 `main` 手动运行[发布工作流](.github/workflows/release.yml)。同一提交重发时，即使链接和附件记录相互吻合，也要核对版本和「任务编号.尝试次数」构建号。只有双端附件均通过校验且可下载时才跳过上传，否则用新构建号补发。旧任务重跑会沿用原来的发布逻辑。
 
-推送 `v*` 标签时，双端文件名中的版本必须与标签一致。重试已发布的版本时，工作流只读核对原提交、标签、双端附件记录和下载状态。标签移动、原提交无法核实、附件缺失或校验失败都会报错，保留原发行页。仓库改名前没有摘要记录的旧包沿用原有配对和下载检查。要发布新内容，请使用新标签。
+推送 `v*` 标签时，双端文件名中的版本必须与标签一致。若上次上传后草稿未能公开，重跑时工作流会列出同一版本、其他构建号的附件，在上传前停止。维护者先核对标签、提交和文件名，确认仍是草稿后，只移出失败构建留下的附件，再重跑。
+
+重试已发布的固定版本时，工作流只读核对原提交、标签、双端附件记录和下载状态。标签移动、原提交无法核实、附件缺失或校验失败都会报错，保留原发行页。仓库改名前没有摘要记录的旧包沿用原有配对和下载检查。要发布新内容，请使用新标签。
 
 更新已有公开发行页时，先检查附件能否从公网下载，再切换双端链接。首次发布草稿时，先校验上传摘要，公开后立即检查下载。若此时检查失败，发行页已经公开，工作流会报错。请在下载恢复后重试，并按[模组更新核查](#模组更新核查)核对实际下载的两个文件。
 
@@ -402,15 +406,19 @@ CI 校验文件摘要，运行 Python、道路、[首次进世界提醒](tests/t
 
 离线测试缺少原包时，会跳过对应的上游比对。发布工作流在构建后核对[原版和 Moog’s Missing Villages 的村庄标签](tests/test_villages.py)及[凋灵规则](tests/test_withers_wrath.py)。本地复测时，把 `MMV_JAR` 和 `WITHERS_WRATH_JAR` 分别指向 Moog’s Missing Villages 和 Wither’s Wrath 原包，把 `MINECRAFT_UNPACKED_JAR` 指向 NeoForge 安装目录下的 `libraries/net/minecraft/server/*/*-unpacked.jar`。导出这三个变量后运行 `python3 -B -m unittest discover -s tests -v`。
 
-本地重建双端包，161 项 Python 测试、9 组 JavaScript 测试和 Java 21 双端兼容检查全部通过，包含上述三项上游比对和[配方转换测试](tests/test_recipe_conflicts.js)。按 `.mrpack` 组装的客户端通过了 285 个 JAR 和 21 个外置包的校验，服务端 ZIP 安装后通过了 222 个 JAR 的校验。Heracles 和 REI 改用无压缩 JAR 后，解压出的 986 和 1,308 个条目分别与原补丁逐项一致。旧实例若用新版清单校验，请先按[升级说明](#升级旧客户端)替换客户端这两个 JAR。
+本地重建双端包，164 项 Python 测试、9 组 JavaScript 测试和 Java 21 双端兼容检查全部通过，包含上述三项上游比对和[配方转换测试](tests/test_recipe_conflicts.js)。按 `.mrpack` 组装的客户端通过了 285 个 JAR 和 21 个外置包的校验，服务端 ZIP 安装后通过了 222 个 JAR 的校验。Heracles 和 REI 改用无压缩 JAR 后，解压出的 986 和 1,308 个条目分别与原补丁逐项一致。旧实例若用新版清单校验，请先按[升级说明](#升级旧客户端)替换客户端这两个 JAR。
 
 用 `20261217-1f9b704` 的村庄与后室规则、`20261217-783fe20` 的凋灵函数和旧高塔包模拟升级。安装器列出残留引用、旧脚本、凋灵函数差异和自定义世界目录里的高塔包，保留全部 53 份测试文件。按提示合并并移出旧包后重跑，告警消失，原地形预设不变。
 
-新服地形包缺失、为空、被截断、被目录替代、文件或所在目录不可读时，安装器均在写入前停止。`overrides/server/` 中夹带 JAR 时，即使加了 `--force`，安装器也会停止。模拟磁盘写满时，安装器恢复了原 JAR 和配置。模拟发行页已验证两个链接同时指向旧版、附件被替换、固定版本配错和首次公开后下载失败的处理。物品回收测试覆盖 8 种事件组合，游戏内表现仍按[首测清单](#首测清单)核对。
+另用旧版后室抽屉标签和剑鞘任务试装服务端 ZIP。默认安装保留两份文件，在同一条告警中列出失效引用。加 `--force` 后，抽屉标签已更新，旧剑鞘任务仍保留并提示。移出旧任务后重跑，不再告警。
+
+新服地形包缺失、为空、被截断、被目录替代、文件或所在目录不可读时，安装器均在写入前停止。`overrides/server/` 中夹带 JAR 时，即使加了 `--force`，安装器也会停止。模拟磁盘写满时，安装器恢复了原 JAR 和配置。物品回收测试覆盖 8 种事件组合，游戏内表现仍按[首测清单](#首测清单)核对。
+
+模拟发行页已验证两个链接同时指向旧版、附件被替换、固定版本配错和首次公开后下载失败的处理。固定版本草稿里只要还留着上次失败的客户端或服务端附件，重试就会停止，不上传也不删除文件。移出这两份附件后可重新发布，无关附件不变。
 
 - 本地首次构建或更新补丁时，使用 JDK 21 和 NeoForge 21.1.268。将 `JAVA_HOME` 指向 JDK，把 `$JAVA_HOME/bin` 放在 `PATH` 最前面，`SERVER_INSTANCE` 指向专服实例。依次执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server` 和 `python3 -B tools/build_release.py --libraries "$SERVER_INSTANCE/libraries"`。后一条命令从锁定的专服原包重建 [Heracles](tools/PatchHeracles.java) 和 [REI](tools/PatchReiTags.java) 客户端补丁。两个 JAR 内部不压缩，由 `.mrpack` 统一压缩，避免不同系统的压缩库改变锁定摘要。
 - 已有匹配的补丁缓存和 `dist/` 下的 Wanzi Compat 时，可直接运行 `python3 -B tools/build_release.py`。产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。构建在下载前检查 FTA 地形包。预置或汉化目录不可读、包内目标路径重复（包括仅大小写不同）时，构建会报错，不会替换已有产物。双端共享文件只放在 `overrides/server/`，不要在客户端再放一份。
-- 客户端预置文件与锁定清单中的安装路径冲突，或同名补丁的 SHA-256 不一致时，构建会停止。模拟写入发行说明失败时，构建脚本恢复了 `dist/` 中的旧客户端，并撤回了本次新增的服务端 ZIP。
+- 构建会分别核对客户端和服务端的预置文件与锁定清单。安装路径重复、同一路径既要用作文件又要用作目录，或同名补丁的 SHA-256 不一致时，构建会停止。模拟写入发行说明失败时，构建脚本恢复了 `dist/` 中的旧客户端，并撤回了本次新增的服务端 ZIP。
 - 补充汉化及署名只随客户端发布，含 CurseForge 下载链接的包无法上传到 Modrinth 网站。CurseForge 优先用 `edge.forgecdn.net`，Spice of Life: Carrot Edition 的路径用 `/files/7374/98/`。
 
 ## 服务器维护
@@ -641,7 +649,7 @@ Axolotl 的 312 项收藏中，308 项已分组。标准配装包含其中 307 �
 | [花香四溢 1.0.0](https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-flora/files/9946943) | 修正花茶手册的 4 个无效图标，改用小花和高花两条生鲜花饼配方。 |
 | [沸鼎烟火 1.0.5](https://www.curseforge.com/minecraft/mc-mods/boiling-cauldron-forge/files/10184559) | 项目简介仍写 Forge 1.20.1，实际有 1.21.1 NeoForge 双端文件。新区块已生成该模组的方块，原版配方书不识别 3 条浸泡配方的分类。待核对 REI 查询、浸泡产物和三种增益叠加。 |
 | [Kaleidoscope: Drunk 3.2.0](https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-drunk/files/10267363) 和 [Cinematic Cookery 0.3.0](https://modrinth.com/mod/FmIy1OeK/version/aWkn0JfX) | 醉酒只需酒馆。已补中文。分别测试醉倒与救援、第一人称烹饪与手持动画，确认中断或重连后能恢复操作。 |
-| [Kaleidoscope Compat 2.9.7 Patch.2](https://modrinth.com/mod/Xm1eP54z/version/K9qzZOOA) | 按联动模组的安装情况[跳过缺少原料的 58 条配方](overrides/server/kubejs/server_scripts/kaleidoscope_compat.js)。构建时确认两份镰刀标签为空，再生成过滤包 `kubejs/data/wanzi_sickle.zip`。更新附属后需复查这两份标签和配方清单。 |
+| [Kaleidoscope Compat 2.9.7 Patch.2](https://modrinth.com/mod/Xm1eP54z/version/K9qzZOOA) | 按联动模组的安装情况[跳过缺少原料的 58 条配方](overrides/server/kubejs/server_scripts/kaleidoscope_compat.js)。另有 12 条配方使用未安装模组的配方类型。对照原包和隔离服日志，游戏已按 `unknown type` 跳过这 12 条，服务端正常启动。构建时确认两份镰刀标签为空，再生成过滤包 `kubejs/data/wanzi_sickle.zip`。更新附属后需复查这两份标签和配方清单。 |
 | [森罗物语：下界 1.1.4 beta](https://modrinth.com/mod/O4YuhMsI/version/Xk6e2JID) | 修正肉类标签和镀金烤肉配方。给[空的面粉标签](overrides/server/kubejs/data/c/tags/item/flour.json)补上小麦粉，麻婆豆腐、火腿优格和诡异蛋糕都能选用森罗厨房或机械动力的面粉。诡异果汁未注册，停用对应压榨配方。烈焰人和疣猪兽按攻击者主手的抢夺等级计算额外掉落，移除重复的下界疣奖励。待查下界植被和回到死亡点的食物。 |
 | [森罗厨房：国味 1.2.1](https://modrinth.com/mod/cuIIkdlx/version/KLD8lOTr) | 实测 `doll_0` 至 `doll_5` 都没有注册物品或方块。给 6 张掉落表加上物品存在条件，保留其他掉落。 |
 | [Nether Exotics 1.3.1](https://www.curseforge.com/minecraft/mc-mods/nethers-exoticism/files/9459003) | 修正 `kiwano_sapling` 命名空间，实测掉落原幼苗。1 块嘉宝果原木做 4 块木板，横排 2 块做 8 根树枝。两种新木板沿用通用木棍配方。 |

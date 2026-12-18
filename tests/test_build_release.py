@@ -107,6 +107,12 @@ class TranslationPackTests(unittest.TestCase):
                 patch.object(build_release, "git", return_value="v1.2.3"):
             self.assertEqual(build_release.release_version(), "v1.2.3")
 
+    def test_branch_build_uses_seven_commit_digits_even_with_long_git_abbreviations(self):
+        with patch.dict(os.environ, GITHUB_REF_TYPE="branch"), \
+                patch.object(build_release, "git", return_value="20261218-" + "abcdef01" * 5) as git:
+            self.assertEqual(build_release.release_version(), "20261218-abcdef0")
+            self.assertIn("--format=%cd-%H", git.call_args.args)
+
 
 class BuildReleaseTests(unittest.TestCase):
     SCRIPTS = ("tools/install_server.py", "verify_pack.py")
@@ -362,6 +368,22 @@ class BuildReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "locked client.*reterraforged"):
                 build_release.build()
             self.assertFalse((dist / "realms-beyond-v1.mrpack").exists())
+
+    def test_file_cannot_also_be_an_install_directory(self):
+        for relative, conflict in (
+            ("client/configureddefaults/config/heracles/quests", "quests/wanzi"),
+            ("client/kubejs/assets/wither/lang/zh_cn.json/notes", "zh_cn.json/notes"),
+            ("client/mods/PATCHED.jar/notes", "PATCHED.jar/notes"),
+            ("server/mods", "mods/"),
+        ):
+            with self.subTest(relative=relative), self.offline_build() as (root, dist):
+                source = root / "overrides" / relative
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_bytes(b"conflict")
+                with self.assertRaisesRegex(ValueError, re.escape(conflict)):
+                    build_release.build()
+                self.assertFalse((dist / "realms-beyond-v1.mrpack").exists())
+                self.assertFalse((dist / "realms-beyond-server-v1.zip").exists())
 
     def test_missing_local_jar_fails_without_release_download(self):
         with self.offline_build() as (_, dist):
@@ -786,7 +808,8 @@ class BuildReleaseTests(unittest.TestCase):
         self.assertTrue(packs)
         self.assertFalse(any('Towers_Of_The_Wild_Reworked' in entry['path'] for entry in packs))
         notes = build_release.release_notes(packs, BASELINE, "v1", "c.mrpack", "s.zip")
-        for reminder in ('取出 Relics 挎包', 'Hexalia', 'Subterranean Wilderness Revival', '星野牧歌', '只用副本试开'):
+        for reminder in ('取出 Relics 挎包', '剑鞘', '武器套', '武器也会丢失', 'Hexalia',
+                         'Subterranean Wilderness Revival', '星野牧歌', '只用副本试开'):
             self.assertIn(reminder, notes.split('| 安装端 |')[0])
         server = notes.split("## 安装服务端", 1)[1]
         kept = next(line for line in server.splitlines() if "`--force`" in line)

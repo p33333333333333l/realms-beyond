@@ -349,6 +349,25 @@ class PublishTest(unittest.TestCase):
         publish(self.github, "v1", BUILD, "1.2", self.dist)
         self.assertTrue(all(event.startswith("verify ") for event in self.github.events))
 
+    def test_version_draft_retry_cannot_publish_another_attempts_files(self):
+        self.github.current = None
+        self.github.fail_edit = True
+        with self.assertRaisesRegex(RuntimeError, "pointer write failed"):
+            publish(self.github, "v1", BUILD, "1.1", self.dist)
+        self.github.fail_edit = False
+        self.github.events.clear()
+        for name in (f"{CLIENT}-1.1.mrpack", f"{SERVER}-1.1.zip"):
+            with self.assertRaises(ValueError) as error:
+                publish(self.github, "v1", BUILD, "1.2", self.dist)
+            self.assertIn(name, str(error.exception))
+            self.assertTrue(self.github.current["draft"])
+            self.assertEqual(self.github.events, [])
+            del self.github.files[name]  # Maintainer removes only the failed attempt.
+
+        publish(self.github, "v1", BUILD, "1.3", self.dist)
+        self.assertFalse(self.github.current["draft"])
+        self.assertEqual(set(self.github.files), {"original.jar", LEGACY, f"{CLIENT}-1.3.mrpack", f"{SERVER}-1.3.zip"})
+
     def test_version_tag_rejects_a_matching_pair_for_another_version(self):
         self.github.current = None
         for path in (*self.dist.glob("*.mrpack"), *self.dist.glob("*.zip")):

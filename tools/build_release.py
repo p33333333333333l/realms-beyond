@@ -86,7 +86,9 @@ def release_version():
     elif tags:
         version = tags[0]
     else:
-        version = git("show", "-s", "--format=%cd-%h", "--date=format:%Y%m%d", "HEAD")
+        # The release cleanup matches seven digits; Git's %h varies with core.abbrev and repo size.
+        day, commit = git("show", "-s", "--format=%cd-%H", "--date=format:%Y%m%d", "HEAD").split("-")
+        version = f"{day}-{commit[:7]}"
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", version):
         raise ValueError(f"Git version is not usable in an asset filename: {version!r}")
     return version
@@ -112,6 +114,24 @@ def add_overrides(archive, side, prefix):
     if not root.is_dir() or root.resolve() != root:
         raise ValueError(f"missing or symlinked overrides/{side}")
     add_override_tree(archive, root, prefix)
+
+
+def check_install_paths(archive, side, locked):
+    # Overrides and locked downloads share one filesystem after installation.
+    prefix = "overrides/" if side == "client" else "overrides/server/"
+    files = {name.casefold(): name for name in archive.namelist() if name.startswith(prefix)}
+    for path in locked:
+        target = prefix + path
+        key = target.casefold()
+        if key in files:
+            raise ValueError(f"override conflicts with locked {side} file: {files[key]}")
+        files[key] = target
+    for key, name in files.items():
+        parent = key.rpartition("/")[0]
+        while parent:
+            if parent in files:
+                raise ValueError(f"{side} file {files[parent]} is also a directory for {name}")
+            parent = parent.rpartition("/")[0]
 
 
 def check_required_overrides():
@@ -468,7 +488,8 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
     lines = [
         f"# {NAME} {version}", "",
         f"Minecraft **{baseline['minecraft']}** · NeoForge **{baseline['neoforge']}** · Java **{baseline['java']}**", "",
-        "**升级前先用旧版取出 Relics 挎包里的物品。** 回到主世界，清空模组容器和旧墓碑，退出游戏或停服后备份原实例。"
+        "**升级前先用旧版取出 Relics 挎包里的物品和剑鞘、腰挂剑鞘、武器套里的武器。** 这些容器已移除，留在里面的武器也会丢失。"
+        "回到主世界，清空模组容器和旧墓碑，退出游戏或停服后备份原实例。"
         "先放下背着的玩家，结束预制房屋施工。旧档中来自 A Man With Plushies、RPG Prefab Houses、Untitled Duck Mod、Duck Armor 和森罗厨房 Colombia 的方块、物品和生物会丢失。"
         "新版已移除 Relics、Hexalia、Subterranean Wilderness Revival 和星野牧歌。相关物品、方块、附魔和星野牧歌的 7 个维度会丢失，旧洞穴可能出现空洞。"
         "按[升级说明](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)只用副本试开。", "",
@@ -594,10 +615,7 @@ def build(libraries=None):
             add_client_i18n_fallback(archive, ROOT / "translations" / "i18n_fallback")
             for source_rel, target_rel in CLIENT_SHARED_FROM_SERVER:
                 add_override_tree(archive, ROOT / "overrides" / "server" / source_rel, f"overrides/{target_rel}")
-            locked = {f"overrides/{path}".casefold() for path in by_side["client"]}
-            for name in archive.namelist():
-                if name.casefold() in locked:
-                    raise ValueError(f"override conflicts with locked client file: {name}")
+            check_install_paths(archive, "client", by_side["client"])
             for path, entry in by_side["client"].items():
                 if bundled(entry):
                     archive.writestr(f"overrides/{path}", jars[path])
@@ -610,6 +628,7 @@ def build(libraries=None):
             archive.write(ROOT / "verify_pack.py", "verify_pack.py")
             add_overrides(archive, "server", "overrides/server")
             add_data_overrides(archive, "overrides/server", changes)
+            check_install_paths(archive, "server", by_side["server"])
             for path, entry in by_side["server"].items():
                 if bundled(entry):
                     archive.writestr(f"bundled/{path}", jars[path])

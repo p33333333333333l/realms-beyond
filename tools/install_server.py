@@ -385,14 +385,18 @@ def apply_overrides(instance, files, force, *, replace=None):
     return kept
 
 
-# Required tag entries and the script left by 20261217-1f9b704.
+# Files from older releases that may still reference removed mods.
 VILLAGE_TAG = Path("kubejs/data/minecraft/tags/worldgen/structure/village.json")
 EPIC_SCRIPT = Path("kubejs/server_scripts/epic_villages.js")
+SCABBARD_QUEST = Path("config/heracles/quests/wanzi/wanzi_scabbard.json")
 BACKROOMS_TAGS = [Path(f"kubejs/data/wanzi/tags/item/backrooms_{name}.json")
                   for name in ("drawer", "pantry", "garden")]
 EPIC_IDS = {f"epic:village_{biome}" for biome in ("desert", "plains", "savanna", "snowy", "taiga")}
-HEXALIA_IDS = {"hexalia:shelf", "hexalia:ladle", "hexalia:mortar_and_pestle", "hexalia:rustic_bottle",
-               "hexalia:herb_jar", "hexalia:salt_lamp", "hexalia:dahlia", "hexalia:begonia"}
+REMOVED_BACKROOMS_IDS = {
+    "hexalia:shelf", "hexalia:ladle", "hexalia:mortar_and_pestle", "hexalia:rustic_bottle",
+    "hexalia:herb_jar", "hexalia:salt_lamp", "hexalia:dahlia", "hexalia:begonia",
+    "untitledduckmod:empty_duck_sack",
+}
 
 
 WITHER_FUNCTIONS = Path("kubejs/data/wither/function")
@@ -401,8 +405,18 @@ OLD_TOWERS = "Towers_Of_The_Wild_Reworked-v4.4.4+1.21-26.2-Regular.zip"
 
 
 def warn_upgrade_files(instance, kept):
+    def references_scabbard(value):
+        if isinstance(value, list):
+            return any(map(references_scabbard, value))
+        if not isinstance(value, dict):
+            return False
+        item = value.get("item")
+        if isinstance(item, dict):
+            item = item.get("id")
+        return item in ("scabbards:scabbard", "#scabbards:scabbard") or any(map(references_scabbard, value.values()))
+
     issues = []
-    for relative in (VILLAGE_TAG, *BACKROOMS_TAGS, EPIC_SCRIPT):
+    for relative in (VILLAGE_TAG, *BACKROOMS_TAGS, EPIC_SCRIPT, SCABBARD_QUEST):
         try:
             target = instance_path(instance, relative)
             if regular_file_mode(target) is None:
@@ -411,6 +425,11 @@ def warn_upgrade_files(instance, kept):
             if relative == EPIC_SCRIPT:
                 if "mr_epic_structuresvillagesstandaloneedition" in text and "epic:worldgen/template_pool/" in text:
                     issues.append(f"{relative}: move the old Epic Villages script outside kubejs/")
+                continue
+            if relative == SCABBARD_QUEST:
+                if references_scabbard(json.loads(text)):
+                    issues.append(f"{relative}: check references to the removed item or tag scabbards:scabbard "
+                                  f"and compare starter quests with overrides/server/{relative.parent}/")
                 continue
             tag = json.loads(text)
             values = tag.get("values") if isinstance(tag, dict) else None
@@ -422,7 +441,7 @@ def warn_upgrade_files(instance, kept):
                     entry = entry.get("id")
                 if isinstance(entry, str):
                     required.add(entry)
-            stale = required & (EPIC_IDS if relative == VILLAGE_TAG else HEXALIA_IDS)
+            stale = required & (EPIC_IDS if relative == VILLAGE_TAG else REMOVED_BACKROOMS_IDS)
             if stale:
                 issues.append(f"{relative}: replace or merge from overrides/server/ to remove {', '.join(sorted(stale))}")
         except (OSError, ValueError, RuntimeError) as exc:

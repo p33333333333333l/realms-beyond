@@ -284,7 +284,8 @@ class InstallServerTests(unittest.TestCase):
                 'epic:village_desert', 'epic:village_plains', 'epic:village_savanna',
                 'epic:village_snowy', 'epic:village_taiga'],
             'kubejs/data/wanzi/tags/item/backrooms_drawer.json': [
-                'hexalia:shelf', 'hexalia:ladle', 'hexalia:mortar_and_pestle', 'hexalia:rustic_bottle'],
+                'hexalia:shelf', 'hexalia:ladle', 'hexalia:mortar_and_pestle', 'hexalia:rustic_bottle',
+                'untitledduckmod:empty_duck_sack'],
             'kubejs/data/wanzi/tags/item/backrooms_pantry.json': ['hexalia:herb_jar', 'hexalia:salt_lamp'],
             'kubejs/data/wanzi/tags/item/backrooms_garden.json': ['hexalia:dahlia', 'hexalia:begonia'],
         }
@@ -298,6 +299,8 @@ class InstallServerTests(unittest.TestCase):
         self.assertEqual(stderr.getvalue(), '')
 
         originals = {path: json.dumps({'values': ids + ['custom:extra']}).encode() for path, ids in tags.items()}
+        quest = Path('config/heracles/quests/wanzi/wanzi_scabbard.json')
+        originals[quest] = b'{"display":{"icon":{"item":{"id":"scabbards:scabbard"}}}}'
         script = 'kubejs/server_scripts/epic_villages.js'
         originals[script] = (b"const mod = 'mr_epic_structuresvillagesstandaloneedition'\n"
                              b"event.json('epic:worldgen/template_pool/' + path, {})")
@@ -309,7 +312,8 @@ class InstallServerTests(unittest.TestCase):
             self.assertEqual(self.install_jars([]), 0)
         warning = stderr.getvalue()
         self.assertEqual(warning.count('warning:'), 1)
-        for phrase in ('Back up', 'replace or merge', 'move the old Epic Villages script'):
+        for phrase in ('Back up', 'replace or merge', 'move the old Epic Villages script',
+                       'scabbards:scabbard', f'overrides/server/{quest.parent}/'):
             self.assertIn(phrase, warning)
         for relative, data in originals.items():
             self.assertIn(str(Path(relative)), warning)
@@ -317,19 +321,33 @@ class InstallServerTests(unittest.TestCase):
             for identifier in tags.get(relative, []):
                 self.assertIn(identifier, warning)
 
+        task = b'{"tasks":{"get":{"item":"#scabbards:scabbard"}}}'
+        (self.instance / quest).write_bytes(task)
         with patch('sys.stderr', io.StringIO()) as stderr:
             self.assertEqual(self.install_jars([], force=True), 0)
+        self.assertIn(str(quest), stderr.getvalue())
+        self.assertEqual((self.instance / quest).read_bytes(), task)
         self.assertIn(str(Path(script)), stderr.getvalue())
         self.assertEqual((self.instance / script).read_bytes(), originals[script])
         for relative in tags:
             self.assertNotIn(str(Path(relative)), stderr.getvalue())
             self.assertEqual((self.instance / relative).read_bytes(), current)
 
+        (self.instance / quest).unlink()
+        (self.instance / script).unlink()
+        with patch('sys.stderr', io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([]), 0)
+        self.assertEqual(stderr.getvalue(), '')
+
     def test_kubejs_upgrade_ignores_custom_script_and_optional_or_unrelated_ids(self):
         custom = {
             install_server.EPIC_SCRIPT: b"console.log('custom')",
             install_server.VILLAGE_TAG: b'{"values":["epic:igloo","epic:village_custom"],"note":"epic:village_desert"}',
-            install_server.BACKROOMS_TAGS[0]: b'{"values":[{"id":"hexalia:shelf","required":false}]}',
+            install_server.BACKROOMS_TAGS[0]: (
+                b'{"values":[{"id":"hexalia:shelf","required":false},'
+                b'{"id":"untitledduckmod:empty_duck_sack","required":false}]}'),
+            install_server.SCABBARD_QUEST: (
+                b'{"display":{"title":"scabbards:scabbard"},"tasks":{"get":{"item":"minecraft:stick"}}}'),
         }
         for relative, data in custom.items():
             target = self.instance / relative

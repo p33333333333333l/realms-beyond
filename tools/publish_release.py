@@ -324,6 +324,13 @@ def publish(github, tag, commit, run, directory=Path("dist")):
 
     if existing is None:
         existing = github.assets(release)
+    if not rolling and release["draft"]:
+        # Unlike latest, a fixed release cannot shed failed attempts after it goes public.
+        other = [name for name in existing if name not in (client_name, server_name) and (
+            re.fullmatch(rf"{re.escape(client.stem)}-[0-9]+\.[0-9]+\.mrpack", name) or
+            re.fullmatch(rf"{re.escape(server.stem)}-[0-9]+\.[0-9]+\.zip", name))]
+        if other:
+            raise ValueError(f"Review previous build attachments in draft {tag} before retrying: {', '.join(other)}")
     expected = ensure_assets(github, release, [(client, client_name), (server, server_name)], existing)
     body = body.rstrip() + "\n\n" + archive_record(expected)
     draft = release["draft"]
