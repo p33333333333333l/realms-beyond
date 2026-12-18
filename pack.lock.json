@@ -3163,6 +3163,22 @@
   },
   {
    "side": "both",
+   "path": "mods/tlm-agent-tweaks-1.0.0-beta.1-neoforge-1.21.1.jar",
+   "sha256": "a2984347ee97af7cdd2a174417c0d7ebb335ccb9dbcb09ff2baf05767772c20e",
+   "version": "1.0.0-beta.1",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 1741350,
+    "project_slug": "touhoulittlemaid-agent-tweaks",
+    "file_id": 9147048,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/touhoulittlemaid-agent-tweaks/files/9147048",
+    "download_url": "https://edge.forgecdn.net/files/9147/48/tlm-agent-tweaks-1.0.0-beta.1-neoforge-1.21.1.jar",
+    "sha512": "3e0d5169d5bbdf019fa03a045d696fd2e894947a12f5fed46de17d2d7ceab1ae625f0629ad0b3b82671199fac754c3debb6d80a8777cc237f1089d0d12274e97",
+    "official_hashes_verified": []
+   }
+  },
+  {
+   "side": "both",
    "path": "mods/tlm-self-talk-1.4.2-neoforge-1.21.1.jar",
    "sha256": "aad0ec977beb52d69009904bcdf10ec706aba0afd8d525fdfa534ab4a9ca6667",
    "version": "1.4.2",
@@ -4732,24 +4748,6 @@
     "url": "https://cdn.modrinth.com/data/HOL4k8xg/versions/JOiXulBp/%C2%A76Effect%20Icons%20Recrafted%C2%A78.zip",
     "release_url": "https://modrinth.com/resourcepack/HOL4k8xg/version/JOiXulBp",
     "sha512": "526e110e60d4fef7884b8a522fb090e5f2be713d273840139ce250ded5f11e0d0ef1973ae7cd8d5b01236e52ffd500c8595ebfec2519936f98c5d83f21e9f113",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
-   "side": "client",
-   "path": "mods/particular-1.21.1-NeoForge-1.6.2.jar",
-   "sha256": "545cbee205f133a3a478dd6a37877ca22b8b4b76e5fae622e3ddc84c2941aa3e",
-   "version": "1.6.2",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "pYFUU6cq",
-    "version_id": "cmqHOCrO",
-    "url": "https://cdn.modrinth.com/data/pYFUU6cq/versions/cmqHOCrO/particular-1.21.1-NeoForge-1.6.2.jar",
-    "release_url": "https://modrinth.com/mod/pYFUU6cq/version/cmqHOCrO",
-    "sha512": "387a6dcd59ea51834b5cc9b53f78b3825b4e3616a640c2c694b89d74962ea653d35d2b0374049c0b13810aecd5e3797ff046915dd7dd4660d9f9df39ea67e301",
     "official_hashes_verified": [
      "sha1",
      "sha512"

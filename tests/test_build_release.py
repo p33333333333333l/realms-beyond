@@ -466,7 +466,7 @@ class BuildReleaseTests(unittest.TestCase):
                 configs = {}
                 for name in ("promaid-common.toml", "millager.json", "itemphysic.json", "curios-server.toml",
                              "create-stuff-additions.toml", "moogs_structures.json", "quark-common.toml",
-                             "fight_club.toml", "sprintify-common.toml"):
+                             "fight_club.toml", "sprintify-common.toml", "tlm_agent_tweaks-common.toml"):
                     configs[name] = client.read(f"overrides/configureddefaults/config/{name}")
                     self.assertEqual(configs[name], server.read(f"overrides/server/config/{name}"))
                     self.assertNotIn(f"overrides/config/{name}", client.namelist())
@@ -484,6 +484,9 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertEqual(sprint.getint("common", "ticks_to_max_speed"), 100)
                 self.assertEqual(sprint.getfloat("common", "max_speed_multiplier"), 0.25)
                 self.assertEqual(sprint.getfloat("common", "max_step_height_addition"), 0.6)
+                agent = ConfigParser()
+                agent.read_string(configs["tlm_agent_tweaks-common.toml"].decode())
+                self.assertFalse(agent.getboolean("retry", "enabled"))
                 jetpacks = ConfigParser()
                 jetpacks.read_string(configs["create-stuff-additions.toml"].decode())
                 self.assertTrue(jetpacks.getboolean('"Jetpack Height Restriction"', "enableAboveCloudEnchant"))
@@ -815,7 +818,7 @@ class BuildReleaseTests(unittest.TestCase):
         kept = next(line for line in server.splitlines() if "`--force`" in line)
         self.assertEqual(set(re.findall(r"`(config/[^`]+)`", kept)), {
             "config/fight_club.toml", "config/vouch/vouch.toml", "config/moogs_structures.json",
-            "config/quark-common.toml", "config/sprintify-common.toml",
+            "config/quark-common.toml", "config/sprintify-common.toml", "config/tlm_agent_tweaks-common.toml",
         })
         self.assertIn('"Totem Of Holding" = true', server)
         self.assertNotIn("yagm.yaml", notes)

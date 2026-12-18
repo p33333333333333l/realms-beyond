@@ -41,6 +41,7 @@ SHARED_CONFIGS = (
     "config/promaid-common.toml",
     "config/quark-common.toml",
     "config/sprintify-common.toml",
+    "config/tlm_agent_tweaks-common.toml",
 )
 SHARED_SCRIPTS = (
     "kubejs/server_scripts/country_roads.js",
