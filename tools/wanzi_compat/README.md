@@ -28,4 +28,4 @@ python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SER
 
 即使只提供专服库，测试也会读取客户端 Punchy 的字节码，确认只在 `buildMixCatalog` 入口包装资源管理器，保留两种配置路径和目录查找回退。无需向专服安装 Punchy。[离线资源顺序对照](../../README.md#卡顿)和游戏内重载另测。
 
-[查熊测试](src/test/java/SeaBunnyCoremodTest.java)核对 Satchels 的容器类，确认 Guardian 只改了容器快照遍历。更新任一模组后，按[首测清单](../../README.md#首测清单)验证原版箱子的存取和点查。若上游已支持挎包槽位，先在副本上复测，再移除[适配](src/main/resources/coremods/guardian_slots.js)。
+[查熊测试](src/test/java/SeaBunnyCoremodTest.java)核对 Satchels 的容器类，确认 Guardian 容器快照只改了槽位遍历。权限测试对比整个 `NeoForgePermissionService` 类，只有 `inspect`、`lookup` 的默认等级改为 0，保留上游的权限检查和管理权限。更新任一模组后，按[首测清单](../../README.md#首测清单)验证原版箱子的存取和点查。若上游已支持挎包槽位，先在副本上复测，再移除[挎包适配](src/main/resources/coremods/guardian_slots.js)，保留同一脚本中的查询权限设置。

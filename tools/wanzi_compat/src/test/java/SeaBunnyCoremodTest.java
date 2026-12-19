@@ -59,7 +59,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 26, "Expected twenty-six coremod targets");
+            check(transforms.size() == 27, "Expected twenty-seven coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
                 checkCanopy(transforms, roads, mod);
@@ -97,6 +97,7 @@ public final class SeaBunnyCoremodTest {
             }
             try (var guardian = new JarFile(args[17]); var satchels = new JarFile(args[18])) {
                 checkGuardianSlots(transforms, guardian, satchels, mod);
+                checkGuardianDefaults(transforms, guardian);
             }
             try (var server = new JarFile(args[19])) {
                 checkLocate(transforms, server);
@@ -129,6 +130,23 @@ public final class SeaBunnyCoremodTest {
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
                 + (args.length == 23 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
+    }
+
+    private static void checkGuardianDefaults(List<ITransformer<?>> transforms, JarFile guardian) throws IOException {
+        String owner = "com/bareminimumstudios/guardian/permission/NeoForgePermissionService";
+        var expected = read(guardian, owner);
+        var constructor = expected.methods.stream().filter(m -> m.name.equals("<init>") && m.desc.equals("(Z)V"))
+            .findFirst().orElseThrow().instructions;
+        for (String query : List.of("inspect", "lookup")) {
+            var key = Arrays.stream(constructor.toArray())
+                .filter(i -> i instanceof LdcInsnNode ldc && query.equals(ldc.cst)).findFirst().orElseThrow();
+            check(key.getNext().getOpcode() == Opcodes.ICONST_2, "Check upstream Guardian default for " + query);
+            constructor.set(key.getNext(), new InsnNode(Opcodes.ICONST_0));
+        }
+        var actual = read(guardian, owner);
+        apply(transforms, actual);
+        check(Arrays.equals(bytes(actual), bytes(expected)), "Only inspect and lookup defaults should change");
+        System.out.println("Checked Guardian player query defaults and unchanged administrative permissions");
     }
 
     private static void checkGuardianSlots(List<ITransformer<?>> transforms, JarFile guardian, JarFile satchels, JarFile mod) throws IOException {
