@@ -6,9 +6,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 `20261219-c37090f`，丸子星内测服仍运行 `20261219-0a54fae`。双端内置 Wanzi Compat 1.4.4，已移除[毛绒玩具、预制房屋等 6 个模组](#收藏候选)。
+**《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 `20261219-d1986bd`，丸子星内测服仍运行 `20261219-c37090f`。双端内置 Wanzi Compat 1.4.4，已移除[毛绒玩具、预制房屋等 6 个模组](#收藏候选)。
 
-- **官网测试包[更新了 13 个模组和 SPBR 材质](#模组更新核查)**。单人和隔离专服都能读取旧存档副本。丸子星内测服尚未更新，联机测试请保留与服务器配套的客户端。
+- **[官网测试包](#模组更新核查)已更新世界名酒、乡间道路、SnAssets 和钠翻译包**，并修正了两组摇酒配方。连接丸子星内测服请继续使用 `20261219-c37090f` 客户端。
 - **官网测试包已用[探索引导](#探索引导)取代任务书。** 进世界就能自由探索，想找灵感时按 `L` 看进度。「乐队的下午茶」列出了四样点心，八项考古发现归到同一页。[进度树](#进度核对)不再要求进入未安装的蜜蜂领域。
 - **双端测试包已加入[女仆对话压缩和用量统计](#女仆对话)**，默认关闭自动聊天和限流重试。客户端已移除 Particular 的额外粒子。
 - **丸子星内测服已加载[女仆喂食补丁](#女仆喂食)，可以重新开启「喂食」。** 隔离服测试中，女仆只用普通食物填空槽，三格满后就停。单人和联机仍待[实测](#首测清单)。
@@ -352,7 +352,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 | [Just 3D Potions 1.21 Backport](https://modrinth.com/resourcepack/HJHc17pH/version/GkDN5SwX) | 1.0.0 | 药水瓶 3D 模型 |
 | [Animated 3D Wind Charge](https://modrinth.com/resourcepack/EHP4vB6U/version/1E4Djhpf) | v1.0 | 风弹 3D 动画 |
 | [Fresh End Crystal x Punchy](https://modrinth.com/resourcepack/rDe65SM5/version/4UR0FQTn) | 1.0 | 手持末影水晶的 3D 模型和动作 |
-| [Translations for Sodium](https://modrinth.com/resourcepack/yfDziwn1/version/12lpQkRG) | v9.4.0 | Sodium 设置汉化 |
+| [Translations for Sodium](https://modrinth.com/resourcepack/yfDziwn1/version/4FTfregF) | v9.5.0 | Sodium 设置汉化 |
 | [Explorer's Compass 结构汉化](https://modrinth.com/resourcepack/nphazg3u/version/qwByQ0ye) | v3.4 | 探险家指南针的结构名汉化 |
 | [机械动力附属汉化包](https://modrinth.com/resourcepack/b1AN6IrD/version/ELKQ2bes) | 2.1.0 | 补充 Sable 等模组的缺失译名 |
 | [Complementary Unbound](https://modrinth.com/shader/R6NEzAwj/version/6R8q1g3h)（光影） | r5.10.1 | 需要 Iris |
@@ -377,7 +377,7 @@ Spawn 自带的简中与在线汉化有 58 条译文不同。新实例[只排除
 <details>
 <summary>翻译范围、许可和维护</summary>
 
-- 补译目录含 168 个命名空间、8,571 个非下划线开头的键，包含自译和 CFPA 等公开汉化。许可和上游署名见[来源和署名](translations/zh_cn/CREDITS.md)。保留模组原译（含「群组：stone」），不另译调试字段、内部 ID、条件名和命令参数。
+- 补译目录含 168 个命名空间、8,602 个非下划线开头的键，包含自译和 CFPA 等公开汉化。许可和上游署名见[来源和署名](translations/zh_cn/CREDITS.md)。保留模组原译（含「群组：stone」），不另译调试字段、内部 ID、条件名和命令参数。
 - 已核对模组自带简中、I18n、CFPA、作者仓库和现有资源包。Diorama 和 Animated Hearts 沿用自带简中。
 - Dis-Enchanting Table 5.0.2 的[创造栏标题](translations/zh_cn/assets/disenchanting_table/lang/zh_cn.json)沿用物品名「祛魔台」。模组读取 `itemGroup.disenchantingTable`，I18n 提供的是 `itemGroup.disenchanting_table`。更新时核对两个键，进游戏确认标题和物品提示一致。
 - 未找到覆盖当前版本的维护译包，已补译[灵动之风](translations/zh_cn/assets/livingwind/lang/zh_cn.json)及其气球和仪表 431 条、[搏击俱乐部](translations/zh_cn/assets/fight_club/lang/zh_cn.json) 266 条、[驿车](translations/zh_cn/assets/stagecoach/lang/zh_cn.json) 200 条。另补 105 条，涵盖烂泥巨怪字幕、旅人灯笼快捷键、悬挂式告示牌、Punchy 姿势配置、下界遗构进度和 9 个指南针结构名等。
@@ -738,7 +738,7 @@ Axolotl 的 311 项收藏中，307 项已分组。标准配装包含其中 306 �
 
 [Sable Replay Compat 1.0.0](https://modrinth.com/mod/n5DHyhc5/version/8BohHA51) 要求双端安装和 Sable ≥ 1.0，现有 2.0.6 满足要求。它在录制时改变载具快照的传输方式。[Aeronautics Replay 1.0.4](https://modrinth.com/mod/KD2QrWTM/version/tTmUhGBg) 只装客户端，还处理回放镜头和[拖动时间轴后绳索停住](https://github.com/Milasand/Aeronautics-Replay/issues/2)的问题。两者都处理快照，同时录制有重复写入的风险，尚未实测。待录制端可信性核实后，优先单独测试后者。
 
-按平台和项目编号核对，Ponderer 和硬前置 Ponderer Lib 分开计数。两者在启动器里共用一个资源编号，界面计数可能少一项。REI 的客户端补丁按原项目核对，自制的 `wanzi-compat` 无对应收藏。
+按平台和项目编号核对，Ponderer 和硬前置 Ponderer Lib 分开计数。两者在启动器里共用一个资源编号，可能合并显示，甚至[互相提示更新](#模组更新核查)。REI 的客户端补丁按原项目核对，自制的 `wanzi-compat` 无对应收藏。
 
 按两端实际加载的版本递归核对 NeoForge 依赖声明，未发现缺失的硬前置。两款指南针、Sussy Sniffers 和客户端 Iris 都把 Minecraft 版本范围写为 `[1.21,1.21.1)`，未包含 1.21.1。当前 NeoForge 21.1.268 实际能加载这些模组，升级加载器时需复测。
 
@@ -1032,7 +1032,7 @@ Axolotl 的 311 项收藏中，307 项已分组。标准配装包含其中 306 �
 | 项目 | 决定 | 依据 |
 |---|---|---|
 | Explorer's Compass 结构汉化 v3.4（仅客户端） | 启用 | 开启 `translateStructureNames`。简中译名从 2,817 条增至 2,882 条，与本包为指南针补译的 122 条结构名无重叠。大小雪屋和丛林竞技场的译名待在游戏内核对。 |
-| Translations for Sodium v9.4.0（仅客户端） | 已启用 | 提供 Sodium 设置汉化，保留 Sodium 0.8.13。 |
+| Translations for Sodium v9.5.0（仅客户端） | 已启用 | 提供 Sodium 设置汉化，保留 Sodium 0.8.13。 |
 | 机械动力附属汉化包 2.1.0（仅客户端） | 低优先级启用 | 统一机械手、齿轮箱等术语，和模组自带译名重叠的部分已精简。 |
 | YuelingsPack 1.1（汉化资源包） | 不装 | 59 MB 中大部分是所属整合包的菜单背景图，对本包有用的只有 Create: Things and Misc 的译文。这部分改为合并 Miracles-Journey-I18N 的译文并自行补译，放进补充汉化包。 |
 | WebDisplaysTogether 1.08 + MCEF 2.1.6-1.21.1 | 12-11 暂不装 | 用户决定，改查替代方案。NeoForge 1.21.1 1.08 存在客户端启动崩溃（`OverlayMixin` 找不到 `Gui.screenWidth`）和放置键盘崩溃，公开问题 [#3](https://github.com/He-Horatio/WebDisplaysTogether/issues/3) 未修；专服需手动部署 `mods/mcef-libraries`、Xvfb 及系统库，并由服务端运行无头 Chromium 与 FFmpeg 软编码推流，负载高且无 macOS 编解码构建；另有无头服务端渲染进程崩溃白屏报告（[#1](https://github.com/He-Horatio/WebDisplaysTogether/issues/1)）。均未在收藏中。 |
@@ -1074,7 +1074,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **远景**：Distant Horizons 3.4.1 处理远景地形，Separate Sable Render Distance 2.1.1-beta 延长 Sable 物理结构的显示距离。两者都带 `assets/distanthorizons/shaders/apply/blaze/frag.fsh`，内容不同。客户端日志确认后者已加载，未确认实际使用哪一份着色器。开启远景后，待检查飞行器跨越原版视距时是否消失或闪烁。
 - **结构**。Towers of the Wild、Formations 和 Explorify 都有塔。Hopo 和 Moog’s Ocean Structures 都增加海上探索内容。主题相似不表示建筑相同。
 - **冰区结构**。Epic Igloo 1.0.5 有接头引用缺失的 `epic:additions`，已有的 `epic:addon` 接头不匹配，未替换。雪屋附属房间可能缺失。
-- **配方**。本版客户端锁定的模组和外置数据包根目录下有 8,405 个配方 ID，17 个重名。蜂蜜苹果注液保留 Create 版，森罗厨房 16 条菜板配方采用 Fair Chopping Board 版。单人副本另查到了 6 条皮革回收和 22 条皮甲升级配方。两个酒馆系列模组都能合成蓝色吊灯，所需材料不同。
+- **配方**。本版客户端锁定的模组和外置数据包根目录下有 8,393 个配方 ID，17 个重名。蜂蜜苹果注液保留 Create 版，森罗厨房 16 条菜板配方采用 Fair Chopping Board 版。单人副本另查到了 6 条皮革回收和 22 条皮甲升级配方。两个酒馆系列模组都能合成蓝色吊灯，所需材料不同。
   - **食物和手册**。书加胡萝卜做玩家手册，多加一份糖做女仆手册。小麦、鸡蛋和枫糖浆瓶做两个枫糖馅饼，多加一桶牛奶做一个煎饼，返还玻璃瓶和空桶。
   - **装饰**。紫色水生石岩画用紫色染料。红枫落叶用两块红枫叶横排，绿枫叶只做绿色落叶。
   - **仓储**。14 种原料按九宫格合成 Crate Delight 的箱或袋。按[转换配方](overrides/server/kubejs/server_scripts/recipe_conflicts.js)，有 Quark 外观的加一根线，苹果箱和四种鱼箱也能加一根木棍换成 No Man’s Land 的苹果箱和鱼桶。保留原有拆解配方。
@@ -1225,7 +1225,9 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
   - **隔离服**：模拟丢失待办记录后，脚本自动补齐 16 行路面，两处高差 1 格，仍需跳跃。旧图副本两次补桥均有错位，北端约差 5 格、南端至少差 1.5 格，另一路段偏西 14 格。原因未确认，升级前请备份并在副本实看接头，不要只查标记。
   - **玩家离开主世界**。轮到扫描的玩家已离开、列表里也没有下一人时，脚本从出生点继续检查下一行。双人模拟已验证不会重复检查上一行，实际跑图仍待联测。
   - **地形预设对照**中，新预设抽样的 2,090 对相邻道路标记下方，土石地面高差至少 3 格的有 0 对。旧预设为 1,464 对中 18 对。两图已绘制的路段不同，路面和桥头仍需[双向步行](#首测清单)。
-- **Country Roads 停服**：隔离服在建档后不久执行 `stop`，尚未完成的道路补绘任务报 `CancellationException: world closed`。首轮日志确认 13 个维度保存成功，并生成了非空的 `level.dat`。
+- **Country Roads 1.0.0-beta.22**。上游修复了 [ReTerraForged 开图冻结](https://github.com/ProfetGit/country-roads/issues/2)。中心区块的规划还没准备好时，模组会登记补绘；保留整合包在 `deferAll` 下的提前登记。Java 21 测试通过，覆盖调用顺序、默认值、显式参数和五处清树逻辑。
+  - 隔离服用安装器默认参数读取旧档副本。出生点附近持续加载的 49 个区块到第 4,600 刻仍在等规划，第 4,800 刻全部处理完毕，未重登或执行补路命令。处理记录可能为空，不能据此判断桥头是否接通。
+  - 提前停服时，尚未完成的规划会报 `CancellationException: world closed`。测试中五个维度均保存成功。上游收到过[断桥和道路通往空地的反馈](https://github.com/ProfetGit/country-roads/issues/3)，反馈早于 beta.22，新世界与旧图仍需分别[步行复查](#首测清单)。
 
 ### 网页地图
 
@@ -1242,7 +1244,25 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-**[官网测试构建 `20261219-c37090f`](https://github.com/p33333333333333l/realms-beyond/actions/runs/50444433273)**。按 Minecraft 1.21.1、NeoForge 21.1.268 和现用发行渠道核对了 Modrinth 255 项、CurseForge 51 项。16 个模组有新版，更新其中 13 个，另更新 1 个材质包。没有增删项目、变更端别或新增外置前置，[收藏分组](#收藏候选)不变。暂缓的三个版本及原因见[下文](#暂缓更新)。
+**[官网测试构建 `20261219-d1986bd`](https://github.com/p33333333333333l/realms-beyond/actions/runs/50452911417) 更新了 3 个双端模组和 1 个客户端资源包。** 按 Minecraft 1.21.1、NeoForge 21.1.268 和文件类型复核了上版的 306 项下载，另核对了 Axolotl 提示的跨平台文件。SnAssets 改用 CurseForge 后，清单中有 254 项 Modrinth 下载和 52 项 CurseForge 下载。没有增删项目、变更端别或新增外置前置，[收藏分组](#收藏候选)不变。
+
+**启动器显示的 8 项更新中，3 项已采用，3 项[暂缓](#暂缓更新)，2 项是误报。** Ponderer 1.12.3 和 Ponderer Lib 0.1.4 各自推荐了对方的 JAR，下载文件与已装的另一份逐字节一致。保留两个独立项目，不要互相替换。
+
+| 更新项目 | 核查结果 |
+| --- | --- |
+| [森罗酒馆：世界名酒 1.2.1](https://modrinth.com/mod/ePVLCraM/version/viaz1oGJ) | 沿用酒馆 1.2.0。新版加入女仆餐厅的冰柜联动，移除 `pine_colada` 物品、方块和配方，酒桶的 `pina_colada` 仍在。另删的 11 条摇酒配方都有替代做法。 |
+| [SnAssets 1.0.3](https://www.curseforge.com/minecraft/mc-mods/snassets-library/files/9094847) | Modrinth 仍为 1.0.2，改用同项目的 CurseForge 文件。满足 Rolling Tones 0.2.2 要求的 ≥ 1.0.0，音频资源未变，所需 32 组地面音效齐全。 |
+| [Translations for Sodium 9.5.0](https://modrinth.com/resourcepack/yfDziwn1/version/4FTfregF) | 仅客户端。更新法、日、韩、葡语，简中 125 条未变，不需要升级 Sodium。 |
+| [Country Roads 1.0.0-beta.22](https://www.curseforge.com/minecraft/mc-mods/country-roads/files/10417573) | 启动器未提示，核对 CurseForge 时发现。新世界调整道路走向和桥面高度，保留[延后补绘](#道路补绘)和原有地形预设。补齐 30 条设置译文。 |
+
+- **官网下载核验**。双端构建号均为 `50452911417.1`。[官网客户端](https://mc.p3l.me/downloads/latest.mrpack)与 GitHub 附件逐字节一致。客户端 2,223,196 字节，服务端 ZIP 401,835 字节，两者的 SHA-256 和大小均与[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)记录一致。双端内置 JAR 均符合锁定清单。与本地实测包相比，除版本号和压缩方式外，文件内容一致。
+- **本地成品核验**。按客户端清单重新下载这 4 个文件，SHA-256 全部匹配。客户端 284 个 JAR 和 21 个外置包、标准服 222 个 JAR 均通过校验。单人和隔离服读取副本后，59 条游戏规则和地形设置不变。新服启用 3 个外置数据包，重载后成功保存 5 个维度。
+- **摇酒配方**。原来有 17 组原料能匹配两种饮品，隔离服分别选中了白色佳人（16 组）和「白粥」（1 组）。调整后单人和隔离服逐一匹配了 25 条配方的 10,675 种原料组合，每组只有一个产物，双端结果一致。
+  - 绿色、黄色原料各一份，配燕麦酸奶做奶蛙，配其他白色原料做[白色佳人](overrides/server/kubejs/data/kaleidoscope_tavern/recipe/shaker/white_lady.json)。
+  - 两份燕麦酸奶配汤力水做金汤力，配其他白色原料做[「白粥」](overrides/server/kubejs/data/kaleidoscope_prestige/recipe/shaker/yogurt_special.json)。
+- **日志辨认**。单人副本的配方书报了 12 个失效的摇酒配方 ID，均为上游移除的条目。KubeJS 仍提示 5 条冰柜配方回退到原加载方式，双端均能查到这 5 条配方。女仆操作冰柜待[联测](#首测清单)。
+
+**[丸子星内测服 `20261219-c37090f`](https://github.com/p33333333333333l/realms-beyond/actions/runs/50444433273)**。该版更新了 13 个模组和 SPBR 材质，其中 8 个双端模组已同步到内测服。
 
 | 范围 | 更新内容 |
 | --- | --- |
@@ -1250,12 +1270,11 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 | 双端前置 | [Collective 9.3](https://modrinth.com/mod/e0M1UDsY/version/dWeAHuHP) 修复新实体标签干扰数据包的问题，满足 Village Spawn Point 要求的 ≥ 8.84。[CreativeCore 2.13.59](https://modrinth.com/mod/OsZiaDHq/version/Z1K0Wxbf) 满足 ItemPhysic 和 PlayerRevive 合用的 ≥ 2.13.48。[Cupboard 4.4](https://www.curseforge.com/minecraft/mc-mods/cupboard/files/10414983) 满足 Loot Integrations 4.9 要求的 `[1.21-1.4,)`。 |
 | 仅客户端 | [Diorama 0.15.1](https://modrinth.com/mod/kwpTgbCk/version/SsfWJEVF)、[Fancy Toasts 1.6.1](https://modrinth.com/mod/eUziWqPC/version/pcB0lYUK)、Arrow In The Knee 1.3.0、Interactive Foliage 2.3.1 和 Snappy Blocks 0.0.96 测试版。可选的 SPBR Legacy 261218 新增海草、海带和海泡菜材质。 |
 
-- **下载核验**。双端构建号均为 `50444433273.1`。[官网客户端](https://mc.p3l.me/downloads/latest.mrpack)与 GitHub 附件逐字节一致。客户端 2,221,818 字节，服务端 ZIP 400,963 字节，两者的 SHA-256 和大小均与[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)记录一致。双端内置 JAR 均符合锁定清单。除版本号和压缩方式外，双端内容与本地实测包一致。
 - **安装和存档**。从两个成品包还原实例，客户端 284 个 JAR 和 21 个包、标准服 222 个 JAR 均通过摘要校验。单人和隔离专服分别读取旧档副本，保存后 59 条游戏规则和世界生成设置均与原档一致。另用不带测试工具的标准服创建新世界，三个外置数据包均已启用。三次测试都保存了五个维度并正常退出。
 - **进度和显示**。单人和隔离专服均解锁龙头、烟熏炉和皮革背包配方。专服一名模拟玩家完成八项目标，另一名没有跟着解锁。单人核对了进度页、中文思索、铁矛和彩纸屑提示。地图 `M`、进度 `L`、饰品和挎包的鼠标侧键未变。按默认、轻材质、SPBR、默认切换，实际顺序与预设逐项一致（27、25、29、27 项，另有 PackMenu）。
 - **仍需复测**。Cupboard 4.2 有 [Linux 文件监听资源耗尽导致启动失败](https://github.com/someaddons/cupboard/issues/40)的报告。4.4 正常启动，未模拟资源耗尽。Cupboard 和 Living Wind 未核实到完整的本版发行说明。No Man’s Land 与 Sable 2.0.6 有[陶罐碰撞计算耗时](https://github.com/Monad-Modding/No-Mans-Land/issues/353)的反馈，未注明前者版本。启动时仍有部分联动物品不存在的日志，不影响这次开服，未验证对应物品的堆肥效果。
 
-- **丸子星内测服**仍运行 `20261219-0a54fae`，未安装这次更新。联机测试请使用与服务器配套的客户端。
+- **丸子星内测服**仍运行 `20261219-c37090f`，尚未更新世界名酒、乡间道路和 SnAssets。联机测试请使用与服务器配套的客户端。
 - **移除苹果皮和 Relics 后的单人测试**。完整客户端进入单人副本后，确认两个模组均未加载。鼠标侧键仍绑定 Curios，背包里的不死图腾没有光圈或放大镜。
 - **[食物槽](#选装取舍)**。用保留 Animated Hearts 的精简客户端实测，主手拿苹果、副手拿面包或主手换金胡萝卜都没有黄色预览。饥饿值满时吃苹果，饱和度从 5 升到 9.4。把饱和度调到 2，刚吃过的苹果图标仍显示满排。水下气泡正常。
 - **移除 Relics 后读档**。隔离专服用模拟玩家读取角色副本，打开 Curios 库存后保存。背包少了 1 件 Relics 物品，其余 39 格逐格一致。饰品栏原有的 4 件遗物全部移除，9 个槽位可读取。首次加载会报告失效的遗物数据、物品和配方。副本没有 Astral Satchel，未验证挎包内容的恢复。两次启动都正常保存了 5 个维度，65 条游戏规则与原档一致。
@@ -1271,7 +1290,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 - **[探索引导](#探索引导)实测**。从 `.mrpack` 组装的新实例通过了 284 个 JAR 和 21 个外置包的校验，用服务端 ZIP 安装的隔离服通过了 222 个 JAR 的校验。两端都不含任务书和进服提醒。
   - **单人副本**。首次打开进度时已选中「未至之境」。核对了 13 条物品提示、采脂和捕鱼两段思索。模拟角色完成挂灯、穿背包、盘中用餐、从鱼栅取鱼、做烟熏炉和使用探险者指南针。资源包从默认依次切到轻材质、SPBR，再切回默认，加载顺序正确。
   - **隔离专服**。一个模拟角色完成全部 8 项进度并解锁 3 份配方，另一个角色没有跟着完成。附近有人倒地和自己复活的提示各收到一次。打包皮革和劫掠兽皮两种配方各做出一个背包。
-  - **[进度核对](#进度核对)**。检查了单人副本和隔离服各自加载的 703 项带显示信息的进度、1,504 个条件。没发现断开的父节点。按本世界的维度、群系、结构和已加载的配方核对，末地有 3 种船不会生成，但涉及它们的 4 组条件都有其他可选结构。这次核对不能证明每个模组事件都能在生存中触发。
+  - **[进度核对](#进度核对)**。本地单人副本和隔离服各有 705 项带显示信息的进度，没有断开的父节点。拿到嗨棒和鲜虾鸡尾酒后分别完成「干杯~」和「Rusty Lake」，拿到展示框后解锁兔子挂画配方。专服另一名模拟角色没有跟着解锁。此前核对的 1,504 个条件中，末地有 3 种船不会生成，但涉及它们的 4 组条件都有其他可选结构。
   - **收集**。单人副本和隔离服中，模拟角色用工作台和冰柜做出四样点心，计数从 0/4 逐项升到 4/4。用酒桶配方逐一匹配原料、取出对应产物，收集达到 14/14，未实测等待全部酿造时间。冲压一块凝灰岩得到 6 份凝碳粉，拿到后完成「凝碳之谜」。单人界面已核对三项进度完成前后的显示。
   - **幸运药水与后室**。隔离服用战利品表抽出的药水验证了兔子脚混合配方和注液器装瓶。直接获得幸运 IV 或喝未强化的药水都没有触发「鸿运当头」，喝强化药水才触发。模拟后室撤离时，剩 10 秒两项均未完成，超时 2,399 刻完成「胡迪尼」，满 2,400 刻再完成「你怎么做到的……」。
   - **考古**。单人副本中，模拟角色先取得四类发现物和钥匙，打开考古台，用钥匙激活并再次点击远古宝库，最后亲手合成村民塑像，八项进度全部完成。只拿模板或收到成品都不算制作。隔离专服确认了五项物品判定和制作判定，模拟角色与考古台、宝库的交互被拦截，仍需[真人联测](#首测清单)。
@@ -1283,7 +1302,7 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 - **[村庄和铁路](#infinite-railways)**。丸子星原有 104 条线路中，规划成功的从 90 条增至 92 条。只有出生站的两条失败记录改变。专服副本再次扫描和重启后均未重复规划。单人副本靠近东口后自动铺轨。丸子星东口铺好后，随前方区块加载又自动铺了 10 段。此前在另一份存档中检查了 1,701 处轨道，未发现实心方块阻挡。
   - 专服副本加载沿线弯道和邻站后，机械动力路网自动更新。出生站双轨都接到了较近的车站，另一条线路也接到了远处的岔口。两条线路各有一处信号机找不到安装位置，尝试 20 次后报 `Initial signal placement`。这两处的双轨都已接通，铁路模组仍将相关的 3 段标为未完成。信号放行和全程往返待[试车](#首测清单)。
 - **丸子星验证**。难度为普通。沙漠出生点脚下是平滑砂岩台阶，脚部和头部都是空气。周围 2,025 个区块均为 `full`。
-- **配方对照**。本地单人和隔离专服启动日志分别显示 9,172 和 9,171 条配方，KubeJS 均新增 28 条、移除 29 条、修改 15 条，失败数为零。进世界后逐项比对配方管理器中的 9,279 和 9,278 个 ID，只有单人多出 `modtemplate:lava_chicken_recipe`（熔岩桶和生鸡肉做熟鸡肉）。它来自仅客户端安装的 Arrow In The Knee，旧版也有。专服不提供这条配方。
+- **配方对照**。本地单人和隔离专服启动日志分别显示 9,160 和 9,159 条配方，KubeJS 均新增 28 条、移除 29 条、修改 15 条，失败数为零。进世界后逐项比对配方管理器中的 9,267 和 9,266 个 ID，只有单人多出 `modtemplate:lava_chicken_recipe`（熔岩桶和生鸡肉做熟鸡肉）。它来自仅客户端安装的 Arrow In The Knee，专服不提供这条配方。
 - **合成页**。精简单人实例中，在背包里指向烟熏炉按 `R`，REI 合成页只显示一条树脂配方。完整配装的单人和联机显示待[联测](#首测清单)。磁石需要指南针，蘑菇煲改用田野蘑菇。
 - **烟熏炉**。No Man’s Land 默认用 `nomansland:smoker` 替换原版配方。[双端规则](overrides/server/kubejs/data/quark/recipe/building/crafting/furnaces/)只禁用 Quark 的两条简易配方。精简隔离服用合成器实测，修改前黑石熔炉和深板岩熔炉各配 4 块原木都能做烟熏炉，修改后两者和普通熔炉都不能只配原木合成。普通熔炉加 4 块原木和 4 份树脂能做 1 台。两种特殊熔炉仍能合成高炉。
 - **树脂**。精简隔离服缩短铁龙头倒计时后，云杉和松树下的炼药锅都接到了树脂，橡树和无叶的云杉原木柱没有。No Man’s Land 1.6.5 的 `tapping/resin.json` 仍设为每层 18,000～36,000 刻，隔离服空手取一层得到 2 份 `nomansland:resin`。实际等待和多人取用待[联测](#首测清单)。
@@ -1293,13 +1312,13 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是测试版。下载来源及摘要见[锁定清单](pack.lock.json)。
 
 - **双端玩法**。No Man’s Land 1.6.5 修正梦境结束后 Iris 下调试文字变暗的问题。S&C Leather Armors 5.1.0 的 22 条配方均已注册，旧装备属性待测。
-- **双端环境**。Country Roads 1.0.0-beta.19 调整隧道台阶和大型结构附近的道路，旧图桥头待复测。Having a Blast 0.2.18 修正粒子位置，[Profet’s Timber 2.4.38](https://github.com/ProfetGit/timber/blob/main/CHANGELOG.md) 修复两种模组树木无法倒下的问题。1.21.1 的玩家曾报告[砍伐时树干外观不变](https://github.com/ProfetGit/timber/issues/45)，未注明模组版本，本包待复测。TxniLib 2.1.0 有网络通信改动，已同步两端。
+- **双端环境**。Having a Blast 0.2.18 修正粒子位置，[Profet’s Timber 2.4.38](https://github.com/ProfetGit/timber/blob/main/CHANGELOG.md) 修复两种模组树木无法倒下的问题。1.21.1 的玩家曾报告[砍伐时树干外观不变](https://github.com/ProfetGit/timber/issues/45)，未注明模组版本，本包待复测。TxniLib 2.1.0 有网络通信改动，已同步两端。
 - **仅客户端**。[Snappy Blocks 0.0.96](https://github.com/ProfetGit/snappy-blocks/blob/main/CHANGELOG.md) 修复放置或破坏方块时连接纹理断开的问题，内嵌 Profet Settings 1.0.37。SWAY 2.5.0 和 Dynamic Render Distance 1.4.0 随完整客户端启动、进入旧存档副本并正常退出。探险者指南针结构汉化 v3.4 已加载。
 
 其余需要留意的组合：
 
 - **其他双端模组**沿用 Cloth Config 15.0.166、RCIF 1.2.0 和 Traveler's Lantern 0.4.30 beta。Living Wind 1.5.1 要求 NeoForge ≥ 21.1.230，现有版本满足。待联机检查手持灯笼照明、光影下的风和粒子，重连后应无闪烁和重复效果。
-- **地图和汉化**。Diorama 0.15.1 修复了联机时南侧高楼或山坡导致[脚下地图一直被云遮住](https://github.com/SunkenInTime/diorama/issues/509)的问题。长时间跑图后需复查显存和地图标记。沿用机械动力附属汉化 2.1.0 和钠汉化 9.4.0。
+- **地图和汉化**。Diorama 0.15.1 修复了联机时南侧高楼或山坡导致[脚下地图一直被云遮住](https://github.com/SunkenInTime/diorama/issues/509)的问题。长时间跑图后需复查显存和地图标记。沿用机械动力附属汉化 2.1.0。
 - **客户端**。[Iceberg 1.3.3](https://modrinth.com/mod/5faXoLqX/version/fp4uVyPx) 修复部分堆叠数量超过 99 时的崩溃。Fancy Toasts 1.6.1 修复了[提示弹出时未按设置隐藏 Jade、加载期空指针和事件监听泄漏](https://github.com/Bivrik/FancyToasts/pull/76)。
 - **物品与交互**：[Quark 4.1-490](https://modrinth.com/mod/qnQsVE2z/version/EAcIW3dC) 修复[多附魔书丢出再捡起时提示失效](https://github.com/VazkiiMods/Quark/issues/5716)，沿用 Zeta、Quark Ponders 和 Lootr。内嵌 Biolith 3.0.14 仍有[连续换图后保留旧群系数据的报告](https://github.com/TerraformersMC/Biolith/issues/73)。[Critters and Companions 2.7.1](https://modrinth.com/mod/Yd4wb5wZ/version/zEJAY7PW) 允许未命名的水獭自然消失。同步更新 Glowing Torchflower、[Traveler's Lantern](https://github.com/ProfetGit/travelers-lantern/blob/main/CHANGELOG.md)、Jade 和 Waystones Sable。
 - **下界要塞**。[Moog's Nether Structures 3.2.1](https://modrinth.com/mod/nGUXvjTa/version/heY9ASA2) 要求结构库至少为 4.1.0，已装 [4.1.1](https://modrinth.com/mod/1oUDhxuy/version/lS90J0dm)。[双端预设](overrides/server/config/moogs_structures.json)开启 `replace_nether_fortress`。隔离专服在下界用 `/locate structure minecraft:fortress` 和 `/locate structure mns:mega_fortress` 定位到同一处，保存的区块中有一座含 494 个部件的 `mns:mega_fortress`。上游[下界生成崩溃报告](https://github.com/Moog-s-Mods/MoogsNetherStructures2/issues/15)涉及 Minecraft 26.2，作者已在 3.0.6 修复。
@@ -1311,13 +1330,16 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
 
 - **Sodium 保留 0.8.13**。[0.8.15](https://modrinth.com/mod/AANobbMI/version/npJ9iftz) 要求 Iceberg ≥ 1.3.3、Veil ≥ 4.5.3。Iceberg 已满足，但 [Sable 2.0.6 内嵌的 Veil 4.3.2](https://github.com/ryanhcode/sable/issues/1709) 被明确排除。Iris 1.8.14-beta.1 的发行页也指定了 0.8.13。等两项约束都满足再测光影和船体渲染。
 - **Railways Untold 保留 1.2.2**。[1.2.3](https://modrinth.com/mod/R7r9n6Wu/version/cCzZuB4t) 在 Infinite Railways 0.3.1 的声明范围内，但删掉了后者依赖的 `VillageTargetingSavedData` 和必需的注入点 `SchematicPlacer.clearAreaAboveStation`。新世界还会默认改用 PLAN 路网并禁用原版村庄。以上依据 JAR 和发行说明，未在整合包内试装。等附属适配后再核对[村庄和铁路](#infinite-railways)及兼容补丁。
-- **Kaleidoscope World Liquor 保留 1.2.0-fix**。[1.2.1](https://modrinth.com/mod/ePVLCraM/version/viaz1oGJ) 移除了 `pine_colada` 的物品和方块注册、模型、摇酒配方。相似的 `pina_colada` 在旧版已经存在，不能视为改名。没有找到迁移说明，待在副本确认容器内和已放置的饮品都能保留后再更新。
+- **Lootr 保留 1.21.1-1.11.38.127**。[Jade Lootr 1.0.0](https://www.curseforge.com/minecraft/mc-mods/jade-lootr/files/9936125) 只接受这个版本。隔离专服单换 [Lootr .128](https://modrinth.com/mod/lootr/version/ptToQiRD) 后，NeoForge 在加载前就拒绝启动。等附属放宽版本限制，再测两人开同一箱子、Jade 提示和重连后的各自库存。
 
 ## 首测清单
 
 本次升级先用副本检查凋灵掉落、配方、按键和高塔进度，再按 **2、9** 检查铁路和村庄。用可丢弃的物品测试。以下除注明已验证的部分外，均待实机确认。专服启停另按[服务器维护](#服务器维护)验收。
 
 **[新版测试包](#模组更新核查)待联测**。用同版客户端和专服，从旧区块走进新生成的群岛，检查海岸和河道有无突变。五项高塔进度已在单人和专服注册，实地到达对应塔时才应解锁，塔顶传送石应能使用。再到南侧有高楼或山坡的地方看地图，脚下区块应能正常显现。重连后复查地图标记、[手持动画](#客户端显示和输入)和蜂蜜苹果配方。
+
+- 在新世界和旧图副本各走一遍村口、桥头和隧道，等道路补绘后往返，检查断路、悬空和高差。分别在石头、沙地和木板上行驶，确认 Rolling Tones 随地面切换音效。
+- 按 REI 做出奶蛙、白色佳人、金汤力和「白粥」，核对摇酒器的产物与配方页一致。让女仆用冰柜做波奇布丁，重连后核对原料、碗和成品数量。
 
 **[女仆对话](#女仆对话)待联测。** 用测试站点和存档副本分别试单人、双人手动聊天，检查普通玩家看不到管理员明细。达到压缩门槛后对照摘要、用量和重连后的聊天记录。分别模拟限流和断流，确认限流不重发，断流回退不重复上屏。让有工作地点的女仆卸载区块后再回来，核对女仆和工作地点都还在。
 
