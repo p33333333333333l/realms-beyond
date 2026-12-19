@@ -571,18 +571,18 @@
   },
   {
    "side": "both",
-   "path": "mods/countryroads-1.0.0-beta.19-1.21.1-neoforge.jar",
-   "sha256": "51a316f458ca7726670314df5ff0eb1d29dd5d79aa28b49e605c02905db00076",
-   "version": "1.0.0-beta.19+1.21.1-neoforge",
+   "path": "mods/countryroads-1.0.0-beta.22-1.21.1-neoforge.jar",
+   "sha256": "3c4fce6860ad1daacc1321795198c931b6f79fff9162b9e74d5164d92dfccade",
+   "version": "1.0.0-beta.22+1.21.1-neoforge",
    "source": {
     "provider": "curseforge",
     "project_id": 1777943,
-    "file_id": 10302682,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/country-roads/files/10302682",
-    "filename": "countryroads-1.0.0-beta.19-1.21.1-neoforge.jar",
-    "download_url": "https://edge.forgecdn.net/files/10302/682/countryroads-1.0.0-beta.19-1.21.1-neoforge.jar",
-    "sha512": "29d404cb090e3b08603eefa66362cbde8a1665d5fdf15232b954fb403d96addce04fa95d0347294c4527d45b700be0e4b436adb0f7344518943a45641d03d1ee",
-    "sha1": "67dd30d626e734e431f13f33acddb533354002de"
+    "file_id": 10417573,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/country-roads/files/10417573",
+    "filename": "countryroads-1.0.0-beta.22-1.21.1-neoforge.jar",
+    "download_url": "https://edge.forgecdn.net/files/10417/573/countryroads-1.0.0-beta.22-1.21.1-neoforge.jar",
+    "sha512": "6a867354fb441621d20e8523c9eca3261f2624d93d5c291c5b660b0ff4681aaa93ef327a8f748b2db94e5c7c63299b9a9150c852d69c70fce6f207e21631e1d7",
+    "sha1": "0b4037805326d8b5fe66273d1cf263d5ee97b1ad"
    }
   },
   {
@@ -2010,16 +2010,16 @@
   },
   {
    "side": "both",
-   "path": "mods/kaleidoscope_world_liquor-1.2.0-neoforge+1.21.1-fix.jar",
-   "sha256": "fcf447b21c3633b44266f68e9b8dff23155d769653673a3453c792421b4d32d8",
-   "version": "1.2.0-neoforge+1.21.1-fix",
+   "path": "mods/kaleidoscope_world_liquor-1.2.1-neoforge+1.21.1.jar",
+   "sha256": "7bc1ec821b3c29cf6b2173eb58ca3c531a57a0c91efedf112c638b7524f3af67",
+   "version": "1.2.1-neoforge+1.21.1",
    "source": {
     "provider": "modrinth",
     "project_id": "ePVLCraM",
-    "version_id": "aUPIRrev",
-    "url": "https://cdn.modrinth.com/data/ePVLCraM/versions/aUPIRrev/kaleidoscope_world_liquor-1.2.0-neoforge%2B1.21.1-fix.jar",
-    "release_url": "https://modrinth.com/mod/ePVLCraM/version/aUPIRrev",
-    "sha512": "91bbd8707ce0f0822fc6baf40ef683e1556cdf6df1174519bc02d2a03a2c6e23f837f2ca26fed3cc06d0f3d9a7b3f0a005708f9bb474b70831f33d5958609938",
+    "version_id": "viaz1oGJ",
+    "url": "https://cdn.modrinth.com/data/ePVLCraM/versions/viaz1oGJ/kaleidoscope_world_liquor-1.2.1-neoforge%2B1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/ePVLCraM/version/viaz1oGJ",
+    "sha512": "4897bbd753ad3a9b5e62d83e9cd604cf54dacd262c8fe1701bff89d43ac051c30c810548dd5ec05cdfae0baff0f183e0dd595ea47cec258c0d66cdfeec2d5816",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -2978,19 +2978,20 @@
   },
   {
    "side": "both",
-   "path": "mods/snassets-1.0.2.jar",
-   "sha256": "63b86ba4b0f837202a867b14b9b1b2b77448fb79cfa531af7f2005a574c36bc7",
-   "version": "1.0.2",
+   "path": "mods/snassets-1.0.3.jar",
+   "sha256": "03d76f48ac8e1eb1e2b19727fba8ffe08c74976bbf562fd76de52ef1ebf9ac6c",
+   "version": "1.0.3",
    "source": {
-    "provider": "modrinth",
-    "project_id": "E40iGlJ7",
-    "version_id": "iBTikNyJ",
-    "url": "https://cdn.modrinth.com/data/E40iGlJ7/versions/iBTikNyJ/snassets-1.0.2.jar",
-    "release_url": "https://modrinth.com/mod/E40iGlJ7/version/iBTikNyJ",
-    "sha512": "f6ce415739a3940c9a647b46a8af00fc751c03f7aa9a75877902b83e42834e56636f6cbe91d50546baa243a0ef3434659fd7c7ef22f0dd37d4f65f34807653f1",
+    "provider": "curseforge",
+    "project_id": 1592344,
+    "file_id": 9094847,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/snassets-library/files/9094847",
+    "filename": "snassets-1.0.3.jar",
+    "download_url": "https://edge.forgecdn.net/files/9094/847/snassets-1.0.3.jar",
+    "sha512": "eb4045828020fe6422bc6d78f1075dcb9c0ed493fa3828f951b0859ba06c914631853675982d7e24d522937d3b00146f7e076f7df3d384f30475d3824abfb485",
     "official_hashes_verified": [
      "sha1",
-     "sha512"
+     "md5"
     ]
    }
   },
@@ -3793,15 +3794,15 @@
   {
    "side": "client",
    "path": "resourcepacks/SodiumTranslations.zip",
-   "sha256": "902ad9ce90eb5f2add0c65466f012e2b481ad827f969153437a85f5e859e5764",
-   "version": "v9.4.0",
+   "sha256": "f4fdda74bee5a61720945da4806b050203341becca7790d3746e6e8971fb6206",
+   "version": "v9.5.0",
    "source": {
     "provider": "modrinth",
     "project_id": "yfDziwn1",
-    "version_id": "12lpQkRG",
-    "url": "https://cdn.modrinth.com/data/yfDziwn1/versions/12lpQkRG/SodiumTranslations.zip",
-    "release_url": "https://modrinth.com/project/yfDziwn1/version/12lpQkRG",
-    "sha512": "463e455dfb339c0f061d76e4ff4c4f318977bd8f0b818c15b9a62e5e54ce8bb4d68cf810bbe1de0258af1753fb4de9ca0249f0beebe4cc1f521ad54b46b6327e",
+    "version_id": "4FTfregF",
+    "url": "https://cdn.modrinth.com/data/yfDziwn1/versions/4FTfregF/SodiumTranslations.zip",
+    "release_url": "https://modrinth.com/project/yfDziwn1/version/4FTfregF",
+    "sha512": "ec9b11fa545930ecd968af8cae037fd2caaeeacc0d0523ed7b879906efd902c3a642c350b5a8bdc50f798bf907c2653500d7b0fb2a6bf8869020fae35483c1d8",
     "official_hashes_verified": [
      "sha1",
      "sha512"

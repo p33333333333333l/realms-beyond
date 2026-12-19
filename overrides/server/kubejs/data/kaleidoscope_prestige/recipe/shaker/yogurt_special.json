@@ -1,0 +1,13 @@
+{
+  "type": "kaleidoscope_tavern:shaker",
+  "ingredients": [
+    {
+      "type": "neoforge:difference",
+      "base": {"tag": "kaleidoscope_tavern:cocktail_ingredient_white"},
+      "subtracted": {"item": "kaleidoscope_world_liquor:tonic_water"}
+    },
+    {"item": "kaleidoscope_prestige:oat_yogurt"},
+    {"item": "kaleidoscope_prestige:oat_yogurt"}
+  ],
+  "result": {"id": "kaleidoscope_prestige:yogurt_special", "count": 1}
+}

@@ -297,6 +297,25 @@ class CompatDataTests(unittest.TestCase):
                     "unit_time": 2400,
                 })
 
+    def test_shaker_white_ingredients_reserve_naiwa_and_gin_tonic(self):
+        yogurt = "kaleidoscope_prestige:oat_yogurt"
+        colors = [{"tag": f"kaleidoscope_tavern:cocktail_ingredient_{color}"}
+                  for color in ("green", "yellow")]
+        for namespace, drink, excluded, others in (
+            ("kaleidoscope_tavern", "white_lady", yogurt, colors),
+            ("kaleidoscope_prestige", "yogurt_special", "kaleidoscope_world_liquor:tonic_water",
+             [item(yogurt), item(yogurt)]),
+        ):
+            with self.subTest(drink=drink):
+                recipe = self.load("recipe", f"{namespace}:shaker/{drink}")
+                self.assertEqual(recipe["type"], "kaleidoscope_tavern:shaker")
+                self.assertCountEqual(recipe["ingredients"], [{
+                    "type": "neoforge:difference",
+                    "base": {"tag": "kaleidoscope_tavern:cocktail_ingredient_white"},
+                    "subtracted": item(excluded),
+                }, *others])
+                self.assertEqual(recipe["result"], {"id": f"{namespace}:{drink}", "count": 1})
+
     def test_block_loot_keeps_self_drops_when_the_items_exist(self):
         for namespace, block in (
             ("kaleidoscope_world_liquor", "bamboo_barrel"),

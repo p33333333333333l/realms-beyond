@@ -452,7 +452,8 @@ public final class SeaBunnyCoremodTest {
                 }
             }
         }
-        check(calls.equals(List.of("masks", "deferred", "undefer")), "Road gate order: " + calls);
+        // beta.22 also defers the center chunk when its mask is not ready.
+        check(calls.equals(List.of("masks", "deferred", "defer", "undefer")), "Road gate order: " + calls);
         System.out.println("Checked Country Roads deferAll default, overrides, mismatch guard and deferred registration");
     }
 

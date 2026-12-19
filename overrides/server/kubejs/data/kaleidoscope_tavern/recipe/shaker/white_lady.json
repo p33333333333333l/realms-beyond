@@ -1,0 +1,13 @@
+{
+  "type": "kaleidoscope_tavern:shaker",
+  "ingredients": [
+    {
+      "type": "neoforge:difference",
+      "base": {"tag": "kaleidoscope_tavern:cocktail_ingredient_white"},
+      "subtracted": {"item": "kaleidoscope_prestige:oat_yogurt"}
+    },
+    {"tag": "kaleidoscope_tavern:cocktail_ingredient_green"},
+    {"tag": "kaleidoscope_tavern:cocktail_ingredient_yellow"}
+  ],
+  "result": {"id": "kaleidoscope_tavern:white_lady", "count": 1}
+}
