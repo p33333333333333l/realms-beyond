@@ -8,6 +8,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)和丸子星内测服均为 `20261219-2af2a91`。双端内置 Wanzi Compat 1.4.4，已移除[毛绒玩具、预制房屋等 6 个模组](#收藏候选)。
 
+- **本地构建已修复[森罗酒馆龙头的液流偏移](#酒馆龙头)**。官网测试包暂不含这项修复。
 - **新实例默认避开[覆雪草渲染](#客户端显示和输入)导致的进服崩溃。** 已有实例请[补一条客户端配置](#升级旧客户端)，不必关闭光影。单人复测通过，原位置进服和重连仍待[联测](#首测清单)。
 - **[官网测试包](#模组更新核查)已更新世界名酒、乡间道路、SnAssets 和钠翻译包**，并修正了两组摇酒配方。
 - **官网测试包已用[探索引导](#探索引导)取代任务书。** 进世界就能自由探索，想找灵感时按 `L` 看进度。首次完成任一探索进度时，丸子星会在聊天栏发公告。「乐队的下午茶」列出了四样点心，八项考古发现归到同一页。[进度树](#进度核对)不再要求进入未安装的蜜蜂领域。
@@ -424,7 +425,7 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 `latest` 只保留最新一对构建包。切换后，工作流等官网两分钟的文件名缓存过期，再检查双端公网下载，复核发行页指向的提交、双端链接和附件摘要，最后按原附件 ID 清理旧构建。若复查失败，新链接已经生效，旧包仍保留。恢复后可重跑同一提交完成清理。固定版本和无关附件不参与清理。
 
-CI 校验文件摘要，运行 Python、道路、[探索引导](tests/test_field_guide.js)、REI、[手持动画](tests/test_hand_animations.js)、箭模型、[脚印贴图重载](tests/test_soft_imprints.js)、[物品回收](tests/test_item_returns.js)、[结构命令反馈](tests/test_ltab.js)和 [Java 21 兼容测试](tools/wanzi_compat/test.py)。兼容测试还用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存，让 ZIP 中的安装器从包内安装 Wanzi Compat、从上游下载一个最小的第三方 JAR，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
+CI 校验文件摘要，运行 Python、道路、[探索引导](tests/test_field_guide.js)、REI、[手持动画](tests/test_hand_animations.js)、箭模型、[脚印贴图重载](tests/test_soft_imprints.js)、[酒馆龙头液流](tests/test_tavern_tap.js)、[物品回收](tests/test_item_returns.js)、[结构命令反馈](tests/test_ltab.js)和 [Java 21 兼容测试](tools/wanzi_compat/test.py)。兼容测试还用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存，让 ZIP 中的安装器从包内安装 Wanzi Compat、从上游下载一个最小的第三方 JAR，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
 
 离线测试缺少原包时，会跳过对应的上游比对。发布工作流在构建后核对[原版和 Moog’s Missing Villages 的村庄标签](tests/test_villages.py)及[凋灵规则](tests/test_withers_wrath.py)。本地复测时，把 `MMV_JAR` 和 `WITHERS_WRATH_JAR` 分别指向 Moog’s Missing Villages 和 Wither’s Wrath 原包，把 `MINECRAFT_UNPACKED_JAR` 指向 NeoForge 安装目录下的 `libraries/net/minecraft/server/*/*-unpacked.jar`。导出这三个变量后运行 `python3 -B -m unittest discover -s tests -v`。
 
@@ -1117,6 +1118,8 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **加载积雪中的覆雪草时崩溃**。[Interactive Foliage 2.3.1](https://github.com/Kart0/mc2-interactivefoliage/issues/47) 在计算环境光遮蔽时传入了空的 `renderType`，[No Man’s Land 1.6.5](https://github.com/Monad-Modding/No-Mans-Land/issues/355) 的 `FrostedGrassModel.useAmbientOcclusion` 因此抛出空指针异常。客户端只把 `snowlogged=true` 的覆雪草交回普通区块渲染，保留其他植被的摆动和交互。
   - 隔离单人世界开启默认光影和环境光遮蔽，放置 9 株带积雪和 6 株不带积雪的覆雪草。原配置复现了进服时的同一异常。新预设下，两种状态在重载区块前后都能显示，客户端正常退出。无积雪的覆雪草和原版矮草仍由 Interactive Foliage 渲染。
 - **Profet Mods 设置页的中文方框**。Profet Settings 1.0.37 的标题和按钮使用自带字体，缺少汉字。说明文字用游戏字体，所以能正常显示。[三套字体配置](overrides/client/kubejs/assets/profet_settings/font/)保留原有字形，缺字时使用原版 Unifont，覆盖[简中译文](translations/zh_cn/assets/profet_settings/lang/zh_cn.json)中 70 条文本用到的全部字符。侧栏字号小，直接缩放会丢笔画，构建客户端时为「已安装」[单独生成点阵字形](tools/build_release.py)。
+- <a id="酒馆龙头"></a>**森罗酒馆的液流被风吹偏，瓶子却照常装满**。森罗酒馆 1.2.0 在龙头口生成液滴，再用原版滴水石粒子表现下落的水和熔岩。Living Wind 1.5.1 会吹动这两段液流。[客户端脚本](overrides/client/kubejs/startup_scripts/tavern_tap.js)只让龙头口的液滴和在龙头方块内生成的下落粒子免受风力影响，不改装瓶判定。
+  - 精简客户端用水炼药锅和熔岩炼药锅对照。修复前，液滴最多偏离瓶口中心约 0.45 格；修复后，两种液流各 95 个下落粒子的水平偏移均为 0，旁边的原版对照粒子仍随风偏移。重载资源后再用酒桶接蜂蜜葡萄酒和莫洛托夫鸡尾酒，液流仍对准瓶口，两种酒各装一瓶，桶内余量均从 2 份减至 1 份。
 - **切换预设后脚印周围出现缺口或杂色**。Soft Imprints 2.8.0 会记住方块贴图在图集里的位置。重载资源后，原位置可能换成其他物品的透明区域。[客户端启动脚本](overrides/client/kubejs/startup_scripts/soft_imprints.js)在每次重载时清除方块贴图缓存，保留已踩出的脚印。旧实例请按[升级说明](#升级旧客户端)安装，测试结果见[首测清单](#首测清单)。
 - **长矛蓄力时出现两把矛**。Fight Club 1.1.1 和 Punchy 3.2c 会在同一帧各画一次主手物品。1.1.2 已自行接管特殊姿势，普通持握和挥动交给 Punchy。[客户端脚本](overrides/client/kubejs/client_scripts/hand_animations.js)不再暂停双手绘制，只处理吃喝后的残影。
   - 单人副本中主手持铁矛、副手持盾，先蓄满松手，再次蓄力时换成木棍。抽查 18 个绘制帧，9 帧蓄力由 Fight Club 绘制，普通持握和切换后由 Punchy 绘制，每只手每帧只画一次。左右手互换、右键交互和联机旁观待[复测](#首测清单)。
@@ -1461,6 +1464,7 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
     - 用板条箱、铜管道和磁铁存取、输送和移动物品，数量不变。放置并交互小土豆，重连后仍在。按第 8 项核对图腾生成和取物。
 20. **新增项目与其他待测组合**。未安装的模组只在隔离实例测试。
     - [覆雪草](#客户端显示和输入)：开启默认光影和环境光遮蔽，在原崩溃位置进服，按 `F3+A` 重载区块，再断开重连。两次都应能进入世界，草和雪层正常显示，日志无 `FrostedGrassModel` 异常。
+    - [森罗酒馆龙头](#酒馆龙头)：两人用完整客户端联机，选有风的露天场地，在酒桶的龙头下摆好空瓶，分别接蜂蜜葡萄酒和莫洛托夫鸡尾酒。开关默认光影并重连，两人看到的液流都应对准瓶口，每次只装满一瓶，桶里只少一份。
     - Interactive Foliage 和 SWAY 配合 Living Wind，分别开关 Complementary，走过甘蔗地和船上植被，检查叶片亮度、晃动和远近切换。对照手持和放置的风向仪，方向应一致。重载区块后植被应正常显示，退出时专服应保存全部维度并正常停机。
     - 用 Elytra Wind Brake 在生存和创造模式下分别对照鞘翅和滑翔伞，两人观察起降、减速和高度变化，确认动作同步、按键无误触。
     - 在单人和专服分别进入未预生成区域，记录首次进服、步行到新区块和重连的耗时。出现停顿时保存主线程栈。检查道路补绘，确认两端都能交互、重连和保存各维度。

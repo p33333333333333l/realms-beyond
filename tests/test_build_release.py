@@ -580,8 +580,9 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertNotIn("overrides/kubejs/assets/appleskin/lang/zh_cn.json", client.namelist())
                 self.assertFalse(any("/kubejs/client_scripts/" in name for name in server.namelist()))
                 self.assertNotIn("overrides/server/kubejs/startup_scripts/soft_imprints.js", server.namelist())
+                self.assertNotIn("overrides/server/kubejs/startup_scripts/tavern_tap.js", server.namelist())
                 for path in ("kubejs/client_scripts/main_menu.js", "kubejs/client_scripts/hand_animations.js",
-                             "kubejs/startup_scripts/soft_imprints.js",
+                             "kubejs/startup_scripts/soft_imprints.js", "kubejs/startup_scripts/tavern_tap.js",
                              "kubejs/client_scripts/field_guide.js",
                              "kubejs/client_scripts/field_ponder.js",
                              "config/i18nupdatemod.json", "kubejs/assets/packmenu/texts/supporters.txt"):

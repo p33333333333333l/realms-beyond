@@ -39,6 +39,7 @@ jobs:
           node tests/test_hand_animations.js
           node tests/test_itemed_arrows.js
           node tests/test_soft_imprints.js
+          node tests/test_tavern_tap.js
           node tests/test_item_returns.js
           node tests/test_ltab.js
           node tests/test_recipe_conflicts.js
