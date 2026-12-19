@@ -8,6 +8,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 `20261219-5cdb0f4`。双端内置 Wanzi Compat 1.4.4，已移除[毛绒玩具、预制房屋等 6 个模组](#收藏候选)。
 
+- **进服时因[覆雪草渲染](#客户端显示和输入)崩溃**。官网测试包 `20261219-5cdb0f4` 尚未包含规避设置。已有实例请[补一条客户端配置](#升级旧客户端)，不必关闭光影。单人复测通过，原位置进服和重连仍待[联测](#首测清单)。
 - **[官网测试包](#模组更新核查)已更新世界名酒、乡间道路、SnAssets 和钠翻译包**，并修正了两组摇酒配方。连接丸子星内测服请继续使用 `20261219-c37090f` 客户端。
 - **官网测试包已用[探索引导](#探索引导)取代任务书。** 进世界就能自由探索，想找灵感时按 `L` 看进度。「乐队的下午茶」列出了四样点心，八项考古发现归到同一页。[进度树](#进度核对)不再要求进入未安装的蜜蜂领域。
 - **双端测试包已加入[女仆对话压缩和用量统计](#女仆对话)**，默认关闭自动聊天和限流重试。客户端已移除 Particular 的额外粒子。
@@ -105,6 +106,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 ### 升级旧客户端
 
 旧测试实例请先退出游戏，备份存档和配置。含[星野牧歌](#选装取舍)的单人存档保留在原实例，只用副本试开。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
+
+**进服时因覆雪草崩溃**。退出游戏，在客户端 `config/mc2_interactivefoliage.json` 的 `blacklist` 数组里加入 `{"block":"nomansland:frosted_grass[snowlogged=true]","mode":"disabled"}`，保留其他设置，重新启动游戏。文件不存在时，把[预设文件](overrides/client/configureddefaults/config/mc2_interactivefoliage.json)放进实例的 `config/`。预设不会覆盖已有文件。
 
 **试用[新版测试包](#模组更新核查)**，建议另建实例。手动更新副本时，除模组外还要同步 `kubejs/data/`、`kubejs/client_scripts/hand_animations.js` 和离线汉化。把 `SPBR_Legacy-261207.zip` 换成 `SPBR_Legacy-261218.zip`，从包内 `overrides/configureddefaults/config/packed_packs/profiles/resourcepacks/` 复制 `realms-beyond-spbr.profile.json` 到实例的 `config/packed_packs/profiles/resourcepacks/`。保留个人预设和 `options.txt`。
 
@@ -1107,6 +1110,8 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 
 ### 客户端显示和输入
 
+- **加载积雪中的覆雪草时崩溃**。[Interactive Foliage 2.3.1](https://github.com/Kart0/mc2-interactivefoliage/issues/47) 在计算环境光遮蔽时传入了空的 `renderType`，[No Man’s Land 1.6.5](https://github.com/Monad-Modding/No-Mans-Land/issues/355) 的 `FrostedGrassModel.useAmbientOcclusion` 因此抛出空指针异常。客户端只把 `snowlogged=true` 的覆雪草交回普通区块渲染，保留其他植被的摆动和交互。
+  - 隔离单人世界开启默认光影和环境光遮蔽，放置 9 株带积雪和 6 株不带积雪的覆雪草。原配置复现了进服时的同一异常。新预设下，两种状态在重载区块前后都能显示，客户端正常退出。无积雪的覆雪草和原版矮草仍由 Interactive Foliage 渲染。
 - **Profet Mods 设置页的中文方框**。Profet Settings 1.0.37 的标题和按钮使用自带字体，缺少汉字。说明文字用游戏字体，所以能正常显示。[三套字体配置](overrides/client/kubejs/assets/profet_settings/font/)保留原有字形，缺字时使用原版 Unifont，覆盖[简中译文](translations/zh_cn/assets/profet_settings/lang/zh_cn.json)中 70 条文本用到的全部字符。侧栏字号小，直接缩放会丢笔画，构建客户端时为「已安装」[单独生成点阵字形](tools/build_release.py)。
 - **切换预设后脚印周围出现缺口或杂色**。Soft Imprints 2.8.0 会记住方块贴图在图集里的位置。重载资源后，原位置可能换成其他物品的透明区域。[客户端启动脚本](overrides/client/kubejs/startup_scripts/soft_imprints.js)在每次重载时清除方块贴图缓存，保留已踩出的脚印。旧实例请按[升级说明](#升级旧客户端)安装，测试结果见[首测清单](#首测清单)。
 - **长矛蓄力时出现两把矛**。Fight Club 1.1.1 和 Punchy 3.2c 会在同一帧各画一次主手物品。1.1.2 已自行接管特殊姿势，普通持握和挥动交给 Punchy。[客户端脚本](overrides/client/kubejs/client_scripts/hand_animations.js)不再暂停双手绘制，只处理吃喝后的残影。
@@ -1449,6 +1454,7 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
     - 普通台和矩阵台分别完成附魔，材料只扣一次，矩阵台内的物品[读档后仍在](https://github.com/VazkiiMods/Quark/issues/5520)。
     - 用板条箱、铜管道和磁铁存取、输送和移动物品，数量不变。放置并交互小土豆，重连后仍在。按第 8 项核对图腾生成和取物。
 20. **新增项目与其他待测组合**。未安装的模组只在隔离实例测试。
+    - [覆雪草](#客户端显示和输入)：开启默认光影和环境光遮蔽，在原崩溃位置进服，按 `F3+A` 重载区块，再断开重连。两次都应能进入世界，草和雪层正常显示，日志无 `FrostedGrassModel` 异常。
     - Interactive Foliage 和 SWAY 配合 Living Wind，分别开关 Complementary，走过甘蔗地和船上植被，检查叶片亮度、晃动和远近切换。对照手持和放置的风向仪，方向应一致。重载区块后植被应正常显示，退出时专服应保存全部维度并正常停机。
     - 用 Elytra Wind Brake 在生存和创造模式下分别对照鞘翅和滑翔伞，两人观察起降、减速和高度变化，确认动作同步、按键无误触。
     - 在单人和专服分别进入未预生成区域，记录首次进服、步行到新区块和重连的耗时。出现停顿时保存主线程栈。检查道路补绘，确认两端都能交互、重连和保存各维度。

@@ -1,0 +1,8 @@
+{
+  "blacklist": [
+    {
+      "block": "nomansland:frosted_grass[snowlogged=true]",
+      "mode": "disabled"
+    }
+  ]
+}

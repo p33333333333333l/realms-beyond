@@ -628,7 +628,8 @@ class BuildReleaseTests(unittest.TestCase):
                     self.assertEqual([value for name, value in bindings if name == "key_" + key], ["key.keyboard.unknown"])
                 defaults = "overrides/configureddefaults/config/"
                 shader, = (path for path in load_lock(repo / "pack.lock.json")["client"] if path.startswith("shaderpacks/"))
-                for path in ("options.txt", "config/iris.properties", "config/chloride-client.toml", shader + ".txt"):
+                for path in ("options.txt", "config/iris.properties", "config/chloride-client.toml",
+                             "config/mc2_interactivefoliage.json", shader + ".txt"):
                     preset_path = "configureddefaults/" + path
                     self.assertEqual(client.read("overrides/" + preset_path), (root / "overrides/client" / preset_path).read_bytes())
                     self.assertNotIn("overrides/" + path, client.namelist())
@@ -638,6 +639,10 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertNotIn("overrides/" + spyglass, client.namelist())
                 self.assertFalse(any(name.endswith("/" + spyglass) for name in server.namelist()))
                 self.assertFalse(json.loads(client.read(defaults + "dynamicrenderdistance.json"))["enabled"])
+                foliage = json.loads(client.read(defaults + "mc2_interactivefoliage.json"))
+                self.assertEqual(foliage["blacklist"], [
+                    {"block": "nomansland:frosted_grass[snowlogged=true]", "mode": "disabled"},
+                ])
                 chloride = ConfigParser()
                 chloride.optionxform = str
                 chloride.read_string(client.read(defaults + "chloride-client.toml").decode())
