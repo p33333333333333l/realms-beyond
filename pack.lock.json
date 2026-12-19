@@ -3357,13 +3357,13 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.4.5.jar",
-   "sha256": "2fd6e809df38dcbcaa6f5cb0ea83f05f50b4f1f0c1b62d5f9d5208fa626c12a9",
-   "version": "1.4.5",
+   "path": "mods/wanzi-compat-1.4.6.jar",
+   "sha256": "c3e5cc67a91c072ec9f9158f70bc5bd33e2548b94a9ae11438fc626ccd51d5f7",
+   "version": "1.4.6",
    "source": {
     "provider": "bundled",
     "build_tool": "tools/wanzi_compat/build.py",
-    "sha512": "e606f0096dfb508489073cd9e846d1fd15c2d0884ed0bac7b892e4c76411277e1f70639ed0f6258234fddeebdeed27c5ac1ed59d205c6e86d433ed4b27f7afbe"
+    "sha512": "345ff1f1560b6c434f8a76d3fcc53b9608593d65a963aaccbc417f5efff3daa0d004c1f35a1fac79c2fe3a225cbae1df9010d45394b5aed208f02ba4f340aac8"
    }
   },
   {
@@ -4657,7 +4657,7 @@
    }
   },
   {
-   "side": "client",
+   "side": "both",
    "path": "mods/fzzy_config-0.7.7+fix1+1.21+neoforge.jar",
    "sha256": "414782aba00502349da192c1affcd4cbaf653119ec26605453f1b0690b3f8cc5",
    "version": "0.7.7+fix1+1.21+neoforge",
@@ -5055,17 +5055,17 @@
    }
   },
   {
-   "side": "both",
-   "path": "mods/OverweightFarming-1.21.1-2.2.0-NeoForge.jar",
-   "sha256": "69a98816850dcb42bb735c12c48b440670023067fe8ebe258a19b96040d842d4",
-   "version": "1.21.1-2.2.0-forge",
+   "side": "server",
+   "path": "mods/guardian-0.4.3+1.21.1-neoforge.jar",
+   "sha256": "4d67e9f356e216d0b042c3a32b73410880bd613810b875d9b8ee1384894c8755",
+   "version": "0.4.3+1.21.1-neoforge",
    "source": {
     "provider": "modrinth",
-    "project_id": "bCxmmxKN",
-    "version_id": "9w8TG5JN",
-    "url": "https://cdn.modrinth.com/data/bCxmmxKN/versions/9w8TG5JN/OverweightFarming-1.21.1-2.2.0-NeoForge.jar",
-    "release_url": "https://modrinth.com/mod/bCxmmxKN/version/9w8TG5JN",
-    "sha512": "32aaa8a506019ceefc9e6dfda2617b217911b92e25d11451d5afb7f022c0ad7274045e31230667421f1837193c04bd87dda0a80bf7ab0774c3fa96870f84a97a",
+    "project_id": "NUY1qSYj",
+    "version_id": "Y6gnu7MV",
+    "url": "https://cdn.modrinth.com/data/NUY1qSYj/versions/Y6gnu7MV/guardian-0.4.3%2B1.21.1-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/NUY1qSYj/version/Y6gnu7MV",
+    "sha512": "47e30aa8fd9d18239c224334fb934adfc965f93cbf3adf61117412ff2764badec1df55ae8dc0fd767eabef46346d44f59cd58f73485ac1eadfa180790fda91c0",
     "official_hashes_verified": [
      "sha1",
      "sha512"

@@ -6,7 +6,7 @@
 python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries"
 ```
 
-测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Punchy 和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
+测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Punchy、Guardian、Satchels 和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
 
 同时核对客户端时，在命令末尾加 `--client-libraries "$CLIENT_LIBRARIES"`，指向包含 `net/neoforged/neoforge/` 的客户端库目录。
 
@@ -27,3 +27,5 @@ python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SER
 [Profet 菜单测试](src/test/java/SeaBunnyCoremodTest.java)从锁定清单读取 Having a Blast、Profet’s Timber、Snappy Blocks 和 Traveler’s Lantern 的原包，不需要把 Snappy Blocks 装到专服。测试检查六个客户端类中名称、说明、选项、单位和预览的翻译调用次数，移除这些调用后，字节码应与原包一致。更新模组时还要按[首测清单](../../README.md#首测清单)切换中英文，核对侧栏、各项说明、预览和数值。
 
 即使只提供专服库，测试也会读取客户端 Punchy 的字节码，确认只在 `buildMixCatalog` 入口包装资源管理器，保留两种配置路径和目录查找回退。无需向专服安装 Punchy。[离线资源顺序对照](../../README.md#卡顿)和游戏内重载另测。
+
+[查熊测试](src/test/java/SeaBunnyCoremodTest.java)核对 Satchels 的容器类，确认 Guardian 只改了容器快照遍历。更新任一模组后，按[首测清单](../../README.md#首测清单)验证原版箱子的存取和点查。若上游已支持挎包槽位，先在副本上复测，再移除[适配](src/main/resources/coremods/guardian_slots.js)。

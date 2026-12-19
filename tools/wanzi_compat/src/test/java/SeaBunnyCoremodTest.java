@@ -49,9 +49,9 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 31 || inputs.length == 33,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, server and optional client JARs and twelve scripts");
-        var args = Arrays.copyOf(inputs, inputs.length - 12);
+        check(inputs.length == 34 || inputs.length == 36,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, server and optional client JARs and thirteen scripts");
+        var args = Arrays.copyOf(inputs, inputs.length - 13);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
@@ -59,7 +59,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 25, "Expected twenty-five coremod targets");
+            check(transforms.size() == 26, "Expected twenty-six coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
                 checkCanopy(transforms, roads, mod);
@@ -95,12 +95,15 @@ public final class SeaBunnyCoremodTest {
                 checkMenu(transforms, snappy, "snappyblocks/ui/SnappySettings", 2, 0, 0);
                 checkMenu(transforms, lantern, "travelerslantern/client/BeltSettings", 2, 0, 0);
             }
-            try (var server = new JarFile(args[17])) {
+            try (var guardian = new JarFile(args[17]); var satchels = new JarFile(args[18])) {
+                checkGuardianSlots(transforms, guardian, satchels, mod);
+            }
+            try (var server = new JarFile(args[19])) {
                 checkLocate(transforms, server);
                 checkEntrances(transforms, server);
             }
-            if (args.length == 21) {
-                try (var client = new JarFile(args[20])) {
+            if (args.length == 23) {
+                try (var client = new JarFile(args[22])) {
                     checkFonts(transforms, client);
                     checkEntrances(transforms, client);
                 }
@@ -117,15 +120,34 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 18; i < Math.min(args.length, 20); i++) {
+            for (int i = 20; i < Math.min(args.length, 22); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                 }
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 21 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 23 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
+    }
+
+    private static void checkGuardianSlots(List<ITransformer<?>> transforms, JarFile guardian, JarFile satchels, JarFile mod) throws IOException {
+        String helper = "wanzi/compat/GuardianSlots";
+        String satchel = "net.vercte.satchels.content.satchel.SatchelInventory";
+        read(satchels, satchel.replace('.', '/'));
+        check(read(mod, helper).methods.stream().flatMap(m -> Arrays.stream(m.instructions.toArray()))
+            .anyMatch(insn -> insn instanceof LdcInsnNode ldc && satchel.equals(ldc.cst)), "Check Satchels inventory class");
+        String owner = "com/bareminimumstudios/guardian/platform/minecraft/PlayerContainerCapture";
+        var actual = read(guardian, owner);
+        apply(transforms, actual);
+        var snapshot = actual.methods.stream().filter(m -> m.name.equals("snapshot")).findFirst().orElseThrow();
+        var hook = Arrays.stream(snapshot.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
+            && call.getOpcode() == Opcodes.INVOKESTATIC && call.owner.equals(helper) && call.name.equals("iterator")
+            && call.desc.equals("(Ljava/util/List;)Ljava/util/Iterator;")).findFirst().orElseThrow();
+        snapshot.instructions.set(hook, new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/core/NonNullList",
+            "iterator", "()Ljava/util/Iterator;", false));
+        check(Arrays.equals(bytes(actual), bytes(read(guardian, owner))), "Only Guardian's snapshot iterator should change");
+        System.out.println("Checked Guardian container snapshot and Satchels inventory type");
     }
 
     private static void checkArenaTrees(List<ITransformer<?>> transforms, JarFile jar, JarFile mod) throws IOException {

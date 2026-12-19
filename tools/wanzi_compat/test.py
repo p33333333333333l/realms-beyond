@@ -72,7 +72,7 @@ def main():
         parser.error(f"built artifact does not match pack.lock.json: {mod}")
     expected = {f"wanzi_compat_{name}": f"coremods/{name}.js"
                 for name in ("arena_trees", "sea_bunny_travel", "road_gate", "blueprint_warmup", "font_reload", "locate",
-                             "punchy_catalog", "profet_text", "meal_finish", "backrooms_death", "village_stations", "village_entrances")}
+                             "punchy_catalog", "profet_text", "guardian_slots", "meal_finish", "backrooms_death", "village_stations", "village_entrances")}
     with ZipFile(mod) as jar:
         scripts = json.loads(jar.read("META-INF/coremods.json"))
         if scripts != expected:
@@ -100,6 +100,10 @@ def main():
         menu, = (e for e in by_side["client"].values() if (e["source"] or {}).get("provider") == "curseforge"
                  and e["source"].get("project_id") == project)
         inputs.append(menu)
+
+    for project, side in (("NUY1qSYj", "server"), ("k5D5FLQ4", "both")):
+        entry, = (e for e in locked if e["side"] == side and (e["source"] or {}).get("project_id") == project)
+        inputs.append(entry)
 
     def cache_path(entry):
         return CACHE / entry["sha256"].lower()
