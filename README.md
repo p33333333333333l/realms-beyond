@@ -61,11 +61,13 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 安装
 
-在[官网指南](https://mc.p3l.me/#join)点「下载整合包」，用 Axolotl Launcher 或 Prism Launcher 导入为新实例。进入世界后，按 `L` 从[进度](#探索引导)里挑个玩法，按 `M` 打开地图。把鼠标放到物品上，按 `R` 查配方、`U` 查用途。找不到 Java 或内测时提示版本不匹配，见[常见问题](https://mc.p3l.me/#faq)。
+从[官网](https://mc.p3l.me/#join)下载整合包。用支持 NeoForge 和 `.mrpack` 的启动器，将整合包导入为新实例。模组下载完后，用 64 位 Java 21 启动游戏。
+
+进入世界后，按 `L` 从[进度](#探索引导)里挑个玩法，按 `M` 打开地图。把鼠标放到物品上，按 `R` 查配方、`U` 查用途。找不到 Java 或内测时提示版本不匹配，见[常见问题](https://mc.p3l.me/#faq)。
 
 内测服的[地形与交通](https://mc.p3l.me/#world)可在[实时地图](https://map.p3l.me/)上查看。铁路随探索[分批规划](#infinite-railways)，新路和地图可能晚于地形出现。
 
-重新安装请从 [Releases](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest) 下载最新客户端或服务端。旧安装包依赖的独立补丁已停止提供，已装好的实例可以继续使用。新版客户端内置 REI 补丁和 Wanzi Compat。其余模组由启动器下载，若下载中断，先检查启动器是否限制 CurseForge 下载。
+[备用下载页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)提供客户端 `.mrpack` 和服务端 ZIP。客户端内置 REI 补丁和 Wanzi Compat。其余模组由启动器下载，若下载中断，先检查启动器是否限制 CurseForge 下载。
 
 ### 探索引导
 

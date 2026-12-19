@@ -691,7 +691,7 @@ class BuildReleaseTests(unittest.TestCase):
             })
             notes = (dist / "RELEASE_NOTES.md").read_text(encoding="utf-8")
             for text in (client_asset, server_asset, "补充汉化随客户端更新", "mods/manual.jar", "Fixture license",
-                         "allow-flight=true", "server.properties", "星野牧歌", "只用副本"):
+                         "allow-flight=true", "server.properties", "启动前补齐对应端和双端的手动安装项"):
                 self.assertIn(text, notes)
             self.assertNotIn("-zh_cn-", notes)
             self.assertIn("5. 拿到灯笼后，把鼠标移到它上面，看看怎么挂在腰间。想找些灵感，可以按 `L` 翻看「未至之境」进度。",
@@ -779,15 +779,20 @@ class BuildReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(PermissionError, "optional"):
                     build_release.add_overrides(archive, "server", "overrides/server")
 
+    def test_install_notes_describe_requirements_without_naming_launchers(self):
+        notes = build_release.release_notes([], BASELINE, "v1", "c.mrpack", "s.zip")
+        client = notes.split("## 安装客户端", 1)[1].split("## 安装服务端", 1)[0]
+        for requirement in ("c.mrpack", "NeoForge", "`.mrpack`", "64 位 Java 21"):
+            self.assertIn(requirement, client)
+        for text in ("Axolotl Launcher", "Prism Launcher", "旧档", "升级前", "旧实例", "旧服", "只用副本"):
+            self.assertNotIn(text, notes)
+
     def test_server_notes_link_locked_world_datapacks(self):
         client = load_lock(build_release.ROOT / "pack.lock.json")["client"]
         packs = [entry for path, entry in client.items() if path.startswith("datapacks/")]
         self.assertTrue(packs)
         self.assertFalse(any('Towers_Of_The_Wild_Reworked' in entry['path'] for entry in packs))
         notes = build_release.release_notes(packs, BASELINE, "v1", "c.mrpack", "s.zip")
-        for reminder in ('取出 Relics 挎包', '剑鞘', '武器套', '武器也会丢失', 'Hexalia',
-                         'Subterranean Wilderness Revival', '星野牧歌', '只用副本试开'):
-            self.assertIn(reminder, notes.split('| 安装端 |')[0])
         server = notes.split("## 安装服务端", 1)[1]
         kept = next(line for line in server.splitlines() if "`--force`" in line)
         self.assertEqual(set(re.findall(r"`(config/[^`]+)`", kept)), {

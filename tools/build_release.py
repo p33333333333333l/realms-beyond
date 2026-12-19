@@ -496,11 +496,6 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
     lines = [
         f"# {NAME} {version}", "",
         f"Minecraft **{baseline['minecraft']}** · NeoForge **{baseline['neoforge']}** · Java **{baseline['java']}**", "",
-        "**升级前先用旧版取出 Relics 挎包里的物品和剑鞘、腰挂剑鞘、武器套里的武器。** 这些容器已移除，留在里面的武器也会丢失。"
-        "回到主世界，清空模组容器和旧墓碑，退出游戏或停服后备份原实例。"
-        "先放下背着的玩家，结束预制房屋施工。旧档中来自 A Man With Plushies、RPG Prefab Houses、Untitled Duck Mod、Duck Armor 和森罗厨房 Colombia 的方块、物品和生物会丢失。"
-        "新版已移除 Relics、Hexalia、Subterranean Wilderness Revival 和星野牧歌。相关物品、方块、附魔和星野牧歌的 7 个维度会丢失，旧洞穴可能出现空洞。"
-        "按[升级说明](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)只用副本试开。", "",
         "| 安装端 | 锁定 JAR | 自动安装 | 手动安装 |", "| --- | ---: | ---: | ---: |",
     ]
     for side in ("client", "server"):
@@ -511,17 +506,18 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
               "单人新建世界时，从「更多 → 数据包」拖入数据包。联机以服务器世界为准。", ""]
     lines += [f"- `{entry['path']}`（{entry['version']}）" for entry in packs]
     lines.append(f"- `datapacks/{Path(SERVER_PRESET).name}`（FTA 地形预设）")
-    lines += ["", "补充汉化随客户端更新，单人和联机都能用。请先更新客户端，再升级服务端停止旧版汉化推送。"]
-    lines += ["", "高塔由 Towers of the Wild Modded 生成。旧世界请在副本中停用 Reworked 数据包。单人和自建服升级前先结束凋灵战斗，合并新版 `kubejs/` 下的 `data/`、`server_scripts/` 和 `startup_scripts/`，再重启。凋灵函数和 `wither_drops.js` 必须一起更新。"]
+    lines += ["", "补充汉化随客户端更新，单人和联机都能用。"]
     lines += ["", "## 手动安装", ""]
-    if not manual:
+    if manual:
+        lines.append("启动前补齐对应端和双端的手动安装项。")
+    else:
         lines.append("本版本无需手动补装模组 JAR。自建服的世界数据包见[安装服务端](#安装服务端)。")
     for entry in manual:
         path = entry["path"]
         lines.append(f"- `{path}`（{SIDE_NAMES[entry['side']]}，锁定清单没有自动下载来源）。取得匹配的文件后放入实例对应路径。SHA-256 `{entry['sha256']}`。")
     included = [entry for entry in entries if bundled(entry)]
     if included:
-        lines += ["", "## 内置补丁", "", "重新安装请用本页的整合包。旧安装包依赖的独立补丁已停止提供，已装好的实例不受影响。", ""]
+        lines += ["", "## 内置补丁", ""]
         for entry in included:
             asset = Path(entry["path"]).name
             if entry["source"].get("build_tool"):
@@ -540,29 +536,29 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
     protected = "、".join(f"`{path.as_posix()}`" for path in sorted(INSTALL_IF_MISSING))
     lines += [
         "", "## 安装客户端", "",
-        f"1. 下载 `{client_asset}`，用支持 NeoForge 和 `.mrpack` 的启动器（如 Axolotl Launcher 或 Prism Launcher）导入。",
-        "2. 使用 Java 21，补齐上文标注为客户端或双端的手动安装项后启动。部分启动器可能限制 CurseForge 下载链接。",
+        f"1. 下载 `{client_asset}`，用支持 NeoForge 和 `.mrpack` 的启动器导入为新实例。",
+        "2. 模组下载完后，用 64 位 Java 21 启动游戏。若下载中断，请检查启动器是否限制从 CurseForge 下载。",
         "3. 单人世界默认延后绘制道路，无需添加 Java 参数。保留 `config/countryroads.json` 中的 `roadsInOldChunks=true`，让已加载的区块能补绘道路。",
-        "4. 新版已移除海灵物语系列和 YAGM。复活后左键敲自己的 Quark 留存图腾取回掉落物，图腾不保存经验。",
+        "4. 复活后左键敲自己的 Quark 留存图腾取回掉落物，图腾不保存经验。",
         "5. 拿到灯笼后，把鼠标移到它上面，看看怎么挂在腰间。想找些灵感，可以按 `L` 翻看「未至之境」进度。",
-        "6. 默认按鼠标 4 键打开饰品栏，按鼠标 5 键切换挎包。原地升级会保留已有键位，改键方法见[升级旧客户端](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)。",
-        "7. `J` 用于天使挑战投降，`G` 检视武器，`U` 观察地图。旧实例请解除旧版武器检视的 `J` 绑定。",
+        "6. 默认按鼠标 4 键打开饰品栏，按鼠标 5 键切换挎包。",
+        "7. `J` 用于天使挑战投降，`G` 检视武器，`U` 观察地图。",
         "", "## 安装服务端", "",
         f"1. 安装 Python 3.8+ 和 Java 21，将 `{server_asset}` 解压到独立目录。",
         "2. 把服务端需要手动安装的 JAR 放进目标实例的 `mods/`。",
-        "3. 升级前先停服备份。自定义世界目录请先在 `server.properties` 设置 `level-name`。在解压目录运行 `python3 -B install_server.py /path/to/server`。确认接受 Minecraft EULA 后可加 `--accept-eula`。已有对应版本 NeoForge 的实例可加 `--skip-neoforge`。",
-        f"   - `--force` 保留已建档世界的 FTA 地形包，以及已有的 {protected}。",
+        "3. 自定义世界目录请先在 `server.properties` 设置 `level-name`。在解压目录运行 `python3 -B install_server.py /path/to/server`。确认接受 Minecraft EULA 后可加 `--accept-eula`。已有对应版本 NeoForge 的实例可加 `--skip-neoforge`。",
+        f"   - `--force` 对已建档的世界保留原地形预设（FTA），并保留已有的 {protected}。",
         "   - 其他同名预置文件会被覆盖，包括 `config/curios-server.toml`。如有自定义设置，重启前请对照备份合并。",
-        f"4. 新服首次启动前，核对 `level-type=minecraft:normal`、`difficulty=normal` 和地形包 `{SERVER_PRESET}`。自定义世界请将 `world` 换成 `level-name` 的值。旧服请逐项核对以下设置。",
-        "   - 新世界默认使用 `allow-flight=true`，避免长时间滑翔时被误踢。这会放宽全服的悬空检查。安装器保留已有存档和显式设置。旧服如需启用，请在停服后修改 `server.properties`，再启动服务器。",
+        f"4. 新服首次启动前，核对 `level-type=minecraft:normal`、`difficulty=normal` 和地形包 `{SERVER_PRESET}`。自定义世界请将 `world` 换成 `level-name` 的值。",
+        "   - 新世界默认使用 `allow-flight=true`，避免长时间滑翔时被误踢。这会放宽全服的悬空检查。安装器保留已有存档和显式设置。",
         "   - `config/moogs_structures.json` 中将 `presets.mns.replace_nether_fortress` 设为 `true` 可启用巨型下界要塞。",
-        "   - 已有 `config/sprintify-common.toml` 时，核对 `[common]` 下的 `ticks_to_max_speed = 100`、`max_speed_multiplier = 0.25` 和 `max_step_height_addition = 0.6`。",
-        "   - 旧服可在 `config/fight_club.toml` 的 `[gameplay]` 下设 `sword_blocking = false`。",
+        "   - `config/sprintify-common.toml` 的 `[common]` 下预设了 `ticks_to_max_speed = 100`、`max_speed_multiplier = 0.25` 和 `max_step_height_addition = 0.6`。",
+        "   - `config/fight_club.toml` 的 `[gameplay]` 下默认设置 `sword_blocking = false`。",
         "   - `config/vouch/vouch.toml` 的 `[ui.effects]` 下应有 `hide_from_tab_list=false`。",
-        '   - 旧服请按[升级说明](https://github.com/p33333333333333l/realms-beyond#升级旧客户端)移出星野牧歌、Aquamirae、BOSA、Fragmentum、YAGM 和旧结构规则，替换配方并更新后室规则。按[玩法表](https://github.com/p33333333333333l/realms-beyond#单人开图)在 `config/quark-common.toml` 的 `[oddities]` 下设 `"Totem Of Holding" = true`，核对领取权限。',
+        '   - 按[玩法表](https://github.com/p33333333333333l/realms-beyond#单人开图)在 `config/quark-common.toml` 的 `[oddities]` 下设 `"Totem Of Holding" = true`，核对领取权限。',
     ]
     if datapacks:
-        lines.append("   - 新世界只自动安装 FTA 地形包。要生成改版废弃传送门和熊猫神殿，首次启动前从同版客户端实例的 `datapacks/` 复制下列 ZIP，或按链接下载。放入 `<level-name>/datapacks/`，不要解压。旧世界保留原地形预设，新增结构只在新区块生成。")
+        lines.append("   - 新世界只自动安装 FTA 地形包。要生成改版废弃传送门和熊猫神殿，首次启动前从同版客户端实例的 `datapacks/` 复制下列 ZIP，或按链接下载。放入 `<level-name>/datapacks/`，不要解压。")
         for entry in datapacks:
             filename = Path(entry["path"]).name
             url = (entry["source"] or {}).get("release_url")
