@@ -6,7 +6,7 @@
     },
     "title": "林间炊烟",
     "description": "用四份树脂做一台烟熏炉",
-    "announce_to_chat": false
+    "announce_to_chat": true
   },
   "criteria": {
     "smoker": {

@@ -6,7 +6,7 @@
     },
     "title": "趁热吃",
     "description": "空手尝一口餐盘里的食物",
-    "announce_to_chat": false
+    "announce_to_chat": true
   },
   "criteria": {
     "dinner": {

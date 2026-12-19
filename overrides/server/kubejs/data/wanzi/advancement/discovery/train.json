@@ -6,7 +6,7 @@
     },
     "title": "下一站，未知",
     "description": "登上一列机械动力火车",
-    "announce_to_chat": false
+    "announce_to_chat": true
   },
   "criteria": {
     "train": {

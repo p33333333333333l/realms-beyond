@@ -6,7 +6,7 @@
     },
     "title": "愿者上钩",
     "description": "从鱼栅的收获格里取一条鱼",
-    "announce_to_chat": false
+    "announce_to_chat": true
   },
   "criteria": {
     "catch": {

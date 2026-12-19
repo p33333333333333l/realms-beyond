@@ -6,7 +6,7 @@
     },
     "title": "腾出一只手",
     "description": "把灯笼挂在腰间，照亮脚下的路",
-    "announce_to_chat": false
+    "announce_to_chat": true
   },
   "criteria": {
     "lantern": {

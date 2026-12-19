@@ -6,7 +6,7 @@
     },
     "title": "我想去看看",
     "description": "打开探险者指南针，挑一处遗迹",
-    "announce_to_chat": false
+    "announce_to_chat": true
   },
   "criteria": {
     "explore": {

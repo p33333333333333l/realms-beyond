@@ -12,7 +12,7 @@ for (const group of ['discovery', 'hints']) {
         const id = `wanzi:${group}/${file.slice(0, -5)}`
         const entry = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))
         assert.equal(entry.rewards, undefined, id)
-        if (group === 'discovery') assert.equal(entry.display.announce_to_chat, false, id)
+        if (group === 'discovery') assert.equal(entry.display.announce_to_chat, file !== 'root.json', id)
         else assert.equal(entry.display, undefined, id)
         advances.set(id, entry)
     }
