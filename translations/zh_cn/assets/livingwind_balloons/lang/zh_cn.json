@@ -2,7 +2,9 @@
   "block.livingwind.flag": "旗帜",
   "entity.livingwind.kite": "风筝",
   "entity.livingwind.loose_balloons": "飘走的气球",
+  "item.livingwind.confetti": "彩纸屑",
   "item.livingwind.kite": "风筝",
+  "item.livingwind.mixed_confetti": "混合彩纸屑",
   "message.livingwind.balloon_mob_full": "这个生物已经带不动更多气球了。",
   "subtitles.livingwind.balloon_bump": "气球：碰撞",
   "subtitles.livingwind.balloon_pop": "气球：破裂"

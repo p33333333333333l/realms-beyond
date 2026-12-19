@@ -197,6 +197,9 @@ class CompatDataTests(unittest.TestCase):
             "ingredients": [item("minecraft:apple"), {"type": "neoforge:tag", "tag": "c:honey", "amount": 250}],
             "results": [{"id": "create:honeyed_apple"}],
         })
+        self.assertEqual(self.load("recipe", "nomansland:filling/honeyed_apple"), {
+            CONDITIONS: [{"type": "neoforge:false"}],
+        })
 
     def test_distinct_book_pancake_dye_and_leaf_inputs(self):
         book = self.load("recipe", "solmaid:food_book")

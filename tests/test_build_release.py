@@ -341,9 +341,9 @@ class BuildReleaseTests(unittest.TestCase):
             jar.rename(root / '.release-cache' / digest)
             lock = root / 'pack.lock.json'
             data = json.loads(lock.read_bytes())
-            data['files'].append({'side': 'both', 'path': 'mods/towers.jar', 'version': '1.1.3', 'sha256': digest,
+            data['files'].append({'side': 'both', 'path': 'mods/towers.jar', 'version': '1.1.5', 'sha256': digest,
                                   'source': {'provider': 'modrinth', 'project_id': '54eqfZSC',
-                                             'version_id': '3XBeMgVM', 'url': 'https://cdn.modrinth.com/towers.jar'}})
+                                             'version_id': 'gmNDu7iI', 'url': 'https://cdn.modrinth.com/towers.jar'}})
             lock.write_text(json.dumps(data), encoding='utf-8')
             build_release.build()
             for file, prefix in (('realms-beyond-v1.mrpack', 'overrides'), ('realms-beyond-server-v1.zip', 'overrides/server')):
@@ -597,7 +597,7 @@ class BuildReleaseTests(unittest.TestCase):
                     elif name == 'spbr':
                         expected.remove('file/Vanilla_Ultra_0.9.zip')
                         index = expected.index('file/Create_Ultra_2.8.zip')
-                        expected[index:index] = ['file/SPBR_Legacy-261207.zip', 'file/SPBR-GlowingOre.zip',
+                        expected[index:index] = ['file/SPBR_Legacy-261218.zip', 'file/SPBR-GlowingOre.zip',
                                                  'file/SPBR-Kaleidoscope Cookery1.1.0.zip']
                     self.assertEqual(profile['packIds'][::-1], expected)
                 self.assertFalse(any('packed_packs/profiles/' in p for p in server.namelist()))

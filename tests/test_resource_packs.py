@@ -23,7 +23,7 @@ class ResourcePackDefaultsTests(unittest.TestCase):
         online = 'file/Minecraft-Mod-Language-Modpack-Converted-1.21.1.zip'
 
         self.assertEqual(len(selected), len(set(selected)))
-        optional = {'file/SPBR_Legacy-261207.zip', 'file/SPBR-GlowingOre.zip',
+        optional = {'file/SPBR_Legacy-261218.zip', 'file/SPBR-GlowingOre.zip',
                     'file/SPBR-Kaleidoscope Cookery1.1.0.zip'}
         self.assertTrue(optional <= locked)
         self.assertEqual({p for p in selected if p.startswith('file/')}, (locked - optional) | {fallback, online})

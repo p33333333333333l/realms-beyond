@@ -217,7 +217,7 @@ def add_pack_profiles(archive):
     light = [p for p in packs if not p.startswith(('file/Vanilla_Ultra_', 'file/Create_Ultra_'))]
     spbr = packs.copy()
     index = spbr.index('file/Vanilla_Ultra_0.9.zip')
-    spbr[index:index + 1] = ['file/SPBR_Legacy-261207.zip', 'file/SPBR-GlowingOre.zip',
+    spbr[index:index + 1] = ['file/SPBR_Legacy-261218.zip', 'file/SPBR-GlowingOre.zip',
                              'file/SPBR-Kaleidoscope Cookery1.1.0.zip']
     base = 'overrides/configureddefaults/config/packed_packs/profiles/resourcepacks/'
     for key, selected, title, description in (
@@ -262,7 +262,7 @@ def tower_overrides(entries, artifact):
         source = entry['source'] or {}
         if source.get('project_id') != '54eqfZSC':
             continue
-        if source.get('version_id') != '3XBeMgVM' or entry['side'] != 'both':
+        if source.get('version_id') != 'gmNDu7iI' or entry['side'] != 'both':
             raise ValueError('Review Towers of the Wild Modded advancement conditions')
         with ZipFile(artifact(entry)) as jar:
             for kind in ('regular', 'jungle', 'ice', 'derelict', 'derelict_grass'):
