@@ -419,6 +419,20 @@ class CompatDataTests(unittest.TestCase):
             }},
         })
 
+    def test_profet_menu_labels_and_timber_descriptions(self):
+        root = ROOT / "translations/zh_cn/assets"
+        profet = json.loads((root / "profet_settings/lang/zh_cn.json").read_bytes(), object_pairs_hook=unique_keys)
+        timber = json.loads((root / "vanilla_timber/lang/zh_cn.json").read_bytes(), object_pairs_hook=unique_keys)
+        for label in ("Having a Blast", "Profet's Timber", "Snappy Blocks", "Traveler's Lantern",
+                      "Explosion style", "Smoke Halo", "Classic", "Vanilla", "Auto repair (singleplayer)",
+                      "Repair animation is off", "Needs a blast repair switched on", "TNT repair is off: vanilla",
+                      "Off", "to", "blocks", "heart", "hearts", "ms", "s"):
+            self.assertRegex(profet["wanzi.profet." + label], r"[\u4e00-\u9fff]")
+        for key in ("chops", "chop_curve", "sneak", "protect", "animation", "style", "land_blocks", "drops",
+                    "knockback", "trunk_damage", "replant", "require_axe", "durability", "max_logs", "max_blocks",
+                    "radius", "feedback", "display_cap", "slice_ms"):
+            self.assertRegex(timber[f"vanilla_timber.config.{key}.desc"], r"[\u4e00-\u9fff]")
+
     def test_advancements_use_the_keys_in_their_display_components(self):
         # Some mods use English sentences as keys or omit them from en_us.json entirely.
         root = ROOT / "translations/zh_cn/assets"

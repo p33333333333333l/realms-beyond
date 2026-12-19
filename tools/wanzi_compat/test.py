@@ -72,7 +72,7 @@ def main():
         parser.error(f"built artifact does not match pack.lock.json: {mod}")
     expected = {f"wanzi_compat_{name}": f"coremods/{name}.js"
                 for name in ("arena_trees", "sea_bunny_travel", "road_gate", "blueprint_warmup", "font_reload", "locate",
-                             "punchy_catalog", "meal_finish", "backrooms_death", "village_stations", "village_entrances")}
+                             "punchy_catalog", "profet_text", "meal_finish", "backrooms_death", "village_stations", "village_entrances")}
     with ZipFile(mod) as jar:
         scripts = json.loads(jar.read("META-INF/coremods.json"))
         if scripts != expected:
@@ -94,6 +94,12 @@ def main():
     if len(punchy) != 1 or punchy[0]["side"] != "client":
         parser.error("expected one locked client-only artifact for modrinth/8aoMKplv")
     inputs.append(punchy[0])
+
+    # The settings pages live in four projects, including client-only Snappy Blocks.
+    for project in (1715908, 1709833, 1779874, 1717907):
+        menu, = (e for e in by_side["client"].values() if (e["source"] or {}).get("provider") == "curseforge"
+                 and e["source"].get("project_id") == project)
+        inputs.append(menu)
 
     def cache_path(entry):
         return CACHE / entry["sha256"].lower()
