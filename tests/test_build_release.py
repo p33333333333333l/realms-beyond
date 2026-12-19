@@ -107,6 +107,11 @@ class TranslationPackTests(unittest.TestCase):
                 patch.object(build_release, "git", return_value="v1.2.3"):
             self.assertEqual(build_release.release_version(), "v1.2.3")
 
+    def test_tag_build_requires_a_ref_name(self):
+        with patch.dict(os.environ, {"GITHUB_REF_TYPE": "tag"}, clear=True):
+            with self.assertRaisesRegex(ValueError, "GITHUB_REF_NAME"):
+                build_release.release_version()
+
     def test_branch_build_uses_seven_commit_digits_even_with_long_git_abbreviations(self):
         with patch.dict(os.environ, GITHUB_REF_TYPE="branch"), \
                 patch.object(build_release, "git", return_value="20261218-" + "abcdef01" * 5) as git:

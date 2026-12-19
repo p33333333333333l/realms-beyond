@@ -86,7 +86,9 @@ def release_version():
     ref_type = os.environ.get("GITHUB_REF_TYPE")
     tags = [] if ref_type else git("tag", "--points-at", "HEAD", "--list", "v*").splitlines()
     if ref_type == "tag":
-        version = os.environ["GITHUB_REF_NAME"]
+        version = os.environ.get("GITHUB_REF_NAME")
+        if not version:
+            raise ValueError("Set GITHUB_REF_NAME to the tag name when GITHUB_REF_TYPE=tag")
     elif tags:
         version = tags[0]
     else:
@@ -452,7 +454,9 @@ def bundled_jar(entry, server, artifact, libraries):
 
     def checked(jar):
         if not jar.is_file() or jar.is_symlink():
-            raise ValueError(f"Missing or invalid {path}. Build Wanzi Compat and pass --libraries to rebuild client patches.")
+            hint = ("Build Wanzi Compat with tools/wanzi_compat/build.py." if entry["side"] == "both"
+                    else "Pass --libraries to rebuild the REI client patch.")
+            raise ValueError(f"Missing or invalid {path}. {hint}")
         content = jar.read_bytes()
         hashes, _ = hash_stream(BytesIO(content))
         check_hashes(hashes, mod_hashes(entry))
@@ -650,7 +654,7 @@ def build(libraries=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--libraries", type=Path, help="NeoForge libraries for rebuilding both client patches with Java 21")
+    parser.add_argument("--libraries", type=Path, help="NeoForge libraries for rebuilding the REI client patch with Java 21")
     try:
         sys.exit(build(parser.parse_args().libraries))
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:

@@ -123,8 +123,27 @@ class PublishTest(unittest.TestCase):
 
         with patch.object(self.github, "wait_for_download_cache", concurrent_edit):
             self.publish()
-        self.assertEqual(self.github.events[-4:], ["pointer", "wait", *(f"delete {name}" for name in remove)])
+        self.assertEqual(self.github.events[-6:], ["pointer", "wait", f"verify {CLIENT}-1.1.mrpack",
+                                                  f"verify {SERVER}-1.1.zip", *(f"delete {name}" for name in remove)])
         self.assertEqual(set(self.github.files), {*keep, added, OLD_SERVER, f"{CLIENT}-1.1.mrpack", f"{SERVER}-1.1.zip"})
+
+    def test_download_lost_during_cache_wait_preserves_both_old_packs(self):
+        self.github.files[OLD_PACK] = {"id": 71, "state": "uploaded"}
+        self.github.files[OLD_SERVER] = {"id": 72, "state": "uploaded"}
+
+        def outage():
+            self.github.unavailable = f"{SERVER}-1.1.zip"
+
+        with patch.object(self.github, "wait_for_download_cache", outage), self.assertRaisesRegex(ValueError, "public download"):
+            self.publish()
+        self.assertIn("pointer", self.github.events)
+        self.assertIn(OLD_PACK, self.github.files)
+        self.assertIn(OLD_SERVER, self.github.files)
+        self.github.unavailable = None
+        self.github.events.clear()
+        self.publish(attempt="1.2")
+        checks = [f"verify {CLIENT}-1.1.mrpack", f"verify {SERVER}-1.1.zip"]
+        self.assertEqual(self.github.events, [*checks, "wait", *checks, f"delete {OLD_PACK}", f"delete {OLD_SERVER}"])
 
     def test_retry_after_migration_hold_and_partial_cleanup(self):
         self.github.files[OLD_PACK] = {"id": 71, "state": "uploaded"}
@@ -140,8 +159,8 @@ class PublishTest(unittest.TestCase):
         self.github.fail_delete = None
         self.github.events.clear()
         self.publish(attempt="1.3")
-        self.assertEqual(self.github.events, [f"verify {CLIENT}-1.1.mrpack", f"verify {SERVER}-1.1.zip",
-                                             "wait", f"delete {OLD_SERVER}"])
+        checks = [f"verify {CLIENT}-1.1.mrpack", f"verify {SERVER}-1.1.zip"]
+        self.assertEqual(self.github.events, [*checks, "wait", *checks, f"delete {OLD_SERVER}"])
 
     def test_cleanup_rechecks_actual_pointer_heading_and_record(self):
         for before, after in ((BUILD, NEWER), (f"{CLIENT}-1.1", f"{CLIENT}-2.2"),
@@ -177,10 +196,21 @@ class PublishTest(unittest.TestCase):
         self.github.events.clear()
         self.publish()
         self.assertNotIn("migration baseline", self.github.events)
-        self.assertEqual(self.github.events[-4:], ["pointer", "wait", f"delete {client}", f"delete {server}"])
+        self.assertEqual(self.github.events[-6:], ["pointer", "wait", f"verify {CLIENT}-1.1.mrpack",
+                                                  f"verify {SERVER}-1.1.zip", f"delete {client}", f"delete {server}"])
         self.assertIn(f"/realms-beyond/releases/download/latest/{CLIENT}-1.1.mrpack", self.github.current["body"])
         for name in (client, server):
             self.assertNotIn(name, self.github.files)
+
+    def test_legacy_links_for_a_different_commit_do_not_block_repair(self):
+        client = "modpack-neoforge-1.21.1-20261211-1111111-9.1.mrpack"
+        server = "modpack-neoforge-1.21.1-server-20261211-1111111-9.1.zip"
+        heading = download_heading(self.github, "latest", client, server)
+        self.github.current["body"] = f"<!-- wanzi-pack-release: {BUILD} {client} -->\n\n{heading}"
+        for name in (client, server):
+            self.github.files[name] = {"state": "uploaded", "size": 42}
+        self.publish()
+        self.assertIn(f"{CLIENT}-1.1.mrpack", self.github.current["body"])
 
     def test_mismatched_server_version_is_rejected_before_upload(self):
         (self.dist / f"{SERVER}.zip").rename(self.dist / "realms-beyond-server-v2.zip")
@@ -338,6 +368,13 @@ class PublishTest(unittest.TestCase):
         self.assertFalse(self.github.current["draft"])
         self.assertEqual(self.github.current["target_commitish"], BUILD)
 
+    def test_empty_local_archive_is_rejected_before_creating_a_draft(self):
+        self.github.current = None
+        (self.dist / f"{SERVER}.zip").write_bytes(b"")
+        with self.assertRaisesRegex(ValueError, "empty"):
+            publish(self.github, "v1", BUILD, "1.1", self.dist)
+        self.assertEqual(self.github.events, [])
+
     def test_initial_version_reports_unavailable_download_and_retries_read_only(self):
         self.github.current = None
         self.github.unavailable = f"{SERVER}-1.1.zip"
@@ -375,6 +412,18 @@ class PublishTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "version"):
             publish(self.github, "v1", BUILD, "1.1", self.dist)
         self.assertEqual(self.github.events, [])
+
+    def test_version_draft_with_old_pack_names_stops_before_upload(self):
+        self.github.current["draft"] = True
+        for name in ("modpack-neoforge-1.21.1-v1-99.1.mrpack", "modpack-neoforge-1.21.1-server-v1.zip",
+                     "realms-beyond-v1.mrpack"):
+            with self.subTest(name=name):
+                self.github.files[name] = {"state": "uploaded", "size": 42}
+                with self.assertRaisesRegex(ValueError, "previous build"):
+                    publish(self.github, "v1", BUILD, "1.1", self.dist)
+                self.assertEqual(self.github.events, [])
+                self.assertTrue(self.github.current["draft"])
+                del self.github.files[name]
 
     def test_version_retry_rejects_both_renamed_archives_and_changed_bytes(self):
         self.github.current = None
