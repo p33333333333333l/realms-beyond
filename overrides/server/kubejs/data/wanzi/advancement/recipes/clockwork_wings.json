@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "elytra": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:elytra"}]}
+    }
+  },
+  "rewards": {"recipes": ["clockwork:clockwork_wings"]}
+}

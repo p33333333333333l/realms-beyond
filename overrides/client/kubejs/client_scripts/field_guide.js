@@ -2,6 +2,7 @@
 ItemEvents.modifyTooltips(event => {
     const key = id => Text.yellow(Text.keybind(id))
     const use = key('key.use')
+    const jump = key('key.jump')
     const slots = key('key.curios.open.desc')
     function hint(item, line) {
         event.add(item, [Text.gray(line)])
@@ -10,7 +11,14 @@ ItemEvents.modifyTooltips(event => {
     hint('minecraft:lantern', Text.join('关掉背包，按 ', key('key.travelers_lantern.toggle'), ' 把灯挂在腰间'))
     hint('minecraft:spyglass', Text.join('放在背包里也能用。按住 ', key('key.spyglass-improvements.use'), '，滚轮调远近'))
     hint('satchels:satchel', Text.join('按 ', slots, ' 装到挎包槽，按 ', key('key.satchels.toggle_satchel'), ' 换一排快捷栏'))
-    hint('vc_gliders:paraglider_wood', Text.join('按 ', slots, ' 装到背饰槽，下落时按 ', key('key.jump'), ' 开伞'))
+    hint('vc_gliders:paraglider_wood', Text.join('按 ', slots, ' 装到背饰槽，下落时按 ', jump, ' 开伞'))
+    hint('naturescompass:naturescompass', '想骑蜻蜓翻山？带几个发条齿轮去丛林找找')
+    event.add('clockwork:clockwork_gear', [
+        Text.gray(Text.join('对着破损的蜻蜓按 ', use, ' 修理，每次用一个齿轮')),
+        Text.gray(Text.join('修好后空手骑上，按住 ', jump, ' 起飞'))
+    ])
+    hint('minecraft:elytra', '想省点烟花？用发条齿轮把鞘翅改成发条翼翅')
+    hint('clockwork:clockwork_wings', Text.join('穿在胸甲栏，滑翔半秒后再按 ', jump, ' 振翅加速'))
     hint('quark:backpack', '穿在胸甲栏，清空后才能卸下')
     hint('quark:bonded_leather', '做背包时，可以代替劫掠兽皮')
     hint('minecraft:compass', '配树苗找群系，配蜘蛛网找遗迹')

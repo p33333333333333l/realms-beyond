@@ -1,0 +1,16 @@
+{
+  "parent": "wanzi:discovery/explore",
+  "display": {
+    "icon": {
+      "id": "clockwork:clockwork_gear"
+    },
+    "title": "蜻蜓点水",
+    "description": "骑蜻蜓飞一程。带上发条齿轮，去丛林修一只",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "dragonfly": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

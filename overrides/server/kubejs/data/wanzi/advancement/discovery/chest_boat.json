@@ -1,0 +1,16 @@
+{
+  "parent": "wanzi:discovery/explore",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_chest_boat"
+    },
+    "title": "满载而归",
+    "description": "背包装不下了？给船配个箱子，坐上运输船或运输竹筏",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "chest_boat": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

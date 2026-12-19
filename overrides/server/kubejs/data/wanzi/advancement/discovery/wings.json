@@ -1,0 +1,16 @@
+{
+  "parent": "wanzi:discovery/glide",
+  "display": {
+    "icon": {
+      "id": "clockwork:clockwork_wings"
+    },
+    "title": "自带东风",
+    "description": "没带烟花？穿上发条翼翅，滑翔时振翅加速",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "wings": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

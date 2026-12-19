@@ -1,5 +1,7 @@
 const Belt = Java.loadClass('io.github.profetgit.travelerslantern.server.Belt')
 const GliderData = Java.loadClass('net.venturecraft.gliders.data.GliderData')
+const ChestBoat = Java.loadClass('net.minecraft.world.entity.vehicle.ChestBoat')
+const Dragonfly = Java.loadClass('dev.xylonity.bonsai.clockwork.common.entity.passive.DragonflyEntity')
 const Revive = Java.loadClass('team.creative.playerrevive.server.PlayerReviveServer')
 const ReviveMod = Java.loadClass('team.creative.playerrevive.PlayerRevive')
 const FieldRules = Java.loadClass('net.minecraft.world.level.GameRules')
@@ -36,6 +38,26 @@ PlayerEvents.tick(event => {
     }
     if (!player.isAdvancementDone('wanzi:discovery/glide') && GliderData.getIsGliding(player)) {
         player.unlockAdvancement('wanzi:discovery/glide')
+    }
+    const ride = player.getVehicle()
+    // Includes modded chest boats and the bamboo chest raft.
+    if (ride instanceof ChestBoat && !player.isAdvancementDone('wanzi:discovery/chest_boat')) {
+        player.unlockAdvancement('wanzi:discovery/chest_boat')
+    }
+    // State 1 is flight mode. Walking off a ledge or pressing jump under a ceiling isn't a flight.
+    if (ride instanceof Dragonfly && ride.getState() === 1 && !ride.onGround() &&
+            !player.isAdvancementDone('wanzi:discovery/dragonfly')) {
+        player.unlockAdvancement('wanzi:discovery/dragonfly')
+    }
+})
+
+// Clockwork attaches the boost to the flier before spawning it, even in a crowd.
+EntityEvents.spawned('clockwork:clockwork_wings_boost_projectile', event => {
+    const target = event.entity.getAttachedEntityUUID()
+    if (target.isEmpty()) return
+    const player = event.level.getPlayerByUUID(target.get())
+    if (player && player.isFallFlying() && !player.isSpectator()) {
+        player.unlockAdvancement('wanzi:discovery/wings')
     }
 })
 

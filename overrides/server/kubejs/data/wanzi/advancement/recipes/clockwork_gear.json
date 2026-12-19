@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "gold_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:gold_ingot"}]}
+    }
+  },
+  "rewards": {"recipes": ["clockwork:clockwork_gear"]}
+}
