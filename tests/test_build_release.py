@@ -453,11 +453,12 @@ class BuildReleaseTests(unittest.TestCase):
                     self.assertFalse(railway.getboolean("Network", "useMainLines"))
                     self.assertEqual(railway.getint("Network", "maxConnectDist"), 4000)
 
-                client_dh = client.read("overrides/configureddefaults/config/DistantHorizons.toml").decode("utf-8")
-                self.assertRegex(client_dh, r"(?m)^\s*quickEnableRendering\s*=\s*false$")
-                for config in (client_dh, server.read("overrides/server/config/DistantHorizons.toml").decode()):
+                for archive, prefix in ((client, "overrides/configureddefaults"), (server, "overrides/server")):
                     dh = ConfigParser()
-                    dh.read_string("[root]\n" + config)
+                    dh.read_string("[root]\n" + archive.read(f"{prefix}/config/DistantHorizons.toml").decode())
+                    if archive is client:
+                        self.assertFalse(dh.getboolean("client", "quickEnableRendering"))
+                        self.assertFalse(dh.getboolean("client.advanced.graphics", "overrideVanillaGraphicsSettings"))
                     self.assertEqual(dh.getint("common.multiThreading", "numberOfThreads"), 2)
                     self.assertEqual(dh["common.worldGenerator"]["generatorPlan"], '"CHUNKS_ONLY"')
                     self.assertEqual(dh["common.worldGenerator"]["chunkGeneratorMode"], '"PRE_EXISTING_ONLY"')
@@ -603,6 +604,12 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertFalse(any('packed_packs/profiles/' in p for p in server.namelist()))
                 self.assertIn("tutorialStep:none", options)
                 self.assertIn("joinedFirstServer:true", options)
+                for setting in ("fullscreen:true", "enableVsync:true", "maxFps:260", "gamma:1.0", "graphicsMode:1",
+                                "renderDistance:10", "simulationDistance:8", "guiScale:5", "forceUnicodeFont:true",
+                                "fov:0.75", 'renderClouds:"fast"', "menuBackgroundBlurriness:5", "advancedItemTooltips:false"):
+                    self.assertIn(setting, options)
+                self.assertFalse(any(line.startswith(("fullscreenResolution:", "lastServer:", "soundDevice:"))
+                                     for line in options))
                 tabs = json.loads(client.read("overrides/configureddefaults/config/PaginatedAdvancements.json5"))
                 self.assertEqual(tabs["LastSelectedTab"], "wanzi:discovery/root")
                 self.assertIn(tabs["LastSelectedTab"], tabs["PinnedTabs"])
@@ -613,6 +620,8 @@ class BuildReleaseTests(unittest.TestCase):
                             "dynamicrenderdistance.key.toggle_enabled", "dynamicrenderdistance.key.toggle_hud",
                             "key.mc2_interactivefoliage.open_config", "key.mc2_interactivefoliage.toggle",
                             "key.travelers_lantern.flame", "key.saveToolbarActivator", "key.loadToolbarActivator",
+                            "tools_on_my_back.keybinding.openEditor", "key.simple_music_control.toggle_music",
+                            "key.keybindatlas.open_controller", "key.keybindatlas.cycle_controller_sets",
                             "quark.keybind.lock_rotation", "quark.keybind.back",
                             "key.punchy.triggerable.sword_inspect_old",
                             "key.liubai.open_config", "key.cinematic_respawn.skip_cinematic"):
@@ -629,8 +638,14 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertNotIn("overrides/" + spyglass, client.namelist())
                 self.assertFalse(any(name.endswith("/" + spyglass) for name in server.namelist()))
                 self.assertFalse(json.loads(client.read(defaults + "dynamicrenderdistance.json"))["enabled"])
-                self.assertEqual(client.read(defaults + "chloride-client.toml").splitlines(),
-                                 [b"[overlay.fps]", b'mode = "OFF"'])
+                chloride = ConfigParser()
+                chloride.optionxform = str
+                chloride.read_string(client.read(defaults + "chloride-client.toml").decode())
+                self.assertEqual(chloride["fullscreen"]["mode"], '"BORDERLESS"')
+                self.assertTrue(chloride.getboolean("fullscreen", "adaptiveSync"))
+                self.assertEqual(chloride["overlay.fps"]["mode"], '"SIMPLE"')
+                self.assertEqual(chloride["world"]["leavesCulling"], '"ALL"')
+                self.assertEqual(chloride["world"]["trueBrightness"], '"BRIGHTEST"')
                 self.assertIn(b"auto_respawn=false", client.read(defaults + "cinematic_respawn.properties").splitlines())
                 self.assertIn(b"enableAutoScale = false", client.read(defaults + "guiscaler-client.toml").splitlines())
                 for key, action in (
@@ -640,11 +655,15 @@ class BuildReleaseTests(unittest.TestCase):
                     ("u", "key_key.punchy.triggerable.hyperpunchy_map_look"),
                     ("x", "key_key.touhou_little_maid.stt_chat.desc"),
                     ("z", "key_key.spyglass-improvements.use"),
-                    ("c", "key_quark.keybind.change_hotbar"),
+                    ("h", "key_cos.key.opencosarmorinventory"),
+                    ("k:ALT", "key_key.keybindatlas.cycle_sets"),
                     ("comma", "key_key.touhou_little_maid.dismount.desc"),
                     ("period", "key_key.ponderer.trigger_ponder"),
                 ):
                     self.assertEqual([name for name, value in bindings if value == f"key.keyboard.{key}"], [action])
+                self.assertCountEqual([name for name, value in bindings if value == "key.keyboard.c"],
+                                      ["key_quark.keybind.change_hotbar", "key_chloride.zoom"])
+                self.assertEqual(dict(bindings)["key_key.renourisheddelight.view_nutrition"], "key.keyboard.left.shift")
                 self.assertEqual([name for name, value in bindings if value == "key.mouse.4"], ["key_key.curios.open.desc"])
                 self.assertEqual([name for name, value in bindings if value == "key.mouse.5"], ["key_key.satchels.toggle_satchel"])
                 self.assertFalse(any(name.startswith(("key_key.mcgcore.", "key_key.stardewcraft.", "key_key.relics.",

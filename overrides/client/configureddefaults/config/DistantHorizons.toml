@@ -3,6 +3,9 @@ _version = 6
 [client]
 	quickEnableRendering = false
 
+[client.advanced.graphics]
+	overrideVanillaGraphicsSettings = false
+
 [common.multiThreading]
 	numberOfThreads = 2
 

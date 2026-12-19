@@ -1,2 +1,10 @@
+[fullscreen]
+mode = "BORDERLESS"
+adaptiveSync = true
+
 [overlay.fps]
-mode = "OFF"
+mode = "SIMPLE"
+
+[world]
+leavesCulling = "ALL"
+trueBrightness = "BRIGHTEST"
