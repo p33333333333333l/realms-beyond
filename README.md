@@ -61,7 +61,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 安装
 
-用 Axolotl Launcher 或 Prism Launcher 将测试包导入为新实例。进入世界后，按 `M` 打开地图。把鼠标放到物品上，按 `R` 查配方、`U` 查用途。找不到 Java 或内测时提示版本不匹配，见[常见问题](https://mc.p3l.me/#faq)。
+在[官网指南](https://mc.p3l.me/#join)点「下载整合包」，用 Axolotl Launcher 或 Prism Launcher 导入为新实例。进入世界后，按 `L` 从[进度](#探索引导)里挑个玩法，按 `M` 打开地图。把鼠标放到物品上，按 `R` 查配方、`U` 查用途。找不到 Java 或内测时提示版本不匹配，见[常见问题](https://mc.p3l.me/#faq)。
 
 内测服的[地形与交通](https://mc.p3l.me/#world)可在[实时地图](https://map.p3l.me/)上查看。铁路随探索[分批规划](#infinite-railways)，新路和地图可能晚于地形出现。
 
