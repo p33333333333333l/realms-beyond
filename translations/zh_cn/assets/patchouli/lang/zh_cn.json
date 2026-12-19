@@ -1,3 +1,4 @@
 {
-  "patchouli.networking.reload_contents.failed": "重载内容 %S 失败"
+  "patchouli.networking.reload_contents.failed": "重载内容 %S 失败",
+  "item.patchouli:intro_book.name": "帕秋莉入门手册"
 }

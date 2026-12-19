@@ -8,5 +8,9 @@
   "key.categories.clockwork": "发条",
   "message.clockwork.broken_dragonfly": "多备几个发条齿轮，修好这只蜻蜓就能骑了。",
   "message.clockwork.broken_drill": "需要消耗 %1$d 个发条齿轮%2$s 来修理发条钻头。",
-  "message.clockwork.broken_drill_repaired": "发条钻头修好了！"
+  "message.clockwork.broken_drill_repaired": "发条钻头修好了！",
+  "entity.clockwork.clockwork_arrow_projectile": "发条箭",
+  "entity.clockwork.clockwork_wings_boost_projectile": "发条翼翅助推弹",
+  "entity.clockwork.flamethrower_trigger_projectile": "喷射的火焰",
+  "entity.clockwork.potion_spray_trigger_projectile": "药水喷雾"
 }

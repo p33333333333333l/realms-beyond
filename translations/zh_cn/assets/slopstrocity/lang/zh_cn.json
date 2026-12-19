@@ -27,5 +27,7 @@
   "subtitles.slopstrocity_slop_stomp_attack": "烂泥巨怪：跺脚",
   "subtitles.slopstrocity_splooge": "烂泥巨怪：溅成一摊（死亡）",
   "subtitles.slopstrocity_step": "烂泥巨怪：蹦跳",
-  "subtitles.slopstrocity_topsy_turvy": "烂泥巨怪：眼冒金星"
+  "subtitles.slopstrocity_topsy_turvy": "烂泥巨怪：眼冒金星",
+  "entity.slopstrocity.slopstrocity_goop": "烂泥巨怪的黏液",
+  "entity.slopstrocity.slopstrocity_spit": "烂泥巨怪的唾液"
 }

@@ -73,5 +73,7 @@
   "structure.nomansland.meeting_point": "集会地",
   "structure.nomansland.menhir": "立石",
   "structure.nomansland.small_dungeon": "小型地牢",
-  "structure.nomansland.sniffer_monument": "嗅探兽纪念碑"
+  "structure.nomansland.sniffer_monument": "嗅探兽纪念碑",
+  "entity.nomansland.dreaming_player": "正在做梦的玩家",
+  "entity.nomansland.falling_pot": "坠落的陶罐"
 }

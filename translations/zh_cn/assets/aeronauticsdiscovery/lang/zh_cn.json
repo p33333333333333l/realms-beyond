@@ -15,5 +15,6 @@
   "item.aeronauticsdiscovery.pillager_aviator_spawn_egg": "掠夺者飞行员刷怪蛋",
   "item.aeronauticsdiscovery.soaring_trader_spawn_egg": "飞行商人刷怪蛋",
   "itemGroup.aeronauticsdiscovery.main": "机械动力：航空探索",
-  "structure.aeronauticsdiscovery.balloon_loot": "藏宝气球"
+  "structure.aeronauticsdiscovery.balloon_loot": "藏宝气球",
+  "entity.aeronauticsdiscovery.pin": "图钉"
 }

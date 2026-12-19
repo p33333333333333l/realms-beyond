@@ -29,5 +29,6 @@
   "knightlib.config.tooltip.min_size": "至少 %s 个值",
   "knightlib.config.tooltip.range": "范围：%s - %s",
   "knightlib.config.tooltip.requires_restart": "需要重启",
-  "knightlib.config.tooltip.slider_hint": "点击数字可输入精确数值"
+  "knightlib.config.tooltip.slider_hint": "点击数字可输入精确数值",
+  "entity.knightlib.great_chalice_starset_ring": "大圣杯星环"
 }

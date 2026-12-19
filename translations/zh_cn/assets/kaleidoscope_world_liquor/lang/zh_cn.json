@@ -4,5 +4,6 @@
   "advancements.kaleidoscope_world_liquor.collect_all_liquor.title": "杯中环游世界",
   "advancements.kaleidoscope_world_liquor.collect_all_liquor.description": "集齐「世界名酒」里的 14 种酒。查查酒桶配方，从小麦和甜浆果酿起",
   "effect.kaleidoscope_world_liquor.level_boost.description": "获得更多经验。",
-  "item.kaleidoscope_world_liquor.custom_record": "酒吧"
+  "item.kaleidoscope_world_liquor.custom_record": "酒吧",
+  "advancements.kaleidoscope_world_liquor.rusty_lake.title": "§c锈湖"
 }

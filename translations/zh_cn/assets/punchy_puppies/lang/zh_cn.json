@@ -4,5 +4,6 @@
   "key.category.punchy_puppies.controls": "Punchy! × 抱起幼崽",
   "key.punchy_puppies.throw_stick": "扔出木棍",
   "key.punchy_puppies.whistle_nearest": "吹口哨（最近的幼狼）",
-  "key.punchy_puppies.whistle_all": "吹口哨（所有幼狼）"
+  "key.punchy_puppies.whistle_all": "吹口哨（所有幼狼）",
+  "item.punchy_puppies.carry_placeholder": "抱起幼狼（占位物品）"
 }

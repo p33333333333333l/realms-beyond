@@ -512,5 +512,14 @@
   "item.archeological.surprise_dark_piece": "惊讶暗色石片",
   "item.archeological.villager_idol_template": "村民塑像模板",
   "item.archeological.zombie_idol_template": "僵尸塑像模板",
-  "item_group.archeological.archeological": "考古"
+  "item_group.archeological.archeological": "考古",
+  "block.archeological.aquatic_stone_petroglyph": "石头岩刻",
+  "block.archeological.archer_stone_petroglyph": "石头岩刻",
+  "block.archeological.arrow_stone_petroglyph": "石头岩刻",
+  "block.archeological.circles_stone_petroglyph": "石头岩刻",
+  "block.archeological.earth_stone_petroglyph": "石头岩刻",
+  "block.archeological.fire_stone_petroglyph": "石头岩刻",
+  "block.archeological.skull_stone_petroglyph": "石头岩刻",
+  "block.archeological.sword_stone_petroglyph": "石头岩刻",
+  "block.archeological.wind_stone_petroglyph": "石头岩刻"
 }

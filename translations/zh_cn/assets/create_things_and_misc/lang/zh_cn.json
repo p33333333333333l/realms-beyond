@@ -187,5 +187,12 @@
   "subtitles.announcement_sound": "扬声器：播放通知",
   "subtitles.klaxon": "火警",
   "subtitles.netherite_whistle": "下界合金便携哨：吹响",
-  "subtitles.portable_whistle": "便携哨：吹响"
+  "subtitles.portable_whistle": "便携哨：吹响",
+  "entity.create_things_and_misc.blaze_ballon_fire_projectile": "烈焰气球炮弹",
+  "entity.create_things_and_misc.neon_tube_projectile": "霓虹发光管",
+  "entity.create_things_and_misc.spout_gun_chocolate_projectile": "喷枪射出的巧克力",
+  "entity.create_things_and_misc.spout_gun_honey_projectile": "喷枪射出的蜂蜜",
+  "entity.create_things_and_misc.spout_gun_lava_projectile": "喷枪射出的熔岩",
+  "entity.create_things_and_misc.spout_gun_slime_projectile": "喷枪射出的黏液",
+  "entity.create_things_and_misc.stoup_gun_water_projectile": "喷枪射出的水"
 }

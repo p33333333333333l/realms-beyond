@@ -419,6 +419,23 @@ class CompatDataTests(unittest.TestCase):
             }},
         })
 
+    def test_advancements_use_the_keys_in_their_display_components(self):
+        # Some mods use English sentences as keys or omit them from en_us.json entirely.
+        root = ROOT / "translations/zh_cn/assets"
+        for namespace, key in (
+            ("adorabuild_structures", "Find all new structures in Overworld"),
+            ("hopo", "Discover all the types of mineshafts"),
+            ("quark", "advancements.quark.mine_toretoise.title"),
+            ("totw_modded", "Find a Ancient Tower"),
+            ("create_ltab", "advancements.create_ltab.quarry.title"),
+            ("create_ltab", "advancements.create_ltab.quarry.description"),
+            ("kaleidoscope_nether", "advancements.kaleidoscope_nether.lava_roasted_chicken.title"),
+            ("kaleidoscope_world_liquor", "advancements.kaleidoscope_world_liquor.rusty_lake.title"),
+        ):
+            with self.subTest(namespace=namespace, key=key):
+                lang = json.loads((root / namespace / "lang/zh_cn.json").read_bytes(), object_pairs_hook=unique_keys)
+                self.assertRegex(lang[key], r"[\u4e00-\u9fff]")
+
     def test_collection_challenges_have_readable_titles_and_goals(self):
         path = "assets/kaleidoscope_world_liquor/lang"
         for file in (ROOT / "translations/zh_cn" / path / "zh_cn.json",

@@ -49,5 +49,10 @@
   "quark.misc.open_shulker.invert": "左击以打开",
   "quark.misc.totem_darksouls": "之前的留存图腾碎掉了，你感到一阵恐惧",
   "quark.misc.trash_item.invert": "左击以销毁物品",
-  "quark.pack.emote_icon_pack": "夸克动作表情图标包"
+  "quark.pack.emote_icon_pack": "夸克动作表情图标包",
+  "entity.quark.flamerang": "界炎镖",
+  "entity.quark.parrot_egg": "鹦鹉蛋",
+  "entity.quark.skull_pike": "头颅尖桩",
+  "entity.quark.stool": "凳子",
+  "advancements.quark.mine_toretoise.title": "龟背采矿！"
 }

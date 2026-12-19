@@ -737,5 +737,8 @@
   "punchy.tuning.ui.status.reloaded": "已从配置重新加载调节。",
   "punchy.tuning.ui.status.reset_to_default_done": "已恢复为默认调节。",
   "punchy.tuning.ui.status.reset_to_default_failed": "重置为默认调节失败。",
-  "punchy.tuning.ui.title": "Punchy调节编辑器"
+  "punchy.tuning.ui.title": "Punchy调节编辑器",
+  "punchy.action.look_at_map": "观察地图",
+  "sword_inspect_old": "检视武器（旧版）",
+  "sword_inspect_rework": "检视武器（新版）"
 }

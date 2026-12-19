@@ -43,5 +43,20 @@
   "item.kaleidoscope_nether.nether_caterpillar.tooltip.line1": "§7收获地狱疣时有几率掉落",
   "item.kaleidoscope_nether.seed_bag": "种子袋",
   "item.kaleidoscope_nether.seed_bag.description": "§7可存放种子，右击播种",
-  "item.kaleidoscope_nether.star_stew.tooltip.line1": "§7食用后有几率提升星之祝福的等级"
+  "item.kaleidoscope_nether.star_stew.tooltip.line1": "§7食用后有几率提升星之祝福的等级",
+  "advancements.kaleidoscope_nether.lava_roasted_chicken.title": "熔岩烤鸡，啦啦啦！",
+  "entity.kaleidoscope_nether.blaze_heart_projectile": "烈焰珍珠",
+  "item.kaleidoscope_nether.entity_doll_0": "实体玩偶",
+  "item.kaleidoscope_nether.entity_doll_1": "实体玩偶",
+  "item.kaleidoscope_nether.entity_doll_2": "实体玩偶",
+  "item.kaleidoscope_nether.entity_doll_3": "实体玩偶",
+  "item.kaleidoscope_nether.entity_doll_4": "实体玩偶",
+  "item.kaleidoscope_nether.entity_doll_5": "实体玩偶",
+  "item.kaleidoscope_nether.entity_doll_6": "实体玩偶",
+  "item.kaleidoscope_nether.entity_doll_7": "实体玩偶",
+  "item.kaleidoscope_nether.entity_doll_8": "实体玩偶",
+  "item.kaleidoscope_nether.entity_doll_9": "实体玩偶",
+  "item.kaleidoscope_nether.entity_doll_10": "实体玩偶",
+  "item.kaleidoscope_nether.entity_doll_11": "实体玩偶",
+  "item.kaleidoscope_nether.entity_doll_12": "实体玩偶"
 }

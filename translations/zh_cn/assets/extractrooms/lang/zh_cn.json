@@ -354,5 +354,7 @@
   "subtitles.extractrooms.trader_grab": "商人：抓取",
   "subtitles.extractrooms.trader_hurt": "商人：受伤",
   "subtitles.extractrooms.trader_step": "商人：脚步声",
-  "waystones.groups.dimension.extractrooms.backrooms": "后室"
+  "waystones.groups.dimension.extractrooms.backrooms": "后室",
+  "item.extractrooms.slot_noise": "槽位噪点",
+  "entity.extractrooms.chair_seat": "椅子座位"
 }

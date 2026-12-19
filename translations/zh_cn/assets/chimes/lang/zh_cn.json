@@ -1,3 +1,6 @@
 {
-  "item.glass_wind_bell.customizable": "可自定义"
+  "item.glass_wind_bell.customizable": "可自定义",
+  "chimes.subtitles.wind_chime.chimes": "风铃：响起",
+  "chimes.subtitles.wind_chime.shimmers": "风铃：轻响",
+  "chimes.subtitles.wind_chime.tie": "风铃：系紧"
 }

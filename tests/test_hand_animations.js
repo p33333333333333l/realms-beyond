@@ -7,10 +7,13 @@ const classes = {
     HumanoidArm: { LEFT: 'left', RIGHT: 'right' },
     PunchyApi: {
         NO_STACK: hidden,
+        onReload: (id, callback) => { handlers.reload = callback },
         leaveHandsToMinecraft: () => assert.fail('Fight Club handles its own Punchy compatibility'),
         heldItemLook: (id, callback) => { handlers.look = callback },
     },
     ConsumeStateMachine: { getForcedRenderStack: arm => forced[arm] },
+    ToolTuning: { getAllCustomAnimations: () => actions },
+    TriggerableKeybinds: { reload: () => refreshes++ },
 }
 global.Java = { loadClass: name => classes[name.split('.').pop()] }
 require('../overrides/client/kubejs/client_scripts/hand_animations.js')
@@ -46,3 +49,13 @@ for (const arm of ['left', 'right']) {
     assert.equal(look(empty), null)
     delete forced[arm]
 }
+
+const map = { id: 'HyperPunchy:map_look', title: 'Look at map', key: 'G' }
+const custom = { ...map, title: 'Custom' }
+const other = { ...map, id: 'other' }
+const actions = [{ ...map }, custom, other]
+let refreshes = 0
+handlers.reload('settled')
+assert.deepEqual(actions, [{ ...map, title: 'punchy.action.look_at_map' }, { ...map, title: 'Custom' }, { ...map, id: 'other' }])
+handlers.reload('settled')
+assert.equal(refreshes, 1)

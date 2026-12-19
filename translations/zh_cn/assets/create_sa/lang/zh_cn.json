@@ -6,5 +6,7 @@
   "item_desc.curios_jetpack.desc": "更轻便的§d蒸汽§5喷气背包，装备在§dCurios 的背部饰品栏§5，腾出胸甲栏。使用§d水§5和§d燃料§5。可用§d储罐§5补给，也可将背包放在副手，丢出煤炭、木材或水桶来补给。",
   "item_desc.curios_jetpack.slot": "§8装备在 Curios 的背部饰品栏",
   "message.create_sa.only_one_jetpack": "只能装备一个喷气背包",
-  "tooltip.create_sa.enchantment_disabled": "[已禁用]"
+  "tooltip.create_sa.enchantment_disabled": "[已禁用]",
+  "entity.create_sa.flamethrower_pr": "火焰喷射器的火焰",
+  "entity.create_sa.flamethrower_pr_2": "火焰喷射器的火焰"
 }

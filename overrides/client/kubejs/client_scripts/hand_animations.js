@@ -12,3 +12,17 @@ PunchyApi.heldItemLook('wanzi_compat:food', (player, leftArm, stack) => {
     const held = player.getMainArm() === arm ? player.getMainHandItem() : player.getOffhandItem()
     return held.getItem() === stack.getItem() ? null : PunchyApi.NO_STACK
 })
+
+// Punchy only translates titles without spaces. Fix the active entries after packs
+// merge, then refresh the cached labels without changing any animation or key.
+const ToolTuning = Java.loadClass('punchy.client.render.ToolTuning')
+const TriggerableKeybinds = Java.loadClass('punchy.client.state.TriggerableKeybinds')
+PunchyApi.onReload('wanzi_compat:map_title', () => {
+    let changed = false
+    for (const action of ToolTuning.getAllCustomAnimations()) {
+        if (String(action.id) !== 'HyperPunchy:map_look' || String(action.title) !== 'Look at map') continue
+        action.title = 'punchy.action.look_at_map'
+        changed = true
+    }
+    if (changed) TriggerableKeybinds.reload()
+})

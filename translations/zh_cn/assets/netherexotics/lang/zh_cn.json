@@ -160,5 +160,8 @@
   "item_group.netherexotics.netherexotics": "下界奇果",
   "subtitles.moloch_ambient": "棘蜥：叫声",
   "subtitles.moloch_hurt": "棘蜥：受伤",
-  "subtitles.music_disc_forest": "唱片：播放 RedWolf 的乐曲"
+  "subtitles.music_disc_forest": "唱片：播放 RedWolf 的乐曲",
+  "item.netherexotics.nethers_exoticism_icon": "下界奇果图标",
+  "entity.netherexotics.moloch_egg_projectile": "棘蜥蛋",
+  "entity.netherexotics.rambutan_thorn_projectile": "红毛丹尖刺"
 }

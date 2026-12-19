@@ -62,5 +62,6 @@
   "subtitles.crittersandcompanions.entity.snail.gary_idle": "小蜗喵喵叫",
   "subtitles.crittersandcompanions.entity.snail.gary_purr": "小蜗打呼噜",
   "subtitles.crittersandcompanions.entity.snail.gary_sing": "小蜗唱歌",
-  "subtitles.crittersandcompanions.entity.snail.walk": "蜗牛爬行时发出咕唧声"
+  "subtitles.crittersandcompanions.entity.snail.walk": "蜗牛爬行时发出咕唧声",
+  "entity.crittersandcompanions.mud_ball": "泥球"
 }
