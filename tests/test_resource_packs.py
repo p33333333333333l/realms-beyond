@@ -45,7 +45,7 @@ class ResourcePackDefaultsTests(unittest.TestCase):
         self.assertLess(selected.index(online), selected.index('file/SodiumTranslations.zip'))
         self.assertLess(selected.index(online), selected.index('file/探险者指南针结构汉化 v3.4.zip'))
 
-    def test_labpbr_and_nearby_parallax_are_enabled_for_the_locked_shader(self):
+    def test_labpbr_uses_locked_shader_defaults_for_reflections_and_parallax(self):
         defaults = ROOT / 'overrides/client/configureddefaults'
 
         def properties(path):
@@ -59,8 +59,9 @@ class ResourcePackDefaultsTests(unittest.TestCase):
         settings = properties(shader + '.txt')
         self.assertEqual(settings['RP_MODE'], '3')
         self.assertEqual(settings['NORMAL_MAP_STRENGTH'], '140')
-        self.assertEqual(settings['BLOCK_REFLECT_QUALITY'], '3')
-        self.assertEqual(settings['POM'], 'true')
+        # r5.10.1 defaults to high reflections and enables POM for RP_MODE >= 2.
+        self.assertNotIn('BLOCK_REFLECT_QUALITY', settings)
+        self.assertNotIn('POM', settings)
         self.assertEqual(settings['POM_DISTANCE'], '16')
 
     def test_shader_check_excludes_only_the_game_advancement(self):

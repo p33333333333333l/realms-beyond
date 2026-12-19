@@ -610,9 +610,10 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertFalse(any('packed_packs/profiles/' in p for p in server.namelist()))
                 self.assertIn("tutorialStep:none", options)
                 self.assertIn("joinedFirstServer:true", options)
-                for setting in ("fullscreen:true", "enableVsync:true", "maxFps:260", "gamma:1.0", "graphicsMode:1",
-                                "renderDistance:10", "simulationDistance:8", "guiScale:5", "forceUnicodeFont:true",
-                                "fov:0.75", 'renderClouds:"fast"', "menuBackgroundBlurriness:5", "advancedItemTooltips:false"):
+                for setting in ("fullscreen:true", "enableVsync:true", "maxFps:260", "gamma:0.5", "graphicsMode:1",
+                                "renderDistance:10", "simulationDistance:10", "particles:0", 'renderClouds:"true"',
+                                "guiScale:5", "forceUnicodeFont:true", "fov:0.75", "menuBackgroundBlurriness:5",
+                                "advancedItemTooltips:false"):
                     self.assertIn(setting, options)
                 self.assertFalse(any(line.startswith(("fullscreenResolution:", "lastServer:", "soundDevice:"))
                                      for line in options))
@@ -654,9 +655,11 @@ class BuildReleaseTests(unittest.TestCase):
                 chloride.read_string(client.read(defaults + "chloride-client.toml").decode())
                 self.assertEqual(chloride["fullscreen"]["mode"], '"BORDERLESS"')
                 self.assertTrue(chloride.getboolean("fullscreen", "adaptiveSync"))
-                self.assertEqual(chloride["overlay.fps"]["mode"], '"SIMPLE"')
+                self.assertEqual(chloride["overlay.fps"]["mode"], '"OFF"')
                 self.assertEqual(chloride["world"]["leavesCulling"], '"ALL"')
-                self.assertEqual(chloride["world"]["trueBrightness"], '"BRIGHTEST"')
+                self.assertEqual(chloride["world"]["trueBrightness"], '"BRIGHTER"')
+                self.assertTrue(chloride.getboolean("player", "clearSpectator"))
+                self.assertEqual(chloride["darkness"]["mode"], '"DARK"')
                 self.assertIn(b"auto_respawn=false", client.read(defaults + "cinematic_respawn.properties").splitlines())
                 self.assertIn(b"enableAutoScale = false", client.read(defaults + "guiscaler-client.toml").splitlines())
                 for key, action in (
