@@ -6,7 +6,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 `20261219-c19e9f3`，丸子星内测服运行 `20261219-d1986bd`。双端内置 Wanzi Compat 1.4.4，已移除[毛绒玩具、预制房屋等 6 个模组](#收藏候选)。
+**《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 `20261219-4da983b`，丸子星内测服运行 `20261219-d1986bd`。双端内置 Wanzi Compat 1.4.4，已移除[毛绒玩具、预制房屋等 6 个模组](#收藏候选)。
 
 - **新实例默认避开[覆雪草渲染](#客户端显示和输入)导致的进服崩溃。** 已有实例请[补一条客户端配置](#升级旧客户端)，不必关闭光影。单人复测通过，原位置进服和重连仍待[联测](#首测清单)。
 - **[官网测试包](#模组更新核查)已更新世界名酒、乡间道路、SnAssets 和钠翻译包**，并修正了两组摇酒配方。
@@ -1252,9 +1252,9 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-**[官网测试构建 `20261219-c19e9f3`](https://github.com/p33333333333333l/realms-beyond/actions/runs/50462488408) 只为客户端新增了[覆雪草渲染预设](overrides/client/configureddefaults/config/mc2_interactivefoliage.json)。** 模组清单和服务端包内文件未变。
+**[官网测试构建 `20261219-4da983b`](https://github.com/p33333333333333l/realms-beyond/actions/runs/50471865711) 修正了[构建与发布](#构建与发布)流程。** 与上一版相比，客户端只更新了版本号，服务端包内文件未变。
 
-双端构建号均为 `50462488408.1`。[官网客户端](https://mc.p3l.me/downloads/latest.mrpack)（2,223,896 字节）与 GitHub 附件逐字节一致。客户端和服务端 ZIP（401,835 字节）的 SHA-256 和大小均与[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)记录一致。双端内置 JAR 均符合锁定清单。除版本号和压缩方式外，包内文件与本地实测包一致。
+双端构建号均为 `50471865711.1`。[官网客户端](https://mc.p3l.me/downloads/latest.mrpack)（2,223,903 字节）与 GitHub 附件逐字节一致。客户端和服务端 ZIP（401,835 字节）的 SHA-256 和大小均与[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)记录一致。双端内置 JAR 均符合锁定清单。除版本号和压缩方式外，包内文件与本地实测包一致。
 
 **[模组更新构建 `20261219-d1986bd`](https://github.com/p33333333333333l/realms-beyond/actions/runs/50452911417) 更新了 3 个双端模组和 1 个客户端资源包。** 按 Minecraft 1.21.1、NeoForge 21.1.268 和文件类型复核了 306 项下载，另核对了 Axolotl 提示的跨平台文件。SnAssets 改用 CurseForge 后，清单中有 254 项 Modrinth 下载和 52 项 CurseForge 下载。没有增删项目、变更端别或新增外置前置，[收藏分组](#收藏候选)不变。
 
