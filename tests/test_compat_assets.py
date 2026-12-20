@@ -50,6 +50,74 @@ class CompatAssetsTests(unittest.TestCase):
             },
         }])
 
+    def test_balloon_bakes_half_turn_before_residual_rotation(self):
+        path = 'create_things_and_misc:models/custom/blazeblock.json'
+        model = {'elements': [{
+            'from': [2, 0, 3], 'to': [4, 2, 5], 'rotation': {'axis': 'y', 'angle': 135, 'origin': [8, 0, 8]},
+            'faces': {'north': {'texture': '#fin'}, 'up': {'texture': '#fin', 'rotation': 90}},
+        }]}
+        base = ('mod_resources', {path: json.dumps(model)})
+        result = json.loads(generate([base])[path])
+        self.assertEqual(result['elements'], [{
+            'from': [12, 0, 11], 'to': [14, 2, 13], 'rotation': {'axis': 'y', 'angle': -45, 'origin': [8, 0, 8]},
+            'faces': {'south': {'texture': '#fin'}, 'up': {'texture': '#fin', 'rotation': 270}},
+        }])
+        self.assertEqual(generate([base, ('file/higher.zip', base[1])]), {})
+        self.assertEqual(generate([('mod_resources', {path: json.dumps(result)})]), {})
+
+    def test_dolls_keep_faces_and_bind_only_their_own_missing_texture(self):
+        doll = 'kaleidoscope_doll:block/doll/doll_280'
+        path = 'kaleidoscope_doll:models/block/doll/doll_280.json'
+        model = {'textures': {'1': doll, 'particle': 'block/white_wool'},
+                 'elements': [{'faces': {'up': {'texture': '#missing', 'uv': [0, 1, 2, 3]}}}]}
+        base = ('mod_resources', {path: json.dumps(model)})
+        result = generate([base])
+        self.assertEqual(generate([base, ('file/user.zip', base[1])]), {})
+        self.assertEqual(generate([('mod_resources', result)]), {})
+        model['textures']['missing'] = doll
+        self.assertEqual(json.loads(result[path]), model)
+        del model['textures']['missing']
+        model['textures']['1'] = 'other:atlas'
+        self.assertEqual(generate([('mod_resources', {path: json.dumps(model)})]), {})
+
+    def test_factory_redirects_only_wrong_fluid_particles(self):
+        source, expected = {}, {}
+        for fluid in ('sweet_berries_jam', 'glow_berries_jam', 'nectar', 'spread'):
+            path = f'create_factory:models/block/{fluid}.json'
+            source[path] = json.dumps({'textures': {'particle': f'create_factory:blocks/{fluid}_still'}})
+            expected[path] = {'textures': {'particle': f'create_factory:fluid/{fluid}_still'}}
+        base = ('mod/create_factory', source)
+        self.assertEqual({k: json.loads(v) for k, v in generate([base]).items()}, expected)
+        self.assertEqual(generate([base, ('file/custom.zip', source)]), {})
+        self.assertEqual(generate([('mod_resources', {path: '{"textures":{"particle":"custom:nectar"}}'})]), {})
+
+    def test_snail_holds_last_hide_position_without_changing_valid_data(self):
+        path = 'crittersandcompanions:animations/entity/baby_snail.animation.json'
+        pose = {'position': {'vector': ['easeInOutSine'] * 3}, 'scale': {'vector': [1, 1, 1]}}
+        end = {'vector': [0, -0.6, -0.6], 'easing': 'easeInOutSine'}
+        clips = {'sit': {'bones': {'body': pose}}, 'hide': {'animation_length': 0.2083, 'bones': {
+            'body': {'position': {'0.2083': end}, 'scale': {'0.2083': {'vector': [0, 0, 0]}}},
+        }}}
+        base = ('mod_resources', {path: json.dumps({'animations': clips})})
+        result = generate([base])
+        pose['position']['vector'] = end['vector']
+        self.assertEqual(json.loads(result[path]), {'animations': clips})
+        self.assertEqual(generate([('mod_resources', result)]), {})
+        self.assertEqual(generate([base, ('file/custom.zip', base[1])]), {})
+
+    def test_only_alias_missing_sounds_from_original_packs(self):
+        clock = 'clockwork:sounds/clockwork_crossbow_barrel_loading_'
+        music = 'minecraft:sounds/music/game/'
+        names = {'hal2': 'living_mice', 'hal3': 'haggstrom', 'piano3': 'mice_on_venus'}
+        sounds = {f'{clock}{i}.ogg': [i] for i in range(1, 5)}
+        tracks = {music + name + '.ogg': [i] for i, name in enumerate(names.values())}
+        expected = {k.replace('crossbow_barrel', 'barrel_crossbow'): v for k, v in sounds.items()}
+        expected.update({music + old + '.ogg': tracks[music + new + '.ogg'] for old, new in names.items()})
+        packs = [('vanilla', tracks), ('mod_resources', sounds)]
+        self.assertEqual(generate(packs), expected)
+        self.assertEqual(generate(packs + [('file/custom.zip', expected)]), {})
+        self.assertEqual(generate([('file/custom.zip', {**sounds, **tracks})]), {})
+
     def test_angel_precedence_and_only_failed_expression_changes(self):
         flight = '(!query.is_on_ground && !query.is_in_water && !query.is_riding)'
         source = {'animations': {'flight': ['(-7.5+(1-0.7)*ysm.head_pitch))+(ctrl.elytra_fly==true?-30:0)',

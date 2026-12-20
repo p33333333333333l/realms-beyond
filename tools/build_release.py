@@ -201,13 +201,40 @@ def profet_sidebar_png():
         '..########. .##......#. ...##.....#',
     )
 
+    return pixel_art_png([row.replace(' ', '') for row in rows], {'.': '0000', '#': 'ffff'}, 4)
+
+
+def nether_scrap_png():
+    # Original 16px sherd with a glazed rim and a chipped lower edge.
+    rows = (
+        '................',
+        '.........####...',
+        '......###hhhm#..',
+        '...###hhhmrrd#..',
+        '..#hhhmrrd##d#..',
+        '..#mrrd##mrr#...',
+        '..#d##mrrgdr#...',
+        '...#mrgdggrrd#..',
+        '...#mrrgdrd##...',
+        '...#rrgdrd#.....',
+        '....#rrrd#......',
+        '....#mrd#.......',
+        '.....#rd#.......',
+        '......#d#.......',
+        '.......#........',
+        '................',
+    )
+    return pixel_art_png(rows, {'.': '00000000', '#': '2d1723ff', 'd': '56202cff', 'r': '873036ff',
+                                'm': 'bf4939ff', 'h': 'ec7751ff', 'g': 'ffb454ff'}, 6)
+
+
+def pixel_art_png(rows, palette, color_type):
     def chunk(kind, data):
         return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
 
-    # Grayscale + alpha, one unfiltered scanline per row.
-    header = struct.pack('>IIBBBBB', 33, 11, 8, 4, 0, 0, 0)
-    pixels = b''.join(b'\0' + b''.join(b'\xff\xff' if c == '#' else b'\0\0' for c in row.replace(' ', ''))
-                      for row in rows)
+    # PNG color types 4 (gray + alpha) and 6 (RGBA); no scanline filters.
+    header = struct.pack('>IIBBBBB', len(rows[0]), len(rows), 8, color_type, 0, 0, 0)
+    pixels = b''.join(b'\0' + bytes.fromhex(''.join(palette[c] for c in row)) for row in rows)
     return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) + chunk(b'IDAT', zlib.compress(pixels))
             + chunk(b'IEND', b''))
 
@@ -612,6 +639,8 @@ def build(libraries=None):
             archive.writestr("modrinth.index.json", json.dumps(index, indent=2, ensure_ascii=False) + "\n")
             write_resource_entry(archive, 'overrides/kubejs/assets/profet_settings/textures/font/installed.png',
                                  profet_sidebar_png())
+            write_resource_entry(archive, 'overrides/kubejs/assets/archeological/textures/item/nether_ceramic_scrap.png',
+                                 nether_scrap_png())
             add_overrides(archive, "client", "overrides")
             add_pack_profiles(archive)
             add_data_overrides(archive, "overrides", changes)

@@ -9,15 +9,14 @@
   const windPack = 'file/Animated 3D Wind Charge.zip'
   const drinkPrefix = 'models/item/drink'
   const windPath = 'models/item/wind_charge.json'
-  const angelPath = 'animation/bullet_angel.animation.json'
 
   function legalAngle(angle) {
     return Math.max(-45, Math.min(45, Math.sign(angle) * Math.round(Math.abs(angle) / 22.5) * 22.5))
   }
 
-  // Bake whole turns of 90 degrees into the wind model's cuboids and their UV directions.
-  // This keeps all four quadrants of its texture animation when we quantize the remainder.
-  function rotateWindQuarter(element, origin) {
+  // Bake whole turns of 90 degrees into cuboids and their UV directions.
+  // This keeps the wind charge animation and the blaze balloon's 135-degree fins when we quantize the remainder.
+  function rotateQuarter(element, origin) {
     const from = element.from
     const to = element.to
     element.from = [origin[0] + from[2] - origin[2], from[1], origin[2] - to[0] + origin[0]]
@@ -36,22 +35,22 @@
     element.faces = rotated
   }
 
-  function patchModel(text, wind) {
+  function patchModel(text, rotateY) {
     const model = JSON.parse(text)
     let changed = false
     for (var element of model.elements || []) {
       var rotation = element.rotation
       if (!rotation) continue
 
-      var modernY = wind && rotation.angle === undefined && rotation.x === 0 && rotation.z === 0
+      var modernY = rotateY && rotation.angle === undefined && rotation.x === 0 && rotation.z === 0
       var angle = modernY ? rotation.y : rotation.angle
       if (typeof angle !== 'number' || (!modernY && angle === legalAngle(angle))) continue
 
       let remainder = angle
-      if (wind && (modernY || rotation.axis === 'y') && Math.abs(angle) > 45) {
+      if (rotateY && (modernY || rotation.axis === 'y') && Math.abs(angle) > 45) {
         var quarterTurns = Math.round(angle / 90)
         var positiveTurns = (quarterTurns % 4 + 4) % 4
-        for (let turn = 0; turn < positiveTurns; turn++) rotateWindQuarter(element, rotation.origin)
+        for (let turn = 0; turn < positiveTurns; turn++) rotateQuarter(element, rotation.origin)
         remainder -= quarterTurns * 90
       }
       if (modernY) {
@@ -72,6 +71,29 @@
       .join('"(-7.5+(1-0.7)*ysm.head_pitch)+(ctrl.elytra_fly==true?-30:0)"')
       .replace(/\bctrl\.elytra_fly\s*==\s*true\b/g, flying)
     return patched === text ? null : patched
+  }
+
+  // Baby snail sit vectors contain the easing name instead of coordinates. Hold the
+  // existing end pose of hide, the transition into sit, without changing other clips.
+  function patchSnail(text) {
+    const file = JSON.parse(text)
+    const clips = file.animations
+    if (!clips || !clips.sit || !clips.hide) return null
+    const end = String(clips.hide.animation_length)
+    let changed = false
+    for (var bone of Object.keys(clips.sit.bones)) {
+      var pose = clips.sit.bones[bone]
+      var hide = clips.hide.bones[bone]
+      for (var key of Object.keys(pose)) {
+        var vector = pose[key].vector
+        var frame = hide && hide[key] && hide[key][end]
+        if (Array.isArray(vector) && vector.length === 3 && vector.every(v => v === 'easeInOutSine') && frame) {
+          pose[key].vector = frame.vector
+          changed = true
+        }
+      }
+    }
+    return changed ? JSON.stringify(file) : null
   }
 
   function readBytes(pack, supplier) {
@@ -95,24 +117,35 @@
       if (updated !== null) event.text(location, updated)
     }
 
-    // Vanilla Ultra 0.9 names this map Light_gray_candle_s.png. All unlit candles
-    // share identical bytes. Fill only a missing map, leaving other packs untouched.
-    function missingCandleMap(resources) {
-      const target = ResourceLocation.fromNamespaceAndPath('minecraft', 'textures/block/light_gray_candle_s.png')
+    function aliasMissing(resources, namespace, from, to) {
+      const target = ResourceLocation.fromNamespaceAndPath(namespace, to)
       if (event.getGenerated(target) != null || packs.some(p => p.resources.getResource(PackType.CLIENT_RESOURCES, target) != null)) return
-      const source = ResourceLocation.fromNamespaceAndPath('minecraft', 'textures/block/candle_s.png')
+      const source = ResourceLocation.fromNamespaceAndPath(namespace, from)
       const supplier = resources.getResource(PackType.CLIENT_RESOURCES, source)
       if (supplier == null) return
       const bytes = readBytes(resources, supplier)
       event.add({ id: target, data: () => bytes })
     }
 
-    function patchedModel(index, location, supplier, wind) {
+    function patchMod(namespace, path, patch, modId) {
+      const location = ResourceLocation.fromNamespaceAndPath(namespace, path)
+      for (let index = packs.length - 1; index >= 0; index--) {
+        var pack = packs[index]
+        var supplier = pack.resources.getResource(PackType.CLIENT_RESOURCES, location)
+        if (supplier == null) continue
+        if (pack.id === 'mod_resources' || pack.id === 'mod/' + (modId || namespace)) {
+          emit(pack.resources, location, supplier, patch)
+        }
+        break
+      }
+    }
+
+    function patchedModel(index, location, supplier, rotateY) {
       // Respect any pack selected above the original, including manual model overrides.
       for (let higher = index + 1; higher < packs.length; higher++) {
         if (packs[higher].resources.getResource(PackType.CLIENT_RESOURCES, location) != null) return
       }
-      emit(packs[index].resources, location, supplier, text => patchModel(text, wind))
+      emit(packs[index].resources, location, supplier, text => patchModel(text, rotateY))
     }
 
     try {
@@ -126,7 +159,19 @@
       for (let index = 0; index < packs.length; index++) {
         var source = packs[index]
         if (source.id === 'file/Vanilla_Ultra_0.9.zip') {
-          missingCandleMap(source.resources)
+          // Vanilla Ultra 0.9's uppercase Light_gray_candle_s.png is identical to candle_s.png.
+          aliasMissing(source.resources, 'minecraft', 'textures/block/candle_s.png', 'textures/block/light_gray_candle_s.png')
+        } else if (source.id === 'mod_resources' || source.id === 'mod/clockwork') {
+          for (let i = 1; i <= 4; i++) {
+            aliasMissing(source.resources, 'clockwork', 'sounds/clockwork_crossbow_barrel_loading_' + i + '.ogg',
+              'sounds/clockwork_barrel_crossbow_loading_' + i + '.ogg')
+          }
+        } else if (source.id === 'vanilla') {
+          // Spawn 4.0.8 uses the pre-1.21 asset names. The audio hashes are unchanged.
+          var music = { hal2: 'living_mice', hal3: 'haggstrom', piano3: 'mice_on_venus' }
+          for (var old of Object.keys(music)) {
+            aliasMissing(source.resources, 'minecraft', 'sounds/music/game/' + music[old] + '.ogg', 'sounds/music/game/' + old + '.ogg')
+          }
         } else if (source.id === potionPack) {
           source.resources.listResources(PackType.CLIENT_RESOURCES, 'minecraft', drinkPrefix, (location, supplier) => {
             if (String(location.getPath()).endsWith('.json')) patchedModel(index, location, supplier, false)
@@ -137,14 +182,30 @@
         }
       }
 
-      var angel = ResourceLocation.fromNamespaceAndPath('maid_smart', angelPath)
-      for (let index = packs.length - 1; index >= 0; index--) {
-        var resources = packs[index].resources
-        var supplier = resources.getResource(PackType.CLIENT_RESOURCES, angel)
-        if (supplier == null) continue
-        if (packs[index].id !== 'mod_resources' && packs[index].id !== 'mod/promaid') break
-        emit(resources, angel, supplier, patchAngel)
-        break
+      patchMod('maid_smart', 'animation/bullet_angel.animation.json', patchAngel, 'promaid')
+      patchMod('crittersandcompanions', 'animations/entity/baby_snail.animation.json', patchSnail)
+      patchMod('create_things_and_misc', 'models/custom/blazeblock.json', text => patchModel(text, true))
+      // These models export unassigned faces as #missing. Keep the existing UVs,
+      // including transparent areas, and bind only to the doll's own atlas.
+      for (var id of [155, 271, 280, 350, 368, 500, 505, 587, 596]) {
+        var doll = 'block/doll/doll_' + id
+        patchMod('kaleidoscope_doll', 'models/' + doll + '.json', text => {
+          if (text.indexOf('"#missing"') < 0) return null
+          var model = JSON.parse(text)
+          var texture = 'kaleidoscope_doll:' + doll
+          if (!model.textures || model.textures.missing) return null
+          if (!Object.keys(model.textures).some(k => model.textures[k] === texture)) return null
+          model.textures.missing = texture
+          return JSON.stringify(model)
+        })
+      }
+      for (var fluid of ['sweet_berries_jam', 'glow_berries_jam', 'nectar', 'spread']) {
+        patchMod('create_factory', 'models/block/' + fluid + '.json', text => {
+          var model = JSON.parse(text)
+          if (!model.textures || model.textures.particle !== 'create_factory:blocks/' + fluid + '_still') return null
+          model.textures.particle = 'create_factory:fluid/' + fluid + '_still'
+          return JSON.stringify(model)
+        })
       }
     } finally {
       for (var entry of packs) entry.resources.close()

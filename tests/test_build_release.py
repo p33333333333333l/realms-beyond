@@ -571,6 +571,23 @@ class BuildReleaseTests(unittest.TestCase):
                         self.assertEqual(bitmap["file"], "profet_settings:font/installed.png")
                         png = client.read(f"{profet}/textures/font/installed.png")
                         self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+                for namespace, attack, sound in (
+                    ("spawn", "entity.angler_fish.attack", "entity.angler_fish.bite"),
+                    ("slopstrocity", "slopstrocity_rolling_blunder_attack_pinwheel_hit",
+                     "slopstrocity_rolling_blunder_pinwheel_hit"),
+                ):
+                    path = f"kubejs/assets/{namespace}/sounds.json"
+                    events = json.loads(client.read("overrides/" + path))
+                    self.assertEqual(list(events), [attack])
+                    self.assertEqual(events[attack]["sounds"], [{"type": "event", "name": f"{namespace}:{sound}"}])
+                    lang = json.loads(client.read(f"overrides/kubejs/assets/{namespace}/lang/zh_cn.json"))
+                    self.assertIn(events[attack]["subtitle"], lang)
+                    self.assertFalse(any(name.endswith(path) for name in server.namelist()))
+                scrap = "kubejs/assets/archeological/textures/item/nether_ceramic_scrap.png"
+                png = client.read("overrides/" + scrap)
+                self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertEqual(png[16:26], bytes.fromhex("00000010 00000010 08 06"))  # 16x16 RGBA
+                self.assertFalse(any(name.endswith(scrap) for name in server.namelist()))
                 self.assertFalse(any("/assets/profet_settings/" in name for name in server.namelist()))
                 self.assertIn("overrides/kubejs/assets/minecraft/lang/zh_cn.json", client.namelist())
                 self.assertNotIn("overrides/kubejs/assets/scabbards/lang/zh_cn.json", client.namelist())

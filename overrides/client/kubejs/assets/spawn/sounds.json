@@ -1,0 +1,8 @@
+{
+  "entity.angler_fish.attack": {
+    "subtitle": "subtitles.entity.spawn.angler_fish.bite",
+    "sounds": [
+      { "type": "event", "name": "spawn:entity.angler_fish.bite" }
+    ]
+  }
+}

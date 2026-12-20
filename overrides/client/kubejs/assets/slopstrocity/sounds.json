@@ -1,0 +1,8 @@
+{
+  "slopstrocity_rolling_blunder_attack_pinwheel_hit": {
+    "subtitle": "subtitles.slopstrocity_rolling_blunder_attack_hit",
+    "sounds": [
+      { "type": "event", "name": "slopstrocity:slopstrocity_rolling_blunder_pinwheel_hit" }
+    ]
+  }
+}
