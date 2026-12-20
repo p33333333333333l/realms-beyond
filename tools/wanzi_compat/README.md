@@ -6,9 +6,11 @@
 python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries"
 ```
 
-测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Punchy、Guardian、Satchels、Fishermen’s Trap、Explorer’s Compass 和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
+测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Punchy、Guardian、Satchels、Fishermen’s Trap、Explorer’s Compass、Blur 和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
 
 同时核对客户端时，在命令末尾加 `--client-libraries "$CLIENT_LIBRARIES"`，指向包含 `net/neoforged/neoforge/` 的客户端库目录。
+
+[Blur 日志补丁](src/main/resources/coremods/blur_logging.js)只跳过客户端每帧都会写入的调试消息。测试用锁定的 Blur JAR 对比整个类，除 `onRender` 和 `onRenderEnd` 中的五处日志语句及其参数外，重复调用诊断、动画和渲染代码都要与上游一致。新版若已移除这些日志，先检查能否撤掉补丁。实际帧时间按[首测清单](../../README.md#首测清单)对照。
 
 [探索进度补丁](src/main/resources/coremods/field_guide.js)在鱼栅菜单处理一次点击前后检查收获格，覆盖不调用 `Slot.onTake` 的快移。指南针按首次搜索和搜索下一处的启动结果判定。Java 测试核对这三处调用，另查打开指南针的 `use` 方法没有发进度。
 

@@ -71,7 +71,7 @@ def main():
     if sha256_of(mod) != mod_hashes(patch[0])["sha256"]:
         parser.error(f"built artifact does not match pack.lock.json: {mod}")
     expected = {f"wanzi_compat_{name}": f"coremods/{name}.js"
-                for name in ("arena_trees", "sea_bunny_travel", "road_gate", "blueprint_warmup", "font_reload", "locate",
+                for name in ("arena_trees", "sea_bunny_travel", "road_gate", "blueprint_warmup", "blur_logging", "font_reload", "locate",
                              "punchy_catalog", "profet_text", "guardian_slots", "meal_finish", "backrooms_death", "village_stations", "village_entrances", "field_guide")}
     with ZipFile(mod) as jar:
         scripts = json.loads(jar.read("META-INF/coremods.json"))
@@ -105,6 +105,10 @@ def main():
                           ("ltRggnDx", "both"), ("RV1qfVQ8", "both")):
         entry, = (e for e in locked if e["side"] == side and (e["source"] or {}).get("project_id") == project)
         inputs.append(entry)
+
+    blur, = (e for e in by_side["client"].values() if e["side"] == "client"
+             and (e["source"] or {}).get("project_id") == "NK39zBp2")
+    inputs.append(blur)
 
     def cache_path(entry):
         return CACHE / entry["sha256"].lower()

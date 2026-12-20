@@ -49,9 +49,9 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 37 || inputs.length == 39,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, server and optional client JARs and fourteen scripts");
-        var args = Arrays.copyOf(inputs, inputs.length - 14);
+        check(inputs.length == 39 || inputs.length == 41,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, Blur, server and optional client JARs and fifteen scripts");
+        var args = Arrays.copyOf(inputs, inputs.length - 15);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
@@ -59,7 +59,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 29, "Expected twenty-nine coremod targets");
+            check(transforms.size() == 30, "Expected thirty coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
                 checkCanopy(transforms, roads, mod);
@@ -102,12 +102,15 @@ public final class SeaBunnyCoremodTest {
             try (var trap = new JarFile(args[19]); var compass = new JarFile(args[20])) {
                 checkFieldGuide(transforms, trap, compass);
             }
-            try (var server = new JarFile(args[21])) {
+            try (var blur = new JarFile(args[21])) {
+                checkBlur(transforms, blur);
+            }
+            try (var server = new JarFile(args[22])) {
                 checkLocate(transforms, server);
                 checkEntrances(transforms, server);
             }
-            if (args.length == 25) {
-                try (var client = new JarFile(args[24])) {
+            if (args.length == 26) {
+                try (var client = new JarFile(args[25])) {
                     checkFonts(transforms, client);
                     checkEntrances(transforms, client);
                 }
@@ -124,14 +127,14 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 22; i < Math.min(args.length, 24); i++) {
+            for (int i = 23; i < Math.min(args.length, 25); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                 }
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 25 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 26 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
     }
 
@@ -714,6 +717,33 @@ public final class SeaBunnyCoremodTest {
         apply(transforms, actual);
         check(Arrays.equals(bytes(expected), bytes(actual)), "Expected only the Punchy buildMixCatalog entry wrapper");
         System.out.println("Checked Punchy catalog wrapper, both profile calls and resource stack fallback");
+    }
+
+    private static void checkBlur(List<ITransformer<?>> transforms, JarFile jar) throws IOException {
+        String owner = "eu/midnightdust/blur/Blur";
+        var expected = read(jar, owner);
+        var actual = read(jar, owner);
+        apply(transforms, actual);
+        // Independently identify the five statements by their literals in the locked JAR.
+        var messages = new ArrayList<>(List.of("onRender: {}", "onRender: null", "onRenderEnd: {}", "onRenderEnd: null",
+            "processed render pass: {},blur radius animation target: {}, background alpha animation target: {}"));
+        for (var m : expected.methods) {
+            for (var insn : m.instructions.toArray()) {
+                if (!(insn instanceof LdcInsnNode text) || !messages.remove(text.cst)) continue;
+                var start = text.getPrevious();
+                check(start instanceof FieldInsnNode field && field.owner.equals(owner) && field.name.equals("LOGGER"),
+                    "Expected Blur logger before " + text.cst);
+                for (var n = start; ; ) {
+                    var next = n.getNext();
+                    if (n.getOpcode() >= 0) m.instructions.remove(n);
+                    if (n instanceof MethodInsnNode call && call.owner.equals("org/slf4j/Logger") && call.name.equals("debug")) break;
+                    n = next;
+                }
+            }
+        }
+        check(messages.isEmpty() && Arrays.equals(bytes(expected), bytes(actual)),
+            "Only the five routine Blur log statements may change, not repeated-call diagnostics or rendering");
+        System.out.println("Checked Blur frame logs, repeated-call diagnostics and render logic");
     }
 
     private static void checkFonts(List<ITransformer<?>> transforms, JarFile jar) throws IOException {
