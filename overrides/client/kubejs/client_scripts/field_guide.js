@@ -23,6 +23,13 @@ ItemEvents.modifyTooltips(event => {
     hint('quark:bonded_leather', '做背包时，可以代替劫掠兽皮')
     hint('minecraft:compass', '配树苗找群系，配蜘蛛网找遗迹')
     hint('minecraft:map', Text.join('想记住这里？按 ', key('key.diorama.new_waypoint'), ' 标记，按 ', key('key.diorama.open_map'), ' 看地图'))
+    hint('create:wheat_flour', '加一桶水做面团，也能用鼓风机水洗')
+    hint('kaleidoscope_cookery:flour', '加一桶水做生面团，用鼓风机水洗做面团')
+    for (const dough of ['create:dough', 'kaleidoscope_cookery:raw_dough']) {
+        hint(dough, '放进熔炉烤面包，或配上生肉和蔬菜做裹馅面食')
+    }
+    hint('kaleidoscope_cookery:stuffed_dough_food', '蒸笼蒸包子，汤锅煮饺子，炒锅煎馅饼')
+    hint('cratedelight:bread_bag', '放进合成栏，拆回九个面包')
     hint('fishermens_trap:fishtrap', '放进河里，旁边留一格水。试试用面包作饵')
     hint('dinnerware:oak_plate', Text.join('先摆盘，再放上食物。空手按 ', use, ' 尝一口'))
     hint('minecraft:smoker', '缺树脂？针叶林里偶尔能找到采脂人的营地')

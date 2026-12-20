@@ -1,0 +1,19 @@
+{
+  "parent": "wanzi:discovery/root",
+  "display": {
+    "icon": {"id": "create:wheat_flour"},
+    "title": "从麦田到案板",
+    "description": "面粉和面团各拿到一次。试试用石磨磨小麦，再加水和面",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "flour": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": ["create:wheat_flour", "kaleidoscope_cookery:flour"]}]}
+    },
+    "dough": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": ["create:dough", "kaleidoscope_cookery:raw_dough"]}]}
+    }
+  }
+}

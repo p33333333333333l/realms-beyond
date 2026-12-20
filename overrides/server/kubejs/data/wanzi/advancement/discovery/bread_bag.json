@@ -1,0 +1,15 @@
+{
+  "parent": "wanzi:discovery/dough",
+  "display": {
+    "icon": {"id": "cratedelight:bread_bag"},
+    "title": "出门带干粮",
+    "description": "用九个面包合成袋装面包。面团放进熔炉就能烤成面包",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "bread_bag": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {"recipe_id": "cratedelight:bread_bag"}
+    }
+  }
+}

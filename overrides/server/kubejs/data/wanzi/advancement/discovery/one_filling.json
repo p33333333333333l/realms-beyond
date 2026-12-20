@@ -1,0 +1,24 @@
+{
+  "parent": "wanzi:discovery/dough",
+  "display": {
+    "icon": {"id": "kaleidoscope_cookery:dumpling"},
+    "title": "一馅三吃",
+    "description": "裹馅面食能蒸、煮、煎。包子、饺子、馅饼各吃一个",
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "baozi": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {"item": {"items": "kaleidoscope_cookery:baozi"}}
+    },
+    "dumpling": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {"item": {"items": "kaleidoscope_cookery:dumpling"}}
+    },
+    "meat_pie": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {"item": {"items": "kaleidoscope_cookery:meat_pie"}}
+    }
+  }
+}

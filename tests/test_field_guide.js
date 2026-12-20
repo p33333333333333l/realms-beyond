@@ -52,6 +52,26 @@ const camp = advances.get('wanzi:discovery/resin_camp').criteria.camp
 assert.equal(camp.trigger, 'minecraft:location')
 assert.equal(camp.conditions.player[0].predicate.location.structures, 'wanzi:resin_camp')
 
+// Flour and dough count across separate pickups, not just in the same inventory.
+const dough = advances.get('wanzi:discovery/dough')
+assert.equal(dough.requirements, undefined)
+for (const [step, items] of Object.entries({
+    flour: ['create:wheat_flour', 'kaleidoscope_cookery:flour'],
+    dough: ['create:dough', 'kaleidoscope_cookery:raw_dough']
+})) {
+    assert.deepEqual(dough.criteria[step], { trigger: 'minecraft:inventory_changed', conditions: { items: [{ items }] } })
+}
+assert.deepEqual(advances.get('wanzi:discovery/bread_bag').criteria.bread_bag, {
+    trigger: 'minecraft:recipe_crafted', conditions: { recipe_id: 'cratedelight:bread_bag' }
+})
+const tasting = advances.get('wanzi:discovery/one_filling')
+assert.equal(tasting.requirements, undefined) // All three meals, not three bites of the same food.
+for (const food of ['baozi', 'dumpling', 'meat_pie']) {
+    assert.deepEqual(tasting.criteria[food], {
+        trigger: 'minecraft:consume_item', conditions: { item: { items: `kaleidoscope_cookery:${food}` } }
+    })
+}
+
 // Keep key components intact until rendering, rather than substituting default keys.
 const Text = { keybind: key => ({ key }), join: (...parts) => parts, yellow: x => x, gray: x => x }
 function load(file, globals) {

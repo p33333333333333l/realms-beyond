@@ -37,6 +37,33 @@ class CompatDataTests(unittest.TestCase):
         with (DATA / namespace / kind / f"{path}.json").open(encoding="utf-8") as stream:
             return json.load(stream, object_pairs_hook=unique_keys)
 
+    def test_first_start_flour_conversions_reuse_better_loot_ids(self):
+        # Better Loot merges by ID on restart. A different ID would leave duplicate recipes.
+        create, cookery = "create:wheat_flour", "kaleidoscope_cookery:flour"
+        for source, target in ((create, cookery), (cookery, create)):
+            name = f"flour_from_{source}_to_{target}".replace(":", "_")
+            recipe = self.load("recipe", f"better_loot_zibura:convertible/{name}")
+            self.assertEqual(recipe["type"], "minecraft:crafting_shapeless")
+            self.assertEqual(recipe["ingredients"], [item(source)])
+            self.assertEqual(recipe["result"], {"id": target})
+
+    def test_dough_uses_the_matching_flour_and_recipe_book_entry(self):
+        # Both flours are in c:flours/wheat, but Cookery already has a water bucket recipe.
+        recipe = self.load("recipe", "create:crafting/appliances/dough")
+        self.assertEqual(recipe["type"], "minecraft:crafting_shapeless")
+        self.assertCountEqual(recipe["ingredients"], [item("create:wheat_flour"), item("minecraft:water_bucket")])
+        self.assertEqual(recipe["result"], {"id": "create:dough"})
+        for path, key, ingredients, reward in (
+            ("create:recipes/misc/crafting/appliances/dough", "has_item", "create:wheat_flour",
+             "create:crafting/appliances/dough"),
+            ("minecraft:recipes/food/flour_from_1_wheat", "has_wheat", ["minecraft:wheat", "kaleidoscope_cookery:flour"],
+             "minecraft:flour_from_1_wheat"),
+        ):
+            entry = self.load("advancement", path)
+            self.assertEqual(entry["criteria"][key]["conditions"]["items"], [{"items": ingredients}])
+            self.assertEqual(entry["requirements"], [[key, "has_the_recipe"]])
+            self.assertEqual(entry["rewards"], {"recipes": [reward]})
+
     def test_backrooms_random_loot_is_limited_to_supplies(self):
         # Extractrooms scans the full registry if both whitelists are empty.
         pool = self.load("tags/item", "extractrooms:chest_whitelist")
