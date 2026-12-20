@@ -19,6 +19,39 @@ for (const group of ['discovery', 'hints']) {
 }
 assert.equal(advances.get('wanzi:discovery/root').display.show_toast, false)
 
+// Each stamp must come from the same player's travel record. Any one flight suffices.
+const ticket = advances.get('wanzi:discovery/ticket')
+assert.deepEqual(ticket.requirements, [['chest_boat'], ['train'], ['glide', 'dragonfly', 'wings']])
+for (const stamp of ticket.requirements.flat()) {
+    const criterion = ticket.criteria[stamp]
+    const source = `wanzi:discovery/${stamp}`
+    assert.ok(advances.has(source), source)
+    assert.equal(criterion.trigger, 'minecraft:location')
+    const [check] = criterion.conditions.player
+    assert.equal(check.entity, 'this')
+    assert.deepEqual(check.predicate.type_specific, { type: 'minecraft:player', advancements: { [source]: true } })
+}
+
+// One guaranteed item per break; both crops are possible but neither must come from the drop.
+const data = path.join(overrides, 'server/kubejs/data/wanzi')
+const { pools } = JSON.parse(fs.readFileSync(path.join(data, 'loot_table/tumbleweed.json'), 'utf8'))
+assert.equal(pools.length, 1)
+assert.equal(pools[0].rolls, 1)
+assert.ok(pools[0].entries.every(entry => entry.type === 'minecraft:item'))
+const melons = advances.get('wanzi:discovery/melons')
+assert.equal(melons.requirements, undefined) // Default AND, not either seed.
+for (const crop of ['melon', 'pumpkin']) {
+    assert.ok(pools[0].entries.some(entry => entry.name === `minecraft:${crop}_seeds`))
+    const criterion = melons.criteria[crop]
+    assert.equal(criterion.trigger, 'minecraft:placed_block')
+    assert.deepEqual(criterion.conditions.location, [
+        { condition: 'minecraft:block_state_property', block: `minecraft:${crop}_stem` }
+    ])
+}
+const camp = advances.get('wanzi:discovery/resin_camp').criteria.camp
+assert.equal(camp.trigger, 'minecraft:location')
+assert.equal(camp.conditions.player[0].predicate.location.structures, 'wanzi:resin_camp')
+
 // Keep key components intact until rendering, rather than substituting default keys.
 const Text = { keybind: key => ({ key }), join: (...parts) => parts, yellow: x => x, gray: x => x }
 function load(file, globals) {
@@ -40,7 +73,7 @@ for (const [item, key] of [
     assert.ok(render('F12').includes('F12'), item)
 }
 
-for (const name of ['catch', 'explore']) {
+for (const name of ['catch', 'explore', 'tumbleweed']) {
     assert.equal(advances.get(`wanzi:discovery/${name}`).criteria[name].trigger, 'minecraft:impossible')
 }
 const stack = count => ({ isEmpty: () => !count })

@@ -1,0 +1,12 @@
+{
+  "parent": "wanzi:discovery/root",
+  "display": {
+    "icon": {"id": "minecraft:dead_bush"},
+    "title": "风捎来的包裹",
+    "description": "在沙漠或恶地追上风滚草，打碎它。里面藏了什么？",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "tumbleweed": {"trigger": "minecraft:impossible"}
+  }
+}

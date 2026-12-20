@@ -1,0 +1,21 @@
+{
+  "parent": "wanzi:discovery/dinner",
+  "display": {
+    "icon": {"id": "nomansland:tap"},
+    "title": "树下有人家",
+    "description": "走进针叶林里采脂人的营地。树下的锅里还有树脂吗？",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "camp": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {"location": {"structures": "wanzi:resin_camp"}}
+        }]
+      }
+    }
+  }
+}

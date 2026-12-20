@@ -1,0 +1,73 @@
+{
+  "parent": "wanzi:discovery/train",
+  "display": {
+    "icon": {"id": "minecraft:paper"},
+    "title": "海陆空联票",
+    "description": "坐运输船或运输竹筏，搭火车，再任选一种飞法：开伞、骑蜻蜓起飞或用发条翼翅振翅",
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "chest_boat": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "type_specific": {"type": "minecraft:player", "advancements": {"wanzi:discovery/chest_boat": true}}
+          }
+        }]
+      }
+    },
+    "train": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "type_specific": {"type": "minecraft:player", "advancements": {"wanzi:discovery/train": true}}
+          }
+        }]
+      }
+    },
+    "glide": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "type_specific": {"type": "minecraft:player", "advancements": {"wanzi:discovery/glide": true}}
+          }
+        }]
+      }
+    },
+    "dragonfly": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "type_specific": {"type": "minecraft:player", "advancements": {"wanzi:discovery/dragonfly": true}}
+          }
+        }]
+      }
+    },
+    "wings": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "type_specific": {"type": "minecraft:player", "advancements": {"wanzi:discovery/wings": true}}
+          }
+        }]
+      }
+    }
+  },
+  "requirements": [["chest_boat"], ["train"], ["glide", "dragonfly", "wings"]]
+}

@@ -5,7 +5,7 @@
       "id": "explorerscompass:explorerscompass"
     },
     "title": "我想去看看",
-    "description": "打开探险者指南针，挑一处遗迹",
+    "description": "用探险者指南针选一处遗迹，开始搜索",
     "announce_to_chat": true
   },
   "criteria": {

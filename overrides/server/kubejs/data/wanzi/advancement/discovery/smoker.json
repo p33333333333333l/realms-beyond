@@ -1,5 +1,5 @@
 {
-  "parent": "wanzi:discovery/dinner",
+  "parent": "wanzi:discovery/resin_camp",
   "display": {
     "icon": {
       "id": "minecraft:smoker"

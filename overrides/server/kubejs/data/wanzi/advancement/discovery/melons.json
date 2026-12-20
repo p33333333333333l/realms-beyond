@@ -1,0 +1,24 @@
+{
+  "parent": "wanzi:discovery/tumbleweed",
+  "display": {
+    "icon": {"id": "minecraft:melon_slice"},
+    "title": "风吹出一片瓜田",
+    "description": "亲手种下西瓜和南瓜。风滚草里偶尔有瓜种，别处找的也行",
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "melon": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [{"condition": "minecraft:block_state_property", "block": "minecraft:melon_stem"}]
+      }
+    },
+    "pumpkin": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [{"condition": "minecraft:block_state_property", "block": "minecraft:pumpkin_stem"}]
+      }
+    }
+  }
+}
