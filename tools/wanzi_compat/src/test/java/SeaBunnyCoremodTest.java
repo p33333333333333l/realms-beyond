@@ -49,9 +49,9 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 43 || inputs.length == 45,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, Blur, Cookery, Cinematic Cookery, Iris, server and optional client JARs and sixteen scripts");
-        var args = Arrays.copyOf(inputs, inputs.length - 16);
+        check(inputs.length == 45 || inputs.length == 47,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, Blur, Cookery, Cinematic Cookery, Iris, Villages & Pillages, server and optional client JARs and seventeen scripts");
+        var args = Arrays.copyOf(inputs, inputs.length - 17);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
@@ -59,7 +59,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 32, "Expected 32 coremod targets");
+            check(transforms.size() == 34, "Expected 34 coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
                 checkCanopy(transforms, roads, mod);
@@ -77,8 +77,12 @@ public final class SeaBunnyCoremodTest {
                 checkVillageStations(transforms, rail);
                 checkSpawnRoutes(transforms, rail);
             }
-            try (var arena = new JarFile(args[10])) {
-                checkArenaTrees(transforms, arena, mod);
+            try (var arena = new JarFile(args[10]); var villages = new JarFile(args[25])) {
+                checkTreeQuery(transforms, arena, mod, "dev/ploats/slopstrocity/mixins/worldgen/TreeFeatureMixin",
+                    "slopstrocity$fuhOffTrees", "hasAnyStructureAt", "(Lnet/minecraft/core/BlockPos;)Z");
+                checkTreeQuery(transforms, villages, mod, "com/faboslav/villagesandpillages/common/mixin/TreeFeatureMixin",
+                    "villagesandpillages$noTreeOrLessTreeInStructures", "getStructureWithPieceAt",
+                    "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/tags/TagKey;)Lnet/minecraft/world/level/levelgen/structure/StructureStart;");
             }
             try (var maid = new JarFile(args[11])) {
                 checkMaidFeeding(transforms, maid, mod);
@@ -108,12 +112,14 @@ public final class SeaBunnyCoremodTest {
             try (var cookery = new JarFile(args[22]); var cinematic = new JarFile(args[23]); var iris = new JarFile(args[24])) {
                 checkCookery(transforms, cookery, cinematic, iris, mod);
             }
-            try (var server = new JarFile(args[25])) {
+            try (var server = new JarFile(args[26])) {
+                checkShutdown(transforms, server, mod);
                 checkLocate(transforms, server);
                 checkEntrances(transforms, server);
             }
-            if (args.length == 29) {
-                try (var client = new JarFile(args[28])) {
+            if (args.length == 30) {
+                try (var client = new JarFile(args[29])) {
+                    checkShutdown(transforms, client, mod);
                     checkFonts(transforms, client);
                     checkEntrances(transforms, client);
                 }
@@ -130,14 +136,14 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 26; i < Math.min(args.length, 28); i++) {
+            for (int i = 27; i < Math.min(args.length, 29); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                 }
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 29 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 30 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
     }
 
@@ -206,8 +212,44 @@ public final class SeaBunnyCoremodTest {
         System.out.println("Checked Guardian container snapshot and Satchels inventory type");
     }
 
-    private static void checkArenaTrees(List<ITransformer<?>> transforms, JarFile jar, JarFile mod) throws IOException {
-        String owner = "dev/ploats/slopstrocity/mixins/worldgen/TreeFeatureMixin";
+    private static void checkShutdown(List<ITransformer<?>> transforms, JarFile jar, JarFile mod) throws Exception {
+        String owner = "net/minecraft/server/MinecraftServer";
+        var expected = read(jar, owner);
+        var stop = expected.methods.stream().filter(m -> m.name.equals("stopServer")).findFirst().orElseThrow();
+        var tick = Arrays.stream(stop.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
+            && call.owner.equals("net/minecraft/server/level/ServerChunkCache") && call.name.equals("tick")).findFirst().orElseThrow();
+        var budget = (org.objectweb.asm.tree.InvokeDynamicInsnNode) tick.getPrevious().getPrevious();
+        var lambda = (org.objectweb.asm.Handle) budget.bsmArgs[1];
+        var method = expected.methods.stream().filter(m -> m.name.equals(lambda.getName())).findFirst().orElseThrow();
+        check(Arrays.equals(Arrays.stream(method.instructions.toArray()).mapToInt(i -> i.getOpcode()).filter(i -> i >= 0).toArray(),
+            new int[]{Opcodes.ICONST_1, Opcodes.IRETURN}), "Recheck upstream shutdown budget");
+        String chunks = "net/minecraft/server/level/ServerChunkCache";
+        String helper = "wanzi/compat/ShutdownBudget";
+        String descriptor = "(L" + chunks + ";)V";
+        String tickDescriptor = "(Ljava/util/function/BooleanSupplier;Z)V";
+        check(calls(stop, chunks, "tick", tickDescriptor) == 1 && tick.getPrevious().getOpcode() == Opcodes.ICONST_0,
+            "Recheck upstream shutdown tick");
+        stop.instructions.remove(budget);
+        stop.instructions.remove(tick.getPrevious());
+        stop.instructions.set(tick, new MethodInsnNode(Opcodes.INVOKESTATIC, helper, "tick", descriptor, false));
+        var step = read(mod, helper).methods.stream().filter(m -> m.name.equals("tick") && m.desc.equals(descriptor))
+            .findFirst().orElseThrow();
+        var update = Arrays.stream(step.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
+            && call.owner.equals(chunks) && call.name.equals("tick")).findFirst().orElseThrow();
+        check(calls(step, chunks, "tick", tickDescriptor) == 1 && update.getPrevious().getOpcode() == Opcodes.ICONST_0
+            && calls(step, chunks, "pollTask", "()Z") == 1, "Tick without simulation and service the chunk executor");
+        var actual = read(jar, owner);
+        apply(transforms, actual);
+        check(Arrays.equals(bytes(expected), bytes(actual)), "Only the shutdown chunk tick should change");
+        var batch = new wanzi.compat.ShutdownBudget();
+        check(batch.getAsBoolean(), "A new batch must make progress");
+        Thread.sleep(10);
+        check(!batch.getAsBoolean() && new wanzi.compat.ShutdownBudget().getAsBoolean(), "Yield, then resume on next tick");
+        System.out.println("Checked bounded shutdown ticks and unchanged chunk saving");
+    }
+
+    private static void checkTreeQuery(List<ITransformer<?>> transforms, JarFile jar, JarFile mod,
+                                       String owner, String hook, String query, String descriptor) throws IOException {
         String manager = "net/minecraft/world/level/StructureManager";
         String helper = "wanzi/compat/ArenaTrees";
         String signature = "(L" + manager + ";Lnet/minecraft/world/level/levelgen/feature/FeaturePlaceContext;)L" + manager + ";";
@@ -216,8 +258,8 @@ public final class SeaBunnyCoremodTest {
         check(calls(placement, manager, "forWorldGenRegion", "(Lnet/minecraft/server/level/WorldGenRegion;)L" + manager + ";") == 1,
             "Expected a region-local structure manager");
         var expected = read(jar, owner);
-        var trees = expected.methods.stream().filter(m -> m.name.equals("slopstrocity$fuhOffTrees")).findFirst().orElseThrow();
-        check(calls(trees, manager, "hasAnyStructureAt", "(Lnet/minecraft/core/BlockPos;)Z") == 1, "Recheck Slopstrocity tree query");
+        var trees = expected.methods.stream().filter(m -> m.name.equals(hook)).findFirst().orElseThrow();
+        check(calls(trees, manager, query, descriptor) == 1, "Recheck query in " + hook);
         var anchor = Arrays.stream(trees.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
             && call.name.equals("structureManager")).findFirst().orElseThrow();
         var local = new InsnList();
@@ -226,8 +268,8 @@ public final class SeaBunnyCoremodTest {
         trees.instructions.insert(anchor, local);
         var actual = read(jar, owner);
         apply(transforms, actual);
-        check(Arrays.equals(bytes(expected), bytes(actual)), "Only the Slopstrocity tree query should change");
-        System.out.println("Checked Slopstrocity region-local tree query and unchanged arena exclusion");
+        check(Arrays.equals(bytes(expected), bytes(actual)), "Only the structure manager should change in " + hook);
+        System.out.println("Checked region-local tree query and unchanged exclusion in " + hook);
     }
 
     private static void checkVillageStations(List<ITransformer<?>> transforms, JarFile rail) throws IOException {

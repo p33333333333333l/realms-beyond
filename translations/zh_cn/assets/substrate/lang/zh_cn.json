@@ -1,0 +1,7 @@
+{
+  "substrate.category": "边界面剔除",
+  "substrate.toggle": "切换世界边界面剔除",
+  "substrate.toggle.on": "已开启世界边界面剔除。",
+  "substrate.toggle.off": "已关闭世界边界面剔除。",
+  "substrate.toggle.server": "此服务器不允许开启世界边界面剔除。"
+}

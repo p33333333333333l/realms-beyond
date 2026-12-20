@@ -645,7 +645,8 @@ class BuildReleaseTests(unittest.TestCase):
                 bindings = [line.split(":", 1) for line in options if line.startswith("key_")]
                 self.assertEqual(len(bindings), len(dict(bindings)))
                 self.assertNotIn("key_key.scabbards.scabbard_key", dict(bindings))
-                for key in ("dynamicrenderdistance.key.open_config",
+                for key in ("substrate.toggle", "gnetum.config.keyMapping",
+                            "dynamicrenderdistance.key.open_config",
                             "dynamicrenderdistance.key.toggle_enabled", "dynamicrenderdistance.key.toggle_hud",
                             "key.mc2_interactivefoliage.open_config", "key.mc2_interactivefoliage.toggle",
                             "key.travelers_lantern.flame", "key.saveToolbarActivator", "key.loadToolbarActivator",

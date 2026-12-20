@@ -71,7 +71,7 @@ def main():
     if sha256_of(mod) != mod_hashes(patch[0])["sha256"]:
         parser.error(f"built artifact does not match pack.lock.json: {mod}")
     expected = {f"wanzi_compat_{name}": f"coremods/{name}.js"
-                for name in ("arena_trees", "sea_bunny_travel", "road_gate", "blueprint_warmup", "blur_logging", "font_reload", "locate",
+                for name in ("shutdown_budget", "arena_trees", "sea_bunny_travel", "road_gate", "blueprint_warmup", "blur_logging", "font_reload", "locate",
                              "punchy_catalog", "cookery", "profet_text", "guardian_slots", "meal_finish", "backrooms_death", "village_stations", "village_entrances", "field_guide")}
     with ZipFile(mod) as jar:
         scripts = json.loads(jar.read("META-INF/coremods.json"))
@@ -106,8 +106,9 @@ def main():
         entry, = (e for e in locked if e["side"] == side and (e["source"] or {}).get("project_id") == project)
         inputs.append(entry)
 
-    # Blur, Kaleidoscope Cookery, Cinematic Cookery and Iris.
-    for project, side in (("NK39zBp2", "client"), ("v17FatAc", "both"), ("FmIy1OeK", "client"), ("YL57xq9U", "client")):
+    # Blur, Kaleidoscope Cookery, Cinematic Cookery, Iris and Villages & Pillages.
+    for project, side in (("NK39zBp2", "client"), ("v17FatAc", "both"), ("FmIy1OeK", "client"), ("YL57xq9U", "client"),
+                          ("klXONLDA", "both")):
         entry, = (e for e in by_side["client"].values() if e["side"] == side
                   and (e["source"] or {}).get("project_id") == project)
         inputs.append(entry)

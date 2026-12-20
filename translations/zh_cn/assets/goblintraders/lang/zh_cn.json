@@ -1,0 +1,13 @@
+{
+  "entity.goblintraders.goblin_trader": "哥布林商人",
+  "entity.goblintraders.vein_goblin_trader": "矿脉哥布林商人",
+  "subtitle.goblintraders.goblin_trader.annoyed_grunt": "哥布林商人：不满地哼哼",
+  "subtitle.goblintraders.goblin_trader.idle_grunt": "哥布林商人：哼哼",
+  "item.goblintraders.goblin_trader_spawn_egg": "哥布林商人刷怪蛋",
+  "item.goblintraders.vein_goblin_trader_spawn_egg": "矿脉哥布林商人刷怪蛋",
+  "stat.goblintraders.trade_with_goblin": "与哥布林交易次数",
+  "custom.goblintraders.tuned": "哥布林改装",
+  "custom.goblintraders.lore": "哥布林改造过的特殊物品，属性有所提升。",
+  "custom.goblintraders.moon_boots": "月球靴",
+  "custom.goblintraders.mystery_map": "神秘地图"
+}

@@ -1,0 +1,4 @@
+{
+  "options.rsls.maxSourcesCount": "声源总数上限",
+  "options.rsls.maxStreamingSources": "流式声源上限"
+}

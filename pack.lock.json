@@ -1413,20 +1413,6 @@
   },
   {
    "side": "both",
-   "path": "mods/ghosts-neoforge-1.21.1-1.4.0.jar",
-   "sha256": "05d2b70f21150950d92ed3890a0aca4f5a2b60f217a6cdc8b8dcc5a551e17c43",
-   "version": "1.4.0",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "gJKLGvbS",
-    "version_id": "klEeRQLv",
-    "url": "https://cdn.modrinth.com/data/gJKLGvbS/versions/klEeRQLv/ghosts-neoforge-1.21.1-1.4.0.jar",
-    "release_url": "https://modrinth.com/mod/gJKLGvbS/version/klEeRQLv",
-    "sha512": "46fa74d65d64c4e6a660ed01c80da0bf2353a1de08cfc66d7e007096f2b4327900526488c335daba0d69b8ce1b6502a1c6fb681432367b0842441aec86bd5613"
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/gliders-1.21.1-neoforge-1.1.8.jar",
    "sha256": "8029cc554dcee66ba779a0db7b043aa75942adf1768a8d5cd5cf90dbcb526975",
    "version": "1.1.8",
@@ -3357,13 +3343,13 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.4.10.jar",
-   "sha256": "fa80bbdb9ef609ccd71e33ba12e8fe96578e2e00af0541c0af640559170e8d8d",
-   "version": "1.4.10",
+   "path": "mods/wanzi-compat-1.4.11.jar",
+   "sha256": "f0834deb788eb9ed07b8d8e6c046bda1608107eae133798e781f973d7596b7c4",
+   "version": "1.4.11",
    "source": {
     "provider": "bundled",
     "build_tool": "tools/wanzi_compat/build.py",
-    "sha512": "b284ab7c24bf4eb9718f142092b0f35f35accb076417bdd04f6fe9ea4c6ae7cb1054bfc598f75f8eca83ecbb00f63abbd30c266546ea8731dff5961f6671a4c5"
+    "sha512": "424c243a2820808ab7afefa03c9d99131b4635e76ae956f16bff309b7904d74016036979ad77a474467cd0c8bd1a9bae077da94596a1a80f9d703cac47c6a7df"
    }
   },
   {
@@ -5138,6 +5124,333 @@
     "url": "https://cdn.modrinth.com/data/aNcOVoD7/versions/GiSHxgyO/SPBR_Legacy-261218.zip",
     "release_url": "https://modrinth.com/resourcepack/aNcOVoD7/version/GiSHxgyO",
     "sha512": "75d46a0f1923b67b0959b4b179fbcd9a3ae2385afd543e3cb874ac93b38919b322e35219cc6e9673a753b6a9ce25787f42a32fc96667775889fde3b01fc5241b",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/goblintraders-neoforge-1.21.1-1.11.2.jar",
+   "sha256": "523aebc80baab377072fe26c5ff9d1c3649764f185131e7849acd99833d406dd",
+   "version": "1.11.2",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 363703,
+    "project_slug": "goblin-traders",
+    "file_id": 6427515,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/goblin-traders/files/6427515",
+    "download_url": "https://edge.forgecdn.net/files/6427/515/goblintraders-neoforge-1.21.1-1.11.2.jar",
+    "sha512": "020a4c812b83edf4c5bbd6cf1dee61ada945792632571e5814ad31f254e4fe1bd7e20e64c195d2997949711888f18f7ae96f0375a1e19262ec0284015ac27d83",
+    "official_hashes_verified": []
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/justenoughbreeding-neoforge-1.21.1-3.3.1.jar",
+   "sha256": "6541ebcbaeb6cd6638ce01e509c38122e744e1d849bfdbd94e4097b54cd555d3",
+   "version": "3.3.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "9Pk89J3g",
+    "version_id": "tnIqG3cu",
+    "url": "https://cdn.modrinth.com/data/9Pk89J3g/versions/tnIqG3cu/justenoughbreeding-neoforge-1.21.1-3.3.1.jar",
+    "release_url": "https://modrinth.com/mod/9Pk89J3g/version/tnIqG3cu",
+    "sha512": "712f023a983e37fab2f0affa677a38c5f7c1c8e2fa75757a73592cbccc1e2240ff0853102487cb3765e3097be1544394113aba22c0ffaad1b92c2963ea126bbd",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/EternalNether-v21.1.3-1.21.1-NeoForge.jar",
+   "sha256": "9680efb45ec51250da820b8d525ab739fe0210458651ea87f13c3de9b2691a93",
+   "version": "v21.1.3-1.21.1-NeoForge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "s6R4jmL8",
+    "version_id": "wfHip7bI",
+    "url": "https://cdn.modrinth.com/data/s6R4jmL8/versions/wfHip7bI/EternalNether-v21.1.3-1.21.1-NeoForge.jar",
+    "release_url": "https://modrinth.com/mod/s6R4jmL8/version/wfHip7bI",
+    "sha512": "9e01797c9af3b9c4083199342793990ca65e3af69806a886743ec69f7d6edb9123b33d4ad14ce3367be2537985af3585f56886c468fe3aa3af70982c590024d8",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/hunters_return-1.21.1-21.0.0.jar",
+   "sha256": "38219fbde7847bcfa0638850070db1d31345d8023e95a059827047dc031ed5a0",
+   "version": "21.0.0",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 318857,
+    "project_slug": "huntersreturn",
+    "file_id": 9644135,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/huntersreturn/files/9644135",
+    "download_url": "https://edge.forgecdn.net/files/9644/135/hunters_return-1.21.1-21.0.0.jar",
+    "sha512": "adabc2c509b598b2a067fa4dd75827f50094264e67ba89d0db229c900b84e074bc3e297c60e7e181e8cb207051238419eb1fc79e64c14d95961c61a7db0138d7",
+    "official_hashes_verified": [],
+    "modrinth_cross_check": {
+     "project_id": "Yt6gmdxW",
+     "version_id": "Obc0OKhQ",
+     "sha1_sha512_match": true
+    }
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/TinySkeletons-v21.1.0-1.21.1-NeoForge.jar",
+   "sha256": "cf3b5094c2619bd7e7951a3d4a2c553b9ead3932ebdb4ac577f9599461261da9",
+   "version": "21.1.0",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 548647,
+    "project_slug": "tiny-skeletons",
+    "file_id": 5733732,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/tiny-skeletons/files/5733732",
+    "download_url": "https://edge.forgecdn.net/files/5733/732/TinySkeletons-v21.1.0-1.21.1-NeoForge.jar",
+    "sha512": "ad24cd31317983155ecd03ea5b7939ca7f03712de9175002589ef304d6915dbc51965d236db4a8fedeea8293c9512d065b5f2883e30293d8345301902fa684a8",
+    "official_hashes_verified": [],
+    "modrinth_cross_check": {
+     "project_id": "A2xcMSUn",
+     "version_id": "QO99Qp79",
+     "sha1_sha512_match": true
+    }
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/stormiespiders-neoforge-1.21.1-3.3.3.jar",
+   "sha256": "d43936f6624f275cd7beb26e9e28f5b126ec70d9addf8fa3c828949bd40527ea",
+   "version": "3.3.3-neoforge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "3dsI6Hle",
+    "version_id": "IIHKr914",
+    "url": "https://cdn.modrinth.com/data/3dsI6Hle/versions/IIHKr914/stormiespiders-neoforge-1.21.1-3.3.3.jar",
+    "release_url": "https://modrinth.com/mod/3dsI6Hle/version/IIHKr914",
+    "sha512": "9208ed33dc620bcc3f55d16781466001e7bcad0d243566f6ca14d3dc575d5b7039e49339f8a30de38a698524f9b6875dcbb0545c25d77eedfc07cdc470193914",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/SlimyBoyos-neoforge-1.21.1-14.0.2.jar",
+   "sha256": "05b3405eb6bf8709411f81588adc102705e9bde0bb8e21f3b87f1a2339a345d8",
+   "version": "14.0.2",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 281993,
+    "project_slug": "slimyboyos",
+    "file_id": 5623871,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/slimyboyos/files/5623871",
+    "download_url": "https://edge.forgecdn.net/files/5623/871/SlimyBoyos-neoforge-1.21.1-14.0.2.jar",
+    "sha512": "6d52c045c12772aaf34b3b987ceb546c35171f4388b1df06829fba96647d0bac16f70d30ae69cd9b9cef5fc7ac51cf89c5d169a93523ac8aae634f84a1407ab0",
+    "official_hashes_verified": [],
+    "modrinth_cross_check": {
+     "project_id": "aT62gFqe",
+     "version_id": "F9UgAKQA",
+     "sha1_sha512_match": true
+    }
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/takesapillage-neoforge-1.0.13+mc1.21.1.jar",
+   "sha256": "29d53f61309f3a74aa93fb5a17550e8906292b38e57ae10f57349760e406912c",
+   "version": "neoforge-1.0.13+mc1.21.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "QOJOg1gE",
+    "version_id": "Oha8grb6",
+    "url": "https://cdn.modrinth.com/data/QOJOg1gE/versions/Oha8grb6/takesapillage-neoforge-1.0.13%2Bmc1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/QOJOg1gE/version/Oha8grb6",
+    "sha512": "e121f741a8f6e6f3b76fcb7abb08076a48c44e6b566e4b95096615139af6a56dbfeb0b4a49a55e0a1f4d8bb40f78c4ac9fa7408996f4bcedef3d94f5ebb9dbbe",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/dolphin_fix-1.1.1-1.21.jar",
+   "sha256": "cc12b38f8f6953138ef15b10601ef822d8b9ebbcebd422302a91c7bbc5c94bf4",
+   "version": "1.1.1",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 993249,
+    "project_slug": "dolphin-fix",
+    "file_id": 6434735,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/dolphin-fix/files/6434735",
+    "download_url": "https://edge.forgecdn.net/files/6434/735/dolphin_fix-1.1.1-1.21.jar",
+    "sha512": "bb58fabd69956ecb36a1fc638178079f259f4159df984e6b369cd7833ec983509e05b7cee3293e12365529834c3874ec4fa245cda302019fbba6fe4ab70445de",
+    "official_hashes_verified": []
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/fast-ip-ping-v1.0.13-mc1.21.1-neoforge.jar",
+   "sha256": "c2511089c3327f569022d34ef0ce9194656a2bc8cbe22b5bb209136d612a1738",
+   "version": "v1.0.13-mc1.21.1-neoforge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "9mtu0sUO",
+    "version_id": "vf74cTxe",
+    "url": "https://cdn.modrinth.com/data/9mtu0sUO/versions/vf74cTxe/fast-ip-ping-v1.0.13-mc1.21.1-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/9mtu0sUO/version/vf74cTxe",
+    "sha512": "1dec7b3d5d6cb424c57c42cd6bf050efcc230c5181949c5535ba36e34a6031421d71c2d44606036a9437d1ade588a7a1ae5011f7f82bb78f39e47f199219810a",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/framework-neoforge-1.21.1-0.13.11.jar",
+   "sha256": "429ea90a162d7c25c1463ee60979e4d7b1ddb525d9384a3a2a2f45d70bda03f5",
+   "version": "0.13.11",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 549225,
+    "project_slug": "framework",
+    "file_id": 7530361,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/framework/files/7530361",
+    "download_url": "https://edge.forgecdn.net/files/7530/361/framework-neoforge-1.21.1-0.13.11.jar",
+    "sha512": "bcc662c5588d0bd898f0878913b6d94d13e8fe7d58b54ae4fa15cf584a6ed5a4d202533f71f7ca40affcbd221da3d29d8b3af06329ae84faf75c68da99f27551",
+    "official_hashes_verified": []
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/bagus_lib-1.21.1-13.27.0.jar",
+   "sha256": "0aab93450060fdd6fe2f9da8fae60b5b9ceb72b70bd071528b7afc3e547bd4c8",
+   "version": "1.21.1-13.27.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "95nSN4Rd",
+    "version_id": "VPif9tbA",
+    "url": "https://cdn.modrinth.com/data/95nSN4Rd/versions/VPif9tbA/bagus_lib-1.21.1-13.27.0.jar",
+    "release_url": "https://modrinth.com/mod/95nSN4Rd/version/VPif9tbA",
+    "sha512": "2691acbdbc62d750472fc63518129b2a190c430e4f1fc59df8b000b33e650d5061f2050bdb3b9f655434d6b25fcdf60079bcb3b30374233d9c43c100d03c7db3",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/createbetterfps-1.21.1-1.1.5.jar",
+   "sha256": "13fff8caa3fd6de652d12f8a989180c502bc11009e2a16bb0f89bb47fa57bac3",
+   "version": "1.1.5",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "lMYIHZNH",
+    "version_id": "dxmPYimo",
+    "url": "https://cdn.modrinth.com/data/lMYIHZNH/versions/dxmPYimo/createbetterfps-1.21.1-1.1.5.jar",
+    "release_url": "https://modrinth.com/mod/lMYIHZNH/version/dxmPYimo",
+    "sha512": "d98deec79eefb8e0c8ddda7def8a46f4c66402a213da5242f8ff029f43b844e68914fa31af3c8aed646d131ee9bfac3a63032df399b1f76cc99b5c312f32df24",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/Ixeris-4.7.1+1.21.1-neoforge.jar",
+   "sha256": "2acc8655fe9524ac6285055e53cec99ef2366df0a6c36aaf906833c1f2250a90",
+   "version": "4.7.1+1.21.1-neoforge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "p8RJPJIC",
+    "version_id": "Nj3Fk2Ev",
+    "url": "https://cdn.modrinth.com/data/p8RJPJIC/versions/Nj3Fk2Ev/Ixeris-4.7.1%2B1.21.1-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/p8RJPJIC/version/Nj3Fk2Ev",
+    "sha512": "5d3d46412dcfbbef35d6350b32a701552e47f1e497f99cdebeed54285f0aef62ba3c88721aece8269ddf113b4d456ed6298e3b2d2ebc1ba8dc8b32490daab821",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/substrate-4.2+1.21.1-neoforge.jar",
+   "sha256": "005f5bf801d74d9bdeb25d58507efa144d80aec53baa156e05724af4085cc857",
+   "version": "4.2",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "zNuzb72d",
+    "version_id": "PkyirE1X",
+    "url": "https://cdn.modrinth.com/data/zNuzb72d/versions/PkyirE1X/substrate-4.2%2B1.21.1-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/zNuzb72d/version/PkyirE1X",
+    "sha512": "8b89b9055827dceb120ab61dc69949385ca85ccf97a37e7ef8819032acf2c211a0befe8b8f4c6fc4ce35496228d43968b965e6ce255993412df3ee03711bfac5",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/gnetum-3.3.7.jar",
+   "sha256": "dc5972c634fa29fbc71a043ada8aa5d047692ee968356d350b99a3e6391ae61d",
+   "version": "3.3.7",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "7MoE34WK",
+    "version_id": "3WifnKNy",
+    "url": "https://cdn.modrinth.com/data/7MoE34WK/versions/3WifnKNy/gnetum-3.3.7.jar",
+    "release_url": "https://modrinth.com/mod/7MoE34WK/version/3WifnKNy",
+    "sha512": "15b8007782283b429662e0b4397b6827da5ffde536ab83efbf1fa578bf087968fef6bd0174c76468d955f8782b164f5c04e1becc22dd6012db52c9ce9f376d43",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/quick-pack-neoforge-1.5.2+1.21.1.jar",
+   "sha256": "74b7373c6eea2fed5e8d9bd0a5f608baebe1c4f7779f1e4ef42f7ed9f11e7277",
+   "version": "neoforge-1.5.2+1.21.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "pSISfJ4O",
+    "version_id": "39DAGpRf",
+    "url": "https://cdn.modrinth.com/data/pSISfJ4O/versions/39DAGpRf/quick-pack-neoforge-1.5.2%2B1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/pSISfJ4O/version/39DAGpRf",
+    "sha512": "a0aadfcfadbb7f5c8298dd47be56217bc61470ebcd2bd75a600a8f5a6b2659af54a80c3387df3283552d0822d37e1e798cc77f974203d86d731c4c0aedc3f3fd",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/rsls-neoforge-1.1.18.jar",
+   "sha256": "b39a33b2d0ddb5a11fce2af054a56a54f7431fc94d62f532d07e067d8031c956",
+   "version": "1.1.18",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "SKW62Pht",
+    "version_id": "GuMYbmfF",
+    "url": "https://cdn.modrinth.com/data/SKW62Pht/versions/GuMYbmfF/rsls-neoforge-1.1.18.jar",
+    "release_url": "https://modrinth.com/mod/SKW62Pht/version/GuMYbmfF",
+    "sha512": "a654dfefdaca4a235e83751e8deabd3ef34b2a891bc1864de5896d7703da6e85faa4c671488a0dacde8de07ed921f55bf3bbcaea1160b31c2d25a584924198a6",
     "official_hashes_verified": [
      "sha1",
      "sha512"

@@ -6,7 +6,7 @@
 python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries"
 ```
 
-测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Punchy、Guardian、Satchels、Fishermen’s Trap、Explorer’s Compass、Blur、森罗厨房、Cinematic Cookery、Iris 和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
+测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Villages & Pillages、Punchy、Guardian、Satchels、Fishermen’s Trap、Explorer’s Compass、Blur、森罗厨房、Cinematic Cookery、Iris 和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
 
 同时核对客户端时，在命令末尾加 `--client-libraries "$CLIENT_LIBRARIES"`，指向包含 `net/neoforged/neoforge/` 的客户端库目录。
 
@@ -20,7 +20,9 @@ python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SER
 
 测试还会执行转换后的道路参数读取逻辑，检查补登记位置和 Promaid 的扫描调用点。模拟服务器验证每刻只执行一批、提前读取、换世界清理和普通重扫。真实蓝图数量、启动响应和道路补绘按[首测清单](../../README.md#首测清单)核对。
 
-升级 Slopstrocity 时，测试对比整个 `TreeFeatureMixin`，确认只在读取结构管理器后调用一次 [ArenaTrees](src/main/java/wanzi/compat/ArenaTrees.java)，保留上游竞技场边界和树木避让判断。若上游已改用生成区域的结构管理器，请移除这项补丁。退出时的实际保存和重进另测。
+升级 Slopstrocity 或 Villages & Pillages 时，测试分别对比两个模组的 `TreeFeatureMixin`，确认只在读取结构管理器后调用一次 [ArenaTrees](src/main/java/wanzi/compat/ArenaTrees.java)，保留竞技场边界、女巫村的结构范围和避树概率。哪个模组已改用生成区域的结构管理器，就移除对应的转换。退出时的实际保存和重进另测。
+
+[停服补丁](src/main/resources/coremods/shutdown_budget.js)只替换 `MinecraftServer.stopServer` 里的区块更新调用。[每轮卸载](src/main/java/wanzi/compat/ShutdownBudget.java)从首次检查起算 1 毫秒。超过时间后，原版会跳过区块待办，所以每轮更新后再调用一次 `pollTask()`，让生成和光照任务继续。没有总超时，不主动清空队列。双端测试核对原条件、关闭模拟的参数和轮询调用，对比整个类，确认外层等待、最终保存和正常运行时的区块处理未改动。升级 NeoForge 后若上游已处理重排和轮询，检查能否撤掉这项补丁。
 
 升级 Country Roads 时，测试核对 `TreeClear` 的三处写入和 `Canvas.live` 的两处写入都经过 [RoadCanopy](src/main/java/wanzi/compat/RoadCanopy.java)，还原这五处调用后，两个类应与上游一致。升级 No Man’s Land 时另查冰锥的 `vertical_direction` 和支撑条件，在隔离服复测[雪林小径](../../README.md#道路补绘)。
 
