@@ -6,8 +6,9 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 `20261220-e69a339`，丸子星内测服为 `20261220-f4a83a8`。新客户端默认关闭[彩条蜜蜂彩蛋](#按键和画面)，已修复[烈焰气球、玩偶缺图和部分音效](#客户端显示和输入)。
+**《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 `20261220-5c18d33`，丸子星内测服为 `20261220-f4a83a8`。新客户端默认关闭[彩条蜜蜂彩蛋](#按键和画面)，已修复[烈焰气球、玩偶缺图和部分音效](#客户端显示和输入)。
 
+- **官网测试包已修复森罗厨房的[手持重叠](#烹饪手持)和[摆盘进食](#摆盘进食)。** 翻炒时只显示一把锅铲，空手右键吃摆盘菜会更新食物槽。丸子星内测服尚未同步这次修复。
 - **[测试包和内测服](#模组更新核查)已修复凋灵奖励和三项[探索进度](#探索引导)。** 战场重新加载后会补发剩余经验。只有从鱼栅取鱼的人能完成进度。坐上运输船立即解锁，使用探险者指南针则要选定遗迹并开始搜索。
 - **登录后人人都能[查熊](https://mc.p3l.me/#commands)**。输入 `/co i`，左键查方块，右键查箱子。再输一次退出点查。
 - **官网测试包已修复[森罗酒馆龙头的液流偏移](#酒馆龙头)**。有风时酒液也能对准瓶口，普通滴水石的风效不变。
@@ -463,7 +464,7 @@ CI 校验文件摘要，运行 Python、道路、[探索引导](tests/test_field
 
 用本地构建的双端包模拟 `latest` 切换。缓存到期时，服务端下载中断，两个旧包都保留了。下载恢复后重试，工作流复核新包后清理了旧包，没有重复上传。
 
-- 本地首次构建或更新补丁时，使用 JDK 21 和 NeoForge 21.1.268。将 `JAVA_HOME` 指向 JDK，把 `$JAVA_HOME/bin` 放在 `PATH` 最前面，`SERVER_INSTANCE` 指向专服实例。依次执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server` 和 `python3 -B tools/build_release.py --libraries "$SERVER_INSTANCE/libraries"`。前一条命令用锁定的 Renourished Delight 编译女仆喂食补丁，`.release-cache/` 缺少对应 JAR 时会联网下载并校验。后一条命令从锁定的专服原包重建 [REI](tools/PatchReiTags.java) 客户端补丁。补丁 JAR 内部不压缩，由 `.mrpack` 统一压缩，避免不同系统的压缩库改变锁定摘要。
+- 本地首次构建或更新补丁时，使用 JDK 21 和 NeoForge 21.1.268。将 `JAVA_HOME` 指向 JDK，把 `$JAVA_HOME/bin` 放在 `PATH` 最前面，`SERVER_INSTANCE` 指向专服实例。依次执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server` 和 `python3 -B tools/build_release.py --libraries "$SERVER_INSTANCE/libraries"`。前一条命令用锁定的 Renourished Delight 编译女仆喂食和森罗厨房摆盘进食补丁，`.release-cache/` 缺少对应 JAR 时会联网下载并校验。后一条命令从锁定的专服原包重建 [REI](tools/PatchReiTags.java) 客户端补丁。补丁 JAR 内部不压缩，由 `.mrpack` 统一压缩，避免不同系统的压缩库改变锁定摘要。
 - 已有匹配的补丁缓存和 `dist/` 下的 Wanzi Compat 时，可直接运行 `python3 -B tools/build_release.py`。产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。构建在下载前检查 FTA 地形包。预置或汉化目录不可读、包内目标路径重复（包括仅大小写不同）时，构建会报错，不会替换已有产物。双端共享文件只放在 `overrides/server/`，不要在客户端再放一份。
 - 构建按端核对安装路径和文件摘要。REI 客户端补丁与服务端官方包同名，分别校验各自的 SHA-256 和 SHA-512。Wanzi Compat 双端使用同一份 JAR。摘要与锁定清单不符、同一端的安装路径重复或同一路径既用作文件又用作目录时，构建会停止。模拟写入发行说明失败时，构建脚本恢复了 `dist/` 中的旧客户端，并撤回了本次新增的服务端 ZIP。
 - 补充汉化及署名只随客户端发布，含 CurseForge 下载链接的包无法上传到 Modrinth 网站。CurseForge 优先用 `edge.forgecdn.net`，Spice of Life: Carrot Edition 的路径用 `/files/7374/98/`。
@@ -751,7 +752,7 @@ Axolotl 的 311 项收藏中，307 项已分组。标准配装包含其中 306 �
 | [Fair Chopping Board 1.0.0](https://modrinth.com/mod/Evdx2Me1/version/hwCutpbN) | NeoForge 版覆盖厨房 16 个砧板配方。单人确认生、熟鳕鱼都用了附属配方，切一条熟鱼从只给 3 根骨头变成另给 5 片刺身。先核对产量和自动切菜收益。 |
 | [花香四溢 1.0.0](https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-flora/files/9946943) | 修正花茶手册的 4 个无效图标，改用小花和高花两条生鲜花饼配方。 |
 | [沸鼎烟火 1.0.5](https://www.curseforge.com/minecraft/mc-mods/boiling-cauldron-forge/files/10184559) | 项目简介仍写 Forge 1.20.1，实际有 1.21.1 NeoForge 双端文件。新区块已生成该模组的方块，原版配方书不识别 3 条浸泡配方的分类。待核对 REI 查询、浸泡产物和三种增益叠加。 |
-| [Kaleidoscope: Drunk 3.2.0](https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-drunk/files/10267363) 和 [Cinematic Cookery 0.3.0](https://modrinth.com/mod/FmIy1OeK/version/aWkn0JfX) | 醉酒只需酒馆。已补中文。分别测试醉倒与救援、第一人称烹饪与手持动画，确认中断或重连后能恢复操作。 |
+| [Kaleidoscope: Drunk 3.2.0](https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-drunk/files/10267363) 和 [Cinematic Cookery 0.3.0](https://modrinth.com/mod/FmIy1OeK/version/aWkn0JfX) | 醉酒只需酒馆。已补中文。[第一人称烹饪](#烹饪手持)已测开关光影和退出。醉倒与救援、烹饪时断线重连仍待[联测](#首测清单)。 |
 | [Kaleidoscope Compat 2.9.7 Patch.2](https://modrinth.com/mod/Xm1eP54z/version/K9qzZOOA) | 按联动模组的安装情况[跳过缺少原料的 58 条配方](overrides/server/kubejs/server_scripts/kaleidoscope_compat.js)。另有 12 条配方使用未安装模组的配方类型。对照原包和隔离服日志，游戏已按 `unknown type` 跳过这 12 条，服务端正常启动。构建时确认两份镰刀标签为空，再生成过滤包 `kubejs/data/wanzi_sickle.zip`。更新附属后需复查这两份标签和配方清单。 |
 | [森罗物语：下界 1.1.4 beta](https://modrinth.com/mod/O4YuhMsI/version/Xk6e2JID) | 修正肉类标签和镀金烤肉配方。给[空的面粉标签](overrides/server/kubejs/data/c/tags/item/flour.json)补上小麦粉，麻婆豆腐、火腿优格和诡异蛋糕都能选用森罗厨房或机械动力的面粉。诡异果汁未注册，停用对应压榨配方。烈焰人和疣猪兽按攻击者主手的抢夺等级计算额外掉落，移除重复的下界疣奖励。待查下界植被和回到死亡点的食物。 |
 | [森罗厨房：国味 1.2.1](https://modrinth.com/mod/cuIIkdlx/version/KLD8lOTr) | 实测 `doll_0` 至 `doll_5` 都没有注册物品或方块。给 6 张掉落表加上物品存在条件，保留其他掉落。 |
@@ -814,6 +815,8 @@ Axolotl 的 311 项收藏中，307 项已分组。标准配装包含其中 306 �
 | [Renourished Delight 3.5.0](https://modrinth.com/mod/YDWv8k6N/version/1AMOT1tb) | 原版饥饿条换成食物槽，最多同时保留三种食物的临时加成。再吃同一种会续时，第四种换掉剩余时间最短的那种。受伤时吃下无有害效果的食物，若三格的剩余时间都至少有 95%，就会触发滋养。 |
 | [EternalAppetite 1.3.1](https://modrinth.com/mod/Rr1xVfYy/version/DrpbbPsH) | 吃饱后仍能进食，溢出的饥饿值按 50% 转为饱和度，上限为 20。作者称已修复[自动喂食后饱和度不同步](https://github.com/pumpkin1zz/EternalAppetite/issues/1)，本包[单人实测](#联机和玩法)能即时同步。 |
 | [Cats Love Tropical Fish too 1.0-26.3](https://modrinth.com/mod/CCxEANnR/version/AQ8oTZWh) | 给猫和豹猫的食物标签追加热带鱼。隔离专服里，模拟玩家喂驯服的猫和豹猫时，热带鱼、鳕鱼、鲑鱼和锦鲤各扣 1 条，动物进入繁殖状态，河豚没有消耗。联机客户端可选，单人需要本地加载。 |
+
+**森罗厨房的[摆盘菜](#摆盘进食)**可以空手右键吃。第一口会记入食物槽，继续吃同一道菜只会刷新这一格的时间。收空盘不会续时。
 
 **普通难度下的回血对照。** 隔离专服的模拟玩家吃过苹果、面包和胡萝卜，满饥饿、三格都新鲜，生命值设为 10/24 并重置受伤计时。从进食完成起计 120 个游戏刻（正常速度 6 秒），不补吃恢复到 11 点，手持或从盘里补吃苹果都恢复到 13 点。单独移除 EternalAppetite 后，仍能在饱时补吃，回血结果相同。另用饱和度为 5 的玩家吃苹果，装它时升到 9.4，移除后升到 7.4。这个组合里，Renourished Delight 接管自然回血，加速来自滋养。
 
@@ -1173,7 +1176,9 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - <a id="酒馆龙头"></a>**森罗酒馆的液流被风吹偏，瓶子却照常装满**。森罗酒馆 1.2.0 在龙头口生成液滴，再用原版滴水石粒子表现下落的水和熔岩。Living Wind 1.5.1 会吹动这两段液流。[客户端脚本](overrides/client/kubejs/startup_scripts/tavern_tap.js)只让龙头口的液滴和在龙头方块内生成的下落粒子免受风力影响，不改装瓶判定。
   - 精简客户端用水炼药锅和熔岩炼药锅对照。修复前，液滴最多偏离瓶口中心约 0.45 格；修复后，两种液流各 95 个下落粒子的水平偏移均为 0，旁边的原版对照粒子仍随风偏移。重载资源后再用酒桶接蜂蜜葡萄酒和莫洛托夫鸡尾酒，液流仍对准瓶口，两种酒各装一瓶，桶内余量均从 2 份减至 1 份。
 - **切换预设后脚印周围出现缺口或杂色**。Soft Imprints 2.8.0 会记住方块贴图在图集里的位置。重载资源后，原位置可能换成其他物品的透明区域。[客户端启动脚本](overrides/client/kubejs/startup_scripts/soft_imprints.js)在每次重载时清除方块贴图缓存，保留已踩出的脚印。旧实例请按[升级说明](#升级旧客户端)安装，测试结果见[首测清单](#首测清单)。
-- **长矛蓄力时出现两把矛**。Fight Club 1.1.1 和 Punchy 3.2c 会在同一帧各画一次主手物品。1.1.2 已自行接管特殊姿势，普通持握和挥动交给 Punchy。[客户端脚本](overrides/client/kubejs/client_scripts/hand_animations.js)不再暂停双手绘制，仍会隐藏吃喝后的残影。
+- <a id="烹饪手持"></a>**森罗厨房翻炒时多出一把锅铲和副手盾牌**。Cinematic Cookery 0.3.0 自己绘制双手。开光影时，Iris 绕过了它隐藏原版双手的步骤；无论是否开光影，Player Animator 还可能把角色手里的东西再画一次。[Wanzi Compat 1.4.10](tools/wanzi_compat/src/main/resources/coremods/cookery.js) 在烹饪镜头生效时跳过 Iris 的手持绘制，[客户端脚本](overrides/client/kubejs/client_scripts/hand_animations.js)只隐藏本人的第一人称角色模型。
+  - 单人副本中主手持锅铲、副手持盾，倒油、加辣椒和鸡肉、翻炒，再按 `Esc` 退出。开启默认光影检查了 59 帧，关闭后检查了 61 帧。进场、翻炒和退场均未重复绘制手持物，退出后两手恢复。联机旁观和重连待[复测](#首测清单)。
+- **长矛蓄力时出现两把矛**。Fight Club 1.1.1 和 Punchy 3.2c 会在同一帧各画一次主手物品。1.1.2 已自行接管特殊姿势，普通持握和挥动交给 Punchy。[客户端脚本](overrides/client/kubejs/client_scripts/hand_animations.js)不再干预长矛蓄力，仍会隐藏吃喝后的残影。
   - 单人副本中主手持铁矛、副手持盾，先蓄满松手，再次蓄力时换成木棍。抽查 18 个绘制帧，9 帧蓄力由 Fight Club 绘制，普通持握和切换后由 Punchy 绘制，每只手每帧只画一次。完整客户端中，对准高草丛按下左键不会蓄力，移开准星后重新长按才进入蓄力姿势。左右手互换、右键交互和联机旁观待[复测](#首测清单)。
 - **吃喝结束后手中仍有食物或饮品**。Punchy 在收手时仍会画出已消耗的物品。脚本只在对应手中的物品已变时隐藏这份缓存模型，不改背包。完整客户端开启默认光影后，8 组单人测试均未再绘制已消耗的物品：主手面包、金苹果和副手苹果吃完后空手，蘑菇煲、蜂蜜瓶、牛奶桶和水瓶用完后显示空容器，两份面包吃掉一份后仍能看到另一份。进食中途换成木棍也能正常停下并显示木棍。
 - **PackMenu 7.0.4**：由模组自行解包菜单资源，避免预建目录导致缺图。沿用原版全景，关闭示例徽标。[客户端脚本](overrides/client/kubejs/client_scripts/main_menu.js)在主菜单隐藏推广、支持者名单和重载入口，不改磁盘上的菜单文件。隔离客户端分别用简中新实例和英文旧菜单副本测试，首次打开、从选项返回和重载资源后，10 个默认按钮均只显示 7 个：「单人游戏」「多人游戏」「模组」同宽，语言、选项、退出游戏和辅助功能保留。
@@ -1210,6 +1215,10 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 <a id="结构命令反馈"></a>**国王城堡、水车和风车的命令反馈**。Create: Let The Adventure Begin 发行版 4.1.1 在 NeoForge 中显示为 4.1.0。[函数脚本](overrides/server/kubejs/server_scripts/ltab_functions.js)去掉 4 条游戏规则命令，保留其余 34 条命令。[启动脚本](overrides/server/kubejs/startup_scripts/ltab_mills.js)只拦截三种机械模板中紧挨自动装配命令的那条关闭反馈命令，旧区块里尚未启动的同款命令链也适用。管理员指令和其他命令方块照常工作。
 
 升级时按[旧实例说明](#升级旧客户端)复制两份脚本。补丁保留现值，无法推断旧版曾改过哪些世界。只想核对时，在有权限的游戏内输入 `/gamerule commandBlockOutput` 和 `/gamerule sendCommandFeedback`，不用在末尾加值。更新模组时，重新对照四个函数和三个结构模板，运行 `node tests/test_ltab.js`。
+
+- <a id="摆盘进食"></a>**右键吃森罗厨房的摆盘菜，食物槽不变**。森罗厨房 1.7.0 原本就按每口结算饥饿值和饱和度，但 EternalAppetite 1.3.1 在 Renourished Delight 3.5.0 识别菜品前就结束了处理。[Wanzi Compat 1.4.10](tools/wanzi_compat/src/main/java/wanzi/compat/MealFinish.java) 只在吃到一口后让服务端按实际菜品更新食物槽，不重复加营养或扣份数。
+  - 隔离专服用模拟玩家逐一吃了 64 种摆盘菜（本体 38 种、附属 26 种），另测副手拿苹果、准星移开和满饥饿值。修复前 67 组都没记入食物槽，修复后全部记入正确的菜品，饥饿值、饱和度和剩余份数与原包一致。
+  - 单人空手右键吃四口辣子鸡，客户端和内置服务端的饥饿值均为 1 → 6 → 11 → 16 → 20。原有苹果加成保留，辣子鸡只占一格，收空盘不续时。
 
 - <a id="女仆喂食"></a>**女仆反复喂食，食物槽不更新**。Renourished Delight 3.5.0 用三格食物槽替代原版饥饿条，`needsFood()` 始终返回真。车万女仆 1.5.4 据此判断主人还饿，又直接调用 `Item.finishUsingItem`，跳过了食物槽和尝新记录。饱和度仍会增加，达到 20 后再喂也不会更高。
   - [Wanzi Compat 1.4.8](tools/wanzi_compat/src/main/java/wanzi/compat/MaidFeeding.java) 只让女仆用普通食物填空槽，同种食物的加成到期后才会再喂。玩家仍可自己续时或换菜。女仆[通过物品栈完成进食](tools/wanzi_compat/src/main/resources/coremods/meal_finish.js)，每份只触发一次进食完成事件。
@@ -1317,9 +1326,9 @@ BlueMap 不随标准服安装。内测服另装一份，`map.p3l.me` 可访问�
 
 ### 模组更新核查
 
-**[官网测试构建 `20261220-e69a339`](https://github.com/p33333333333333l/realms-beyond/actions/runs/50623997159)** 使用双端补丁 Wanzi Compat 1.4.9。客户端 283 个 JAR 和 21 个外置包、标准专服 223 个 JAR 均通过校验。
+**[官网测试构建 `20261220-5c18d33`](https://github.com/p33333333333333l/realms-beyond/actions/runs/50626869282)** 使用双端补丁 Wanzi Compat 1.4.10。客户端 283 个 JAR 和 21 个外置包、标准专服 223 个 JAR 均通过校验。
 
-- **[官网客户端](https://mc.p3l.me/downloads/latest.mrpack)与 GitHub 附件逐字节一致。** 双端构建号均为 `50623997159.1`。客户端（2,246,977 字节）和服务端 ZIP（413,165 字节）的 SHA-256、大小均与[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)记录一致。双端的 235 份共享 KubeJS 文件逐字节一致，包括风滚草的击破判定、掉落表和四项新进度。Blur 只装在客户端，Guardian 只装在专服，Fzzy Config 和兼容补丁两端都有。
+- **[官网客户端](https://mc.p3l.me/downloads/latest.mrpack)与 GitHub 附件逐字节一致。** 双端构建号均为 `50626869282.1`。客户端（2,248,277 字节）和服务端 ZIP（414,183 字节）的 SHA-256、大小均与[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)记录一致。双端的 235 份共享 KubeJS 文件和 Wanzi Compat 逐字节一致。手持脚本、Cinematic Cookery 和 Iris 仅装客户端，森罗厨房和饮食模组装双端。
 - **彩条蜜蜂**。在两个单人测试世界里对照同一组蜜蜂。新客户端上，原本会随机出现彩条的蜜蜂和命名为 `beequeer` 的蜜蜂都使用原版贴图；保留原有开启设置的客户端上，两只都显示彩条。普通蜜蜂在两端都使用原版贴图。
 - **[风滚草和探索进度](#探索引导)**。用安装器在空目录和旧版副本核对，235 份共享文件均与构建包一致。单人和隔离专服各有 710 项带显示信息的进度，没有断开的父节点。单人进度页的四个新图标和中文说明正常，采脂和捕鱼的思索演示都能加载。两个副本的 59 条游戏规则和地形预设不变，3 个外置数据包仍启用。
 - **查熊实测**。两名非 OP 模拟角色在不带 Vouch 的隔离副本上放拆木板、从单箱取出再放回 4 颗绿宝石。恢复 Vouch 后重启，普通角色仍能查到 4 条放拆和 2 条存取，按名字筛选只返回该角色的记录。右键点查不打开箱子，箱内仍有 4 颗。`/co` 和 `/guardian` 都只开放点查、方块查询和物品查询，回滚、数据库和上下线查询均被拒绝。模拟角色不能完成 Vouch 登录，真人登录和其他容器待[联测](#首测清单)。
@@ -1448,6 +1457,8 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
 - 在 REI 查两本手册、枫糖甜点、岩画、落叶、仓储和建材，逐项对照[配方](#功能与资源重叠)手摆合成，检查每组材料只有预期产物，箱桶拆解不增产。天使挑战中主手持剑、副手持地图，分别按 `G` 和 `U`，确认两种动作都不会投降，再单独按 `J` 核对投降。
 
 **[女仆喂食](#女仆喂食)待单人和联机实测。** 用含 Wanzi Compat 1.4.8 或更高版本的测试包，清空食物槽后给女仆一组苹果和另外三种普通食物。开启「喂食」，确认三格填满后停止扣餐，重连后仍只给主人保留对应加成和尝新记录。等一格到期，确认只补一份。
+
+**森罗厨房待两人联测。** 一人主手持锅铲、副手持盾，开、关光影各翻炒一次。本人只看到[烹饪双手](#烹饪手持)，旁人能看到角色和持物。按 `Esc` 退出或中途断线重连，确认双手恢复、可以正常交互。再同时右键吃[摆盘菜](#摆盘进食)的最后一口，只应扣一份、更新吃到的那个人的食物槽，重连后核对剩余时间。
 
 **[饮食、摆餐和喂猫](#选装取舍)待两人联测。** 两人轮流从同一盘吃不同食物，再同时取最后一份。只有吃到的人应增加尝新记录，每次只扣一份、返回一个对应容器。受伤后吃饱了再补吃，核对三格新鲜时的滋养和回血。主副手换不同的食物，确认食物槽上方不再出现黄色预览。搭建机械手喂食装置，检查喂食后和重连后的饱和度、食物槽、尝新记录、生命上限和盘内余量是否同步。用热带鱼喂猫和豹猫，每次应只扣一条鱼，PlayfulCats 互动结束后驯服的猫仍能跟随。
 
