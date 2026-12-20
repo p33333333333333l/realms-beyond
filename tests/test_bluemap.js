@@ -1,0 +1,53 @@
+// Run with node tests/test_bluemap.js.
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const vm = require('node:vm')
+
+function layer() {
+    const tiles = new Map()
+    for (const key of ['x-66z-32', 'x0z10']) {
+        tiles.set(key, { unload() { this.unloaded = true } })
+    }
+    return { tiles }
+}
+
+async function test() {
+    const events = new EventTarget()
+    const document = new EventTarget()
+    const high = layer(), low = layer()
+    const viewer = {
+        events, tileCacheHash: 'a',
+        map: { isLoaded: true, data: { id: 'world' }, hiresTileManager: high, lowresTileManager: [low] },
+        clearTileCache(id) { this.tileCacheHash = id },
+        updates: 0, updateLoadedMapArea() { this.updates++ }
+    }
+    const bluemap = { mapViewer: viewer, settings: { useCookies: false } }
+    let check, data = { version: 'a' }
+    vm.runInNewContext(fs.readFileSync(`${__dirname}/../bluemap/web/assets/auto-update.js`, 'utf8'), {
+        window: { bluemap }, document, AbortSignal, console,
+        setInterval(fn) { check = fn }, fetch: async () => ({ ok: true, json: () => data })
+    })
+    await new Promise(setImmediate)
+    assert.equal(viewer.updates, 0)
+    const tile = high.tiles.get('x-66z-32')
+    data = { previous: 'a', version: 'b', changed: ['world:0:x-66z-32', 'end:1:x0z10'] }
+    document.hidden = true
+    await check()
+    assert.equal(viewer.tileCacheHash, 'a')
+    document.hidden = false
+    document.dispatchEvent(new Event('visibilitychange'))
+    await new Promise(setImmediate)
+    assert.ok(tile.unloaded)
+    assert.equal(high.tiles.size, 1)
+    assert.equal(low.tiles.size, 2)
+    assert.equal(viewer.tileCacheHash, 'b')
+    await check()
+    assert.equal(viewer.updates, 1)
+    data = { previous: 'c', version: 'd', changed: [] }
+    events.dispatchEvent(new Event('bluemapMapChanged'))
+    await new Promise(setImmediate)
+    assert.equal(high.tiles.size + low.tiles.size, 0)
+    assert.equal(viewer.updates, 2)
+}
+
+test().catch(error => { console.error(error); process.exitCode = 1 })
