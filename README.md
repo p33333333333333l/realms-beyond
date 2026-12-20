@@ -334,6 +334,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 | 操作 | 新实例默认设置 |
 |---|---|
 | 移动与地图 | 左 Ctrl 疾跑，`B` 切换提灯，`M` 打开地图，`N` 查看路径点列表，小键盘 `+` 添加路径点。改键时搜「在此处添加路径点」 |
+| 滑翔视角 | 默认开启。撑开 Gliders 滑翔伞时，镜头切到角色身后，收伞时恢复原视角。想保持当前视角，可在「按键控制」里关闭「滑翔视角」 |
 | 检视和挑战 | `G` 检视武器，`U` 观察手持地图，`J` 在天使挑战中投降。旧版武器检视默认未绑定 |
 | 幽匿和移动厨房 | 分号键 `;` 发动声波攻击，单引号键 `'` 使用魂幡夺魂，反斜杠键 `\` 从动态结构移除方块 |
 | 显示优化 | Substrate 的剔除开关和 Gnetum 的设置入口默认不绑键，避免占用已有的 `R` 和 `End`。需要时在按键设置里搜索模组名 |
@@ -451,7 +452,7 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 `latest` 只保留最新一对构建包。切换后，工作流等官网两分钟的文件名缓存过期，再检查双端公网下载，复核发行页指向的提交、双端链接和附件摘要，最后按原附件 ID 清理旧构建。若复查失败，新链接已经生效，旧包仍保留。恢复后可重跑同一提交完成清理。固定版本和无关附件不参与清理。
 
-CI 校验文件摘要，运行 Python、道路、[探索引导](tests/test_field_guide.js)、REI、[手持动画](tests/test_hand_animations.js)、箭模型、[脚印贴图重载](tests/test_soft_imprints.js)、[酒馆龙头液流](tests/test_tavern_tap.js)、[物品回收](tests/test_item_returns.js)、[结构命令反馈](tests/test_ltab.js)和 [Java 21 兼容测试](tools/wanzi_compat/test.py)。兼容测试[比对整个 Blur 类](tools/wanzi_compat/README.md)，确认只有五处逐帧日志及其参数计算被移除。另用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存，让 ZIP 中的安装器从包内安装 Wanzi Compat、从上游下载一个最小的第三方 JAR，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
+CI 校验文件摘要，运行 Python、道路、[探索引导](tests/test_field_guide.js)、REI、[滑翔视角](tests/test_glider_perspective.js)、[手持动画](tests/test_hand_animations.js)、箭模型、[脚印贴图重载](tests/test_soft_imprints.js)、[酒馆龙头液流](tests/test_tavern_tap.js)、[物品回收](tests/test_item_returns.js)、[结构命令反馈](tests/test_ltab.js)和 [Java 21 兼容测试](tools/wanzi_compat/test.py)。兼容测试[比对整个 Blur 类](tools/wanzi_compat/README.md)，确认只有五处逐帧日志及其参数计算被移除。另用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存，让 ZIP 中的安装器从包内安装 Wanzi Compat、从上游下载一个最小的第三方 JAR，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
 
 离线测试缺少原包时，会跳过对应的上游比对。发布工作流在构建后核对[原版和 Moog’s Missing Villages 的村庄标签](tests/test_villages.py)及[凋灵规则](tests/test_withers_wrath.py)。本地复测时，把 `MMV_JAR` 和 `WITHERS_WRATH_JAR` 分别指向 Moog’s Missing Villages 和 Wither’s Wrath 原包，把 `MINECRAFT_UNPACKED_JAR` 指向 NeoForge 安装目录下的 `libraries/net/minecraft/server/*/*-unpacked.jar`。导出这三个变量后运行 `python3 -B -m unittest discover -s tests -v`。
 
@@ -1208,6 +1209,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 
 ### 客户端显示和输入
 
+- **「滑翔视角」和「挎包位置」错行**。Gliders 1.1.8 按屏幕高度单独定位按钮，退出游戏也不会保存开关。[客户端脚本](overrides/client/kubejs/client_scripts/glider_perspective.js)把按钮放进「挎包位置」右侧的空位，跟随原版列表排版。没有个人设置时默认开启，改动后保存在客户端 `config/wanzi-glider.json`。
 - **加载积雪中的覆雪草时崩溃**。[Interactive Foliage 2.3.1](https://github.com/Kart0/mc2-interactivefoliage/issues/47) 在计算环境光遮蔽时传入了空的 `renderType`，[No Man’s Land 1.6.5](https://github.com/Monad-Modding/No-Mans-Land/issues/355) 的 `FrostedGrassModel.useAmbientOcclusion` 因此抛出空指针异常。客户端只把 `snowlogged=true` 的覆雪草交回普通区块渲染，保留其他植被的摆动和交互。
   - 隔离单人世界开启默认光影和环境光遮蔽，放置 9 株带积雪和 6 株不带积雪的覆雪草。原配置复现了进服时的同一异常。新预设下，两种状态在重载区块前后都能显示，客户端正常退出。无积雪的覆雪草和原版矮草仍由 Interactive Foliage 渲染。
 - **Profet Mods 设置页**。Profet Settings 1.0.37 的四个侧栏名称、Having a Blast 的设置和预览提示，以及伐木次数和单位写在模组代码里。只补语言文件不会生效。[兼容组件](tools/wanzi_compat/src/main/resources/coremods/profet_text.js)在客户端排版前按当前语言查找译文，找不到就用原文。爆炸样式只翻译显示用的副本，不改选项值。伐木说明另按模组读取的 `vanilla_timber.config.<选项>.desc` 补入[语言表](translations/zh_cn/assets/vanilla_timber/lang/zh_cn.json)。
@@ -1552,13 +1554,14 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
    - [手持动画](#客户端显示和输入)已抽测铁矛配盾。两人分别开关光影，交替用左、右手为惯用手，副手带盾和不带盾各试一次。长矛长按左键至蓄满、松开或中途换物品，再右键开箱、拨拉杆、转展示框。第一人称和旁观者都应只看到一把矛，动作与交互生效。重载资源后再试三叉戟蓄力、匕首投掷、长剑旋转和盾击。主副手分别吃掉最后一份食物、喝完饮品，双方都应看到空手或返回的容器。
    - 单人和联机重连后分别用单剑（副手空）和双剑对空右键。第一、第三人称都不应出现剑格挡动作。双持交替攻击和副手盾牌格挡应正常。
 6. **改键**。从 Controlling 列表和 Keybind Atlas 键盘图改键，重启后检查设置仍生效。`M` 打开地图，`Y` 切歌。
+   - **[滑翔视角](#按键和画面)**。隔离客户端在 1920×1080 和 1280×800 下切换界面尺寸、重开按键控制，两侧按钮始终对齐。「滑翔视角」初始为开，手动关闭后重启仍为关。调用 Gliders 的视角处理方法，开启时切到角色身后再恢复原视角，关闭时保持第一人称。
    - **隔离单人实测**：从客户端包导入预设，按住 `Z` 用望远镜，镜内透明、保留边框，松开后视野恢复。按 `C` 显示三排物品，再按 `1`，手里的望远镜换成了背包里的火把。重启后复测通过。旧实例保留了自定义按键、圆形遮罩、准星和缩放步长。
    - **本地构建实测**：`H` 打开时装物品栏，游戏识别出切换按键方案的组合键 `Alt+K`。按住 `C` 时快捷栏交换打开，视野放大 3 倍；松开后倍率恢复到 1，交换栏仍然打开。
    - **联机待测**：带望远镜骑上扫帚，按 `C` 交换快捷栏时应保持骑乘，松开后视野恢复，按 `,` 才脱离。在思索区域按 `.` 触发思索，按 `C` 不触发。重连后复测 `Z` 的透明遮罩和滚轮缩放。
 7. **结构包**。单人 FTA 世界重开后，Hopo Better Ruined Portals 和 Panda Temple 仍启用，未加载 Reworked。用 `/locate` 分别查找 Modded 高塔、废弃传送门和熊猫神殿，再到新区块核对建筑和战利品。
    - **Hopo 战利品**。在单人世界副本和隔离服开启 Loot Integrations 的 `debugOutput`，首次打开自然生成的矿井箱、水下遗迹箱和废弃传送门箱。核对目标表和额外物品。联机时两人分别取空同一 Lootr 箱，重开后应各自保持空箱。
 8. **死亡结算**。两人用普通物品联测 PlayerRevive、Curios 和[留存图腾](#功能与资源重叠)。倒地获救不生成图腾。先普通死亡，再带上另一批物品被玩家击杀。每次只生成一个图腾，另一名生存玩家无法代领。离开区块再重连，物主能分别取回两批物品，核对背包、挎包和饰品不丢不重。另测满包、消失诅咒和 `keepInventory=true`，经验不计入图腾。
-    - **饰品和滑翔**。从界面给女仆、枪弹天使穿戴已有槽位的饰品，重连后核对物品数量和效果。在丸子星将木制滑翔伞放入背部槽，留空胸甲栏，从水面上方 30 格处开伞，确认滑翔全程不断线，重连后背部槽仍只有原来的一把伞。
+    - **饰品和滑翔**。从界面给女仆、枪弹天使穿戴已有槽位的饰品，重连后核对物品数量和效果。在丸子星将木制滑翔伞放入背部槽，留空胸甲栏，从水面上方 30 格处开伞，确认滑翔全程不断线，重连后背部槽仍只有原来的一把伞。分别开启和关闭「滑翔视角」试飞，核对开伞和收伞时的镜头。
 9. **村庄选址和道路**。从出生村沿村道走到海岸和农田，检查地基悬空、积水、路面断层和水流冲毁作物。关闭自动跳跃，双向走过路口、石桥及铁路交会处，接头应无需跳跃或垫方块。重进后核对护栏、照明和轨道。
    - 在单人和专服各找一段穿过覆霜树林的新路。等道路补绘完成，沿路查看树冠和区块交界。清树处应无悬空的冰锥和雪层，保留的树冠仍有冰锥和积雪。保存重进后复查。
    - 在单人和专服各找一座原版村庄和一座 Moog’s 村庄。等车站和铁路生成后，检查屋顶、墙面和畜栏是否完整，门前台阶能否双向通行。乘车通过弯道、隧道口和斜桥，确认进出站不断轨，重进后复查。

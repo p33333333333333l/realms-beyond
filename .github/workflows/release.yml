@@ -36,6 +36,7 @@ jobs:
           node tests/test_country_roads.js
           node tests/test_field_guide.js
           node tests/test_rei_recipe_book.js
+          node tests/test_glider_perspective.js
           node tests/test_hand_animations.js
           node tests/test_itemed_arrows.js
           node tests/test_soft_imprints.js
