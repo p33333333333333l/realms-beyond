@@ -1,0 +1,7 @@
+ConfigVersion = "3.30.63"
+Language = "zh_cn"
+
+[online]
+enableAutoUpdate = false
+UpdateInfo = false
+report = false

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import tomllib
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -478,12 +479,27 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertEqual(client.read(f"overrides/datapacks/{preset}"),
                                  server.read(f"overrides/server/world/datapacks/{preset}"))
                 configs = {}
-                for name in ("promaid-common.toml", "millager.json", "itemphysic.json", "curios-server.toml",
+                for name in ("CSC/config.toml", "createfastschematiccannon-common.toml",
+                             "promaid-common.toml", "millager.json", "itemphysic.json", "curios-server.toml",
                              "create-stuff-additions.toml", "moogs_structures.json", "quark-common.toml",
                              "fight_club.toml", "sprintify-common.toml", "tlm_agent_tweaks-common.toml"):
                     configs[name] = client.read(f"overrides/configureddefaults/config/{name}")
                     self.assertEqual(configs[name], server.read(f"overrides/server/config/{name}"))
                     self.assertNotIn(f"overrides/config/{name}", client.namelist())
+                cannon = tomllib.loads(configs["createfastschematiccannon-common.toml"].decode())
+                self.assertIs(cannon["EnableCannonSpeedUp"], False)
+                self.assertEqual(cannon["lazyTick"], 1)
+                self.assertCountEqual(cannon["blocks_unbreak"], [
+                    "create:blaze_burner", "create:lit_blaze_burner", "minecraft:lava", "minecraft:magma_block",
+                    "minecraft:fire", "minecraft:soul_fire", "minecraft:campfire", "minecraft:soul_campfire",
+                    "kaleidoscope_cookery:stove", "kaleidoscope_end:end_stove", "kaleidoscope_sculk:deepslate_stove",
+                    "create:fluid_tank", "create:creative_fluid_tank", "create:item_vault", "create:steam_engine",
+                    "create:steam_whistle", "create:steam_whistle_extension", "create:large_water_wheel",
+                    "create:water_wheel_structure", "create:crushing_wheel", "create:crushing_wheel_controller",
+                ])
+                checker = tomllib.loads(configs["CSC/config.toml"].decode())
+                self.assertEqual(checker["ConfigVersion"], "3.30.63")
+                self.assertEqual(checker["online"], {"enableAutoUpdate": False, "UpdateInfo": False, "report": False})
                 self.assertEqual(json.loads(configs["millager.json"])["patrol"]["command_post_scan_radius"], 2)
                 items = json.loads(configs["itemphysic.json"])["general"]
                 self.assertEqual(items["swimmingItems"], {"entries": [], "isWhitelist": False})
@@ -827,6 +843,7 @@ class BuildReleaseTests(unittest.TestCase):
         server = notes.split("## 安装服务端", 1)[1]
         kept = next(line for line in server.splitlines() if "`--force`" in line)
         self.assertEqual(set(re.findall(r"`(config/[^`]+)`", kept)), {
+            "config/CSC/config.toml", "config/createfastschematiccannon-common.toml",
             "config/fight_club.toml", "config/vouch/vouch.toml", "config/moogs_structures.json",
             "config/quark-common.toml", "config/sprintify-common.toml", "config/tlm_agent_tweaks-common.toml",
         })

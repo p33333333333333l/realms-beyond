@@ -74,12 +74,12 @@ def main():
                 for name in ("shutdown_budget", "arena_trees", "sea_bunny_travel", "road_gate", "blueprint_warmup", "blur_logging", "font_reload", "locate",
                              "punchy_catalog", "cookery", "menu_text", "guardian_slots", "meal_finish", "backrooms_death", "village_stations", "village_entrances", "field_guide")}
     with ZipFile(mod) as jar:
-        mixins = json.loads(jar.read("wanzi.client.mixins.json"))
+        mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab"}
-                or mixins.get("mixins") or mixins.get("server")
-                or b'config = "wanzi.client.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
-            parser.error("client mixins must be registered on the client only")
-        for name in mixins["client"]:
+                or mixins.get("mixins") != ["CannonTargets"] or mixins.get("server")
+                or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
+            parser.error("unexpected common or client mixin registration")
+        for name in mixins["mixins"] + mixins["client"]:
             jar.getinfo(mixins["package"].replace(".", "/") + f"/{name}.class")
         jar.getinfo("wanzi/compat/RecipePages.class")
         if any(name.startswith("net/minecraft/") for name in jar.namelist()):

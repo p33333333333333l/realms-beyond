@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "wanzi_compat"
-version = "1.4.14"
+version = "1.4.15"
 displayName = "Wanzi Compat"
 description = "Compatibility fixes for the Wanzi modpack."
 
@@ -32,5 +32,11 @@ type = "required"
 versionRange = "[1.0]"
 side = "BOTH"
 
+[[dependencies.wanzi_compat]]
+modId = "createfastschematiccannon"
+type = "required"
+versionRange = "[2.6.3-neoforge]"
+side = "BOTH"
+
 [[mixins]]
-config = "wanzi.client.mixins.json"
+config = "wanzi.mixins.json"

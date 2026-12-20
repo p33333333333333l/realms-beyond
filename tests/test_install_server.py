@@ -106,7 +106,8 @@ class InstallServerTests(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(), b"bundled preset")
 
     def test_install_preserves_existing_configs_with_force(self):
-        presets = ("config/vouch/vouch.toml", "config/moogs_structures.json", "config/quark-common.toml",
+        presets = ("config/CSC/config.toml", "config/createfastschematiccannon-common.toml",
+                   "config/vouch/vouch.toml", "config/moogs_structures.json", "config/quark-common.toml",
                    "config/fight_club.toml", "config/sprintify-common.toml", "config/tlm_agent_tweaks-common.toml")
         for relative in presets:
             source = self.bundle / "overrides" / "server" / relative
@@ -679,7 +680,7 @@ class InstallServerTests(unittest.TestCase):
                 bundled.append((entry["side"], entry["path"]))
         self.assertCountEqual(bundled, [
             ("client", "mods/RoughlyEnoughItems-16.0.799-neoforge.jar"),
-            ("both", "mods/wanzi-compat-1.4.14.jar"),
+            ("both", "mods/wanzi-compat-1.4.15.jar"),
         ])
         for repository in ("realms-beyond", "modpack-neoforge-1.21.1"):
             self.assertNotIn(f"https://github.com/p33333333333333l/{repository}/releases/download/", json.dumps(lock))

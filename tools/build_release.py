@@ -32,6 +32,8 @@ SLUG = "realms-beyond"
 NAME = "未至之境 Realms Beyond"
 SERVER_PRESET = TERRAIN_PRESET.as_posix()
 SHARED_CONFIGS = (
+    "config/CSC/config.toml",
+    "config/createfastschematiccannon-common.toml",
     "config/create-stuff-additions.toml",
     "config/curios-server.toml",
     "config/fight_club.toml",

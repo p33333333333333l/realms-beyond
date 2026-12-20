@@ -134,6 +134,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 | 玩法 | 实例 `config/` 下的文件 | 新实例的设置 |
 |---|---|---|
+| [蓝图加农炮](#蓝图炮保护)跳过锅炉热源和多方块部件 | [createfastschematiccannon-common.toml](overrides/server/config/createfastschematiccannon-common.toml) | `blocks_unbreak` 按已有方块 ID 匹配。`EnableCannonSpeedUp = false`，不加速 |
+| 检查上传到世界的 Create 蓝图 | [CSC/config.toml](overrides/server/config/CSC/config.toml) | 保留方块数据检查，`[online]` 下的 `report`、`enableAutoUpdate` 和 `UpdateInfo` 都关闭，不向上游发送异常蓝图样本 |
 | 关闭 Fight Club 的单剑和双剑格挡 | [fight_club.toml](overrides/server/config/fight_club.toml) | 在 `[gameplay]` 下设 `sword_blocking = false`，保留其他设置。联机时由服务端决定 |
 | 减少[女仆对话](#女仆对话)的重复请求 | [tlm_agent_tweaks-common.toml](overrides/server/config/tlm_agent_tweaks-common.toml) | `[retry]` 下设 `enabled = false`。联机由服务端决定。流式响应中断后仍可能改用普通模式重发 |
 | 持续疾跑约 5 秒后比原版疾跑快 25%，能迈上 1 格台阶 | [sprintify-common.toml](overrides/server/config/sprintify-common.toml) | `[common]` 下设 `ticks_to_max_speed = 100`、`max_speed_multiplier = 0.25`、`max_step_height_addition = 0.6`。联机由服务端计算 |
@@ -150,7 +152,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 旧测试实例请先退出游戏，备份存档和配置。含[星野牧歌](#选装取舍)的单人存档保留在原实例，只用副本试开。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
-**手动合并[玩法指南](#探索引导)**。从同一份客户端测试包取出 `overrides/kubejs/client_scripts/advancement_guide.js`、`overrides/kubejs/assets/wanzi/`（含图集和语言文件）和 `overrides/mods/wanzi-compat-1.4.14.jar`，按对应路径放进实例，移出旧版 Wanzi Compat。保留自己的按键和固定分页。
+**手动合并[玩法指南](#探索引导)**。从同一份客户端测试包取出 `overrides/kubejs/client_scripts/advancement_guide.js`、`overrides/kubejs/assets/wanzi/`（含图集和语言文件）和 `overrides/mods/wanzi-compat-1.4.15.jar`（需同版清单的 Fast Schematic Cannon），按对应路径放进实例，移出旧版 Wanzi Compat。保留自己的按键和固定分页。
 
 **让 REI 在不搜索时收起右栏**。已有配置不会被覆盖。要使用[新预设](overrides/client/configureddefaults/config/roughlyenoughitems/config.json5)，在客户端 `config/roughlyenoughitems/config.json5` 的 `appearance` 下将 `hideEntryPanelIfIdle` 和 `scrollingEntryListWidget` 都设为 `true`，保留其他设置。
 
@@ -343,7 +345,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **移除星野牧歌时的旧世界副本实测**。首次加载时有七条已移除维度的解码错误，还发现失效的物品和附魔。保存再启动后五个维度都能正常保存，地形设置与当时的四个外置数据包保持不变。测试未带入玩家数据，无法保证旧背包完整。
 
-新服已预设[单人和联机共用的玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留 `config/` 中已有的 `fight_club.toml`、`vouch/vouch.toml`、`moogs_structures.json`、`quark-common.toml`、`sprintify-common.toml`、`tlm_agent_tweaks-common.toml` 和已建档世界的 FTA 地形包。从旧服升级时，先按[升级说明](#升级旧客户端)取回墓碑物品并清理旧文件，再核对 Vouch 设置，按[玩法表](#单人开图)合并剑格挡、巨型下界要塞、死亡收纳、疾跑和女仆对话设置后重启。巨型要塞只在下界新区块生成。`--force` 会覆盖 `config/itemphysic.json` 等其他同名预置文件。只修复水中掉落物时，按表修改这份文件后重启即可。
+新服已预设[单人和联机共用的玩法](#单人开图)和 [Vouch 的 Tab 列表](#联机和玩法)。升级前先[停服备份](#服务器维护)。即使用 `--force`，安装器也会保留 `config/` 中已有的 `CSC/config.toml`、`createfastschematiccannon-common.toml`、`fight_club.toml`、`vouch/vouch.toml`、`moogs_structures.json`、`quark-common.toml`、`sprintify-common.toml`、`tlm_agent_tweaks-common.toml` 和已建档世界的 FTA 地形包。从旧服升级时，先按[升级说明](#升级旧客户端)取回墓碑物品并清理旧文件，再核对 Vouch 设置，按[玩法表](#单人开图)合并蓝图检查、加农炮保护、剑格挡、巨型下界要塞、死亡收纳、疾跑和女仆对话设置后重启。巨型要塞只在下界新区块生成。`--force` 会覆盖 `config/itemphysic.json` 等其他同名预置文件。只修复水中掉落物时，按表修改这份文件后重启即可。
 
 **旧服用 `--force` 前请备份 `config/curios-server.toml`。** 重装会覆盖整份文件，将 `keepCurios` 设为 `ON`。如有自定义设置，重启前请对照备份合并。
 
@@ -460,7 +462,7 @@ Spawn 自带的简中与在线汉化有 58 条译文不同。新实例[只排除
 
 ### 校验已有实例
 
-[锁定清单](pack.lock.json)共 325 项。229 个 JAR 装双端，71 个仅装客户端，4 个仅装专服（Vouch、I'm Fast、Guardian 和官方 REI）。客户端合计 300 个 JAR 和 21 个外置包，标准服务端 233 个 JAR。丸子星另装 BlueMap。离线译文包由构建生成，不计入下载项。校验官网版时请用同版服务端 ZIP 内的清单。
+[锁定清单](pack.lock.json)共 327 项。231 个 JAR 装双端，71 个仅装客户端，4 个仅装专服（Vouch、I'm Fast、Guardian 和官方 REI）。客户端合计 302 个 JAR 和 21 个外置包，标准服务端 235 个 JAR。丸子星另装 BlueMap。离线译文包由构建生成，不计入下载项。校验官网版时请用同版服务端 ZIP 内的清单。
 
 在仓库根目录运行，把参数换成实例目录。脚本只读核对 `mods/` 顶层 JAR 的文件名和 SHA-256，客户端也核对清单内的资源包、光影包和数据包。为兼容不区分大小写的文件系统，同一端的锁定路径不能仅大小写不同。随包复制的 FTA 预设是预置文件，独立于锁定清单。
 
@@ -505,7 +507,7 @@ CI 校验文件摘要，运行 Python、道路、[探索引导](tests/test_field
 
 用本地构建的双端包模拟 `latest` 切换。缓存到期时，服务端下载中断，两个旧包都保留了。下载恢复后重试，工作流复核新包后清理了旧包，没有重复上传。
 
-- 本地首次构建或更新补丁时，使用 JDK 21 和 NeoForge 21.1.268。将 `JAVA_HOME` 指向 JDK，把 `$JAVA_HOME/bin` 放在 `PATH` 最前面，`SERVER_INSTANCE` 指向专服实例。依次执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server` 和 `python3 -B tools/build_release.py --libraries "$SERVER_INSTANCE/libraries"`。前一条命令使用锁定的 Renourished Delight、官方 REI 和各工序对应的模组 API，`.release-cache/` 缺少对应 JAR 时会联网下载并校验。专服库不含 REI 控件继承的两个界面接口，[编译时](tools/wanzi_compat/build.py)只补接口名，不打入补丁。用客户端库另编一次，JAR 应逐字节相同。后一条命令从锁定的专服原包重建 [REI](tools/PatchReiTags.java) 客户端补丁。补丁 JAR 内部不压缩，由 `.mrpack` 统一压缩，避免不同系统的压缩库改变锁定摘要。
+- 本地首次构建或更新补丁时，使用 JDK 21 和 NeoForge 21.1.268。将 `JAVA_HOME` 指向 JDK，把 `$JAVA_HOME/bin` 放在 `PATH` 最前面，`SERVER_INSTANCE` 指向专服实例。依次执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server` 和 `python3 -B tools/build_release.py --libraries "$SERVER_INSTANCE/libraries"`。前一条命令使用锁定的 Create、Fast Schematic Cannon、Renourished Delight、官方 REI 和各工序对应的模组 API，`.release-cache/` 缺少对应 JAR 时会联网下载并校验。专服库不含 REI 控件继承的两个界面接口，[编译时](tools/wanzi_compat/build.py)只补接口名，不打入补丁。用客户端库另编一次，JAR 应逐字节相同。后一条命令从锁定的专服原包重建 [REI](tools/PatchReiTags.java) 客户端补丁。补丁 JAR 内部不压缩，由 `.mrpack` 统一压缩，避免不同系统的压缩库改变锁定摘要。
 - 已有匹配的补丁缓存和 `dist/` 下的 Wanzi Compat 时，可直接运行 `python3 -B tools/build_release.py`。产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。构建在下载前检查 FTA 地形包。预置或汉化目录不可读、包内目标路径重复（包括仅大小写不同）时，构建会报错，不会替换已有产物。双端共享文件只放在 `overrides/server/`，不要在客户端再放一份。
 - 构建按端核对安装路径和文件摘要。REI 客户端补丁与服务端官方包同名，分别校验各自的 SHA-256 和 SHA-512。Wanzi Compat 双端使用同一份 JAR。摘要与锁定清单不符、同一端的安装路径重复或同一路径既用作文件又用作目录时，构建会停止。模拟写入发行说明失败时，构建脚本恢复了 `dist/` 中的旧客户端，并撤回了本次新增的服务端 ZIP。
 - 补充汉化及署名只随客户端发布，含 CurseForge 下载链接的包无法上传到 Modrinth 网站。CurseForge 优先用 `edge.forgecdn.net`，Spice of Life: Carrot Edition 的路径用 `/files/7374/98/`。
@@ -761,9 +763,13 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 - 光束和 Benigamer's 都不装，移除候选前置 [Polytone 5.3.8](https://modrinth.com/mod/3qAYkBMB/version/Ty5Aowoi)。光束的版本页没列依赖，项目说明和包内配置均要求它。已内嵌 CodecUI 1.4.10，现有 Veil 4.3.2 满足可选要求 ≥ 4.0。上游 [5.0.2 加载崩溃](https://github.com/MehVahdJukaar/polytone/issues/402)已在 5.0.3 修复。
 - Create: Atmospherics 在平台上要求 Create Aeronautics，JAR 列为可选。按两边都满足核对，现有 Create 6.0.10、Sable 2.0.6 和 Create Aeronautics 1.3.3 分别落在 `[6.0.10,6.1)`、`[2.0.6,2.1)` 和 `[1.3.3,1.4)` 内。两款 Atmospherics 和 Wakes 均无需再加外置库。
 
-<a id="收藏候选"></a>**新增的 16 项已分组收藏均已[装入测试包](#校验已有实例)**：9 项装双端，7 项只装客户端。另补齐双端前置 Framework 和 Bagus Lib。
+<a id="收藏候选"></a>**[蓝图加农炮保护](#蓝图炮保护)和蓝图上传检查均装双端**，让单人世界和专服执行相同的规则。
 
-Axolotl 共 328 项收藏，324 项已分组。标准配装使用其中 323 项，BlueMap 只装在丸子星。4 项未分组收藏均未安装。同一项目在 CurseForge 和 Modrinth 上的记录只计一次。[锁定清单](pack.lock.json)的 325 项按文件计数：REI 的客户端补丁版和专服官方版比收藏多一份，自制的 Wanzi Compat 没有对应收藏。启动日志还包括 Create 内嵌的 Flywheel 等库。
+Axolotl 共 330 项收藏，326 项已分组。标准配装使用其中 325 项，BlueMap 只装在丸子星。4 项未分组收藏均未安装。同一项目在 CurseForge 和 Modrinth 上的记录只计一次。[锁定清单](pack.lock.json)的 327 项按文件计数：REI 的客户端补丁版和专服官方版比收藏多一份，自制的 Wanzi Compat 没有对应收藏。启动日志还包括 Create 内嵌的 Flywheel 等库。
+
+- [Fast Schematic Cannon 2.6.3](https://modrinth.com/mod/DebMSCVn/version/tzDRdHwO) 检查世界里已有的方块，只影响 Create 蓝图加农炮，不影响女仆建造。上游的[扫描不结束](https://github.com/duckgun13476/Create-FastCannon/issues/2)报告涉及 Forge 1.20.1、2.6.1 和 Schematic Energistics，未复现即关闭。本包未装该附属。
+- [SchematicChecker 3.30.63](https://modrinth.com/mod/ULzrAD1U/version/qVZjOC4V) 在上传时检查蓝图数据，不能保护目标位置已有的锅炉。保留默认模组白名单，部分方块的附加数据可能被清理。[配置反复归档](https://github.com/duckgun13476/Create-SchematicChecker/issues/10)在 1.21.24 修复；2.27.37 修正了[跨 Sable 子空间抽水](https://github.com/duckgun13476/Create-SchematicChecker/issues/12)，3.30.63 修正储罐和传送带处理。实际船上抽水和跨模组蓝图仍待[联测](#首测清单)。
+- 两者均需 Create ≥ 6.0.1。全包要求的交集是 `[6.0.10,6.1.0)`，沿用 [6.0.10](https://modrinth.com/mod/LNytGWDc/version/UjX6dr61) 及内嵌的 Ponder 1.0.82、Flywheel 1.0.6 和 Registrate。SchematicChecker 还要求 TorqueAPI ≥ 1.3.3，随包内嵌 1.3.3，双端均加载成功。上游曾[漏装 TorqueAPI](https://github.com/duckgun13476/Create-SchematicChecker/issues/9)，已在 1.21.19 修复。无需另装库、JEI 或 Observable。
 
 **[Golem Spawn Fix 1.0.2](https://modrinth.com/mod/dYvFPEKH/version/kBKmnGE2) 已取消收藏，未安装。** 隔离专服用模拟角色放置雕刻南瓜。装上后，草丛旁和空地都能召唤铁傀儡并触发进度，但两只都缺少玩家建造标记。仅移除这一项后，空地召唤恢复标记，草丛仍挡住召唤；两组都不会清除石头或箱子。Golem Overhaul 不能代替这项修复。旧问题页无法读取，结论来自本包对照。
 
@@ -792,7 +798,7 @@ Axolotl 共 328 项收藏，324 项已分组。标准配装使用其中 323 项�
 - [Gnetum 3.3.7](https://modrinth.com/mod/7MoE34WK/version/3WifnKNy) 把 HUD 分成多帧绘制，不替代 FPS Reducer 的后台限帧，也不需要 ImmediatelyFast。3.3.7 修复了解析配置时可能崩溃的问题。有人报告 [No Man’s Land 的 Friend Moon 对话变慢](https://github.com/decce6/Gnetum/issues/124)，未注明版本，待实测。Substrate 和 Gnetum 的帧率收益均未测。
 - [Raise Sound Limit Simplified 1.1.18](https://modrinth.com/mod/SKW62Pht/version/GuMYbmfF) 提高可同时播放的声源数量上限，不模拟声音传播，不替代音乐切换键。1.1.17 修过声音重载的线程问题，1.1.18 改用弱引用，处理[切换世界后旧世界未释放](https://github.com/RelativityMC/raise-sound-limit-simplified/issues/38)的问题。NeoForge 1.21.1 有[关窗崩溃](https://github.com/RelativityMC/raise-sound-limit-simplified/issues/29)和[主菜单没有背景音乐](https://github.com/RelativityMC/raise-sound-limit-simplified/issues/33)的报告。虚拟声卡上，在单人世界里手动触发菜单音乐，切换资源包前后都检测到播放状态。未验证主菜单自动播放及实际听感。
 
-**外置前置**：递归核对双端 JAR 声明和实际加载结果。客户端检查 173 个不同的内嵌 JAR、760 条必需关系，专服 154 个、571 条，未发现缺项。
+**外置前置**：递归核对双端 JAR 声明和实际加载结果。客户端检查 174 个不同的内嵌 JAR、770 条必需关系，专服 155 个、581 条，未发现缺项。
 
 - 哥布林商人要求 Framework ≥ 0.9.4，新增 0.13.11；[旧服启动问题](https://github.com/MrCrayfish/Framework/issues/49)涉及 Forge 47.4。猎人要求 NeoForge ≥ 21.1.217、Bagus Lib ≥ 1.21.1-13.0.1，使用 21.1.268 和 [13.27.0](https://modrinth.com/mod/95nSN4Rd/version/VPif9tbA)。未复现 [13.7.1 读档崩溃](https://github.com/baguchi/BagusLib/issues/16)。Save My Shit Network 1.4.5 提示找不到 `TierHelper`，新版库已无此类，未阻止启动。两个新库都不依赖其他外置库。
 - 永恒下界和幼年骷髅分别要求 Puzzles Lib ≥ 21.1.27 和 ≥ 21.1.8。合并现有要求后下限为 21.1.27，沿用 21.1.66，包含 21.1.65 的[抢夺加成重复触发修复](https://github.com/Fuzss/puzzles-lib/issues/210)。灾厄围城要求 Resourceful Lib ≥ 3.0.12，现有 3.0.12 满足全部要求，YACL 可选。[服务端崩溃反馈](https://github.com/Team-Resourceful/ResourcefulLib/issues/39)针对 2.1.29。
@@ -1244,6 +1250,12 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 
 ## 已知问题与补丁
 
+<a id="蓝图炮保护"></a>**蓝图加农炮不能替换或清空[黑名单](overrides/server/config/createfastschematiccannon-common.toml)里的方块。** 要改建，请先手动拆除。名单覆盖当前注册的 11 种锅炉热源，以及流体储罐、物品保险库、蒸汽引擎、汽笛、大型水车和粉碎轮等 10 种方块或部件。按方块 ID 判断，独立放置的营火、炉灶等也受保护，不会自动识别其他多方块结构。
+
+Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才拦截。隔离服只扩充名单、未加补丁时，8 格只放下 2 块石头却消耗了 8 块和 8 发燃料。Wanzi Compat 1.4.15 在[扣料前](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/CannonTargets.java)读取同一份名单，也检查门、床等跨格放置的另一格。没有改动玩家手动放拆或其他建造工具。
+
+这项保护阻止了加农炮替换锅炉下方的热源。Create 的[大型蓝图内存增长报告](https://github.com/Creators-of-Create/Create/issues/10838)未指明与锅炉有关；本包未复现内存泄漏，也未验证所有大型蓝图的内存占用。
+
 <a id="退出保存"></a>**单人世界退出时卡在保存界面。** 两次线程采样都看到 Villages & Pillages 2.0.0 的避树查询在等主线程读区块，主线程却在等卸载。Slopstrocity 1.0.0 也有同类问题。Villages & Pillages [旧版修复](https://github.com/Faboslav/villages-and-pillages/pull/3)没有覆盖当前调用，[2.0.1](https://modrinth.com/mod/klXONLDA/version/GfHsyvpo) 仍从世界读取结构。Wanzi Compat 1.4.11 让两处避树逻辑都在[当前生成区域](tools/wanzi_compat/src/main/java/wanzi/compat/ArenaTrees.java)查结构，不改女巫村和竞技场的避树范围、概率或普通树苗生长。
 
 退出时还有一处等待：未就绪的卸载任务会反复排回队列，耗尽主线程这一轮的时间，导致区块任务一直得不到执行。两次采样都看到 2,556 条待办，生成任务仍占用 552 个区块。现在[停服](tools/wanzi_compat/src/main/resources/coremods/shutdown_budget.js)时每轮按 [1 毫秒](tools/wanzi_compat/src/main/java/wanzi/compat/ShutdownBudget.java)检查是否继续卸载，随后主动轮询区块任务。没有总超时，不丢弃任务。双端整类比对确认正常游玩和最终保存逻辑未变。退出和重进见[构建核查](#模组更新核查)，建筑周围的树木分布待[联测](#首测清单)。
@@ -1574,6 +1586,8 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
 ## 首测清单
 
 本次升级先用副本检查凋灵掉落、配方、按键和高塔进度，再按 **2、9** 检查铁路和村庄。用可丢弃的物品测试。以下除注明已验证的部分外，均待实机确认。专服启停另按[服务器维护](#服务器维护)验收。
+
+**[蓝图加农炮](#蓝图炮保护)待联测**。两名玩家通过蓝图桌上传含储罐、传送带和炉灶的蓝图，先核对材料表和方向。用持续供水、带负载的锅炉测试覆盖和清空，确认热源、蒸汽输出不变，只扣实际施工的材料和燃料。重复打印大型蓝图，观察每轮结束并回收后堆占用是否持续上升。另在两艘船之间放置开口流体管，确认只能抽取本船的液体。
 
 **[生物与遗迹](#收藏候选)待联测**。使用同版客户端和专服，检查以下组合。
 

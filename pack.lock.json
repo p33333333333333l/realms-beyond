@@ -3343,13 +3343,13 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.4.14.jar",
-   "sha256": "726c8f98521f7285988c62f75097393149d70b123238c19532704ea413212c27",
-   "version": "1.4.14",
+   "path": "mods/wanzi-compat-1.4.15.jar",
+   "sha256": "22d0661865768caa7e22f717093417f400d593cd81424414def099dccc43a192",
+   "version": "1.4.15",
    "source": {
     "provider": "bundled",
     "build_tool": "tools/wanzi_compat/build.py",
-    "sha512": "be38d64b2b9d6181e3bac940a9678150bc5c645567a44d63eb8c18fc9d898a063d1f8a941f1dafbd9bee4c7165243ff7a820457ca40f2ad721d358dee9856a9e"
+    "sha512": "0ac94655f8c48fc34e8f58df55275f9cfd9e0b67a79285ea740ac5037b3c80d90ab532b815d3df48696849d37638e8c9873aabbeb71894834f1c48e8d36059ef"
    }
   },
   {
@@ -5451,6 +5451,42 @@
     "url": "https://cdn.modrinth.com/data/SKW62Pht/versions/GuMYbmfF/rsls-neoforge-1.1.18.jar",
     "release_url": "https://modrinth.com/mod/SKW62Pht/version/GuMYbmfF",
     "sha512": "a654dfefdaca4a235e83751e8deabd3ef34b2a891bc1864de5896d7703da6e85faa4c671488a0dacde8de07ed921f55bf3bbcaea1160b31c2d25a584924198a6",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/CreateFastSchematicCannon-2.6.3-neoforge-1.21.1.jar",
+   "sha256": "062a395d87f8526bb441d03f47570c72852260e8eff7b7d1c7943d9bf165f267",
+   "version": "1.21.1-2.6.3-neoforge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "DebMSCVn",
+    "version_id": "tzDRdHwO",
+    "url": "https://cdn.modrinth.com/data/DebMSCVn/versions/tzDRdHwO/CreateFastSchematicCannon-2.6.3-neoforge-1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/DebMSCVn/version/tzDRdHwO",
+    "sha512": "29ec5ac1ff930dc1a90822668baf13a0afdfbad569e76f3df32138d64297da918663c1f6e0d6d3abd4a6eeebc5178b1c7f1c39b0c80d3a1c942e84d27a6ee0b2",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/createschematicchecker-3.30.63-6.0-neoforge-1.21.1.jar",
+   "sha256": "280eca5630749f00d9c35a1c3ae4634127e9f5c8641f3ebef4378f61dc22ebd9",
+   "version": "1.21.1-3.30.63-6.0-neoforge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "ULzrAD1U",
+    "version_id": "qVZjOC4V",
+    "url": "https://cdn.modrinth.com/data/ULzrAD1U/versions/qVZjOC4V/createschematicchecker-3.30.63-6.0-neoforge-1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/ULzrAD1U/version/qVZjOC4V",
+    "sha512": "d86a12580907b87c8ebe0b1570d8211f660754e4bca114268453b4f714cef8bd268e040bdbb18a9fd840b6d96f5cf5197aabafdcd621b6032beca395c9315fdc",
     "official_hashes_verified": [
      "sha1",
      "sha512"
