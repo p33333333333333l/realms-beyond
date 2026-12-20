@@ -30,3 +30,14 @@ NativeEvents.onEvent('net.neoforged.neoforge.event.entity.living.LivingDropsEven
         server.runCommandSilent(`execute as ${uuid} at @s run function wither:nether_star/main {star:"${uuid}"}`)
     })
 })
+
+// The loop stops when no reward entities are loaded. Resume their saved scores,
+// never replay main (which would create a second reward).
+NativeEvents.onEvent('net.neoforged.neoforge.event.entity.EntityJoinLevelEvent', event => {
+    if (!event.loadedFromDisk() || event.level.isClientSide()) return
+    const entity = event.entity
+    if ((entity.type == 'minecraft:marker' && entity.getTags().contains('wanzi_wrath_xp')) ||
+            (entity.type == 'minecraft:item_display' && entity.getTags().contains('wanzi_wrath_display'))) {
+        entity.server.runCommandSilent('schedule function wither:nether_star/tick 1t replace')
+    }
+})

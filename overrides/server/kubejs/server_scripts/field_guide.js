@@ -1,6 +1,5 @@
 const Belt = Java.loadClass('io.github.profetgit.travelerslantern.server.Belt')
 const GliderData = Java.loadClass('net.venturecraft.gliders.data.GliderData')
-const ChestBoat = Java.loadClass('net.minecraft.world.entity.vehicle.ChestBoat')
 const Dragonfly = Java.loadClass('dev.xylonity.bonsai.clockwork.common.entity.passive.DragonflyEntity')
 const Revive = Java.loadClass('team.creative.playerrevive.server.PlayerReviveServer')
 const ReviveMod = Java.loadClass('team.creative.playerrevive.PlayerRevive')
@@ -40,10 +39,6 @@ PlayerEvents.tick(event => {
         player.unlockAdvancement('wanzi:discovery/glide')
     }
     const ride = player.getVehicle()
-    // Includes modded chest boats and the bamboo chest raft.
-    if (ride instanceof ChestBoat && !player.isAdvancementDone('wanzi:discovery/chest_boat')) {
-        player.unlockAdvancement('wanzi:discovery/chest_boat')
-    }
     // State 1 is flight mode. Walking off a ledge or pressing jump under a ceiling isn't a flight.
     if (ride instanceof Dragonfly && ride.getState() === 1 && !ride.onGround() &&
             !player.isAdvancementDone('wanzi:discovery/dragonfly')) {
@@ -60,44 +55,3 @@ EntityEvents.spawned('clockwork:clockwork_wings_boost_projectile', event => {
         player.unlockAdvancement('wanzi:discovery/wings')
     }
 })
-
-ItemEvents.rightClicked('explorerscompass:explorerscompass', event => {
-    if (!event.player.isCrouching() && !event.item.getItem().isBroken(event.item)) {
-        event.player.unlockAdvancement('wanzi:discovery/explore')
-    }
-})
-
-// Compare both ends of the transfer. Moving an existing fish between slots,
-// taking back bait (slot 0) or watching another player empty the trap isn't a catch.
-const FishtrapMenu = Java.loadClass('dev.uraneptus.fishermens_trap.common.blocks.container.FishtrapMenu')
-const catches = new Map()
-function fishCount(menu, player) {
-    const fish = Ingredient.of('#c:foods/raw_fish')
-    let trap = 0, bag = 0
-    for (let slot = 1; slot <= 9; slot++) {
-        let stack = menu.getSlot(slot).getItem()
-        if (fish.test(stack)) trap += stack.getCount()
-    }
-    for (let i = 0; i < player.inventory.getContainerSize(); i++) {
-        let item = player.inventory.getItem(i)
-        if (fish.test(item)) bag += item.getCount()
-    }
-    return { trap: trap, bag: bag }
-}
-PlayerEvents.inventoryOpened(event => {
-    const menu = event.inventoryContainer
-    const player = event.player
-    if (!(menu instanceof FishtrapMenu) || player.isAdvancementDone('wanzi:discovery/catch')) return
-    catches.set(player.getStringUuid(), fishCount(menu, player))
-})
-PlayerEvents.inventoryClosed(event => {
-    const menu = event.inventoryContainer
-    if (!(menu instanceof FishtrapMenu)) return
-    const player = event.player
-    const before = catches.get(player.getStringUuid())
-    if (!before) return
-    catches.delete(player.getStringUuid())
-    const after = fishCount(menu, player)
-    if (after.trap < before.trap && after.bag > before.bag) player.unlockAdvancement('wanzi:discovery/catch')
-})
-PlayerEvents.loggedOut(event => { catches.delete(event.player.getStringUuid()) })

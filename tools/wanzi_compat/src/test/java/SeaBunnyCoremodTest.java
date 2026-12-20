@@ -49,9 +49,9 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 34 || inputs.length == 36,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, server and optional client JARs and thirteen scripts");
-        var args = Arrays.copyOf(inputs, inputs.length - 13);
+        check(inputs.length == 37 || inputs.length == 39,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, server and optional client JARs and fourteen scripts");
+        var args = Arrays.copyOf(inputs, inputs.length - 14);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
@@ -59,7 +59,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 27, "Expected twenty-seven coremod targets");
+            check(transforms.size() == 29, "Expected twenty-nine coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
                 checkCanopy(transforms, roads, mod);
@@ -99,12 +99,15 @@ public final class SeaBunnyCoremodTest {
                 checkGuardianSlots(transforms, guardian, satchels, mod);
                 checkGuardianDefaults(transforms, guardian);
             }
-            try (var server = new JarFile(args[19])) {
+            try (var trap = new JarFile(args[19]); var compass = new JarFile(args[20])) {
+                checkFieldGuide(transforms, trap, compass);
+            }
+            try (var server = new JarFile(args[21])) {
                 checkLocate(transforms, server);
                 checkEntrances(transforms, server);
             }
-            if (args.length == 23) {
-                try (var client = new JarFile(args[22])) {
+            if (args.length == 25) {
+                try (var client = new JarFile(args[24])) {
                     checkFonts(transforms, client);
                     checkEntrances(transforms, client);
                 }
@@ -121,15 +124,44 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 20; i < Math.min(args.length, 22); i++) {
+            for (int i = 22; i < Math.min(args.length, 24); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                 }
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 23 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 25 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
+    }
+
+    private static void checkFieldGuide(List<ITransformer<?>> transforms, JarFile trap, JarFile compass) throws IOException {
+        String helper = "wanzi/compat/FieldGuide";
+        String menu = "net/minecraft/world/inventory/AbstractContainerMenu";
+        String player = "Lnet/minecraft/world/entity/player/Player;";
+        String click = "Lnet/minecraft/world/inventory/ClickType;" + player;
+        var fish = read(trap, "dev/uraneptus/fishermens_trap/common/blocks/container/FishtrapMenu");
+        apply(transforms, fish);
+        var method = fish.methods.stream().filter(m -> m.name.equals("clicked") && m.desc.equals("(II" + click + ")V"))
+            .findFirst().orElseThrow();
+        var calls = Arrays.stream(method.instructions.toArray()).filter(i -> i instanceof MethodInsnNode)
+            .map(i -> (MethodInsnNode) i).map(c -> c.owner + "." + c.name + c.desc).toList();
+        check(calls.equals(List.of(helper + ".fish(L" + menu + ";" + click + ")I", menu + ".clicked" + method.desc,
+            helper + ".afterClick(IL" + menu + ";" + click + ")V")), "Wrap one FishtrapMenu click, including quick moves");
+        var item = read(compass, "com/chaosthedude/explorerscompass/items/ExplorersCompassItem");
+        apply(transforms, item);
+        for (String name : List.of("searchForStructure", "searchForNextStructure")) {
+            var search = item.methods.stream().filter(m -> m.name.equals(name)).findFirst().orElseThrow();
+            check(calls(search, helper, "searchStarted", "(Z" + player + ")Z") == 1, name);
+            var hook = Arrays.stream(search.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
+                && call.owner.equals(helper)).findFirst().orElseThrow();
+            check(hook.getPrevious() instanceof VarInsnNode load && load.var == 2 && load.getOpcode() == Opcodes.ALOAD
+                && load.getPrevious() instanceof MethodInsnNode start && start.name.equals("start") && start.desc.equals("()Z"),
+                "Pass the worker result and the searching player to FieldGuide");
+        }
+        var use = item.methods.stream().filter(m -> m.name.equals("use")).findFirst().orElseThrow();
+        check(calls(use, helper, "searchStarted", "(Z" + player + ")Z") == 0, "Opening the compass is not a search");
+        System.out.println("Checked fish trap click boundaries and both compass search starts");
     }
 
     private static void checkGuardianDefaults(List<ITransformer<?>> transforms, JarFile guardian) throws IOException {

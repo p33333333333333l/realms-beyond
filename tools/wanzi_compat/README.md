@@ -6,9 +6,13 @@
 python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries"
 ```
 
-测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Punchy、Guardian、Satchels 和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
+测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Punchy、Guardian、Satchels、Fishermen’s Trap、Explorer’s Compass 和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
 
 同时核对客户端时，在命令末尾加 `--client-libraries "$CLIENT_LIBRARIES"`，指向包含 `net/neoforged/neoforge/` 的客户端库目录。
+
+[探索进度补丁](src/main/resources/coremods/field_guide.js)在鱼栅菜单处理一次点击前后检查收获格，覆盖不调用 `Slot.onTake` 的快移。指南针按首次搜索和搜索下一处的启动结果判定。Java 测试核对这三处调用，另查打开指南针的 `use` 方法没有发进度。
+
+只在无人使用、可丢弃的隔离专服上，把[交互测试](src/test/test_field_guide.js)临时复制到 `kubejs/server_scripts/`，执行 `reload`。脚本用模拟角色取鱼、搜索遗迹和乘船，成功时打印 `FieldGuide: PASS`。测完移出脚本并停服，不要把测试脚本放进随包目录。真人联测见[首测清单](../../README.md#首测清单)。
 
 测试先读取兼容 JAR 中的 `SeaBunnyTravel`，核对海兔黏液块 ID 和脚下方块判定，再用 NeoForge CoreMods 检查 Critters 的第二处水中判定、Prestige 的两处重定向和 `LivingEntity.travel` 的调用顺序。16 种模拟输入覆盖水、岩浆和海兔黏液块的组合及短路顺序。实际移动效果需在游戏内验证。
 

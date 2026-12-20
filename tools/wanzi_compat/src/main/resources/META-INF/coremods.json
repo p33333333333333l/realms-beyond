@@ -1,4 +1,5 @@
 {
+  "wanzi_compat_field_guide": "coremods/field_guide.js",
   "wanzi_compat_arena_trees": "coremods/arena_trees.js",
   "wanzi_compat_meal_finish": "coremods/meal_finish.js",
   "wanzi_compat_sea_bunny_travel": "coremods/sea_bunny_travel.js",

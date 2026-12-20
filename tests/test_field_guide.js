@@ -40,13 +40,10 @@ for (const [item, key] of [
     assert.ok(render('F12').includes('F12'), item)
 }
 
-const stack = (count = 0, fish = true) => ({
-    getCount: () => count, isEmpty: () => !count, is: tag => fish && count > 0 && tag === '#c:foods/raw_fish'
-})
-class FishtrapMenu {
-    constructor() { this.slots = Array.from({ length: 10 }, () => stack()) }
-    getSlot(i) { return { getItem: () => this.slots[i] } }
+for (const name of ['catch', 'explore']) {
+    assert.equal(advances.get(`wanzi:discovery/${name}`).criteria[name].trigger, 'minecraft:impossible')
 }
+const stack = count => ({ isEmpty: () => !count })
 class ChestBoat {}
 class DragonflyEntity {
     getState() { return this.state }
@@ -54,19 +51,19 @@ class DragonflyEntity {
 }
 const classes = {
     ChestBoat, DragonflyEntity,
-    FishtrapMenu, GameRules: { RULE_KEEPINVENTORY: 'keepInventory' }, GameEvent: { EAT: 'eat' },
+    GameRules: { RULE_KEEPINVENTORY: 'keepInventory' }, GameEvent: { EAT: 'eat', ENTITY_MOUNT: 'mount' },
     PlayerReviveServer: { isBleeding: p => p.down }, PlayerRevive: { CONFIG: { revive: { teammatesOnly: false } } },
     Belt: { get: p => stack(p.lantern ? 1 : 0) }, GliderData: { getIsGliding: p => p.gliding }
 }
 const Java = { loadClass: name => classes[name.split('.').pop()] }
 const events = {}, native = {}
 const PlayerEvents = {}
-for (const name of ['tick', 'respawned', 'inventoryOpened', 'inventoryClosed', 'loggedOut']) {
+for (const name of ['tick', 'respawned']) {
     PlayerEvents[name] = fn => { events[name] = fn }
 }
 load('server/kubejs/server_scripts/field_guide.js', {
     EntityEvents: { spawned: (id, fn) => { events[id] = fn } },
-    Java, PlayerEvents, ItemEvents: { rightClicked() {} }, Ingredient: { of: tag => ({ test: s => s.is(tag) }) }
+    Java, PlayerEvents
 })
 load('server/kubejs/startup_scripts/field_events.js', {
     Java, BlockPos: { containing: pos => pos },
@@ -74,12 +71,10 @@ load('server/kubejs/startup_scripts/field_events.js', {
 })
 
 function player(name, props = {}) {
-    const bag = [stack(), stack()]
     const done = new Set(), messages = []
     return {
-        bag, done, messages, tickCount: 100, getName: () => name, getStringUuid: () => name,
+        done, messages, tickCount: 100, getName: () => name, getStringUuid: () => name,
         level: { getGameRules: () => ({ getBoolean: rule => rule === 'keepInventory' && !!props.keep }) },
-        inventory: { getContainerSize: () => bag.length, getItem: i => bag[i] },
         getVehicle: () => props.ride, isFallFlying: () => !!props.flying,
         isServerPlayer: () => true, isSpectator: () => !!props.spectator, isAlive: () => !props.dead,
         distanceToSqr: () => (props.distance || 1) ** 2, tell: msg => messages.push(msg),
@@ -110,33 +105,6 @@ respawn(helper)
 respawn(helper)
 assert.equal(helper.messages.length, 2)
 
-const menu = new FishtrapMenu()
-const open = player => events.inventoryOpened({ player, inventoryContainer: menu })
-const close = player => events.inventoryClosed({ player, inventoryContainer: menu })
-const fisher = player('fisher'), watcher = player('watcher')
-const caught = p => p.done.has('wanzi:discovery/catch')
-menu.slots[0] = stack(1) // Bait is not output.
-menu.slots[9] = stack(3)
-open(fisher)
-menu.slots[0] = stack()
-fisher.bag[0] = stack(1)
-close(fisher)
-assert.ok(!caught(fisher))
-open(fisher)
-fisher.bag.reverse()
-menu.slots[9] = stack(2) // Someone else took one while we rearranged the bag.
-close(fisher)
-assert.ok(!caught(fisher))
-open(fisher)
-open(watcher)
-menu.slots[9] = stack(1)
-fisher.bag[1] = stack(2)
-watcher.bag[0] = stack(1, false)
-close(watcher)
-close(fisher)
-assert.ok(!caught(watcher))
-assert.ok(caught(fisher))
-
 const diner = player('diner')
 events.tick({ player: diner })
 assert.equal(diner.done.size, 0)
@@ -163,12 +131,18 @@ eat('dinnerware:oak_plate_block', 0)
 assert.ok(diner.done.has('wanzi:discovery/dinner'))
 
 // Riding a plain boat, falling off a ledge and trying to take off under cover don't count.
-const rider = player('rider', { ride: {} })
-events.tick({ player: rider })
-assert.equal(rider.done.size, 0)
-const sailor = player('sailor', { ride: new ChestBoat() })
-events.tick({ player: sailor })
-assert.ok(sailor.done.has('wanzi:discovery/chest_boat'))
+const mount = p => native.VanillaGameEvent({ getVanillaEvent: () => classes.GameEvent.ENTITY_MOUNT, getCause: () => p })
+for (const props of [{ ride: {} }, { ride: new ChestBoat(), spectator: true }, { ride: null }]) {
+    const rider = player('rider', props)
+    mount(rider)
+    assert.equal(rider.done.size, 0)
+}
+class ChestRaft extends ChestBoat {}
+for (const ride of [new ChestBoat(), new ChestRaft()]) {
+    const sailor = player('sailor', { ride, tickCount: 101 })
+    mount(sailor)
+    assert.ok(sailor.done.has('wanzi:discovery/chest_boat'))
+}
 const ride = new DragonflyEntity(), pilot = player('pilot', { ride })
 for (const [state, grounded] of [[0, false], [1, true], [1, false]]) {
     Object.assign(ride, { state, grounded })

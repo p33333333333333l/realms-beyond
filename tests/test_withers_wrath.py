@@ -69,11 +69,8 @@ class WitherRulesTest(unittest.TestCase):
     def test_drop_source(self):
         subprocess.run(['node', '-e', '''
 const assert = require('node:assert/strict')
-let listener
-global.NativeEvents = {onEvent(name, callback) {
-    assert(name.endsWith('.LivingDropsEvent'))
-    listener = callback
-}}
+const events = {}
+global.NativeEvents = {onEvent(name, callback) { events[name.split('.').pop()] = callback }}
 require(process.argv[1])
 const commands = [], callbacks = []
 const server = {
@@ -84,7 +81,7 @@ function item(uuid, count = 1, id = 'minecraft:nether_star') {
     return {getStringUuid: () => uuid, getItem: () => ({id, getCount: () => count}), isAlive: () => true}
 }
 function death(tag, drops, hit = true) {
-    listener({entity: {type: 'minecraft:wither', server, getTags: () => ({contains: t => t === tag})},
+    events.LivingDropsEvent({entity: {type: 'minecraft:wither', server, getTags: () => ({contains: t => t === tag})},
         isRecentlyHit: () => hit, getDrops: () => ({
             removeIf(test) { for (let i = drops.length - 1; i >= 0; --i) if (test(drops[i])) drops.splice(i, 1) },
             iterator() { let i = 0; return {hasNext: () => i < drops.length, next: () => drops[i++]} }
@@ -110,6 +107,20 @@ assert.equal(commands.length, 0)
 callbacks.forEach(fn => fn({server}))
 assert.deepEqual(commands, ids.map(id =>
     `execute as ${id} at @s run function wither:nether_star/main {star:"${id}"}`))
+commands.length = 0
+function load(type, tag, disk = true, client = false) {
+    events.EntityJoinLevelEvent({loadedFromDisk: () => disk, level: {isClientSide: () => client},
+        entity: {type: `minecraft:${type}`, server, getTags: () => ({contains: t => t === tag})}})
+}
+load('marker', 'wanzi_wrath_display')
+load('item_display', 'other')
+load('item', 'wanzi_wrath_xp')
+load('marker', 'wanzi_wrath_xp', false)
+load('item_display', 'wanzi_wrath_display', true, true)
+assert.deepEqual(commands, [])
+load('marker', 'wanzi_wrath_xp')
+load('item_display', 'wanzi_wrath_display')
+assert.deepEqual(commands, Array(2).fill('schedule function wither:nether_star/tick 1t replace'))
 ''', str(self.hook)], check=True)
 
     @unittest.skipUnless(os.environ.get('WITHERS_WRATH_JAR'), 'set WITHERS_WRATH_JAR for upstream audit')
