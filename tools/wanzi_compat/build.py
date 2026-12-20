@@ -21,11 +21,11 @@ LOADER = Path("net/neoforged/fancymodloader/loader/4.0.45/loader-4.0.45.jar")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build Wanzi Compat with JDK 21 and the locked Renourished Delight API.")
+    parser = argparse.ArgumentParser(description="Build Wanzi Compat with JDK 21 and the locked mod APIs.")
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.12.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.13.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
@@ -33,7 +33,10 @@ def main():
         Path(f"net/minecraft/{args.side}/1.21.1-20240808.144430/{args.side}-1.21.1-20240808.144430-srg.jar"),
         NEOFORGE / "neoforge-21.1.268-universal.jar",
         Path("com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar"),
+        Path("com/google/code/gson/gson/2.10.1/gson-2.10.1.jar"),
         LOADER,
+        Path("net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar"),
+        Path("com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar"),
         Path("net/neoforged/mergetool/2.0.0/mergetool-2.0.0-api.jar"),
     )]
     for entry in classpath:
@@ -44,20 +47,30 @@ def main():
     version = subprocess.check_output([javac, "-version"], text=True).strip()
     if version.split()[1].split(".")[0] != "21":
         parser.error(f"JDK 21 is required, found {version}")
-    entries = load_lock(ROOT.parents[1] / "pack.lock.json")[args.side].values()
-    diet, = (e for e in entries if e["side"] == "both" and (e["source"] or {}).get("project_id") == "YDWv8k6N")
+    # Use the official REI API, never a previously built client patch.
+    entries = load_lock(ROOT.parents[1] / "pack.lock.json")["server"].values()
     CACHE.mkdir(exist_ok=True)
-    artifact = CACHE / diet["sha256"].lower()
-    fetch_mod(diet, artifact, strict_cache=True)
-    classpath.append(artifact)
+    for project in (
+        "YDWv8k6N",  # Renourished Delight
+        "nfn13YXA", "9s6osm5g", "lhGA9TYQ",  # REI, Cloth Config, Architectury
+        "LNytGWDc", "qnQsVE2z", "kjZCvAn6",  # Create, Quark, No Man's Land
+        "ePVLCraM", "cuIIkdlx", "1820442",  # World Liquor, Chinese Food, Boiling Cauldron
+    ):
+        entry, = (e for e in entries if str((e["source"] or {}).get("project_id")) == project)
+        artifact = CACHE / entry["sha256"].lower()
+        fetch_mod(entry, artifact, strict_cache=True)
+        classpath.append(artifact)
     sources = sorted((ROOT / "src/main/java").rglob("*.java"))
     resources = ROOT / "src/main/resources"
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="wanzi-compat-", dir=args.output.parent) as temporary:
         work = Path(temporary)
         classes = work / "classes"
+        # A server install lacks two parent interfaces of REI Widget. Resolve only the type
+        # names; never compile/package substitutes. Client builds use the actual game types.
+        gui = ["-sourcepath", ROOT / "src/compileOnly", "-implicit:none"] if args.side == "server" else []
         subprocess.run([
-            javac, "--release", "21", "-proc:none", "-g:none", "-encoding", "UTF-8",
+            javac, *gui, "--release", "21", "-proc:none", "-g:none", "-encoding", "UTF-8",
             "-classpath", os.pathsep.join(map(os.fspath, classpath)), "-d", classes, *sources,
         ], check=True)
         artifact = work / "wanzi-compat.jar"
@@ -66,6 +79,8 @@ def main():
             for entry in sorted(directory.rglob("*")):
                 if entry.is_file():
                     name = entry.relative_to(directory).as_posix()
+                    if name.startswith("net/minecraft/"):
+                        raise ValueError(f"unexpected game class: {name}")
                     if name in entries:
                         raise ValueError(f"duplicate jar entry: {name}")
                     entries[name] = entry.read_bytes()

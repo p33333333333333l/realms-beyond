@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "wanzi_compat"
-version = "1.4.12"
+version = "1.4.13"
 displayName = "Wanzi Compat"
 description = "Compatibility fixes for the Wanzi modpack."
 
@@ -31,3 +31,6 @@ modId = "kaleidoscope_prestige"
 type = "required"
 versionRange = "[1.0]"
 side = "BOTH"
+
+[[mixins]]
+config = "wanzi.client.mixins.json"

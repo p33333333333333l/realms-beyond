@@ -74,6 +74,16 @@ def main():
                 for name in ("shutdown_budget", "arena_trees", "sea_bunny_travel", "road_gate", "blueprint_warmup", "blur_logging", "font_reload", "locate",
                              "punchy_catalog", "cookery", "menu_text", "guardian_slots", "meal_finish", "backrooms_death", "village_stations", "village_entrances", "field_guide")}
     with ZipFile(mod) as jar:
+        mixins = json.loads(jar.read("wanzi.client.mixins.json"))
+        if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages"}
+                or mixins.get("mixins") or mixins.get("server")
+                or b'config = "wanzi.client.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
+            parser.error("recipe book mixins must be registered on the client only")
+        for name in mixins["client"]:
+            jar.getinfo(mixins["package"].replace(".", "/") + f"/{name}.class")
+        jar.getinfo("wanzi/compat/RecipePages.class")
+        if any(name.startswith("net/minecraft/") for name in jar.namelist()):
+            parser.error("compile-only Minecraft interfaces leaked into Wanzi Compat")
         scripts = json.loads(jar.read("META-INF/coremods.json"))
         if scripts != expected:
             parser.error(f"unexpected META-INF/coremods.json in {mod}: {scripts}")
@@ -120,7 +130,15 @@ def main():
     rei, = (entry for entry in by_side["client"].values() if (entry["source"] or {}).get("patch_tool") == rei_tool)
     original = by_side["server"][rei["path"]]
     CACHE.mkdir(exist_ok=True)
-    fetch_mods([*inputs, original], cache_path, strict_cache=True)
+    breeding, = (entry for entry in by_side["client"].values() if entry["side"] == "client"
+                 and (entry["source"] or {}).get("project_id") == "9Pk89J3g")
+    fetch_mods([*inputs, original, breeding], cache_path, strict_cache=True)
+    # AnimalPages redirects one recipe lookup per JEB category in registerRecipes.
+    code = subprocess.check_output([java_home / "bin/javap", "-c", "-classpath", cache_path(breeding),
+                                    "com.christofmeg.justenoughbreeding.rei.REIUtils"], text=True)
+    registration = code.partition("void registerRecipes(")[2].split("\n  public ")[0]
+    if registration.count("RecipeManager.getAllRecipesFor:") != 6:
+        parser.error("check the six Just Enough Breeding REI lookups before updating AnimalPages")
     if sha256_of(cache_path(rei)) != mod_hashes(rei)["sha256"]:
         parser.error("REI patch does not match pack.lock.json")
     with tempfile.TemporaryDirectory(prefix="wanzi-compat-test-") as temporary:

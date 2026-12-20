@@ -1,37 +1,11 @@
-// REI 16 draws in the container foreground, before the recipe book's depth-free buttons.
-const InventoryScreen = Java.loadClass('net.minecraft.client.gui.screens.inventory.InventoryScreen')
-const CraftingScreen = Java.loadClass('net.minecraft.client.gui.screens.inventory.CraftingScreen')
-let pendingTooltip = null
+// REI exposes ImageButton.sprites. Match the vanilla widget, not the first image button (e.g. Curios).
+const RecipeUpdateListener = Java.loadClass('net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener')
+const RecipeBookComponent = Java.loadClass('net.minecraft.client.gui.screens.recipebook.RecipeBookComponent')
+const ImageButton = Java.loadClass('net.minecraft.client.gui.components.ImageButton')
 
-// Pass the enum directly so KubeJS doesn't scan registries during mod construction.
-const tooltipPriority = Java.loadClass('net.neoforged.bus.api.EventPriority').HIGHEST
-NativeEvents.onEvent(tooltipPriority, 'net.neoforged.neoforge.client.event.RenderTooltipEvent$Pre', event => {
-    const screen = Client.screen
-    if (pendingTooltip || !(screen instanceof InventoryScreen || screen instanceof CraftingScreen)) return
-    if (!screen.getRecipeBookComponent().isVisible() || event.getX() < screen.getGuiLeft() + screen.getXSize()) return
-    if (event.getItemStack().isEmpty()) return
-    const graphics = event.getGraphics()
-    if (!('renderTooltipInternal' in graphics) || !('tooltipStack' in graphics)) return
-
-    pendingTooltip = { screen: screen, event: event }
-    event.setCanceled(true)
-})
-
-NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Render$Post', render => {
-    if (!pendingTooltip) return
-    const event = pendingTooltip.event
-    const graphics = render.getGuiGraphics()
-    if (render.getScreen() !== pendingTooltip.screen || graphics !== event.getGraphics()) {
-        pendingTooltip = null
-        return
-    }
-    const previous = graphics.tooltipStack
-    try {
-        // REI exposes these two GuiGraphics members. Keep the guard set during the nested Pre.
-        graphics.tooltipStack = event.getItemStack()
-        graphics.renderTooltipInternal(event.getFont(), event.getComponents(), event.getX(), event.getY(), event.getTooltipPositioner())
-    } finally {
-        graphics.tooltipStack = previous
-        pendingTooltip = null
-    }
+NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Init$Post', event => {
+    if (!(event.getScreen() instanceof RecipeUpdateListener)) return
+    const button = event.getListenersList().find(widget =>
+        widget instanceof ImageButton && RecipeBookComponent.RECIPE_BUTTON_SPRITES.equals(widget.sprites))
+    if (button) event.removeListener(button)
 })
