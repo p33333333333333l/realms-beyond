@@ -659,7 +659,10 @@ class BuildReleaseTests(unittest.TestCase):
                     self.assertEqual([value for name, value in bindings if name == "key_" + key], ["key.keyboard.unknown"])
                 defaults = "overrides/configureddefaults/config/"
                 shader, = (path for path in load_lock(repo / "pack.lock.json")["client"] if path.startswith("shaderpacks/"))
-                for path in ("options.txt", "config/iris.properties", "config/chloride-client.toml",
+                rei = "config/roughlyenoughitems/config.json5"
+                self.assertEqual(json.loads(client.read("overrides/configureddefaults/" + rei)),
+                                 {"appearance": {"hideEntryPanelIfIdle": True, "scrollingEntryListWidget": True}})
+                for path in ("options.txt", "config/iris.properties", "config/chloride-client.toml", rei,
                              "config/mc2_interactivefoliage.json", shader + ".txt"):
                     preset_path = "configureddefaults/" + path
                     self.assertEqual(client.read("overrides/" + preset_path), (root / "overrides/client" / preset_path).read_bytes())
