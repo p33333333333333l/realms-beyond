@@ -2,148 +2,148 @@
 // second checklist. Keep the instructions readable before the server sends a node.
 const guideRoutes = [
     ['生存安家', 'red_bed', [
-        ['minecraft:adventure/sleep_in_bed', '在主世界放一张床，入夜后睡一觉'],
-        ['wanzi:discovery/lantern', '带上灯笼，按物品提示的键挂到腰间'],
-        ['wanzi:discovery/outbox', '箱子上接朝下的漏斗，最后在漏斗上放熔炉'],
-        ['wanzi:discovery/backpack', '用打包皮革做大背包，穿在胸甲栏'],
-        ['minecraft:adventure/trade', '找有职业的村民，完成一笔交易'],
+        ['minecraft:adventure/sleep_in_bed', '天黑后在主世界睡一觉'],
+        ['wanzi:discovery/lantern', '按物品提示的键把灯笼挂在腰间'],
+        ['wanzi:discovery/outbox', '从下往上放箱子、朝下的漏斗和熔炉'],
+        ['wanzi:discovery/backpack', '用打包皮革做大背包，装到胸甲栏'],
+        ['minecraft:adventure/trade', '和有职业的村民交易一次'],
         ['minecraft:adventure/summon_iron_golem', '铁块摆成丁字，最后放雕刻南瓜']
     ]],
     ['厨房与餐桌', 'bread', [
-        ['wanzi:discovery/dough', '石磨磨小麦，拿起面粉，再加一桶水和面'],
+        ['wanzi:discovery/dough', '用石磨磨小麦，拿起面粉，加一桶水和面'],
         ['wanzi:discovery/dinner', '把菜放进餐盘，空手吃一口'],
-        ['wanzi:discovery/bread_bag', '烤出九个面包，合成一袋干粮'],
-        ['kaleidoscope_cookery:stir_fry', '热锅下菜，用锅铲翻炒，拿碗盛出'],
-        ['wanzi:discovery/one_filling', '试试蒸包子、煮饺子、煎馅饼，各吃一个'],
-        ['create:foods', '用同一注液器做巧克力包层浆果、蜂蜜苹果和甜甜卷']
+        ['wanzi:discovery/bread_bag', '用 9 个面包合成袋装面包'],
+        ['kaleidoscope_cookery:stir_fry', '热锅下菜，用锅铲炒熟，用碗盛出'],
+        ['wanzi:discovery/one_filling', '蒸包子、煮饺子、煎馅饼，各吃一个'],
+        ['create:foods', '用同一台注液器做巧克力包层浆果、蜂蜜苹果和甜甜卷']
     ]],
     ['建筑辅助', 'bricks', [
-        ['wanzi:discovery/boardwalk', '拿算盘量距离，用抹泥铲铺路，都要点木板'],
-        ['wanzi:discovery/bubble_lift', '在至少两格竖直相连的水源下放灵魂沙'],
-        ['create:super_glue', '用强力胶把多个方块粘成整体'],
-        ['create:extendo_grip', '做一只伸缩机械手，够到高处的方块'],
-        ['maid_smart:mode_build', '让女仆按蓝图建完一整座建筑'],
-        ['maid_smart:chain_16', '潜行右键连锁回收女仆搭的至少十六块方块']
+        ['wanzi:discovery/boardwalk', '用算盘量距离，用抹泥铲铺路，都要点木板'],
+        ['wanzi:discovery/bubble_lift', '在水柱底部放灵魂沙，上方至少两格要是水源'],
+        ['create:super_glue', '用强力胶粘住几个方块'],
+        ['create:extendo_grip', '做个伸缩机械手'],
+        ['maid_smart:mode_build', '让女仆照着蓝图把房子盖完'],
+        ['maid_smart:chain_16', '潜行右键，一次拆下女仆搭的至少 16 个方块']
     ]],
     ['农田自动化', 'wheat', [
-        ['minecraft:husbandry/plant_seed', '用锄头翻地，播下第一粒种子'],
-        ['wanzi:discovery/melons', '亲手种下南瓜和西瓜，种子来源不限'],
-        ['kaleidoscope_cookery:scarecrow', '在田边放一个稻草人保护耕地'],
+        ['minecraft:husbandry/plant_seed', '用锄头翻地，再播种'],
+        ['wanzi:discovery/melons', '亲手种下南瓜和西瓜，种子从哪来都行'],
+        ['kaleidoscope_cookery:scarecrow', '在田边放个稻草人保护耕地'],
         ['touhou_little_maid:maid_base/maid_farm', '给女仆农具和种子，让她种田'],
-        ['create:contraption_actors', '把动力收割机装上能移动的结构'],
-        ['create:portable_storage_interface', '用移动式存储接口接走收割机的收成']
+        ['create:contraption_actors', '装上动力收割机，启动移动结构'],
+        ['create:portable_storage_interface', '用移动式存储接口卸下收割机里的庄稼']
     ]],
     ['林业与采脂', 'spruce_sapling', [
-        ['wanzi:discovery/resin_camp', '在针叶林里找到采脂营地，走进去'],
-        ['nomansland:main/tree_juice', '给云杉树干装铁龙头，下放炼药锅接满树脂'],
-        ['wanzi:discovery/smoker', '中间放熔炉，四角放原木，空位填树脂做烟熏炉'],
+        ['wanzi:discovery/resin_camp', '走进针叶林里的采脂营地'],
+        ['nomansland:main/tree_juice', '给云杉装上铁龙头，用炼药锅接满树脂'],
+        ['wanzi:discovery/smoker', '做烟熏炉：中间放熔炉，四角放原木，其余填树脂'],
         ['create:saw_processing', '让动力锯朝上，把木料放上去加工'],
-        ['maid_smart:mode_wood', '让女仆用伐木任务砍下第一块原木'],
-        ['create:deployer', '给机械手接上动力，朝向泥土试着补种树苗']
+        ['maid_smart:mode_wood', '让女仆砍下一块原木'],
+        ['create:deployer', '启动机械手，让它往泥土上种树苗']
     ]],
     ['养殖与渔业', 'cod', [
-        ['minecraft:husbandry/breed_an_animal', '用小麦喂两头成年牛，繁殖小牛'],
-        ['wanzi:discovery/catch', '在河里放鱼栅，上格放面包，下格取鱼'],
-        ['minecraft:husbandry/safely_harvest_honey', '让营火烟飘到蜂巢，再用玻璃瓶取蜜'],
+        ['minecraft:husbandry/breed_an_animal', '用小麦喂两头成年牛，让它们生小牛'],
+        ['wanzi:discovery/catch', '把鱼栅放在河里，上格放面包，下格取鱼'],
+        ['minecraft:husbandry/safely_harvest_honey', '在蜂巢下点营火，用玻璃瓶取蜜'],
         ['touhou_little_maid:maid_base/maid_feed_animal', '备好饲料，让女仆繁殖动物'],
         ['create:honey_drain', '用流体管道从蜂巢或蜂箱抽蜜'],
-        ['minecraft:husbandry/bred_all_animals', '从牛羊养到熊猫、青蛙，逐种配对繁殖']
+        ['minecraft:husbandry/bred_all_animals', '让每种动物都繁殖一次，别漏了熊猫和青蛙']
     ]],
     ['矿物采集', 'iron_pickaxe', [
-        ['minecraft:story/mine_stone', '用木镐采石，捡起圆石'],
-        ['minecraft:story/smelt_iron', '用石镐采粗铁，烧成铁锭取出'],
-        ['minecraft:story/iron_tools', '用三块铁锭和两根木棍做铁镐'],
-        ['minecraft:story/mine_diamond', '带铁镐下到深层，采到钻石'],
-        ['maid_smart:mode_mine', '让女仆用挖矿任务挖到矿物'],
-        ['minecraft:nether/obtain_ancient_debris', '带钻石镐去下界采远古残骸']
+        ['minecraft:story/mine_stone', '用木镐挖石头，捡起圆石'],
+        ['minecraft:story/smelt_iron', '用石镐挖粗铁，烧成铁锭取出'],
+        ['minecraft:story/iron_tools', '用 3 个铁锭和 2 根木棍做铁镐'],
+        ['minecraft:story/mine_diamond', '带铁镐到地下深处挖钻石'],
+        ['maid_smart:mode_mine', '让女仆挖到一块矿石'],
+        ['minecraft:nether/obtain_ancient_debris', '带钻石镐去下界挖远古残骸']
     ]],
     ['动力生产', 'create:water_wheel', [
-        ['create:andesite_alloy', '用安山岩和铁粒交错摆成方形，做安山合金'],
-        ['create:water_wheel', '在水车一侧引水，让轮轴转动'],
-        ['create:shifting_gears', '让大齿轮带动小齿轮，给机器提速'],
-        ['create:stressometer', '戴工程师护目镜，读应力表看负载'],
-        ['create:windmill', '把帆装在风车轴承上，组装并启动'],
-        ['create:steam_engine', '给储罐供水加热，装蒸汽引擎带动传动杆']
+        ['create:andesite_alloy', '安山岩和铁粒交错摆成方形，合成安山合金'],
+        ['create:water_wheel', '把水引到水车一侧，带动轮轴'],
+        ['create:shifting_gears', '用大齿轮带动小齿轮，给机器提速'],
+        ['create:stressometer', '戴上工程师护目镜看应力表'],
+        ['create:windmill', '把帆装在风车轴承上，启动风车'],
+        ['create:steam_engine', '给储罐供水、加热，用蒸汽引擎带动传动杆']
     ]],
     ['材料加工', 'create:mechanical_press', [
-        ['create:andesite_casing', '手持安山合金，点去皮原木做机壳'],
-        ['create:millstone', '给石磨接动力，从上方放小麦磨粉'],
-        ['create:mechanical_press', '冲压机下放置物台，把铁锭压成板'],
-        ['create:fan_processing', '让鼓风机的风穿过水，吹向粉碎粗铁做水洗'],
-        ['create:brass', '用烈焰人加热工作盆，搅拌铜和锌做黄铜'],
-        ['create:crushing_wheel', '装一对粉碎轮，让两轮相向转动']
+        ['create:andesite_casing', '拿安山合金右键点击去皮原木，做出机壳'],
+        ['create:millstone', '启动石磨，从上方放入小麦磨粉'],
+        ['create:mechanical_press', '在冲压机下放置物台，把铁锭压成板'],
+        ['create:fan_processing', '让鼓风机的风穿过水，吹向粉碎粗铁'],
+        ['create:brass', '用烈焰人加热工作盆，搅拌铜锭和锌锭做黄铜'],
+        ['create:crushing_wheel', '装一对粉碎轮，让它们相向转动']
     ]],
     ['仓储管理', 'chest', [
-        ['wanzi:discovery/chest_boat', '给船配个箱子，坐上运输船或运输竹筏'],
-        ['create:funnel', '在容器上接机械动力的漏斗，试着进出货'],
-        ['create:chute', '上下对齐溜槽，让货物落到下一层'],
-        ['create:packager', '把打包机贴在库存旁，取货打包'],
-        ['create:stock_ticker', '为仓储发报机雇个店员，发出第一笔请求'],
+        ['wanzi:discovery/chest_boat', '坐上带箱子的船或竹筏'],
+        ['create:funnel', '用机械动力的漏斗给箱子装货或卸货'],
+        ['create:chute', '叠放溜槽，把货送到下一层'],
+        ['create:packager', '把打包机贴着箱子放，取货打包'],
+        ['create:stock_ticker', '给仓储发报机雇个店员，再下单'],
         ['create:factory_gauge', '用工厂仪表按库存自动打包补货']
     ]],
     ['物流运输', 'create:belt_connector', [
         ['create:belt', '用传送带连接两根平行的传动杆'],
-        ['create:mechanical_pump_0', '接上管道，给动力泵供能'],
-        ['create:water_supply', '让管道末端伸入水源，用泵抽水'],
-        ['create:mechanical_arm', '为动力臂选好进出货点，放下接动力'],
+        ['create:mechanical_pump_0', '接好管道，启动动力泵'],
+        ['create:water_supply', '把管口伸进水源，用泵抽水'],
+        ['create:mechanical_arm', '选好进出货点，放下动力臂并接上动力'],
         ['create:frogport', '用货物蛙港从锁链物流线上取包裹'],
-        ['create:arm_many_targets', '让一只动力臂向至少十个位置分货']
+        ['create:arm_many_targets', '给一只动力臂设置至少 10 个出货点']
     ]],
     ['自动合成', 'crafter', [
-        ['create:compacting', '冲压机下换工作盆，把多份原料压成一件'],
-        ['create:mechanical_mixer', '把搅拌器装在工作盆上方，混合原料'],
-        ['create:spout', '给注液器供液，让下方物品灌满'],
-        ['create:mechanical_crafter', '排好动力合成器，用扳手调方向后接动力'],
-        ['create:precision_mechanism', '让金板循环经过机械手，装配精密构件'],
-        ['minecraft:adventure/crafters_crafting_crafters', '让合成器合成另一台合成器']
+        ['create:compacting', '在冲压机下放工作盆，把多份原料压成一件'],
+        ['create:mechanical_mixer', '在工作盆上方装动力搅拌器，混合原料'],
+        ['create:spout', '用注液器灌满下方的物品'],
+        ['create:mechanical_crafter', '排好动力合成器，用扳手调好方向再接动力'],
+        ['create:precision_mechanism', '让金板反复经过机械手，装成精密构件'],
+        ['minecraft:adventure/crafters_crafting_crafters', '用合成器做另一台合成器']
     ]],
     ['世界探索', 'compass', [
-        ['wanzi:discovery/tumbleweed', '去沙漠或恶地追上风滚草，左键打碎'],
-        ['wanzi:discovery/explore', '用探险者指南针选一处遗迹并开始搜索'],
-        ['archeological:the_archaeologist_dream', '打开考古台，准备研究遗物'],
-        ['minecraft:adventure/salvage_sherd', '用刷子从可疑的沙子或沙砾里刷出陶片'],
-        ['create:diving_suit', '给铜背罐充气，穿上背罐和潜水头盔下水'],
-        ['minecraft:adventure/adventuring_time', '按群系找路，走遍进度要求的主世界群系']
+        ['wanzi:discovery/tumbleweed', '在沙漠或恶地左键打碎风滚草'],
+        ['wanzi:discovery/explore', '用探险者指南针选中遗迹，开始搜索'],
+        ['archeological:the_archaeologist_dream', '打开考古台'],
+        ['minecraft:adventure/salvage_sherd', '从可疑的沙子或沙砾里刷出陶片'],
+        ['create:diving_suit', '戴潜水头盔，背上充好气的铜背罐下水'],
+        ['minecraft:adventure/adventuring_time', '走遍进度要求的主世界群系']
     ]],
     ['飞行与远行', 'elytra', [
-        ['wanzi:discovery/glide', '背饰槽装滑翔伞，下落时按跳跃开伞'],
-        ['wanzi:discovery/dragonfly', '去丛林用发条齿轮修蜻蜓，骑上按住跳跃'],
-        ['wanzi:discovery/ticket', '坐运输船、搭火车，再开伞、骑蜻蜓或振翅'],
-        ['minecraft:nether/fast_travel', '借下界穿行，让主世界两端相距至少七千格'],
-        ['minecraft:end/elytra', '去末地城旁的末地船取鞘翅'],
-        ['wanzi:discovery/wings', '穿上发条翼翅，滑翔半秒后再按跳跃振翅']
+        ['wanzi:discovery/glide', '滑翔伞放进背饰槽，下落时按跳跃键开伞'],
+        ['wanzi:discovery/dragonfly', '在丛林用发条齿轮修好蜻蜓，骑上后按住跳跃键'],
+        ['wanzi:discovery/ticket', '坐运输船、搭火车，再飞一次：开伞、骑蜻蜓或振翅'],
+        ['minecraft:nether/fast_travel', '借道下界，在主世界跨越至少 7000 格'],
+        ['minecraft:end/elytra', '去末地城附近的末地船取鞘翅'],
+        ['wanzi:discovery/wings', '穿上发条翼翅，滑翔半秒后再按跳跃键振翅']
     ]],
     ['铁路通勤', 'minecart', [
-        ['wanzi:discovery/train', '登上机械动力的火车，现成的也行'],
-        ['create:track_0', '准备列车轨道，选好车站位置'],
-        ['create:train', '在车站装配自己的第一列车'],
-        ['create:track_signal', '放置列车信号机，把线路分段'],
-        ['create:conductor', '把列车时刻表交给司机，让列车自动跑'],
+        ['wanzi:discovery/train', '搭一趟机械动力的火车'],
+        ['create:track_0', '拿到列车轨道'],
+        ['create:train', '在车站装配一列火车'],
+        ['create:track_signal', '用列车信号机把线路分段'],
+        ['create:conductor', '把时刻表交给司机，让火车自动跑'],
         ['create:display_board_0', '用显示链接器把到站时间送到翻牌显示器']
     ]],
     ['女仆伙伴', 'cake', [
-        ['touhou_little_maid:base/craft_gohei', '先合成御币，为搭祭坛做准备'],
+        ['touhou_little_maid:base/craft_gohei', '合成御币'],
         ['touhou_little_maid:base/build_altar', '按图搭好女仆祭坛，用御币激活'],
-        ['touhou_little_maid:base/spawn_maid', '备齐材料，在祭坛召唤女仆'],
-        ['touhou_little_maid:base/tamed_maid', '拿蛋糕和女仆缔结契约'],
+        ['touhou_little_maid:base/spawn_maid', '在祭坛召唤女仆'],
+        ['touhou_little_maid:base/tamed_maid', '用蛋糕驯服女仆'],
         ['touhou_little_maid:maid_base/switch_task', '打开女仆界面，切换工作模式'],
-        ['touhou_little_maid:maid_base/switch_schedule', '按作息切换女仆的日程']
+        ['touhou_little_maid:maid_base/switch_schedule', '切换女仆的日程表']
     ]],
     ['附魔与酿造', 'enchanted_book', [
-        ['minecraft:story/enchant_item', '带青金石和经验去附魔台给装备附魔'],
-        ['minecraft:nether/obtain_blaze_rod', '去下界要塞，击败烈焰人取得烈焰棒'],
-        ['minecraft:nether/brew_potion', '用烈焰粉给酿造台供能，酿一瓶药水'],
-        ['quark:content/apply_color_rune', '用锻造台把符文蚀刻在物品上'],
+        ['minecraft:story/enchant_item', '在附魔台用青金石和经验给装备附魔'],
+        ['minecraft:nether/obtain_blaze_rod', '去下界要塞打烈焰人，拿到烈焰棒'],
+        ['minecraft:nether/brew_potion', '给酿造台加烈焰粉，酿一瓶药水'],
+        ['quark:content/apply_color_rune', '用锻造台把符文刻在物品上'],
         ['quark:content/overlevel_enchant', '用古卷让附魔突破最高等级'],
-        ['minecraft:nether/all_potions', '准备多种药水，让要求的效果同时生效']
+        ['minecraft:nether/all_potions', '让所有指定的药水效果同时生效']
     ]],
     ['战斗与防御', 'shield', [
         ['minecraft:story/deflect_arrow', '面对骷髅举盾，挡下一箭'],
-        ['minecraft:adventure/shoot_arrow', '用弓箭射中一个生物'],
+        ['minecraft:adventure/shoot_arrow', '用弓箭射中生物'],
         ['minecraft:adventure/minecraft_trials_edition', '带上食物和盾牌，进入试炼密室'],
         ['minecraft:adventure/under_lock_and_key', '用试炼钥匙打开宝库'],
         ['minecraft:end/kill_dragon', '破坏末地水晶，击败末影龙'],
-        ['wither:wither/untouchable', '远离聚落挑战强化凋灵，全员存活取胜']
+        ['wither:wither/untouchable', '远离聚落击败强化凋灵，队伍里不能有人阵亡']
     ]]
 ]
 
@@ -176,7 +176,7 @@ function guideProgress(screen, tree, entry) {
         node: widget ? node : null,
         title: widget ? widget.getDisplay().getTitle().getString() : guideSources[entry[0].split(':')[0]],
         action: entry[1], done: done,
-        status: done ? '已完成' : count ? count.getString() : widget ? '可定位' : '待显示'
+        status: done ? '已完成' : count ? count.getString() : ''
     }
 }
 
@@ -193,9 +193,10 @@ function guideRead(screen) {
 function guideLayout(screen) {
     let scale = Math.min(1, screen.width / 320, screen.height / 200)
     let width = Math.min(492, Math.floor(screen.width / scale) - 16)
-    let row = Math.min(40, Math.floor((screen.height / scale - 56) / 6))
+    let row = Math.min(40, Math.floor((screen.height / scale - 36) / 6))
     let x = Math.floor((screen.width / scale - width) / 2)
-    let y = Math.floor((screen.height / scale - row * 6) / 2) + 2
+    // Center the grid and its 29px header and 4px bottom inset as one panel.
+    let y = Math.floor((screen.height / scale - row * 6 + 29 - 4) / 2)
     return { x: x, y: y, w: width, row: row, col: Math.floor(width / 3), scale: scale }
 }
 
@@ -232,8 +233,8 @@ function guideDraw(event) {
     g.fill(0, 0, screen.width, screen.height, 0xA010171c | 0)
     g.pose().pushPose()
     g.pose().scale(layout.scale, layout.scale, 1)
-    g.fill(x - 6, y - 29, x + w + 6, y + row * 6 + 24, 0xFA162123 | 0)
-    g.renderOutline(x - 6, y - 29, w + 12, row * 6 + 53, 0xFF9e8c66 | 0)
+    g.fill(x - 6, y - 29, x + w + 6, y + row * 6 + 4, 0xFA162123 | 0)
+    g.renderOutline(x - 6, y - 29, w + 12, row * 6 + 33, 0xFF9e8c66 | 0)
     guideButton(g, x + w - 62, y - 24, 62, 18, hit === -2)
     text('进度树 >', x + w - 51, y - 19, white)
     if (page) {
@@ -242,13 +243,14 @@ function guideDraw(event) {
         text(page.name + '   ' + page.done + '/6', x + 65, y - 19, gold)
     } else {
         text('玩法指南', x + 5, y - 19, gold)
-        text('选一类，看看下一步能做什么', x + 56, y - 19, grey)
+        let next = hit >= 0 && guidePages[hit].next
+        if (next) text(next.action, x + 56, y - 19, grey, w - 124)
     }
     for (let i = 0; i < (page ? 6 : guidePages.length); i++) {
         let left = page ? x : x + i % 3 * col
         let top = y + (page ? i : Math.floor(i / 3)) * row
         let center = top + Math.floor((row - 2) / 2)
-        guideButton(g, left, top, page ? w : col - 2, row - 2, hit === i)
+        guideButton(g, left, top, page ? w : col - 2, row - 2, hit === i && (!page || page.goals[i].node !== null))
         if (!page) {
             let route = guidePages[i]
             g.renderFakeItem(route.icon, left + 5, center - 8)
@@ -257,18 +259,12 @@ function guideDraw(event) {
         } else {
             let goal = page.goals[i]
             text(guideStages[Math.floor(i / 2)], x + 8, center - 4, gold)
-            text(goal.action, x + 36, center - 9, white, w - 42)
-            text(goal.title, x + 36, center + 1, grey, w - 82)
-            text(goal.status, x + w - 37, center + 1, goal.done ? green : goal.node ? gold : grey)
+            text(goal.action, x + 36, center - 9, white, w - 54)
+            text(goal.title, x + 36, center + 1, grey, w - (goal.status ? 86 : 54))
+            if (goal.status) text(goal.status, x + w - 45, center + 1, goal.done ? green : gold)
+            if (goal.node) text('>', x + w - 12, center - 4, gold)
         }
     }
-    let help = '数字表示已完成的推荐进度。可跨阶段选做。'
-    if (page) help = '点击可定位到原进度。「待显示」也能先试做。'
-    else if (hit >= 0) {
-        let next = guidePages[hit].next
-        help = next ? '试试：' + next.action : '这六项都完成了！点进来回顾，或去进度树找更多目标。'
-    }
-    text(help, x + 5, y + row * 6 + 6, grey, w - 10)
     g.pose().popPose()
 }
 
@@ -327,7 +323,7 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Render$Pos
     let label = guideFocus.getDisplay().getTitle().getString()
     let limit = Math.max(10, event.getScreen().width - 238)
     if (Client.font.width(label) > limit) label = Client.font.plainSubstrByWidth(label, limit - 8) + '…'
-    g[guideDrawString](Client.font, '定位：' + label, 129, 57, 0x105052, false)
+    g[guideDrawString](Client.font, label, 129, 57, 0x105052, false)
     let pose = g.pose()
     pose.pushPose()
     pose.translate(0, 0, 250)
@@ -357,7 +353,7 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$MouseButto
             Client.setScreen(new GuideScreen(handler))
             if (Client.screen instanceof GuideScreen && guideShow(Client.screen, node)) return
         }
-        Client.setScreen(new GuideAlert(() => Client.setScreen(null), Text.of('暂时无法在你的进度树中定位'), details))
+        Client.setScreen(new GuideAlert(() => Client.setScreen(null), Text.of('进度详情'), details))
         return
     }
     if (!(screen instanceof GuideScreen)) return

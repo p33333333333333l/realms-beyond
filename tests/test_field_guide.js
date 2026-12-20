@@ -265,7 +265,8 @@ for (const [name, icon, goals] of routes) {
 for (const [id, entry] of advances) assert.equal(linked.has(id), !!entry.parent, id)
 for (const [width, height] of [[256, 160], [320, 200], [320, 240], [427, 267], [640, 400], [1920, 1080]]) {
     const box = guide.guideLayout({ width, height })
-    assert.ok(box.x >= 6 && box.y >= 29 && (box.y + box.row * 6 + 24) * box.scale <= height)
+    assert.ok(box.x >= 6 && box.y >= 29 && (box.y + box.row * 6 + 4) * box.scale <= height)
+    assert.ok(Math.abs(box.y - 29 - (height / box.scale - box.y - box.row * 6 - 4)) < 2)
     const hit = (x, y) => guide.guideHit(box, x * box.scale, y * box.scale)
     vm.runInContext('guideRoute = null', guide)
     routes.forEach((_, i) => {
@@ -281,7 +282,7 @@ for (const [width, height] of [[256, 160], [320, 200], [320, 240], [427, 267], [
 }
 const step = routes[0][2][0]
 const unseen = guide.guideProgress({}, { 'get(net.minecraft.resources.ResourceLocation)': () => null }, step)
-assert.ok(!unseen.node && !unseen.done && unseen.action === step[1])
+assert.ok(!unseen.node && !unseen.done && unseen.action === step[1] && unseen.status === '')
 for (const done of [false, true]) {
     const widget = {
         getDisplay: () => ({ getTitle: () => ({ getString: () => '目标' }) }),
