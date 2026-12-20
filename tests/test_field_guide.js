@@ -246,3 +246,48 @@ for (const id of [null, 'offline', 'pilot', 'observer']) boost(id)
 for (const p of [flier, observer, pilot]) assert.ok(!p.done.has('wanzi:discovery/wings'))
 boost('flier')
 assert.ok(flier.done.has('wanzi:discovery/wings'))
+
+// The guide links real progress, including all of our optional goals exactly once.
+const guide = vm.createContext({ Java: { loadClass: () => class { static parse(id) { return id } } }, NativeEvents: { onEvent() {} } })
+vm.runInContext(fs.readFileSync(path.join(overrides, 'client/kubejs/client_scripts/advancement_guide.js'), 'utf8'), guide)
+const routes = vm.runInContext('guideRoutes', guide)
+const linked = new Set()
+assert.equal(routes.length, 18)
+for (const [name, icon, goals] of routes) {
+    assert.ok(name && icon)
+    assert.equal(goals.length, 6, name)
+    for (const [id, action] of goals) {
+        assert.match(id, /^[a-z_]+:[a-z0-9_/]+$/)
+        assert.ok(action && !linked.has(id), id)
+        linked.add(id)
+    }
+}
+for (const [id, entry] of advances) assert.equal(linked.has(id), !!entry.parent, id)
+for (const [width, height] of [[256, 160], [320, 200], [320, 240], [427, 267], [640, 400], [1920, 1080]]) {
+    const box = guide.guideLayout({ width, height })
+    assert.ok(box.x >= 6 && box.y >= 29 && (box.y + box.row * 6 + 24) * box.scale <= height)
+    const hit = (x, y) => guide.guideHit(box, x * box.scale, y * box.scale)
+    vm.runInContext('guideRoute = null', guide)
+    routes.forEach((_, i) => {
+        const x = box.x + box.col * (i % 3 + 0.5), y = box.y + (Math.floor(i / 3) + 0.5) * box.row
+        assert.equal(hit(x, y), i)
+    })
+    assert.equal(hit(box.x, box.y + box.row - 1), -1)
+    assert.equal(hit(box.x + box.col - 1, box.y), -1)
+    vm.runInContext('guideRoute = 0', guide)
+    for (let i = 0; i < 6; ++i) assert.equal(hit(box.x + box.w / 2, box.y + (i + 0.5) * box.row), i)
+    assert.equal(hit(box.x + 10, box.y - 10), -3)
+    assert.equal(hit(box.x + box.w - 10, box.y - 10), -2)
+}
+const step = routes[0][2][0]
+const unseen = guide.guideProgress({}, { 'get(net.minecraft.resources.ResourceLocation)': () => null }, step)
+assert.ok(!unseen.node && !unseen.done && unseen.action === step[1])
+for (const done of [false, true]) {
+    const widget = {
+        getDisplay: () => ({ getTitle: () => ({ getString: () => '目标' }) }),
+        getProgress: () => ({ isDone: () => done, getProgressText: () => ({ getString: () => '1/2' }) })
+    }
+    const goal = guide.guideProgress({ getAdvancementWidget: () => widget }, { 'get(net.minecraft.resources.ResourceLocation)': id => id }, step)
+    assert.equal(goal.node, step[0])
+    assert.equal(goal.status, done ? '已完成' : '1/2')
+}

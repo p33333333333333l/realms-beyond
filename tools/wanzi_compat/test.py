@@ -75,10 +75,10 @@ def main():
                              "punchy_catalog", "cookery", "menu_text", "guardian_slots", "meal_finish", "backrooms_death", "village_stations", "village_entrances", "field_guide")}
     with ZipFile(mod) as jar:
         mixins = json.loads(jar.read("wanzi.client.mixins.json"))
-        if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages"}
+        if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab"}
                 or mixins.get("mixins") or mixins.get("server")
                 or b'config = "wanzi.client.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
-            parser.error("recipe book mixins must be registered on the client only")
+            parser.error("client mixins must be registered on the client only")
         for name in mixins["client"]:
             jar.getinfo(mixins["package"].replace(".", "/") + f"/{name}.class")
         jar.getinfo("wanzi/compat/RecipePages.class")
