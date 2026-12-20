@@ -3,7 +3,11 @@ const assert = require('node:assert/strict')
 const hidden = Symbol('NO_STACK')
 const handlers = {}
 const forced = {}
+let cooking = false
+let firstPerson = false
 const classes = {
+    CookScene: { active: () => cooking },
+    FirstPersonMode: { isFirstPersonPass: () => firstPerson },
     HumanoidArm: { LEFT: 'left', RIGHT: 'right' },
     PunchyApi: {
         NO_STACK: hidden,
@@ -15,8 +19,30 @@ const classes = {
     ToolTuning: { getAllCustomAnimations: () => actions },
     TriggerableKeybinds: { reload: () => refreshes++ },
 }
+global.Platform = { isLoaded: name => name === 'cinematic_cookery' }
+global.Client = { player: {} }
+global.NativeEvents = { onEvent: (event, callback) => { handlers[event] = callback } }
 global.Java = { loadClass: name => classes[name.split('.').pop()] }
 require('../overrides/client/kubejs/client_scripts/hand_animations.js')
+
+function hiddenModel(player) {
+    let cancelled = false
+    handlers['net.neoforged.neoforge.client.event.RenderPlayerEvent$Pre']({
+        getEntity: () => player,
+        setCanceled: value => { cancelled = value },
+    })
+    return cancelled
+}
+firstPerson = true
+assert.equal(hiddenModel(Client.player), false, 'normal hand animation')
+cooking = true
+assert.equal(hiddenModel(Client.player), true, 'only the cooking arms should remain')
+assert.equal(hiddenModel({}), false, 'other player')
+firstPerson = false
+assert.equal(hiddenModel(Client.player), false, 'third person')
+firstPerson = true
+cooking = false
+assert.equal(hiddenModel(Client.player), false, 'hands return on exit')
 
 function stack(item) {
     return { getItem: () => item, isEmpty: () => !item }

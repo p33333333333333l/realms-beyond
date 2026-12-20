@@ -2,6 +2,7 @@
   "wanzi_compat_field_guide": "coremods/field_guide.js",
   "wanzi_compat_arena_trees": "coremods/arena_trees.js",
   "wanzi_compat_meal_finish": "coremods/meal_finish.js",
+  "wanzi_compat_cookery": "coremods/cookery.js",
   "wanzi_compat_sea_bunny_travel": "coremods/sea_bunny_travel.js",
   "wanzi_compat_road_gate": "coremods/road_gate.js",
   "wanzi_compat_blueprint_warmup": "coremods/blueprint_warmup.js",

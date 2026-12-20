@@ -26,3 +26,15 @@ PunchyApi.onReload('wanzi_compat:map_title', () => {
     }
     if (changed) TriggerableKeybinds.reload()
 })
+
+// Player Animator can draw the local player's model instead of first-person hands.
+// Leave other players, third person and the cooking scene's own arms alone.
+const CookScene = Platform.isLoaded('cinematic_cookery') ? Java.loadClass('com.example.cinematiccookery.CookScene') : null
+const FirstPersonMode = Java.loadClass('dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode')
+if (CookScene) {
+    NativeEvents.onEvent('net.neoforged.neoforge.client.event.RenderPlayerEvent$Pre', event => {
+        if (CookScene.active() && event.getEntity() === Client.player && FirstPersonMode.isFirstPersonPass()) {
+            event.setCanceled(true)
+        }
+    })
+}
