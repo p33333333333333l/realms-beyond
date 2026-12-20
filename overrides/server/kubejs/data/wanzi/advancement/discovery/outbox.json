@@ -1,0 +1,32 @@
+{
+  "parent": "wanzi:discovery/boardwalk",
+  "display": {
+    "icon": {"id": "minecraft:hopper"},
+    "title": "出炉就装箱",
+    "description": "从下往上搭：箱子或木桶、朝下且没锁住的漏斗，最后放熔炉、烟熏炉或高炉",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "oven": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {"block": {"blocks": ["minecraft:furnace", "minecraft:smoker", "minecraft:blast_furnace"]}}
+          },
+          {
+            "condition": "minecraft:location_check",
+            "offsetY": -1,
+            "predicate": {"block": {"blocks": "minecraft:hopper", "state": {"facing": "down", "enabled": "true"}}}
+          },
+          {
+            "condition": "minecraft:location_check",
+            "offsetY": -2,
+            "predicate": {"block": {"blocks": ["minecraft:chest", "minecraft:barrel"]}}
+          }
+        ]
+      }
+    }
+  }
+}

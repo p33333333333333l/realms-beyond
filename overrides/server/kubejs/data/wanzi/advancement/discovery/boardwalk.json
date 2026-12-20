@@ -1,0 +1,29 @@
+{
+  "parent": "wanzi:discovery/root",
+  "display": {
+    "icon": {"id": "quark:trowel"},
+    "title": "铺一段栈道",
+    "description": "对着木板用一次算盘量距离，再对着木板用抹泥铲铺一格",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "measure": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": [
+          {"condition": "minecraft:match_tool", "predicate": {"items": "quark:abacus"}},
+          {"condition": "minecraft:location_check", "predicate": {"block": {"blocks": "#minecraft:planks"}}}
+        ]
+      }
+    },
+    "pave": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": [
+          {"condition": "minecraft:match_tool", "predicate": {"items": "quark:trowel"}},
+          {"condition": "minecraft:location_check", "predicate": {"block": {"blocks": "#minecraft:planks"}}}
+        ]
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@
 ItemEvents.modifyTooltips(event => {
     const key = id => Text.yellow(Text.keybind(id))
     const use = key('key.use')
+    const sneak = key('key.sneak')
     const jump = key('key.jump')
     const slots = key('key.curios.open.desc')
     function hint(item, line) {
@@ -23,6 +24,28 @@ ItemEvents.modifyTooltips(event => {
     hint('quark:bonded_leather', '做背包时，可以代替劫掠兽皮')
     hint('minecraft:compass', '配树苗找群系，配蜘蛛网找遗迹')
     hint('minecraft:map', Text.join('想记住这里？按 ', key('key.diorama.new_waypoint'), ' 标记，按 ', key('key.diorama.open_map'), ' 看地图'))
+
+    hint('minecraft:wheat_seeds', '用三张皮革和一根线把种子做成种子袋')
+    hint('quark:seed_pouch', Text.join('装入同种种子，按住 ', sneak, ' 对田地中央按 ', use, '，一次播种 3×3 格'))
+    hint('quark:abacus', Text.join('对起点按 ', use, '，看向终点量距离，再按一次取消'))
+    hint('quark:trowel', '从快捷栏随机挑方块铺路。常用的材料多放几格')
+    hint('minecraft:arrow', '加一支火把做火把箭，能照亮远处的洞壁')
+    hint('quark:torch_arrow', '朝能插火把的墙面射。也能用发射器发射')
+    hint('minecraft:hopper', Text.join('按住 ', sneak, ' 对箱顶放漏斗，上面再放炉子，成品自动装箱'))
+    hint('minecraft:soul_sand', '放在一列水源底下，气泡能把你送上水面')
+    hint('minecraft:kelp', '从底往上种满一列，再拆掉海带，流水就变成水源')
+    hint('waystones:return_scroll', '通常回到本维度最近的已激活石碑，不一定是家')
+    hint('minecraft:paper', '配金粒和羽毛做空白卷轴，把羽毛换成墨囊做回程卷轴')
+    hint('disenchanting_table:disenchanting_table', '带上普通书，花经验把装备上的附魔转到书里')
+    hint('minecraft:milk_bucket', '加三个玻璃瓶分装，去海底神殿时带上几瓶')
+    hint('splash_milk:milk_bottle', '能解除挖掘疲劳，水下呼吸等有益效果也会消失')
+    hint('minecraft:wither_skeleton_skull', '远离聚落再召唤凋灵，半血前备好近战武器')
+    hint('minecraft:wet_sponge', '晴天放在露天竹匾上晒干，或用动力冲压机配工作盆挤水')
+    hint('create:copper_backtank', '放在地上接入动力充气，穿上后配铜潜水头盔下水')
+    hint('create:item_vault', '不能直接开箱。用漏斗送入，再从底部接漏斗取出')
+    hint('create:encased_fan', '让风穿过水，对准置物台上的粉碎粗铁就能水洗')
+    hint('create:mechanical_press', '下方放置物台压板材，换成工作盆能给湿海绵挤水')
+
     hint('create:wheat_flour', '加一桶水做面团，也能用鼓风机水洗')
     hint('kaleidoscope_cookery:flour', '加一桶水做生面团，用鼓风机水洗做面团')
     for (const dough of ['create:dough', 'kaleidoscope_cookery:raw_dough']) {

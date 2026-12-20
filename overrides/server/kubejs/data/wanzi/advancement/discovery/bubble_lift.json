@@ -1,0 +1,29 @@
+{
+  "parent": "wanzi:discovery/boardwalk",
+  "display": {
+    "icon": {"id": "minecraft:soul_sand"},
+    "title": "搭个水电梯",
+    "description": "在至少两格连着的水源正下方放灵魂沙。流水不冒泡，试试先种海带再拆掉",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "base": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {"condition": "minecraft:block_state_property", "block": "minecraft:soul_sand"},
+          {
+            "condition": "minecraft:location_check",
+            "offsetY": 1,
+            "predicate": {"block": {"blocks": "minecraft:water", "state": {"level": "0"}}}
+          },
+          {
+            "condition": "minecraft:location_check",
+            "offsetY": 2,
+            "predicate": {"block": {"blocks": "minecraft:water", "state": {"level": "0"}}}
+          }
+        ]
+      }
+    }
+  }
+}

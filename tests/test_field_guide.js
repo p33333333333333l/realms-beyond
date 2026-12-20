@@ -52,6 +52,37 @@ const camp = advances.get('wanzi:discovery/resin_camp').criteria.camp
 assert.equal(camp.trigger, 'minecraft:location')
 assert.equal(camp.conditions.player[0].predicate.location.structures, 'wanzi:resin_camp')
 
+// Picking up either tool or using it on another surface isn't building a boardwalk.
+const boardwalk = advances.get('wanzi:discovery/boardwalk')
+assert.equal(boardwalk.requirements, undefined)
+for (const [step, tool] of [['measure', 'quark:abacus'], ['pave', 'quark:trowel']]) {
+    const criterion = boardwalk.criteria[step]
+    assert.equal(criterion.trigger, 'minecraft:item_used_on_block')
+    assert.deepEqual(criterion.conditions.location, [
+        { condition: 'minecraft:match_tool', predicate: { items: tool } },
+        { condition: 'minecraft:location_check', predicate: { block: { blocks: '#minecraft:planks' } } }
+    ])
+}
+
+// Offsets are relative to the block placed last, not the player or the clicked face.
+const oven = advances.get('wanzi:discovery/outbox').criteria.oven
+assert.equal(oven.trigger, 'minecraft:placed_block')
+const [top, middle, bottom] = oven.conditions.location
+assert.deepEqual(top.predicate.block.blocks, ['minecraft:furnace', 'minecraft:smoker', 'minecraft:blast_furnace'])
+assert.equal(middle.offsetY, -1)
+assert.deepEqual(middle.predicate.block, { blocks: 'minecraft:hopper', state: { facing: 'down', enabled: 'true' } })
+assert.equal(bottom.offsetY, -2)
+assert.deepEqual(bottom.predicate.block.blocks, ['minecraft:chest', 'minecraft:barrel'])
+const lift = advances.get('wanzi:discovery/bubble_lift').criteria.base
+assert.equal(lift.trigger, 'minecraft:placed_block')
+assert.deepEqual(lift.conditions.location, [
+    { condition: 'minecraft:block_state_property', block: 'minecraft:soul_sand' },
+    ...[1, 2].map(offsetY => ({
+        condition: 'minecraft:location_check', offsetY,
+        predicate: { block: { blocks: 'minecraft:water', state: { level: '0' } } }
+    }))
+])
+
 // Flour and dough count across separate pickups, not just in the same inventory.
 const dough = advances.get('wanzi:discovery/dough')
 assert.equal(dough.requirements, undefined)
@@ -86,7 +117,9 @@ for (const [item, key] of [
     ['minecraft:lantern', 'key.travelers_lantern.toggle'], ['minecraft:map', 'key.diorama.open_map'],
     ['satchels:satchel', 'key.satchels.toggle_satchel'], ['dinnerware:oak_plate', 'key.use'],
     ['clockwork:clockwork_gear', 'key.use'], ['clockwork:clockwork_gear', 'key.jump'],
-    ['clockwork:clockwork_wings', 'key.jump']
+    ['clockwork:clockwork_wings', 'key.jump'], ['quark:abacus', 'key.use'],
+    ['quark:seed_pouch', 'key.sneak'], ['quark:seed_pouch', 'key.use'],
+    ['minecraft:hopper', 'key.sneak']
 ]) {
     const render = binding => tips.get(item).flat(Infinity).map(x => x.key === key ? binding : x).join('')
     assert.ok(render('Mouse 7').includes('Mouse 7'), item)

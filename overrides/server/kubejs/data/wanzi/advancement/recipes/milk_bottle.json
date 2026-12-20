@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "milk": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:milk_bucket"}]}
+    }
+  },
+  "rewards": {"recipes": ["splash_milk:milk_bottle"]}
+}

@@ -47,6 +47,19 @@ class CompatDataTests(unittest.TestCase):
             self.assertEqual(recipe["ingredients"], [item(source)])
             self.assertEqual(recipe["result"], {"id": target})
 
+    def test_utility_recipe_unlocks_are_silent(self):
+        for name, ingredient, recipe in (
+            ("milk_bottle", "minecraft:milk_bucket", "splash_milk:milk_bottle"),
+            ("disenchanting_table", "minecraft:obsidian", "disenchanting_table:disenchanting_table"),
+        ):
+            entry = self.load("advancement", f"wanzi:recipes/{name}")
+            self.assertNotIn("display", entry)
+            self.assertEqual(entry["parent"], "minecraft:recipes/root")
+            self.assertEqual(list(entry["criteria"].values()), [{
+                "trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ingredient}]}
+            }])
+            self.assertEqual(entry["rewards"], {"recipes": [recipe]})
+
     def test_dough_uses_the_matching_flour_and_recipe_book_entry(self):
         # Both flours are in c:flours/wheat, but Cookery already has a water bucket recipe.
         recipe = self.load("recipe", "create:crafting/appliances/dough")
