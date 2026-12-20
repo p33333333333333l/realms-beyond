@@ -36,7 +36,7 @@ python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SER
 
 [后室补丁](src/main/resources/coremods/backrooms_death.js)让 PlayerRevive 先处理倒地。测试检查两个模组的死亡事件订阅，确认只有 Extractrooms 的 `onPlayerDeath` 从 `HIGHEST` 改为 `HIGH`，且不接收已取消的事件。升级任一模组时，按[首测清单](../../README.md#首测清单)复测获救和真正死亡。
 
-[Profet 菜单测试](src/test/java/SeaBunnyCoremodTest.java)从锁定清单读取 Having a Blast、Profet’s Timber、Snappy Blocks 和 Traveler’s Lantern 的原包，不需要把 Snappy Blocks 装到专服。测试检查六个客户端类中名称、说明、选项、单位和预览的翻译调用次数，移除这些调用后，字节码应与原包一致。更新模组时还要按[首测清单](../../README.md#首测清单)切换中英文，核对侧栏、各项说明、预览和数值。
+[菜单测试](src/test/java/SeaBunnyCoremodTest.java)读取锁定的 Having a Blast、Profet’s Timber、Snappy Blocks、Traveler’s Lantern、Mouse Tweaks 和灾厄围城原包，无需把仅客户端模组装到专服。测试核对六个 Profet 客户端类的翻译调用，以及鼠标调整和灾厄围城的 12 处和 2 处 `Component.literal` 调用。移除翻译调用后，字节码应与原包一致。更新模组时按[首测清单](../../README.md#首测清单)切换中英文，核对名称、说明、预览和选项值。
 
 即使只提供专服库，测试也会读取客户端 Punchy 的字节码，确认只在 `buildMixCatalog` 入口包装资源管理器，保留两种配置路径和目录查找回退。无需向专服安装 Punchy。[离线资源顺序对照](../../README.md#卡顿)和游戏内重载另测。
 

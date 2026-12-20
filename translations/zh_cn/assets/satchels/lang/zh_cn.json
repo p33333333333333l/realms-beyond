@@ -14,5 +14,16 @@
   "satchels.options.offset.selection": "第%s至%s格",
   "satchels.options.offset.tooltip": "设置挎包在快捷栏中的位置。",
   "sound.satchels.satchel_rustle": "挎包：沙沙作响",
-  "tag.item.satchels.satchels": "挎包"
+  "tag.item.satchels.satchels": "挎包",
+  "satchels.configuration.title": "挎包设置",
+  "satchels.configuration.section.satchels.common.toml": "通用设置",
+  "satchels.configuration.section.satchels.common.toml.title": "挎包 · 通用",
+  "satchels.configuration.section.satchels.client.toml": "客户端设置",
+  "satchels.configuration.section.satchels.client.toml.title": "挎包 · 客户端",
+  "satchels.configuration.log_opened_menu.tooltip": "打开界面时在日志里记录相关信息。",
+  "satchels.configuration.allowed_menus.tooltip": "每行填写界面 ID，可依次附加槽位和覆盖层的水平、垂直偏移量。例如 minecraft:beacon 28 53 28 0。",
+  "satchels.configuration.satchel_offset.tooltip": "挎包对应的快捷栏槽位。0 对应第 1 至 6 格，3 对应第 4 至 9 格。",
+  "satchels.configuration.shift_swap.tooltip": "按住 Shift 再按快捷栏键，将物品与挎包快捷栏中的物品交换。",
+  "satchels.configuration.satchel_layer.tooltip": "装备挎包后，在玩家模型上显示挎包。",
+  "satchels.configuration.gui_animation.tooltip": "在界面中播放挎包动画。"
 }

@@ -396,11 +396,13 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 补充汉化覆盖餐具、食物槽、按键和音乐、脚印、背部工具、资源包界面、幼狼提示和 42 条凋灵文本。凋灵的进度、战报和战斗提示随客户端语言显示，缺译时回退到英文。管理员配置菜单沿用英文。音乐曲名和内部标记保留原文。[女仆对话](#女仆对话)沿用模组自带的 93 条简中译文。
 
-[进度和设置页的 264 条补译](https://github.com/p33333333333333l/realms-beyond/actions/runs/50520054866)已核对语言文件、署名和地图动作标题脚本。专服不含补译文件，双端共用的菜单补丁只在客户端打开相关界面时生效。
+**模组设置**。在「模组」里选中模组，打开配置页。鼠标调整、灾厄围城、皮甲、灵动之风、铁路、醉酒和独立战利品等设置已有中文名称和说明。捕鱼笼的最短、最长等待时间分别对应 4,800 和 8,000 刻的默认值。航空学的回放模式仍显示 `PING_PONG`、`ONE_WAY`，悬停可查看「往返」「单程」的解释。
+
+本次在 29 份简中语言表中新增 1,252 条、修订 29 条，其中 841 条是悬停说明。还补了食物和作物标签。隔离客户端分别启用和停用 I18n 缓存，首次加载和从英文切回简中后，1,281 条译文都与随包文件一致。专服不含补译文件。
 
 **进度汉化**。补译了 15 项进度的英文标题或说明，以及离线时会显示英文的矿石陆龟进度。隔离单人世界启用和停用 I18n 缓存时，708 项进度均未发现整句英文。保留了 Minecraft 等专名和「996」等数字标题。「不知疲倦的双腿」在 3/74 时能完整显示中文目标。进度条件和奖励未改。
 
-另补了 73 条皮甲设置和提示、38 个实体名、玩偶名称、风铃字幕和按键。救援物品不足时，提示会同时显示数量和物品名。Promenade 的 164 条译文、13 条 No Man’s Land 字幕和 7 个探险家指南针结构名也随包提供。Alterna 1.3.1 的「魔女审判」判定条件是 `struck_creeper`，已按实际目标修正中文提示。「乐队的下午茶」和「杯中环游世界」的标题与说明已补齐[简中](translations/zh_cn/assets/kaleidoscope_world_liquor/lang/zh_cn.json)和[英文](overrides/client/kubejs/assets/kaleidoscope_world_liquor/lang/en_us.json)。
+另补了 38 个实体名、玩偶名称、风铃字幕和按键。救援物品不足时，提示会同时显示数量和物品名。Promenade 的 164 条译文、13 条 No Man’s Land 字幕和 7 个探险家指南针结构名也随包提供。Alterna 1.3.1 的「魔女审判」判定条件是 `struck_creeper`，已按实际目标修正中文提示。「乐队的下午茶」和「杯中环游世界」的标题与说明已补齐[简中](translations/zh_cn/assets/kaleidoscope_world_liquor/lang/zh_cn.json)和[英文](overrides/client/kubejs/assets/kaleidoscope_world_liquor/lang/en_us.json)。
 
 Spawn 自带的简中与在线汉化有 58 条译文不同。新实例[只排除 Spawn 的在线译文](overrides/client/config/i18nupdatemod.json)，其余模组继续自动更新。隔离客户端启用在线缓存后，在资源重载前后核对 438 个文本键，均符合预期。部分在线资源下载失败，核对范围限于本次成功加载的内容。
 
@@ -409,8 +411,9 @@ Spawn 自带的简中与在线汉化有 58 条译文不同。新实例[只排除
 <details>
 <summary>翻译范围、许可和维护</summary>
 
-- 补译目录含 183 个命名空间、8,967 个非下划线开头的键，包含自译和 CFPA 等公开汉化。许可和上游署名见[来源和署名](translations/zh_cn/CREDITS.md)。保留模组原译（含「群组：stone」），不另译调试字段、内部 ID、条件名和命令参数。
+- 补译目录含 189 个命名空间、10,219 个非下划线开头的键，包含自译和 CFPA 等公开汉化。许可和上游署名见[来源和署名](translations/zh_cn/CREDITS.md)。保留「群组：stone」等模组原译，不改内部 ID、条件名和命令参数。
 - 哥布林商人、永恒下界、幼年骷髅、灾厄围城、Gnetum、Substrate 和声音设置共补译 103 条。已逐键核对客户端包。单人抽查哥布林商人、幼年沼骸、下界合金钟、镀金下界合金盾牌、两项进度和四个设置标题，重载前后均显示中文。
+- 配置页要核对实际读取的键。NeoForge 没有显式指定翻译键时，按 `<模组 ID>.configuration.<末级字段>` 取名，说明用 `.tooltip`。例如[皮甲](translations/zh_cn/assets/chained_leather_armor/lang/zh_cn.json)的 `helmet_points` 不带 `armor.` 前缀。[灾厄围城](translations/zh_cn/assets/takesapillage/lang/zh_cn.json)使用 `yacl3.config.takesapillage:takesapillage`，旧的 `configGui` 键不生效。
 - 更新模组后按进度 `display` 实际引用的键核对标题和说明。比如 [AdoraBuild](translations/zh_cn/assets/adorabuild_structures/lang/zh_cn.json) 的主世界目标用 `Find all new structures in Overworld`，只核对语言表里的 `Find all new structures` 会漏译。
 - Punchy 按动作名读取两种武器检视的译文，带空格的标题则直接显示。[客户端脚本](overrides/client/kubejs/client_scripts/hand_animations.js)在动作载入后只替换 HyperPunchy 的默认标题 `Look at map`，保留动作、键位和自定义标题。实测「观察地图」「检视武器（新版）」和「检视武器（旧版）」重载前后都显示中文，键位不变。首次加载时 Punchy 报回调耗时约 14 毫秒，回调只在重载资源时运行。
 - 已核对模组自带简中、I18n、CFPA、作者仓库和现有资源包。Diorama 和 Animated Hearts 沿用自带简中。
@@ -1213,7 +1216,8 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **「滑翔视角」和「挎包位置」错行**。Gliders 1.1.8 按屏幕高度单独定位按钮，退出游戏也不会保存开关。[客户端脚本](overrides/client/kubejs/client_scripts/glider_perspective.js)把按钮放进「挎包位置」右侧的空位，跟随原版列表排版。没有个人设置时默认开启，改动后保存在客户端 `config/wanzi-glider.json`。
 - **加载积雪中的覆雪草时崩溃**。[Interactive Foliage 2.3.1](https://github.com/Kart0/mc2-interactivefoliage/issues/47) 在计算环境光遮蔽时传入了空的 `renderType`，[No Man’s Land 1.6.5](https://github.com/Monad-Modding/No-Mans-Land/issues/355) 的 `FrostedGrassModel.useAmbientOcclusion` 因此抛出空指针异常。客户端只把 `snowlogged=true` 的覆雪草交回普通区块渲染，保留其他植被的摆动和交互。
   - 隔离单人世界开启默认光影和环境光遮蔽，放置 9 株带积雪和 6 株不带积雪的覆雪草。原配置复现了进服时的同一异常。新预设下，两种状态在重载区块前后都能显示，客户端正常退出。无积雪的覆雪草和原版矮草仍由 Interactive Foliage 渲染。
-- **Profet Mods 设置页**。Profet Settings 1.0.37 的四个侧栏名称、Having a Blast 的设置和预览提示，以及伐木次数和单位写在模组代码里。只补语言文件不会生效。[兼容组件](tools/wanzi_compat/src/main/resources/coremods/profet_text.js)在客户端排版前按当前语言查找译文，找不到就用原文。爆炸样式只翻译显示用的副本，不改选项值。伐木说明另按模组读取的 `vanilla_timber.config.<选项>.desc` 补入[语言表](translations/zh_cn/assets/vanilla_timber/lang/zh_cn.json)。
+- **鼠标调整和灾厄围城**。Mouse Tweaks 2.26.1 的设置和选项、灾厄围城 1.0.13 的「是／否」直接写在代码里。Wanzi Compat 1.4.12 只在客户端[创建显示文本](tools/wanzi_compat/src/main/resources/coremods/menu_text.js)时按当前语言查译文，缺译就显示原文，不改按键逻辑、布尔值或配置文件。
+- **Profet Mods 设置页**。Profet Settings 1.0.37 的四个侧栏名称、Having a Blast 的设置和预览提示，以及伐木次数和单位写在模组代码里。只补语言文件不会生效。[兼容组件](tools/wanzi_compat/src/main/resources/coremods/menu_text.js)在客户端排版前按当前语言查找译文，找不到就用原文。爆炸样式只翻译显示用的副本，不改选项值。伐木说明另按模组读取的 `vanilla_timber.config.<选项>.desc` 补入[语言表](translations/zh_cn/assets/vanilla_timber/lang/zh_cn.json)。
 - **设置页字体**。标题和按钮的内置字体缺少汉字。[三套字体配置](overrides/client/kubejs/assets/profet_settings/font/)保留原有字形，缺字时使用原版 Unifont，覆盖[简中译文](translations/zh_cn/assets/profet_settings/lang/zh_cn.json)中的汉字。侧栏字号小，直接缩放会丢笔画，构建客户端时为「已安装」[单独生成点阵字形](tools/build_release.py)。
 - <a id="酒馆龙头"></a>**森罗酒馆的液流被风吹偏，瓶子却照常装满**。森罗酒馆 1.2.0 在龙头口生成液滴，再用原版滴水石粒子表现下落的水和熔岩。Living Wind 1.5.1 会吹动这两段液流。[客户端脚本](overrides/client/kubejs/startup_scripts/tavern_tap.js)只让龙头口的液滴和在龙头方块内生成的下落粒子免受风力影响，不改装瓶判定。
   - 精简客户端用水炼药锅和熔岩炼药锅对照。修复前，液滴最多偏离瓶口中心约 0.45 格；修复后，两种液流各 95 个下落粒子的水平偏移均为 0，旁边的原版对照粒子仍随风偏移。重载资源后再用酒桶接蜂蜜葡萄酒和莫洛托夫鸡尾酒，液流仍对准瓶口，两种酒各装一瓶，桶内余量均从 2 份减至 1 份。
@@ -1504,7 +1508,9 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
 
 **[女仆对话](#女仆对话)待联测。** 用测试站点和存档副本分别试单人、双人手动聊天，检查普通玩家看不到管理员明细。达到压缩门槛后对照摘要、用量和重连后的聊天记录。分别模拟限流和断流，确认限流不重发，断流回退不重复上屏。让有工作地点的女仆卸载区块后再回来，核对女仆和工作地点都还在。
 
-**[专服查熊](#专服查熊)待两人联测。** 保留 Vouch，普通玩家登录后放拆木板、从普通箱子取物再放回。另一名非 OP 玩家按名字查范围记录和点查，核对玩家、时间、位置、数量、方向；点查不能开箱或改物品，关闭点查后能正常开箱。普通玩家不能回滚、导出或查看上下线记录。重启后应仍能查到。另测双箱、Lootr 个人箱和机械搬运，核对是否漏记或误归给旁人。回滚只在另备份的可丢弃副本上测，确认箱内和背包合计不丢不重。
+**[专服查熊](#专服查熊)**。Wanzi Compat 1.4.12 在隔离专服用两个模拟非 OP 角色复测。写入记录时临时移除 Vouch，恢复后重启，仍能查询 4 条放拆和 2 条容器存取记录。点查未打开箱子或改变物品，回滚、数据库管理和上下线查询均不可用。
+
+**待两人联测。** 保留 Vouch，普通玩家登录后放拆木板、从普通箱子取物再放回。另一名非 OP 玩家按名字查范围记录和点查，核对玩家、时间、位置、数量、方向；点查不能开箱或改物品，关闭点查后能正常开箱。普通玩家不能回滚、导出或查看上下线记录。重启后应仍能查到。另测双箱、Lootr 个人箱和机械搬运，核对是否漏记或误归给旁人。回滚只在另备份的可丢弃副本上测，确认箱内和背包合计不丢不重。
 
 **[新增的 19 项模组](#收藏候选)请用存档副本联测。**
 
@@ -1552,6 +1558,7 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
     - 加工页：用官网新版客户端进服、重连，对铁板按 `R` 应显示「冲压」和铁锭输入，再实际用动力冲压机压出铁板。抽查粉碎、混合搅拌和箱子配方填入。
     - 联机标签：进服和重连后各查一次不死图腾的 `curios:charm` 和铁板的两项标签，均应能展开。右键查图腾用途，应能看到图腾灌注台。若仍报错，按查询时间对照两端日志中的 `request_tags_c2s` 和 `request_tags_s2c`。
 5. **客户端外观**：逐个启用资源包和光影，核对光影设置及提示中文、望远镜缩放和遮罩、`Z` 键、设置界面及 SelectiveBounds 边界。Punchy 搭配 Fight Club、Vintage Animations 和望远镜时动作不重叠、不错位。3D Skin Layers 不闪烁、不穿模。在丸子星向静水两侧分别丢出圆石和黄铜锭，确认两名玩家都看到物品上浮后停止横移，能正常拾取。再核对甲板、传送带和流水收集口，物品应随水流进入漏斗。
+   - **[配置汉化](#汉化)**。隔离客户端有 122 个配置入口，其中 31 个用 NeoForge 标准界面。按注册信息去重后，1,691 个选项和分组键中，缺译从 249 个降至 0。保留了 33 个模组专名，有说明的项均能读到中文。另实测鼠标调整的 8 个按钮，轮换选项后能回到原值。灾厄围城的「通用」「生物」标签和围城开关显示中文。自定义界面未逐页验收，待在不同界面尺寸下检查长提示是否截断，切换语言后选项值应保持不变。
    - [手持动画](#客户端显示和输入)已抽测铁矛配盾。两人分别开关光影，交替用左、右手为惯用手，副手带盾和不带盾各试一次。长矛长按左键至蓄满、松开或中途换物品，再右键开箱、拨拉杆、转展示框。第一人称和旁观者都应只看到一把矛，动作与交互生效。重载资源后再试三叉戟蓄力、匕首投掷、长剑旋转和盾击。主副手分别吃掉最后一份食物、喝完饮品，双方都应看到空手或返回的容器。
    - 单人和联机重连后分别用单剑（副手空）和双剑对空右键。第一、第三人称都不应出现剑格挡动作。双持交替攻击和副手盾牌格挡应正常。
 6. **改键**。从 Controlling 列表和 Keybind Atlas 键盘图改键，重启后检查设置仍生效。`M` 打开地图，`Y` 切歌。

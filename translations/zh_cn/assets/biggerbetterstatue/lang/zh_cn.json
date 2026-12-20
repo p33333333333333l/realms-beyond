@@ -1,0 +1,6 @@
+{
+  "biggerbetterstatue.configuration.title": "女仆雕像设置",
+  "biggerbetterstatue.configuration.section.biggerbetterstatue.common.toml": "通用设置",
+  "biggerbetterstatue.configuration.section.biggerbetterstatue.common.toml.title": "女仆雕像 · 通用",
+  "biggerbetterstatue.configuration.extra_sizes.tooltip": "每行依次填写缩放比例、宽、高、深、耐久消耗，用英文逗号分隔。默认增加三种比车万女仆的大型雕像更大的尺寸。"
+}

@@ -1,0 +1,11 @@
+{
+  "kaleidoscope_flora.configuration.title": "花饮设置",
+  "kaleidoscope_flora.configuration.section.kaleidoscope.flora.common.toml": "通用设置",
+  "kaleidoscope_flora.configuration.section.kaleidoscope.flora.common.toml.title": "花饮 · 通用",
+  "kaleidoscope_flora.configuration.Effects": "花饮效果",
+  "kaleidoscope_flora.configuration.Effects.tooltip": "调整花饮的持续时间和光环范围。",
+  "kaleidoscope_flora.configuration.effectDurationMultiplier": "效果时长倍率",
+  "kaleidoscope_flora.configuration.effectDurationMultiplier.tooltip": "影响所有花饮。1 表示保持原时长。",
+  "kaleidoscope_flora.configuration.auraRangeMultiplier": "光环范围倍率",
+  "kaleidoscope_flora.configuration.auraRangeMultiplier.tooltip": "影响困倦、凋零光环、凝视与消隐的作用范围。"
+}

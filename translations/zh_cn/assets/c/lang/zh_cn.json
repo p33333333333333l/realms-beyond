@@ -409,5 +409,13 @@
   "tag.worldgen.biome.c.is_windswept": "风袭生物群系",
   "tag.worldgen.biome.c.no_default_monsters": "不生成默认怪物的生物群系",
   "tag.worldgen.structure.c.hidden_from_displayers": "在结构查看器中隐藏",
-  "tag.worldgen.structure.c.hidden_from_locator_selection": "在定位器的选择列表中隐藏"
+  "tag.worldgen.structure.c.hidden_from_locator_selection": "在定位器的选择列表中隐藏",
+  "tag.item.c.crops": "农作物",
+  "tag.item.c.foods": "食物",
+  "tag.item.c.foods.soup": "汤类",
+  "tag.item.c.foods.bread": "面包",
+  "tag.item.c.foods.vegetable": "蔬菜",
+  "tag.item.c.foods.berry": "浆果",
+  "tag.item.c.foods.food_poisoning": "可能引起食物中毒的食物",
+  "tag.item.c.foods.cooked_meat": "熟肉"
 }

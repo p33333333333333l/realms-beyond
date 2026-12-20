@@ -419,6 +419,30 @@ class CompatDataTests(unittest.TestCase):
             }},
         })
 
+    def test_config_pages_use_runtime_keys_and_correct_wait_bounds(self):
+        def lang(namespace):
+            path = ROOT / "translations/zh_cn/assets" / namespace / "lang/zh_cn.json"
+            return json.loads(path.read_bytes(), object_pairs_hook=unique_keys)
+
+        # NeoForge drops the group prefix for implicit keys, and uses .tooltip, not .comment.
+        armor = lang("chained_leather_armor")
+        for key in ("durability_multiplier", "helmet_points", "chestplate_points"):
+            leaf = "chained_leather_armor.configuration." + key
+            self.assertEqual(armor[leaf], armor["chained_leather_armor.configuration.armor." + key])
+            self.assertRegex(armor[leaf + ".tooltip"], r"[\u4e00-\u9fff]")
+        trap = lang("fishermens_trap")
+        for field, label, ticks in (("min_ticks", "最短", "4800"), ("max_ticks", "最长", "8000")):
+            key = "fishermens_trap.configuration." + field
+            self.assertIn(label, trap[key])
+            self.assertIn(ticks, trap[key + ".tooltip"])
+        siege = lang("takesapillage")
+        self.assertIn("围城", siege["yacl3.config.takesapillage:takesapillage.enablePillageSieges"])
+        self.assertEqual([siege["wanzi.menu." + value] for value in ("Yes", "No")], ["是", "否"])
+        mouse = lang("mousetweaks")
+        for text in ("RMB Tweak", "LMB Tweak With Item", "Wheel Tweak Search Order", "Last to First",
+                     "Inventory Position Aware, Inverted", "Always Move One Item (macOS Compatibility)"):
+            self.assertRegex(mouse["wanzi.menu." + text], r"[\u4e00-\u9fff]")
+
     def test_profet_menu_labels_and_timber_descriptions(self):
         root = ROOT / "translations/zh_cn/assets"
         profet = json.loads((root / "profet_settings/lang/zh_cn.json").read_bytes(), object_pairs_hook=unique_keys)

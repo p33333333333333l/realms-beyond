@@ -1,6 +1,13 @@
 {
-  "fishermens_trap.configuration.chance": "概率",
-  "fishermens_trap.configuration.enable_full_stack_catch": "捕鱼笼一次捕获一整组",
-  "fishermens_trap.configuration.max_ticks": "最少刻数",
-  "fishermens_trap.configuration.min_ticks": "最多刻数"
+  "fishermens_trap.configuration.chance": "捕获活鱼的概率",
+  "fishermens_trap.configuration.enable_full_stack_catch": "每格可捕获一整组",
+  "fishermens_trap.configuration.max_ticks": "最长等待时间（刻）",
+  "fishermens_trap.configuration.min_ticks": "最短等待时间（刻）",
+  "fishermens_trap.configuration.title": "捕鱼笼设置",
+  "fishermens_trap.configuration.section.fishermens.trap.common.toml": "通用设置",
+  "fishermens_trap.configuration.section.fishermens.trap.common.toml.title": "捕鱼笼 · 通用",
+  "fishermens_trap.configuration.min_ticks.tooltip": "两次捕获之间至少等待多少刻。必须小于最长等待时间，默认 4800 刻。",
+  "fishermens_trap.configuration.max_ticks.tooltip": "两次捕获之间最多等待多少刻。必须大于最短等待时间，默认 8000 刻。",
+  "fishermens_trap.configuration.chance.tooltip": "在捕鱼笼里放入水桶后，捕获一桶活鱼的概率。0.15 表示 15%。",
+  "fishermens_trap.configuration.enable_full_stack_catch.tooltip": "允许捕鱼笼的每个槽位最多装一整组鱼。"
 }

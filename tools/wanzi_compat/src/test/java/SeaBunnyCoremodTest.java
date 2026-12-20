@@ -49,8 +49,8 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 45 || inputs.length == 47,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, Blur, Cookery, Cinematic Cookery, Iris, Villages & Pillages, server and optional client JARs and seventeen scripts");
+        check(inputs.length == 47 || inputs.length == 49,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, Blur, Cookery, Cinematic Cookery, Iris, Villages & Pillages, Mouse Tweaks, It Takes a Pillage, server and optional client JARs and seventeen scripts");
         var args = Arrays.copyOf(inputs, inputs.length - 17);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
@@ -59,7 +59,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 34, "Expected 34 coremod targets");
+            check(transforms.size() == 36, "Expected 36 coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
                 checkCanopy(transforms, roads, mod);
@@ -92,12 +92,12 @@ public final class SeaBunnyCoremodTest {
             }
             try (var blast = new JarFile(args[13]); var timber = new JarFile(args[14]);
                  var snappy = new JarFile(args[15]); var lantern = new JarFile(args[16])) {
-                checkMenu(transforms, blast, "havingablast/client/config/BlastSettings", 37, 1, 1);
-                checkMenu(transforms, blast, "havingablast/client/PvScene", 6, 0, 0);
-                checkMenu(transforms, timber, "vanillatimber/client/ui/TimberSettings", 2, 0, 0);
-                checkMenu(transforms, timber, "vanillatimber/client/TimberScreen", 0, 1, 0);
-                checkMenu(transforms, snappy, "snappyblocks/ui/SnappySettings", 2, 0, 0);
-                checkMenu(transforms, lantern, "travelerslantern/client/BeltSettings", 2, 0, 0);
+                checkMenu(transforms, blast, "io/github/profetgit/havingablast/client/config/BlastSettings", 37, 1, 1);
+                checkMenu(transforms, blast, "io/github/profetgit/havingablast/client/PvScene", 6, 0, 0);
+                checkMenu(transforms, timber, "io/github/profetgit/vanillatimber/client/ui/TimberSettings", 2, 0, 0);
+                checkMenu(transforms, timber, "io/github/profetgit/vanillatimber/client/TimberScreen", 0, 1, 0);
+                checkMenu(transforms, snappy, "io/github/profetgit/snappyblocks/ui/SnappySettings", 2, 0, 0);
+                checkMenu(transforms, lantern, "io/github/profetgit/travelerslantern/client/BeltSettings", 2, 0, 0);
             }
             try (var guardian = new JarFile(args[17]); var satchels = new JarFile(args[18])) {
                 checkGuardianSlots(transforms, guardian, satchels, mod);
@@ -112,13 +112,17 @@ public final class SeaBunnyCoremodTest {
             try (var cookery = new JarFile(args[22]); var cinematic = new JarFile(args[23]); var iris = new JarFile(args[24])) {
                 checkCookery(transforms, cookery, cinematic, iris, mod);
             }
-            try (var server = new JarFile(args[26])) {
+            try (var mouse = new JarFile(args[26]); var siege = new JarFile(args[27])) {
+                checkMenu(transforms, mouse, "yalter/mousetweaks/ConfigScreen", 12, 0, 0);
+                checkMenu(transforms, siege, "com/izofar/takesapillage/common/config/client/gui/ItTakesPillageConfigScreen", 2, 0, 0);
+            }
+            try (var server = new JarFile(args[28])) {
                 checkShutdown(transforms, server, mod);
                 checkLocate(transforms, server);
                 checkEntrances(transforms, server);
             }
-            if (args.length == 30) {
-                try (var client = new JarFile(args[29])) {
+            if (args.length == 32) {
+                try (var client = new JarFile(args[31])) {
                     checkShutdown(transforms, client, mod);
                     checkFonts(transforms, client);
                     checkEntrances(transforms, client);
@@ -136,14 +140,14 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 27; i < Math.min(args.length, 29); i++) {
+            for (int i = 29; i < Math.min(args.length, 31); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                 }
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 30 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 32 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
     }
 
@@ -761,13 +765,18 @@ public final class SeaBunnyCoremodTest {
 
     private static void checkMenu(List<ITransformer<?>> transforms, JarFile jar, String path,
                                   int labels, int values, int styles) throws IOException {
-        var node = read(jar, "io/github/profetgit/" + path);
+        var node = read(jar, path);
         var original = bytes(node);
         apply(transforms, node);
         for (var method : node.methods) {
             for (var insn : method.instructions.toArray()) {
-                if (!(insn instanceof MethodInsnNode call) || !call.owner.equals("wanzi/compat/ProfetText")) continue;
+                if (!(insn instanceof MethodInsnNode call) || !call.owner.equals("wanzi/compat/MenuText")) continue;
                 switch (call.name) {
+                    case "option" -> {
+                        check(insn.getNext() instanceof MethodInsnNode next && next.name.equals("literal")
+                                && next.owner.equals("net/minecraft/network/chat/Component"), "Not a display label: " + path);
+                        labels--;
+                    }
                     case "label" -> labels--;
                     case "value" -> values--;
                     case "styles" -> styles--;
@@ -778,7 +787,7 @@ public final class SeaBunnyCoremodTest {
         }
         check(labels == 0 && values == 0 && styles == 0 && Arrays.equals(original, bytes(node)),
             "Unexpected menu translation sites or unrelated edits in " + path + ": " + labels + "/" + values + "/" + styles);
-        System.out.println("Checked Profet display-only hooks in " + path);
+        System.out.println("Checked menu display-only hooks in " + path);
     }
 
     private static void checkPunchy(List<ITransformer<?>> transforms, JarFile jar) throws IOException {

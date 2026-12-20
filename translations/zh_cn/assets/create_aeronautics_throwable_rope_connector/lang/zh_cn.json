@@ -1,4 +1,20 @@
 {
   "entity.create_aeronautics_throwable_rope_connector.mounted_rope_launcher_seat": "固定式绳索发射器座椅",
-  "entity.create_aeronautics_throwable_rope_connector.throwable_rope_connector": "可投掷绳索连接器"
+  "entity.create_aeronautics_throwable_rope_connector.throwable_rope_connector": "可投掷绳索连接器",
+  "create_aeronautics_throwable_rope_connector.configuration.section.create.aeronautics.throwable.rope.connector.common.toml": "通用设置",
+  "create_aeronautics_throwable_rope_connector.configuration.section.create.aeronautics.throwable.rope.connector.common.toml.title": "可投掷绳索连接器 · 通用",
+  "create_aeronautics_throwable_rope_connector.configuration.throwing": "徒手投掷",
+  "create_aeronautics_throwable_rope_connector.configuration.maxThrowDistance.tooltip": "超出此距离后连接器会失效并返回。默认 10 格，不能超过服务端的 max_rope_range。",
+  "create_aeronautics_throwable_rope_connector.configuration.throwVelocity.tooltip": "连接器出手时的初速度。雪球的初速度为 1.5。",
+  "create_aeronautics_throwable_rope_connector.configuration.launcher": "手持发射器",
+  "create_aeronautics_throwable_rope_connector.configuration.launcherMaxDistance.tooltip": "超过射程后连接器会失效并返回。默认 20 格，不能超过服务端的 max_rope_range。",
+  "create_aeronautics_throwable_rope_connector.configuration.mounted": "固定发射器",
+  "create_aeronautics_throwable_rope_connector.configuration.mountedLauncherRange.tooltip": "固定发射器直接建立绳索连接，射程可超过手持发射器。默认 40 格，不能超过服务端的 max_rope_range。",
+  "create_aeronautics_throwable_rope_connector.configuration.mountedRedstoneFire.tooltip": "收到红石信号时，沿上次保存的瞄准方向发射。",
+  "create_aeronautics_throwable_rope_connector.configuration.general": "通用",
+  "create_aeronautics_throwable_rope_connector.configuration.consumeOnSuccessOnly.tooltip": "徒手投掷、手持发射和固定发射均只在成功连接后消耗弹药。",
+  "create_aeronautics_throwable_rope_connector.configuration.playParticles.tooltip": "连接成功时，在连接器处生成粒子。",
+  "create_aeronautics_throwable_rope_connector.configuration.showFailureMessages.tooltip": "无法使用时，在快捷栏上方显示原因。",
+  "create_aeronautics_throwable_rope_connector.configuration.visual": "视觉效果",
+  "create_aeronautics_throwable_rope_connector.configuration.showProjectileRopeTrail.tooltip": "在客户端显示投掷或发射的连接器拖出的绳索。"
 }

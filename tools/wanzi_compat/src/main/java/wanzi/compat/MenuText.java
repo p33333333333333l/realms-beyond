@@ -2,9 +2,13 @@ package wanzi.compat;
 
 import net.minecraft.locale.Language;
 
-/** Translate literal client menu text before Profet measures it. Never change stored values. */
-public final class ProfetText {
-    private ProfetText() {}
+/** Translate literal client menu text before layout. Never change stored values. */
+public final class MenuText {
+    private MenuText() {}
+
+    public static String option(String text) {
+        return Language.getInstance().getOrDefault("wanzi.menu." + text, text);
+    }
 
     public static String label(String text) {
         if (text == null || text.isEmpty()) return text;

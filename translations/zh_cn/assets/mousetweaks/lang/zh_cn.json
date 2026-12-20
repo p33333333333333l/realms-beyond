@@ -1,0 +1,19 @@
+{
+  "wanzi.menu.Mouse Tweaks Options": "鼠标调整设置",
+  "wanzi.menu.RMB Tweak": "右键拖动分放",
+  "wanzi.menu.Wheel Tweak": "滚轮转移物品",
+  "wanzi.menu.LMB Tweak With Item": "手持物品时左键拖动",
+  "wanzi.menu.LMB Tweak Without Item": "空手时左键拖动",
+  "wanzi.menu.Wheel Tweak Search Order": "滚轮查找顺序",
+  "wanzi.menu.Scroll Direction": "滚轮方向",
+  "wanzi.menu.Scroll Scaling": "滚动数量",
+  "wanzi.menu.Debug Mode": "调试模式",
+  "wanzi.menu.Multiple Wheel Clicks Move Multiple Items": "滚动几格就移动几个物品",
+  "wanzi.menu.Always Move One Item (macOS Compatibility)": "每次只移动一个物品（兼容 macOS）",
+  "wanzi.menu.Down to Push, Up to Pull": "向下移出，向上移入",
+  "wanzi.menu.Up to Push, Down to Pull": "向上移出，向下移入",
+  "wanzi.menu.Inventory Position Aware": "按物品栏位置判断",
+  "wanzi.menu.Inventory Position Aware, Inverted": "按物品栏位置反向判断",
+  "wanzi.menu.First to Last": "从前往后",
+  "wanzi.menu.Last to First": "从后往前"
+}

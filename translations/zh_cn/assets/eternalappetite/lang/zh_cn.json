@@ -1,5 +1,8 @@
 {
   "item.eternalappetite.eternal_food": "永恒食物",
   "tooltip.eternalappetite.stored_hunger": "已储存的饥饿值：%d",
-  "tooltip.eternalappetite.stored_saturation": "已储存的饱和度：%s"
+  "tooltip.eternalappetite.stored_saturation": "已储存的饱和度：%s",
+  "eternalappetite.configuration.title": "永恒食欲设置",
+  "eternalappetite.configuration.section.eternalappetite.common.toml": "通用设置",
+  "eternalappetite.configuration.section.eternalappetite.common.toml.title": "永恒食欲 · 通用"
 }

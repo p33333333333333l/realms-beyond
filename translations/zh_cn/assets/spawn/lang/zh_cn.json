@@ -18,5 +18,10 @@
   "structure.spawn.tide_pool": "潮池",
   "structure.spawn.tropical_island": "热带岛屿",
   "structure.spawn.volcanic_island": "火山岛屿",
-  "subtitles.entity.spawn.angler_fish.bite": "鮟鱇鱼：撕咬"
+  "subtitles.entity.spawn.angler_fish.bite": "鮟鱇鱼：撕咬",
+  "spawn.configuration.title": "生机遍布设置",
+  "spawn.configuration.section.spawn.server.toml": "服务端设置",
+  "spawn.configuration.section.spawn.server.toml.title": "生机遍布 · 服务端",
+  "spawn.configuration.section.spawn.client.toml": "客户端设置",
+  "spawn.configuration.section.spawn.client.toml.title": "生机遍布 · 客户端"
 }

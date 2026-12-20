@@ -1,5 +1,16 @@
 {
   "item.simulatedcoasters.red_balloon.tooltip.behaviour3": "_收回_气球，不会弄破附近的气球",
   "item.simulatedcoasters.red_balloon.tooltip.condition3": "潜行时使用扳手",
-  "simulatedcoasters.cart.link_already": "这些矿车已经连接"
+  "simulatedcoasters.cart.link_already": "这些矿车已经连接",
+  "simulatedcoasters.configuration.title": "机械动力：过山车设置",
+  "simulatedcoasters.configuration.section.simulatedcoasters.common.toml": "通用设置",
+  "simulatedcoasters.configuration.section.simulatedcoasters.common.toml.title": "机械动力：过山车 · 通用",
+  "simulatedcoasters.configuration.universalDragCompensationFraction": "阻力补偿比例",
+  "simulatedcoasters.configuration.universalDragCompensationFraction.tooltip": "抵消轨道车及其子空间上铆钉受到的维度阻力。越接近 1，阻尼越弱，同时发生多次接触时可能冲过头。",
+  "simulatedcoasters.configuration.maxChainLiftSpanBlocks": "提升链跨度上限（格）",
+  "simulatedcoasters.configuration.maxChainLiftSpanBlocks.tooltip": "沿轨道中心线测量提升链的最大长度。",
+  "simulatedcoasters.configuration.maxTrackConnectionSpanBlocks": "轨道连接跨度上限（格）",
+  "simulatedcoasters.configuration.maxTrackConnectionSpanBlocks.tooltip": "铺设轨道时，两个锚点之间允许的最大直线距离。",
+  "simulatedcoasters.configuration.maxBalloonPayloadMass": "气球载重上限",
+  "simulatedcoasters.configuration.maxBalloonPayloadMass.tooltip": "气球在系绳锚点可承托的子空间质量上限，使用 Sable 质量单位。只补偿重量，不改变空载上升速度。"
 }

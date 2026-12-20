@@ -16,5 +16,7 @@
   "waystones.configuration.general.warpPlateCooldownTime": "传送石盘冷却时间",
   "waystones.configuration.general.warpPlateCooldownTime.tooltip": "实体离开目标传送石盘后，必须经过多少刻才能再次从同一传送石盘传送。",
   "waystones.configuration.teleports.enableDurability": "启用耐久损耗",
-  "waystones.configuration.teleports.enableDurability.tooltip": "设为 false 时，传送石不再损失耐久度。"
+  "waystones.configuration.teleports.enableDurability.tooltip": "设为 false 时，传送石不再损失耐久度。",
+  "waystones.configuration.section.waystones.common.toml": "通用设置",
+  "waystones.configuration.section.waystones.common.toml.title": "传送石碑 · 通用"
 }

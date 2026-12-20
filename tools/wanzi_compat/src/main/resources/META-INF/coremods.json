@@ -8,7 +8,7 @@
   "wanzi_compat_road_gate": "coremods/road_gate.js",
   "wanzi_compat_blueprint_warmup": "coremods/blueprint_warmup.js",
   "wanzi_compat_punchy_catalog": "coremods/punchy_catalog.js",
-  "wanzi_compat_profet_text": "coremods/profet_text.js",
+  "wanzi_compat_menu_text": "coremods/menu_text.js",
   "wanzi_compat_blur_logging": "coremods/blur_logging.js",
   "wanzi_compat_font_reload": "coremods/font_reload.js",
   "wanzi_compat_guardian_slots": "coremods/guardian_slots.js",

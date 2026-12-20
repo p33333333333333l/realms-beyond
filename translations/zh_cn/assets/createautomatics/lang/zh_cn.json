@@ -121,5 +121,8 @@
   "screen.createautomatics.trip_plan.time_value": "等待：%s 秒",
   "screen.createautomatics.trip_plan.wait": "停靠并等待",
   "screen.createautomatics.trip_plan.waypoint": "路线点",
-  "scroll_option.createautomatics.controller_speed": "结构速度"
+  "scroll_option.createautomatics.controller_speed": "结构速度",
+  "createautomatics.configuration.controller": "控制器",
+  "createautomatics.configuration.maxRpm": "最高转速",
+  "createautomatics.configuration.maxRpm.tooltip": "控制器可选转速和车轮实际转速均受此限制，单位为转/分。"
 }
