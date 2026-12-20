@@ -185,6 +185,14 @@ def add_client_translations(archive, root):
         written.add(target.casefold())
 
 
+def guide_atlas_png():
+    # 224×32 coastal railway above a strip of 16×16 guide controls.
+    palette, *rows = Path(__file__).with_name('guide_atlas.txt').read_text(encoding='ascii').splitlines()
+    if len(rows) != 48 or any(len(row) != 224 for row in rows):
+        raise ValueError('expected a 224x48 guide atlas')
+    return pixel_art_png(rows, dict(pair.split(':') for pair in palette.split()), 6)
+
+
 def profet_sidebar_png():
     # Profet draws 已安装 at 11–13 px. Downsampling 16px Unifont drops whole strokes.
     rows = (
@@ -641,6 +649,7 @@ def build(libraries=None):
                                  profet_sidebar_png())
             write_resource_entry(archive, 'overrides/kubejs/assets/archeological/textures/item/nether_ceramic_scrap.png',
                                  nether_scrap_png())
+            write_resource_entry(archive, 'overrides/kubejs/assets/wanzi/textures/gui/guide.png', guide_atlas_png())
             add_overrides(archive, "client", "overrides")
             add_pack_profiles(archive)
             add_data_overrides(archive, "overrides", changes)

@@ -583,6 +583,10 @@ class BuildReleaseTests(unittest.TestCase):
                     lang = json.loads(client.read(f"overrides/kubejs/assets/{namespace}/lang/zh_cn.json"))
                     self.assertIn(events[attack]["subtitle"], lang)
                     self.assertFalse(any(name.endswith(path) for name in server.namelist()))
+                atlas = "kubejs/assets/wanzi/textures/gui/guide.png"
+                guide = client.read("overrides/" + atlas)
+                self.assertEqual(guide[16:26], bytes.fromhex("000000e0 00000030 08 06"))  # 224x48 RGBA
+                self.assertFalse(any("kubejs/assets/wanzi/" in name for name in server.namelist()))
                 scrap = "kubejs/assets/archeological/textures/item/nether_ceramic_scrap.png"
                 png = client.read("overrides/" + scrap)
                 self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")

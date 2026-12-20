@@ -266,25 +266,42 @@ boost('flier')
 assert.ok(flier.done.has('wanzi:discovery/wings'))
 
 // The guide links real progress, including all of our optional goals exactly once.
-const guide = vm.createContext({ Java: { loadClass: () => class { static parse(id) { return id } } }, NativeEvents: { onEvent() {} } })
+const languages = ['zh_cn', 'en_us'].map(code => JSON.parse(fs.readFileSync(
+    path.join(overrides, `client/kubejs/assets/wanzi/lang/${code}.json`), 'utf8')))
+assert.deepEqual(Object.keys(languages[0]).sort(), Object.keys(languages[1]).sort())
+const guideEvents = new Map()
+const guide = vm.createContext({
+    Java: { loadClass: () => class {
+        static parse(id) { return id }
+        static translatable(key) {
+            for (const lang of languages) assert.ok(lang[key], key)
+            return { getString: () => languages[0][key] }
+        }
+    } },
+    Item: { of: id => id }, NativeEvents: { onEvent(type, fn) { guideEvents.set(type, fn) } }
+})
 vm.runInContext(fs.readFileSync(path.join(overrides, 'client/kubejs/client_scripts/advancement_guide.js'), 'utf8'), guide)
 const routes = vm.runInContext('guideRoutes', guide)
 const linked = new Set()
+const emptyTree = { 'get(net.minecraft.resources.ResourceLocation)': () => null }
+for (const key of ['title', 'tree', 'info', 'back', 'stage.0', 'stage.1', 'stage.2']) guide.guideLabel(key)
 assert.equal(routes.length, 18)
 for (const [name, icon, goals] of routes) {
-    assert.ok(name && icon)
+    assert.ok(guide.guideLabel(name) && icon)
     assert.equal(goals.length, 6, name)
-    for (const [id, action] of goals) {
+    for (const [id, item] of goals) {
         assert.match(id, /^[a-z_]+:[a-z0-9_/]+$/)
-        assert.ok(action && !linked.has(id), id)
+        const unseen = guide.guideProgress({}, emptyTree, [id, item])
+        assert.ok(unseen.action && unseen.icon && !linked.has(id), id)
+        assert.ok(!unseen.node && !unseen.done && !unseen.count)
         linked.add(id)
     }
 }
 for (const [id, entry] of advances) assert.equal(linked.has(id), !!entry.parent, id)
 for (const [width, height] of [[256, 160], [320, 200], [320, 240], [427, 267], [640, 400], [1920, 1080]]) {
     const box = guide.guideLayout({ width, height })
-    assert.ok(box.x >= 6 && box.y >= 29 && (box.y + box.row * 6 + 4) * box.scale <= height)
-    assert.ok(Math.abs(box.y - 29 - (height / box.scale - box.y - box.row * 6 - 4)) < 2)
+    assert.ok(box.x >= 6 && box.y >= 34 && (box.y + box.row * 6 + 6) * box.scale <= height)
+    assert.ok(Math.abs(box.y - 34 - (height / box.scale - box.y - box.row * 6 - 6)) < 2)
     const hit = (x, y) => guide.guideHit(box, x * box.scale, y * box.scale)
     vm.runInContext('guideRoute = null', guide)
     routes.forEach((_, i) => {
@@ -295,12 +312,17 @@ for (const [width, height] of [[256, 160], [320, 200], [320, 240], [427, 267], [
     assert.equal(hit(box.x + box.col - 1, box.y), -1)
     vm.runInContext('guideRoute = 0', guide)
     for (let i = 0; i < 6; ++i) assert.equal(hit(box.x + box.w / 2, box.y + (i + 0.5) * box.row), i)
+    if (box.side) routes.forEach((_, i) => {
+        const x = box.x + box.side * (i % 3 + 0.5), y = box.y + (Math.floor(i / 3) + 0.5) * box.row
+        assert.equal(hit(x, y), i + 18)
+    })
+    for (let i = 0; i < 3; ++i) {
+        assert.equal(hit(box.x + box.side * 3 + 11, box.y + (2 * i + 1) * box.row - 1), -4 - i)
+    }
     assert.equal(hit(box.x + 10, box.y - 10), -3)
     assert.equal(hit(box.x + box.w - 10, box.y - 10), -2)
 }
 const step = routes[0][2][0]
-const unseen = guide.guideProgress({}, { 'get(net.minecraft.resources.ResourceLocation)': () => null }, step)
-assert.ok(!unseen.node && !unseen.done && unseen.action === step[1] && unseen.status === '')
 for (const done of [false, true]) {
     const widget = {
         getDisplay: () => ({ getTitle: () => ({ getString: () => '目标' }) }),
@@ -308,5 +330,27 @@ for (const done of [false, true]) {
     }
     const goal = guide.guideProgress({ getAdvancementWidget: () => widget }, { 'get(net.minecraft.resources.ResourceLocation)': id => id }, step)
     assert.equal(goal.node, step[0])
-    assert.equal(goal.status, done ? '已完成' : '1/2')
+    assert.equal(goal.done, done)
+    assert.equal(goal.count, done ? '' : '1/2')
 }
+
+// The click opening the tree can still dispatch a drag. A fresh press should pan normally.
+const guideScreen = vm.runInContext('new GuideScreen()', guide)
+function guideEvent(name) {
+    let cancelled = false
+    guideEvents.get('net.neoforged.neoforge.client.event.ScreenEvent$' + name + '$Pre')({
+        getScreen: () => guideScreen, getButton: () => 0, getKeyCode: () => 259,
+        getMouseX: () => 160, getMouseY: () => 120, setCanceled(value) { cancelled = value }
+    })
+    return cancelled
+}
+vm.runInContext('guideOpen = false; guideFocus = {}; guideRoute = 1', guide)
+assert.ok(guideEvent('MouseDragged'))
+assert.ok(vm.runInContext('guideFocus', guide))
+assert.ok(!guideEvent('MouseButtonPressed'))
+assert.ok(!guideEvent('MouseDragged'))
+assert.ok(guideEvent('KeyPressed'))
+assert.ok(vm.runInContext('guideOpen && guideRoute === 1', guide))
+assert.ok(guideEvent('KeyPressed'))
+assert.ok(vm.runInContext('guideRoute === null', guide))
+assert.ok(!guideEvent('KeyPressed'))
