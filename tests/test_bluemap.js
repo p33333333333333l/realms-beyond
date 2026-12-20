@@ -22,9 +22,10 @@ async function test() {
         updates: 0, updateLoadedMapArea() { this.updates++ }
     }
     const bluemap = { mapViewer: viewer, settings: { useCookies: false } }
+    const warnings = []
     let check, data = { version: 'a' }
     vm.runInNewContext(fs.readFileSync(`${__dirname}/../bluemap/web/assets/auto-update.js`, 'utf8'), {
-        window: { bluemap }, document, AbortSignal, console,
+        window: { bluemap }, document, AbortSignal, console: { warn: (_, error) => warnings.push(error.message) },
         setInterval(fn) { check = fn }, fetch: async () => ({ ok: true, json: () => data })
     })
     await new Promise(setImmediate)
@@ -48,6 +49,28 @@ async function test() {
     await new Promise(setImmediate)
     assert.equal(high.tiles.size + low.tiles.size, 0)
     assert.equal(viewer.updates, 2)
+    assert.deepEqual(warnings, [])
+
+    // First unloading fails, then the viewer fails with the changed tile already gone.
+    const key = 'x0z10'
+    high.tiles.set(key, { unload() { throw new Error('unload') } })
+    low.tiles.set(key, { unload() { throw new Error('unrelated tile') } })
+    data = { previous: 'd', version: 'e', changed: [`world:0:${key}`] }
+    await check()
+    assert.deepEqual(warnings, ['unload'])
+    high.tiles.set(key, tile)
+    const update = viewer.updateLoadedMapArea
+    viewer.updateLoadedMapArea = () => { throw new Error('refresh') }
+    await check()
+    assert.deepEqual(warnings, ['unload', 'refresh'])
+    assert.equal(high.tiles.size, 0)
+    viewer.updateLoadedMapArea = update
+    await check()
+    await check()
+    assert.equal(viewer.updates, 3)
+    assert.equal(viewer.tileCacheHash, 'e')
+    assert.equal(low.tiles.size, 1)
+    assert.deepEqual(warnings, ['unload', 'refresh'])
 }
 
 test().catch(error => { console.error(error); process.exitCode = 1 })

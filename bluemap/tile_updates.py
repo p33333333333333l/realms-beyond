@@ -1,18 +1,29 @@
 """Publish changes to BlueMap 5.7 file-storage tiles; run from its data folder."""
 
 import json
+import os
 import re
 from pathlib import Path
 from uuid import uuid4
+
+
+def tile_files(root):
+    def on_error(error):
+        # New dimensions can have no tiles yet. Other errors invalidate the scan.
+        if not isinstance(error, FileNotFoundError):
+            raise error
+
+    for directory, _, files in os.walk(root, onerror=on_error):
+        for name in files:
+            if name.endswith(('.prbm.gz', '.png')):
+                yield Path(directory) / name
 
 
 def snapshot(web):
     tiles = {}
     for name in json.loads((web / 'settings.json').read_text())['maps']:
         root = web / 'maps' / name / 'tiles'
-        for path in root.rglob('*'):
-            if not path.name.endswith(('.prbm.gz', '.png')):
-                continue
+        for path in tile_files(root):
             # BlueMap splits decimal digits into directories: 0/x-6/6/z3/2.prbm.gz.
             layer, _, coords = path.relative_to(root).as_posix().partition('/')
             match = re.fullmatch(r'(x-?\d+z-?\d+)\.(prbm\.gz|png)', coords.replace('/', ''))
@@ -26,6 +37,14 @@ def snapshot(web):
     return tiles
 
 
+def read_record(path):
+    try:
+        data = json.loads(path.read_text())
+    except (FileNotFoundError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def write_json(path, data):
     temp = path.with_suffix('.tmp')
     temp.write_text(json.dumps(data, separators=(',', ':')))
@@ -35,17 +54,23 @@ def write_json(path, data):
 def publish(root):
     state = root / 'tile-state.json'
     public = root / 'web' / 'assets' / 'tile-updates.json'
-    prior = json.loads(state.read_text()) if state.exists() else {}
-    old = prior.get('tiles', {})
     tiles = snapshot(root / 'web')
-    if old == tiles and prior and public.exists():
-        return
+    prior = read_record(state)
+    old = prior.get('tiles')
+    previous = prior.get('version')
+    delta = None
+    # A crash between the two replacements can leave clients on a different revision.
+    if previous and isinstance(old, dict) and previous == read_record(public).get('version'):
+        if old == tiles:
+            return
+        changed = [k for k in old.keys() | tiles.keys() if old.get(k) != tiles.get(k)]
+        if len(changed) <= 512:
+            delta = sorted(changed)
+    else:
+        previous = None
 
-    changed = [k for k in old.keys() | tiles.keys() if old.get(k) != tiles.get(k)]
     version = 'tiles-' + uuid4().hex
-    # A rebuild only needs a new cache key, not a list of every rendered tile.
-    delta = sorted(changed) if prior and len(changed) <= 512 else None
-    write_json(public, {'version': version, 'previous': prior.get('version'), 'changed': delta})
+    write_json(public, {'version': version, 'previous': previous, 'changed': delta})
     write_json(state, {'version': version, 'tiles': tiles})
 
 
