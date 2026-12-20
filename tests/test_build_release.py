@@ -510,6 +510,7 @@ class BuildReleaseTests(unittest.TestCase):
                 quark.optionxform = str
                 quark.read_string(configs["quark-common.toml"].decode())
                 self.assertTrue(quark.getboolean("oddities", '"Totem Of Holding"'))
+                self.assertFalse(quark.getboolean("client.variant_animal_textures", '"Enable L G B T Bees"'))
                 self.assertNotIn("overrides/configureddefaults/config/yagm.yaml", client.namelist())
                 self.assertNotIn("overrides/server/config/yagm.yaml", server.namelist())
                 totem = quark["oddities.totem_of_holding"]

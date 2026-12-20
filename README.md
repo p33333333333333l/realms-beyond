@@ -119,6 +119,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 旧测试实例请先退出游戏，备份存档和配置。含[星野牧歌](#选装取舍)的单人存档保留在原实例，只用副本试开。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
+**关闭彩条蜜蜂**。已有客户端会保留原设置。要关闭这个彩蛋，在客户端 `config/quark-common.toml` 的 `[client.variant_animal_textures]` 下设 `"Enable L G B T Bees" = false`，再启动游戏。无需改服务器配置。
+
 **进服时因覆雪草崩溃**。退出游戏，在客户端 `config/mc2_interactivefoliage.json` 的 `blacklist` 数组里加入 `{"block":"nomansland:frosted_grass[snowlogged=true]","mode":"disabled"}`，保留其他设置，重新启动游戏。文件不存在时，把[预设文件](overrides/client/configureddefaults/config/mc2_interactivefoliage.json)放进实例的 `config/`。预设不会覆盖已有文件。
 
 **试用[新版测试包](#模组更新核查)**，建议另建实例。手动更新副本时，除模组外还要同步 `kubejs/data/`、`kubejs/client_scripts/hand_animations.js` 和离线汉化。把 `SPBR_Legacy-261207.zip` 换成 `SPBR_Legacy-261218.zip`，从包内 `overrides/configureddefaults/config/packed_packs/profiles/resourcepacks/` 复制 `realms-beyond-spbr.profile.json` 到实例的 `config/packed_packs/profiles/resourcepacks/`。保留个人预设和 `options.txt`。
@@ -354,6 +356,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - [Chloride](overrides/client/configureddefaults/config/chloride-client.toml)：关闭「显示帧率」，开启「清晰旁观」。「真实亮度」设为「更亮」，「黑暗等级」设为「暗」，「树叶剔除」设为「全部」。
 - [Diorama 小地图](overrides/client/configureddefaults/diorama/config.json)默认在左上角，边长 96 像素，北向朝上。每格 0.75 像素，文字大小 83%。显示指南针、坐标、群系、玩家、生物、掉落物、死亡点、床和路点。
 - [Iris](overrides/client/configureddefaults/config/iris.properties) 默认启用 [Complementary Unbound 预设](overrides/client/configureddefaults/shaderpacks/ComplementaryUnbound_r5.10.1.zip.txt)。LabPBR（`RP_MODE=3`）读取资源包的法线和高光贴图，法线贴图强度 140%，方块反射质量「高」，视差遮蔽映射（POM）距离 16 格。橡木木板、砖块和石砖有高度变化，金块和铜块主要看反光。阴影距离上限 32 区块。
+- **蜜蜂外观**。新客户端默认关闭 Quark 的彩条蜜蜂彩蛋，用命名牌取名 `beequeer` 也不会换上彩条。其他动物的外观变体不变。
 - **太阳外观与光影**。默认日月风格 Reimagined（`SUN_MOON_STYLE_DEFINE=1`）沿用游戏的太阳贴图，当前 18 个锁定资源包都没有替换它。检查 `logs/latest.log` 中 Iris 最后一次加载的结果。`Using shaderpack: ComplementaryUnbound_r5.10.1.zip` 表示已加载，`Falling back to normal rendering without shaders` 表示加载失败。若 `shaderpacks/` 里只有 `.zip.txt` 预设，需补齐同名的 `.zip` 光影包。
 - **[官网首屏](https://mc.p3l.me/)实拍**用主世界副本，原版视距 13 区块，Distant Horizons 3.4.1 远景半径 64 区块。日志确认 27 项资源按预设顺序加载，Iris 启用 Complementary Unbound r5.10.1，进入主世界后未回退。固定时间和机位关闭远景，远处的桥拱、冰山和树林消失，重新开启后恢复。拍摄时把光影的 `ATM_FOG_DISTANCE` 设为 300、`ATM_FOG_MULT` 设为 0.50，未改变新实例默认设置。只有已生成且处理过的区块能显示远景。
 - [资源包顺序](overrides/client/configureddefaults/options.txt)从下到上为离线汉化、Serilum 翻译、Extract Rooms 的 Lootr 模型、Punchy 底包、原版、模组资源、Friendly Art、Vanilla Ultra、Create Ultra、机械动力附属汉化、模组剑、Hyper Punchy、游泳修复、灯笼、药水、风弹、末影水晶、箭、Waystones、Effect Icons Recrafted、I18n、钠汉化、结构汉化、Alterna 鲑鱼、Alterna 三叉戟、Respawned、Respawned Eggs。游泳修复和结构汉化均预设为「不兼容仍启用」。游泳修复标注 1.21.9 以上格式，1.21.1 实测读到了其中的玩家动作文件。

@@ -5,3 +5,6 @@
 "Allow Anyone To Collect" = false
 "Dark Souls Mode" = false
 "Spawn Totem on PVP Kill" = true
+
+[client.variant_animal_textures]
+"Enable L G B T Bees" = false
