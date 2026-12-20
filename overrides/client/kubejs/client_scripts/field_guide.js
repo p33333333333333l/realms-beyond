@@ -46,11 +46,12 @@ ItemEvents.modifyTooltips(event => {
     hint('create:encased_fan', '让风穿过水，对准置物台上的粉碎粗铁就能水洗')
     hint('create:mechanical_press', '下方放置物台压板材，换成工作盆能给湿海绵挤水')
 
-    hint('create:wheat_flour', '加一桶水做面团，也能用鼓风机水洗')
-    hint('kaleidoscope_cookery:flour', '加一桶水做生面团，用鼓风机水洗做面团')
-    for (const dough of ['create:dough', 'kaleidoscope_cookery:raw_dough']) {
-        hint(dough, '放进熔炉烤面包，或配上生肉和蔬菜做裹馅面食')
-    }
+    hint('kaleidoscope_cookery:flour', '一桶水能和 1～8 份面粉。用鼓风机水洗也能做生面团')
+    hint('kaleidoscope_cookery:raw_dough', '放进熔炉烤面包，或配上生肉和蔬菜做裹馅面食')
+    hint('create:wheat_flour', '单独放入合成栏，换成面粉')
+    hint('create:dough', '单独放入合成栏，换成生面团')
+    hint('create:copper_nugget', '可作机枪炮塔的弹药，九个铜粒能合成一个铜锭')
+    hint('turnkey_factory:copper_nugget', '单独放入合成栏，换成机械动力的铜粒')
     hint('kaleidoscope_cookery:stuffed_dough_food', '蒸笼蒸包子，汤锅煮饺子，炒锅煎馅饼')
     hint('cratedelight:bread_bag', '放进合成栏，拆回九个面包')
     hint('fishermens_trap:fishtrap', '放进河里，旁边留一格水。试试用面包作饵')

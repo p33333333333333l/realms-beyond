@@ -1,0 +1,4 @@
+{
+  "remove": ["turnkey_factory:copper_nugget"],
+  "values": ["create:copper_nugget"]
+}

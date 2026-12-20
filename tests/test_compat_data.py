@@ -37,15 +37,52 @@ class CompatDataTests(unittest.TestCase):
         with (DATA / namespace / kind / f"{path}.json").open(encoding="utf-8") as stream:
             return json.load(stream, object_pairs_hook=unique_keys)
 
-    def test_first_start_flour_conversions_reuse_better_loot_ids(self):
-        # Better Loot merges by ID on restart. A different ID would leave duplicate recipes.
-        create, cookery = "create:wheat_flour", "kaleidoscope_cookery:flour"
-        for source, target in ((create, cookery), (cookery, create)):
-            name = f"flour_from_{source}_to_{target}".replace(":", "_")
-            recipe = self.load("recipe", f"better_loot_zibura:convertible/{name}")
+    def test_legacy_materials_convert_only_to_the_canonical_items(self):
+        flour, dough = "kaleidoscope_cookery:flour", "kaleidoscope_cookery:raw_dough"
+        # Better Loot generates recipes and loot from this same pool on reload.
+        pool = self.load("better_loot_zibura/item_unifications", "better_loot_zibura:convertible/flour")
+        self.assertEqual(pool, {"replace": True, "values": [flour]})
+        prefix = "better_loot_zibura:convertible/flour_from_"
+        for name in ("kaleidoscope_cookery_flour_to_create_wheat_flour", "create_wheat_flour_to_kaleidoscope_cookery_flour"):
+            self.assertEqual(self.load("recipe", prefix + name), {CONDITIONS: [{"type": "neoforge:false"}]})
+        # Create excludes IDs ending in _manual_only from its automatic processing pages.
+        for name, source, target, tags in (
+            ("wanzi:unify/flour_manual_only", "create:wheat_flour", flour,
+             ("flours", "flours/wheat")),
+            ("wanzi:unify/dough_manual_only", "create:dough", dough, ("foods/dough", "foods/dough/wheat")),
+            ("wanzi:unify/copper_nugget_manual_only", "turnkey_factory:copper_nugget", "create:copper_nugget",
+             ("nuggets", "nuggets/copper")),
+        ):
+            recipe = self.load("recipe", name)
             self.assertEqual(recipe["type"], "minecraft:crafting_shapeless")
             self.assertEqual(recipe["ingredients"], [item(source)])
             self.assertEqual(recipe["result"], {"id": target})
+            for tag in tags:
+                self.assertEqual(self.load("tags/item", f"c:{tag}"), {"remove": [source], "values": [target]})
+
+    def test_mechanical_processing_preserves_yield_and_cost(self):
+        flour, dough = "kaleidoscope_cookery:flour", "kaleidoscope_cookery:raw_dough"
+        milling = self.load("recipe", "create:milling/wheat")
+        self.assertEqual(milling["ingredients"], [item("minecraft:wheat")])
+        self.assertEqual(milling["processing_time"], 150)
+        self.assertEqual(milling["results"], [
+            {"id": flour}, {"id": flour, "chance": 0.25, "count": 2},
+            {"id": "minecraft:wheat_seeds", "chance": 0.25},
+        ])
+        water = {"type": "neoforge:single", "amount": 1000, "fluid": "minecraft:water"}
+        for path, fluids in (("splashing/wheat_flour", []), ("mixing/dough_by_mixing", [water])):
+            recipe = self.load("recipe", f"create:{path}")
+            self.assertEqual(recipe["ingredients"], [{"tag": "c:flours/wheat"}, *fluids])
+            self.assertEqual(recipe["results"], [{"id": dough}])
+        paste = self.load("recipe", "create_factory:cake_paste")
+        self.assertEqual(paste["heat_requirement"], "heated")
+        self.assertCountEqual(paste["ingredients"], [item("minecraft:sugar"), item(dough), item("minecraft:egg"),
+                                                    {"type": "neoforge:tag", "tag": "c:milk", "amount": 250}])
+        self.assertEqual(paste["results"], [{"id": "create_factory:cake_paste", "count": 2}])
+        for path in ("smelting/bread", "smoking/bread", "campfire_cooking/bread", "crafting/appliances/slime_ball"):
+            entry = self.load("advancement", f"create:recipes/misc/{path}")
+            self.assertEqual(entry["criteria"]["has_item"]["conditions"]["items"], [{"items": dough}])
+            self.assertEqual(entry["rewards"], {"recipes": [f"create:{path}"]})
 
     def test_utility_recipe_unlocks_are_silent(self):
         for name, ingredient, recipe in (
@@ -60,22 +97,17 @@ class CompatDataTests(unittest.TestCase):
             }])
             self.assertEqual(entry["rewards"], {"recipes": [recipe]})
 
-    def test_dough_uses_the_matching_flour_and_recipe_book_entry(self):
-        # Both flours are in c:flours/wheat, but Cookery already has a water bucket recipe.
-        recipe = self.load("recipe", "create:crafting/appliances/dough")
-        self.assertEqual(recipe["type"], "minecraft:crafting_shapeless")
-        self.assertCountEqual(recipe["ingredients"], [item("create:wheat_flour"), item("minecraft:water_bucket")])
-        self.assertEqual(recipe["result"], {"id": "create:dough"})
-        for path, key, ingredients, reward in (
-            ("create:recipes/misc/crafting/appliances/dough", "has_item", "create:wheat_flour",
-             "create:crafting/appliances/dough"),
-            ("minecraft:recipes/food/flour_from_1_wheat", "has_wheat", ["minecraft:wheat", "kaleidoscope_cookery:flour"],
-             "minecraft:flour_from_1_wheat"),
-        ):
-            entry = self.load("advancement", path)
-            self.assertEqual(entry["criteria"][key]["conditions"]["items"], [{"items": ingredients}])
-            self.assertEqual(entry["requirements"], [[key, "has_the_recipe"]])
-            self.assertEqual(entry["rewards"], {"recipes": [reward]})
+    def test_only_cookery_unlocks_bucket_kneading(self):
+        # Create also derives an automatic mixing display from each bucket recipe.
+        disabled = {CONDITIONS: [{"type": "neoforge:false"}]}
+        self.assertEqual(self.load("recipe", "create:crafting/appliances/dough"), disabled)
+        self.assertEqual(self.load("advancement", "create:recipes/misc/crafting/appliances/dough"), disabled)
+        entry = self.load("advancement", "minecraft:recipes/food/flour_from_1_wheat")
+        self.assertEqual(entry["criteria"]["has_wheat"]["conditions"]["items"], [
+            {"items": ["minecraft:wheat", "kaleidoscope_cookery:flour"]}
+        ])
+        self.assertEqual(entry["requirements"], [["has_wheat", "has_the_recipe"]])
+        self.assertEqual(entry["rewards"], {"recipes": ["minecraft:flour_from_1_wheat"]})
 
     def test_backrooms_random_loot_is_limited_to_supplies(self):
         # Extractrooms scans the full registry if both whitelists are empty.
@@ -324,8 +356,8 @@ class CompatDataTests(unittest.TestCase):
 
     def test_barrel_recipes_keep_their_distinct_grains_and_brewing_properties(self):
         for drink, ingredients in (
-            ("maotai", ["minecraft:wheat", "create:dough"]),
-            ("dassai", ["create:wheat_flour"]),
+            ("maotai", ["minecraft:wheat", "kaleidoscope_cookery:raw_dough"]),
+            ("dassai", ["kaleidoscope_cookery:flour"]),
         ):
             with self.subTest(drink=drink):
                 self.assertEqual(self.load("recipe", f"kaleidoscope_world_liquor:barrel/{drink}"), {

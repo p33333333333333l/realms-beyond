@@ -85,6 +85,7 @@ assert.deepEqual(lift.conditions.location, [
 
 // Flour and dough count across separate pickups, not just in the same inventory.
 const dough = advances.get('wanzi:discovery/dough')
+assert.equal(dough.display.icon.id, 'kaleidoscope_cookery:flour')
 assert.equal(dough.requirements, undefined)
 for (const [step, items] of Object.entries({
     flour: ['create:wheat_flour', 'kaleidoscope_cookery:flour'],
@@ -125,6 +126,23 @@ for (const [item, key] of [
     assert.ok(render('Mouse 7').includes('Mouse 7'), item)
     assert.ok(render('F12').includes('F12'), item)
 }
+
+// REI keeps production recipes visible and hides only the compatibility inputs and conversions.
+const hiddenItems = [], hiddenRecipes = []
+load('client/kubejs/client_scripts/unified_materials.js', {
+    RecipeViewerEvents: {
+        removeEntries(type, fn) {
+            assert.equal(type, 'item')
+            fn({ remove: id => hiddenItems.push(id) })
+        },
+        removeRecipes: fn => fn({ remove: ids => hiddenRecipes.push(...ids) })
+    }
+})
+assert.deepEqual(hiddenItems.sort(), ['create:dough', 'create:wheat_flour', 'turnkey_factory:copper_nugget'])
+for (const id of hiddenItems) assert.ok(tips.has(id), id)
+assert.deepEqual(hiddenRecipes.sort(), [
+    'wanzi:unify/copper_nugget_manual_only', 'wanzi:unify/dough_manual_only', 'wanzi:unify/flour_manual_only'
+])
 
 for (const name of ['catch', 'explore', 'tumbleweed']) {
     assert.equal(advances.get(`wanzi:discovery/${name}`).criteria[name].trigger, 'minecraft:impossible')

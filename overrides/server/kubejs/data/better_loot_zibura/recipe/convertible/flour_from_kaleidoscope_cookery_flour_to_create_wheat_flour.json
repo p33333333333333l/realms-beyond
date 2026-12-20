@@ -1,6 +1,3 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [{"item": "kaleidoscope_cookery:flour"}],
-  "result": {"id": "create:wheat_flour"}
+  "neoforge:conditions": [{"type": "neoforge:false"}]
 }

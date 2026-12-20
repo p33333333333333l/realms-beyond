@@ -1,0 +1,4 @@
+{
+  "remove": ["create:wheat_flour"],
+  "values": ["kaleidoscope_cookery:flour"]
+}

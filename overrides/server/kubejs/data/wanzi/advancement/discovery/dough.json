@@ -1,9 +1,9 @@
 {
   "parent": "wanzi:discovery/root",
   "display": {
-    "icon": {"id": "create:wheat_flour"},
+    "icon": {"id": "kaleidoscope_cookery:flour"},
     "title": "从麦田到案板",
-    "description": "面粉和面团各拿到一次。试试用石磨磨小麦，再加水和面",
+    "description": "拿到面粉和生面团。试试用石磨磨小麦，再加水和面",
     "announce_to_chat": true
   },
   "criteria": {

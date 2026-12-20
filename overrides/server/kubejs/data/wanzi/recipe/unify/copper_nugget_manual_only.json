@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{"item": "turnkey_factory:copper_nugget"}],
+  "result": {"id": "create:copper_nugget"}
+}

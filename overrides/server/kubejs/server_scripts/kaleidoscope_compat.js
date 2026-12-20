@@ -13,7 +13,8 @@ ServerEvents.generateData('last', event => {
     }
 
     if (!Platform.isLoaded('farmersdelight')) {
-        skip('farmersdelight', '', 'cod_roll honey_glazed_ham_block kelp_roll roasted_mutton_chops salmon_roll steak_and_potatoes tomato_seeds')
+        // The always-on pack also duplicates Create's bread recipes for the same dough tag.
+        skip('farmersdelight', '', 'bread_from_smelting bread_from_smoking cod_roll honey_glazed_ham_block kelp_roll roasted_mutton_chops salmon_roll steak_and_potatoes tomato_seeds')
         skip('farmersdelight', 'chopping_board/add/', 'apple_pie_slice cabbage_leaf cake_slice chocolate_pie_slice kelp_roll_slice pumpkin_slice sweet_berry_cheesecake_slice')
         skip('farmersdelight', 'pot/add/', 'bacon_and_eggs beef_patty cooked_bacon cooked_chicken_cuts cooked_cod_slice cooked_mutton_chops cooked_salmon_slice')
         skip('farmersdelight', 'pot/modify/', 'fried_rice')
