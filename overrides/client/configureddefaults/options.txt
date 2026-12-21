@@ -114,7 +114,7 @@ key_key.maid_useful_tasks.switch_vehicle_control:key.keyboard.v
 key_key.kaleidoscope_sculk.sonic_boom:key.keyboard.semicolon
 key_key.kaleidoscope_sculk.soul_sail:key.keyboard.apostrophe
 key_key.kaleidoscope_contraption.remove_block:key.keyboard.backslash
-key_key.spyglass-improvements.use:key.keyboard.k
+key_key.spyglass-improvements.use:key.keyboard.z
 key_key.curios.open.desc:key.mouse.4
 key_key.golemoverhaul.netherite_golem_summon:key.keyboard.r
 key_key.keybindatlas.open_keyboard:key.keyboard.unknown

@@ -715,14 +715,14 @@ class BuildReleaseTests(unittest.TestCase):
                     ("g", "key_key.punchy.triggerable.sword_inspect_rework"),
                     ("u", "key_key.punchy.triggerable.hyperpunchy_map_look"),
                     ("x", "key_key.touhou_little_maid.stt_chat.desc"),
-                    ("z", "key_key.kubejs.wanzi.quick_help"),
-                    ("k", "key_key.spyglass-improvements.use"),
                     ("h", "key_cos.key.opencosarmorinventory"),
                     ("k:ALT", "key_key.keybindatlas.cycle_sets"),
                     ("comma", "key_key.touhou_little_maid.dismount.desc"),
                     ("period", "key_key.ponderer.trigger_ponder"),
                 ):
                     self.assertEqual([name for name, value in bindings if value == f"key.keyboard.{key}"], [action])
+                self.assertCountEqual([name for name, value in bindings if value == "key.keyboard.z"],
+                                      ["key_key.kubejs.wanzi.quick_help", "key_key.spyglass-improvements.use"])
                 self.assertCountEqual([name for name, value in bindings if value == "key.keyboard.c"],
                                       ["key_quark.keybind.change_hotbar", "key_chloride.zoom"])
                 self.assertEqual(dict(bindings)["key_key.renourisheddelight.view_nutrition"], "key.keyboard.left.shift")
