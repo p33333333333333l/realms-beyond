@@ -542,7 +542,13 @@ for (const [id, icon] of cards) {
     assert.ok(answer.name && answer.action && !answer.action.includes('{'))
 }
 for (const [insect, other] of [['dragonfly', 'clockwork:dragonfly'], ['snail', 'spawn:snail'], ['stick_bug', 'spawn:stickbug']]) {
-    const wild = aim('crittersandcompanions:' + insect), second = aim(other)
+    const first = 'crittersandcompanions:' + insect
+    const wild = aim(first), second = aim(other)
+    assert.notEqual(wild.group, second.group)
+    for (const id of [first, other]) {
+        const key = 'guide.wanzi.find.' + id.replace(':', '.') + '.name'
+        for (const lang of languages) assert.doesNotMatch(lang[key], /[（(·]/, key)
+    }
     assert.notEqual(wild.icon, second.icon)
     assert.notEqual(wild.action, second.action)
 }
