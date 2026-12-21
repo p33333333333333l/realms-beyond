@@ -1,149 +1,240 @@
-// Two independent ideas per stage. IDs point to the real advancement, never a
-// second checklist. Keep the instructions readable before the server sends a node.
+// [category, icon, [[optional tab, [[advancement ID or #reference, icon, stage], …]], …]]
+// Stages describe equipment, not prerequisites. References never count as advancements.
 const guideRoutes = [
-    ['home', 'red_bed', [
-        ['minecraft:adventure/sleep_in_bed', 'red_bed'],
-        ['wanzi:discovery/lantern', 'lantern'],
-        ['wanzi:discovery/outbox', 'hopper'],
-        ['wanzi:discovery/backpack', 'quark:backpack'],
-        ['minecraft:adventure/trade', 'emerald'],
-        ['minecraft:adventure/summon_iron_golem', 'carved_pumpkin']
+    ['home', 'lantern', [
+        ['', [
+            ['wanzi:discovery/lantern', 'lantern', 1],
+            ['wanzi:discovery/backpack', 'quark:backpack', 1],
+            ['wanzi:discovery/outbox', 'hopper', 1]
+        ]]
     ]],
     ['kitchen', 'bread', [
-        ['wanzi:discovery/dough', 'kaleidoscope_cookery:flour'],
-        ['wanzi:discovery/dinner', 'dinnerware:oak_plate'],
-        ['wanzi:discovery/bread_bag', 'cratedelight:bread_bag'],
-        ['kaleidoscope_cookery:stir_fry', 'kaleidoscope_cookery:kitchen_shovel'],
-        ['wanzi:discovery/one_filling', 'kaleidoscope_cookery:dumpling'],
-        ['create:foods', 'create:chocolate_glazed_berries']
+        ['meals', [
+            ['wanzi:discovery/dough', 'kaleidoscope_cookery:flour', 1],
+            ['wanzi:discovery/dinner', 'dinnerware:oak_plate', 1],
+            ['wanzi:discovery/bread_bag', 'cratedelight:bread_bag', 1],
+            ['kaleidoscope_cookery:stir_fry', 'kaleidoscope_cookery:kitchen_shovel', 2],
+            ['wanzi:discovery/one_filling', 'kaleidoscope_cookery:dumpling', 2]
+        ]],
+        ['health', [
+            ['#variety', 'solcarrot:food_book', 1],
+            ['#slots', 'apple', 1],
+            ['#heal', 'golden_carrot', 1]
+        ]],
+        ['bulk', [
+            ['#wash_dough', 'kaleidoscope_cookery:raw_dough', 2],
+            ['#smoke', 'campfire', 2],
+            ['create:foods', 'create:chocolate_glazed_berries', 3]
+        ]]
     ]],
     ['building', 'bricks', [
-        ['wanzi:discovery/boardwalk', 'quark:trowel'],
-        ['wanzi:discovery/bubble_lift', 'soul_sand'],
-        ['create:super_glue', 'create:super_glue'],
-        ['create:extendo_grip', 'create:extendo_grip'],
-        ['maid_smart:mode_build', 'oak_planks'],
-        ['maid_smart:chain_16', 'diamond_ore']
+        ['', [
+            ['wanzi:discovery/boardwalk', 'quark:trowel', 1],
+            ['wanzi:discovery/bubble_lift', 'soul_sand', 1],
+            ['create:super_glue', 'create:super_glue', 2],
+            ['create:extendo_grip', 'create:extendo_grip', 2],
+            ['maid_smart:mode_build', 'oak_planks', 3],
+            ['maid_smart:chain_16', 'oak_stairs', 3]
+        ]]
     ]],
     ['farming', 'wheat', [
-        ['minecraft:husbandry/plant_seed', 'wheat'],
-        ['wanzi:discovery/melons', 'melon_slice'],
-        ['kaleidoscope_cookery:scarecrow', 'kaleidoscope_cookery:scarecrow'],
-        ['touhou_little_maid:maid_base/maid_farm', 'iron_hoe'],
-        ['create:contraption_actors', 'create:mechanical_harvester'],
-        ['create:portable_storage_interface', 'create:portable_storage_interface']
+        ['', [
+            ['wanzi:discovery/melons', 'melon_slice', 1],
+            ['kaleidoscope_cookery:scarecrow', 'kaleidoscope_cookery:scarecrow', 1],
+            ['touhou_little_maid:maid_base/maid_farm', 'iron_hoe', 2],
+            ['create:contraption_actors', 'create:mechanical_harvester', 2],
+            ['create:portable_storage_interface', 'create:portable_storage_interface', 2]
+        ]]
     ]],
     ['forestry', 'spruce_sapling', [
-        ['wanzi:discovery/resin_camp', 'nomansland:tap'],
-        ['nomansland:main/tree_juice', 'nomansland:tap'],
-        ['wanzi:discovery/smoker', 'smoker'],
-        ['create:saw_processing', 'create:mechanical_saw'],
-        ['maid_smart:mode_wood', 'iron_axe'],
-        ['create:deployer', 'create:deployer']
+        ['resin', [
+            ['wanzi:discovery/resin_camp', 'nomansland:tap', 1],
+            ['nomansland:main/tree_juice', 'nomansland:tap', 1],
+            ['wanzi:discovery/smoker', 'smoker', 1]
+        ]],
+        ['timber', [
+            ['maid_smart:mode_wood', 'iron_axe', 1],
+            ['#fell', 'create:mechanical_saw', 2],
+            ['create:deployer', 'create:deployer', 2],
+            ['create:saw_processing', 'create:mechanical_saw', 2]
+        ]]
     ]],
     ['animals', 'cod', [
-        ['minecraft:husbandry/breed_an_animal', 'wheat'],
-        ['wanzi:discovery/catch', 'fishermens_trap:fishtrap'],
-        ['minecraft:husbandry/safely_harvest_honey', 'honey_bottle'],
-        ['touhou_little_maid:maid_base/maid_feed_animal', 'wheat'],
-        ['create:honey_drain', 'beehive'],
-        ['minecraft:husbandry/bred_all_animals', 'golden_carrot']
+        ['', [
+            ['wanzi:discovery/catch', 'fishermens_trap:fishtrap', 1],
+            ['touhou_little_maid:maid_base/maid_feed_animal', 'wheat', 2],
+            ['create:honey_drain', 'beehive', 2],
+            ['minecraft:husbandry/bred_all_animals', 'golden_carrot', 3]
+        ]]
     ]],
-    ['mining', 'iron_pickaxe', [
-        ['minecraft:story/mine_stone', 'wooden_pickaxe'],
-        ['minecraft:story/smelt_iron', 'iron_ingot'],
-        ['minecraft:story/iron_tools', 'iron_pickaxe'],
-        ['minecraft:story/mine_diamond', 'diamond'],
-        ['maid_smart:mode_mine', 'iron_pickaxe'],
-        ['minecraft:nether/obtain_ancient_debris', 'ancient_debris']
+    ['mining', 'create:mechanical_drill', [
+        ['stone', [
+            ['#drill', 'create:mechanical_drill', 1],
+            ['create:millstone', 'create:millstone', 1],
+            ['#collect', 'create:chute', 1],
+            ['create:fan_processing', 'create:encased_fan', 1],
+            ['#extract', 'create:smart_chute', 2]
+        ]],
+        ['prospect', [
+            ['#boundary', 'maid_smart:index_stone', 2],
+            ['maid_smart:mode_mine', 'iron_pickaxe', 2],
+            ['#depth', 'ladder', 2],
+            ['#budget', 'stone', 2]
+        ]],
+        ['shaft', [
+            ['#pulley', 'create:rope_pulley', 2],
+            ['#glue', 'create:super_glue', 2],
+            ['#lower', 'create:gearshift', 2],
+            ['#raise', 'lever', 2]
+        ]],
+        ['bore', [
+            ['#rail', 'create:gantry_shaft', 3],
+            ['#head', 'create:gantry_carriage', 3],
+            ['#reverse', 'create:gearshift', 3],
+            ['#lock', 'redstone_torch', 3]
+        ]],
+        ['unload', [
+            ['#dock', 'create:portable_storage_interface', 3],
+            ['#gap', 'create:portable_storage_interface', 3],
+            ['#empty', 'hopper', 3]
+        ]]
     ]],
     ['power', 'create:water_wheel', [
-        ['create:andesite_alloy', 'create:andesite_alloy'],
-        ['create:water_wheel', 'create:water_wheel'],
-        ['create:shifting_gears', 'create:cogwheel'],
-        ['create:stressometer', 'create:stressometer'],
-        ['create:windmill', 'create:sail_frame'],
-        ['create:steam_engine', 'create:steam_engine']
+        ['supply', [
+            ['create:andesite_alloy', 'create:andesite_alloy', 1],
+            ['create:water_wheel', 'create:water_wheel', 1],
+            ['#big', 'create:large_water_wheel', 1],
+            ['create:windmill', 'create:sail_frame', 2]
+        ]],
+        ['drive', [
+            ['create:shifting_gears', 'create:cogwheel', 1],
+            ['#shift', 'create:gearshift', 1],
+            ['create:stressometer', 'create:stressometer', 2],
+            ['create:speed_controller', 'create:rotation_speed_controller', 3]
+        ]],
+        ['steam', [
+            ['create:steam_engine', 'create:steam_engine', 2],
+            ['create:arm_blaze_burner', 'create:blaze_burner', 3],
+            ['#boiler', 'create:fluid_tank', 3]
+        ]]
     ]],
     ['processing', 'create:mechanical_press', [
-        ['create:andesite_casing', 'create:andesite_casing'],
-        ['create:millstone', 'create:millstone'],
-        ['create:mechanical_press', 'create:mechanical_press'],
-        ['create:fan_processing', 'create:propeller'],
-        ['create:brass', 'create:brass_ingot'],
-        ['create:crushing_wheel', 'create:crushing_wheel']
+        ['factory', [
+            ['create:andesite_casing', 'create:andesite_casing', 1],
+            ['create:mechanical_press', 'create:mechanical_press', 1],
+            ['create:brass', 'create:brass_ingot', 2]
+        ]],
+        ['ore', [
+            ['create:crushing_wheel', 'create:crushing_wheel', 2],
+            ['#silk', 'iron_ore', 2],
+            ['#redstone', 'create:crushed_raw_iron', 2]
+        ]]
     ]],
     ['storage', 'chest', [
-        ['wanzi:discovery/chest_boat', 'oak_chest_boat'],
-        ['create:funnel', 'create:andesite_funnel'],
-        ['create:chute', 'create:chute'],
-        ['create:packager', 'create:packager'],
-        ['create:stock_ticker', 'create:stock_ticker'],
-        ['create:factory_gauge', 'create:factory_gauge']
+        ['sort', [
+            ['wanzi:discovery/chest_boat', 'oak_chest_boat', 1],
+            ['create:funnel', 'create:andesite_funnel', 1],
+            ['#filter', 'create:brass_funnel', 2]
+        ]],
+        ['requests', [
+            ['create:packager', 'create:packager', 2],
+            ['#network', 'create:stock_link', 2],
+            ['create:stock_ticker', 'create:stock_ticker', 2],
+            ['#shipping', 'create:package_frogport', 2]
+        ]],
+        ['refill', [
+            ['create:factory_gauge', 'create:factory_gauge', 3],
+            ['#order', 'create:stock_ticker', 3],
+            ['#restock', 'create:packager', 3]
+        ]]
     ]],
     ['logistics', 'create:belt_connector', [
-        ['create:belt', 'create:belt_connector'],
-        ['create:mechanical_pump_0', 'create:mechanical_pump'],
-        ['create:water_supply', 'water_bucket'],
-        ['create:mechanical_arm', 'create:mechanical_arm'],
-        ['create:frogport', 'create:package_frogport'],
-        ['create:arm_many_targets', 'create:mechanical_arm']
+        ['goods', [
+            ['create:belt', 'create:belt_connector', 1],
+            ['create:chute', 'create:chute', 1],
+            ['create:frogport', 'create:package_frogport', 3]
+        ]],
+        ['fluid', [
+            ['create:mechanical_pump_0', 'create:mechanical_pump', 1],
+            ['create:water_supply', 'water_bucket', 1],
+            ['#range', 'create:fluid_pipe', 2]
+        ]],
+        ['arm', [
+            ['create:mechanical_arm', 'create:mechanical_arm', 2],
+            ['#arm_filter', 'create:brass_funnel', 2],
+            ['#arm_wait', 'create:mechanical_arm', 2]
+        ]]
     ]],
     ['crafting', 'crafter', [
-        ['create:compacting', 'iron_block'],
-        ['create:mechanical_mixer', 'create:mechanical_mixer'],
-        ['create:spout', 'create:spout'],
-        ['create:mechanical_crafter', 'create:mechanical_crafter'],
-        ['create:precision_mechanism', 'create:precision_mechanism'],
-        ['minecraft:adventure/crafters_crafting_crafters', 'crafter']
+        ['basin', [
+            ['create:compacting', 'iron_block', 1],
+            ['create:mechanical_mixer', 'create:mechanical_mixer', 1],
+            ['create:spout', 'create:spout', 2]
+        ]],
+        ['assembly', [
+            ['create:mechanical_crafter', 'create:mechanical_crafter', 2],
+            ['#gaps', 'create:mechanical_crafter', 2],
+            ['create:precision_mechanism', 'create:precision_mechanism', 3]
+        ]]
     ]],
     ['explore', 'compass', [
-        ['wanzi:discovery/tumbleweed', 'dead_bush'],
-        ['wanzi:discovery/explore', 'explorerscompass:explorerscompass'],
-        ['archeological:the_archaeologist_dream', 'archeological:archeology_table'],
-        ['minecraft:adventure/salvage_sherd', 'brush'],
-        ['create:diving_suit', 'create:copper_diving_helmet'],
-        ['minecraft:adventure/adventuring_time', 'diamond_boots']
+        ['', [
+            ['wanzi:discovery/tumbleweed', 'dead_bush', 1],
+            ['wanzi:discovery/explore', 'explorerscompass:explorerscompass', 1],
+            ['archeological:the_archaeologist_dream', 'archeological:archeology_table', 2],
+            ['minecraft:adventure/salvage_sherd', 'brush', 2],
+            ['create:diving_suit', 'create:copper_diving_helmet', 2],
+            ['minecraft:adventure/adventuring_time', 'diamond_boots', 3]
+        ]]
     ]],
     ['travel', 'elytra', [
-        ['wanzi:discovery/glide', 'vc_gliders:paraglider_wood'],
-        ['wanzi:discovery/dragonfly', 'clockwork:clockwork_gear'],
-        ['wanzi:discovery/ticket', 'paper'],
-        ['minecraft:nether/fast_travel', 'map'],
-        ['minecraft:end/elytra', 'elytra'],
-        ['wanzi:discovery/wings', 'clockwork:clockwork_wings']
+        ['', [
+            ['wanzi:discovery/glide', 'vc_gliders:paraglider_wood', 1],
+            ['wanzi:discovery/dragonfly', 'clockwork:clockwork_gear', 2],
+            ['wanzi:discovery/ticket', 'paper', 2],
+            ['minecraft:nether/fast_travel', 'map', 3],
+            ['wanzi:discovery/wings', 'clockwork:clockwork_wings', 3]
+        ]]
     ]],
     ['trains', 'minecart', [
-        ['wanzi:discovery/train', 'create:track'],
-        ['create:track_0', 'create:track'],
-        ['create:train', 'create:track_station'],
-        ['create:track_signal', 'create:track_signal'],
-        ['create:conductor', 'create:schedule'],
-        ['create:display_board_0', 'create:display_board']
+        ['', [
+            ['wanzi:discovery/train', 'create:track', 1],
+            ['create:track_0', 'create:track', 2],
+            ['create:train', 'create:track_station', 2],
+            ['create:track_signal', 'create:track_signal', 2],
+            ['create:conductor', 'create:schedule', 2],
+            ['create:display_board_0', 'create:display_board', 3]
+        ]]
     ]],
     ['maids', 'cake', [
-        ['touhou_little_maid:base/craft_gohei', 'touhou_little_maid:hakurei_gohei'],
-        ['touhou_little_maid:base/build_altar', 'red_wool'],
-        ['touhou_little_maid:base/spawn_maid', 'touhou_little_maid:servant_bell'],
-        ['touhou_little_maid:base/tamed_maid', 'cake'],
-        ['touhou_little_maid:maid_base/switch_task', 'feather'],
-        ['touhou_little_maid:maid_base/switch_schedule', 'clock']
+        ['contract', [
+            ['touhou_little_maid:base/craft_gohei', 'touhou_little_maid:hakurei_gohei', 1],
+            ['touhou_little_maid:base/build_altar', 'red_wool', 1],
+            ['touhou_little_maid:base/spawn_maid', 'touhou_little_maid:servant_bell', 1],
+            ['touhou_little_maid:base/tamed_maid', 'cake', 1]
+        ]],
+        ['rescue', [
+            ['#rescue', 'touhou_little_maid:smart_slab_empty', 2],
+            ['#cooldown', 'clock', 2],
+            ['#respawn', 'red_bed', 2]
+        ]]
     ]],
     ['magic', 'enchanted_book', [
-        ['minecraft:story/enchant_item', 'enchanted_book'],
-        ['minecraft:nether/obtain_blaze_rod', 'blaze_rod'],
-        ['minecraft:nether/brew_potion', 'potion'],
-        ['quark:content/apply_color_rune', 'quark:smithing_template_rune'],
-        ['quark:content/overlevel_enchant', 'quark:ancient_tome'],
-        ['minecraft:nether/all_potions', 'milk_bucket']
+        ['', [
+            ['#transfer', 'disenchanting_table:disenchanting_table', 1],
+            ['quark:content/apply_color_rune', 'quark:smithing_template_rune', 2],
+            ['quark:content/overlevel_enchant', 'quark:ancient_tome', 2],
+            ['minecraft:nether/all_potions', 'milk_bucket', 3]
+        ]]
     ]],
     ['combat', 'shield', [
-        ['minecraft:story/deflect_arrow', 'shield'],
-        ['minecraft:adventure/shoot_arrow', 'bow'],
-        ['minecraft:adventure/minecraft_trials_edition', 'chiseled_tuff'],
-        ['minecraft:adventure/under_lock_and_key', 'trial_key'],
-        ['minecraft:end/kill_dragon', 'dragon_head'],
-        ['wither:wither/untouchable', 'totem_of_undying']
+        ['', [
+            ['maid_smart:shield_swap', 'shield', 1],
+            ['minecraft:adventure/under_lock_and_key', 'trial_key', 2],
+            ['#supply', 'turnkey_factory:turret_machinegun', 2],
+            ['maid_smart:air_raid', 'mace', 3],
+            ['wither:wither/untouchable', 'totem_of_undying', 3]
+        ]]
     ]]
 ]
 
@@ -160,6 +251,8 @@ const guideAtlas = GuideId.parse('wanzi:textures/gui/guide.png')
 const guideBlit = 'blit(net.minecraft.resources.ResourceLocation,int,int,float,float,int,int,int,int)'
 let guideOpen = true
 let guideRoute = null
+let guidePlan = 0
+let guideFirst = 0
 let guideFocus = null
 let guidePages = null
 let guideRefresh = 0
@@ -169,7 +262,7 @@ const guidePageSize = 6
 const guideKeys = {
     belt: 'key.travelers_lantern.toggle', jump: 'key.jump', slots: 'key.curios.open.desc',
     use: 'key.use', sneak: 'key.sneak', attack: 'key.attack', guide: 'key.advancements', inventory: 'key.inventory',
-    pin: 'key.diorama.new_waypoint', map: 'key.diorama.open_map', swap: 'key.satchels.toggle_satchel'
+    map: 'key.diorama.open_map'
 }
 
 function guideLabel(key) {
@@ -208,6 +301,9 @@ const guideEffects = ['fire_resistance', 'infested', 'invisibility', 'jump_boost
     'strength', 'water_breathing', 'weakness', 'weaving', 'wind_charged']
 
 function guideProgress(screen, tree, entry) {
+    if (entry[0].startsWith('#')) return {
+        icon: Item.of(entry[1]), stage: entry[2], list: [], action: guideAction('tip.' + entry[0].slice(1))
+    }
     let node = tree['get(net.minecraft.resources.ResourceLocation)'](GuideId.parse(entry[0]))
     let widget = node && screen.getAdvancementWidget(node)
     let progress = widget && widget.getProgress()
@@ -227,7 +323,7 @@ function guideProgress(screen, tree, entry) {
         node: widget ? node : null, icon: Item.of(entry[1]),
         title: widget ? widget.getDisplay().getTitle().getString() : '',
         action: guideAction(entry[0].replace(/[:/]/g, '.')),
-        id: entry[0], list: list, effects: effects,
+        id: entry[0], stage: entry[2], list: list, effects: effects,
         done: done, count: count
     }
 }
@@ -235,17 +331,32 @@ function guideProgress(screen, tree, entry) {
 function guideRead(screen) {
     let tree = Client.getConnection().getAdvancements().getTree()
     return guideRoutes.map(route => {
-        let goals = route[2].map(entry => guideProgress(screen, tree, entry))
-        return { name: guideLabel(route[0]), icon: Item.of(route[1]), goals: goals,
-            done: goals.filter(goal => goal.done).length, next: goals.find(goal => !goal.done) }
+        let tracked = []
+        let plans = route[2].map(plan => {
+            let goals = plan[1].map(entry => guideProgress(screen, tree, entry))
+            let linked = goals.filter(goal => goal.id)
+            for (let goal of linked) tracked.push(goal)
+            return { title: plan[0] ? guideLabel('plan.' + plan[0]) : '', goals: goals,
+                count: linked.length ? linked.filter(goal => goal.done).length + '/' + linked.length : '' }
+        })
+        let next = tracked.find(goal => !goal.done)
+        let preview = plans.length > 1 ? { action: plans.map(p => p.title).join(' · ') } : next
+        return { name: guideLabel(route[0]), icon: Item.of(route[1]), plans: plans,
+            tracked: tracked, done: tracked.filter(goal => goal.done).length, preview: preview }
     })
+}
+
+function guideSelect(route, plan) {
+    guideRoute = route
+    guidePlan = plan
+    guideFirst = 0
+    guideList = null
 }
 
 const guideShelf = [
     ['tame', 'bone', [
         ['minecraft:wolf', 'bone'],
         ['minecraft:cat', 'cod'],
-        ['minecraft:parrot', 'wheat_seeds'],
         ['quark:shiba', 'bone'],
         ['quark:foxhound', 'coal'],
         ['spawn:hamster', 'spawn:sunflower_seeds'],
@@ -267,8 +378,6 @@ const guideShelf = [
     ['trust', 'lead', [
         ['minecraft:fox', 'sweet_berries'],
         ['minecraft:ocelot', 'cod'],
-        ['minecraft:horse', 'saddle'],
-        ['minecraft:donkey', 'chest'],
         ['minecraft:mule', 'chest'],
         ['minecraft:llama', 'hay_block'],
         ['minecraft:trader_llama', 'lead'],
@@ -283,15 +392,7 @@ const guideShelf = [
         ['spawn:booby', 'cod']
     ]],
     ['breed', 'wheat', [
-        ['minecraft:cow', 'wheat'],
-        ['minecraft:sheep', 'wheat'],
-        ['minecraft:pig', 'carrot'],
-        ['minecraft:chicken', 'wheat_seeds'],
-        ['minecraft:rabbit', 'carrot'],
-        ['minecraft:goat', 'wheat'],
-        ['minecraft:mooshroom', 'wheat'],
         ['minecraft:panda', 'bamboo'],
-        ['minecraft:bee', 'dandelion'],
         ['minecraft:armadillo', 'spider_eye'],
         ['minecraft:hoglin', 'crimson_fungus'],
         ['promenade:capybara', 'carrot'],
@@ -313,7 +414,6 @@ const guideShelf = [
         ['minecraft:dolphin', 'cod'],
         ['crittersandcompanions:otter', 'cod'],
         ['crittersandcompanions:sea_bunny', 'sponge'],
-        ['crittersandcompanions:dumbo_octopus', 'water_bucket'],
         ['ecologics:penguin', 'cod'],
         ['quark:crab', 'wheat'],
         ['spawn:sunfish', 'seagrass'],
@@ -321,42 +421,19 @@ const guideShelf = [
         ['spawn:spider_crab', 'spawn:sea_star'],
         ['spawn:seal', 'cod'],
         ['spawn:coastal_crab', 'seagrass'],
-        ['spawn:sea_cow', 'dried_kelp'],
-        ['minecraft:cod', 'water_bucket'],
-        ['minecraft:salmon', 'water_bucket'],
-        ['minecraft:tropical_fish', 'water_bucket'],
-        ['minecraft:pufferfish', 'water_bucket'],
-        ['crittersandcompanions:koi_fish', 'water_bucket']
+        ['spawn:sea_cow', 'dried_kelp']
     ]],
     ['travel', 'compass', [
-        ['#pin', 'map'],
-        ['#scroll', 'waystones:blank_scroll'],
         ['#return', 'waystones:return_scroll'],
         ['quark:totem', 'chest'],
-        ['#compass', 'explorerscompass:explorerscompass'],
-        ['#glider', 'vc_gliders:paraglider_wood'],
-        ['#bag', 'quark:backpack'],
-        ['#satchel', 'satchels:satchel'],
-        ['#lamp', 'lantern'],
-        ['#milk', 'splash_milk:milk_bottle'],
-        ['#torch', 'quark:torch_arrow'],
         ['#pet', 'lead']
     ]],
     ['work', 'create:wrench', [
-        ['#hopper', 'hopper'],
-        ['#furnace', 'furnace'],
-        ['#vault', 'create:item_vault'],
         ['#fan', 'create:encased_fan'],
         ['#power', 'create:stressometer'],
         ['#interface', 'create:portable_storage_interface'],
         ['#fishtrap', 'fishermens_trap:fishtrap'],
-        ['#tap', 'nomansland:tap'],
-        ['#lift', 'soul_sand'],
-        ['#seed', 'quark:seed_pouch'],
-        ['#press', 'create:mechanical_press'],
-        ['#pot', 'kaleidoscope_cookery:flour'],
-        ['minecraft:zombie_villager', 'golden_apple'],
-        ['minecraft:villager', 'emerald']
+        ['#tap', 'nomansland:tap']
     ]]
 ]
 
@@ -367,7 +444,7 @@ const GuidePet = Java.loadClass('net.minecraft.world.entity.TamableAnimal')
 const GuideHorse = Java.loadClass('net.minecraft.world.entity.animal.horse.AbstractHorse')
 const guideCare = {
     'touhou_little_maid:maid': 'maid', 'spawn:hamster': 'hamster',
-    'minecraft:wolf': 'meat', 'minecraft:cat': 'cat', 'minecraft:parrot': 'bird',
+    'minecraft:wolf': 'armor', 'minecraft:cat': 'cat',
     'minecraft:llama': 'llama', 'minecraft:trader_llama': 'llama',
     'crittersandcompanions:ferret': 'ferret', 'crittersandcompanions:red_panda': 'panda',
     'crittersandcompanions:snail': 'snail', 'crittersandcompanions:roly_poly': 'roly'
@@ -434,9 +511,9 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.RenderGuiEvent$Post', 
 // without having to scroll past each animal's feeding instructions.
 function guideFindLayout(box) {
     let top = box.row === 26 ? 37 : Math.floor(box.row * 1.45)
-    let height = box.row * 6 - top
+    let height = box.height - top
     let side = box.col >= 139 ? 105 : 26
-    return { top: top, height: height, side: side, tab: height / 6,
+    return { top: top, height: height, side: side, tab: height / guideShelf.length,
         col: (box.w - side) / 3, row: height / Math.max(4, Math.ceil(guideFind.cards.length / 3)) }
 }
 
@@ -452,17 +529,36 @@ function guideFindHit(box, mx, my) {
     return index < guideFind.cards.length ? index : -1
 }
 
-// The same six rows hold the index, the objectives and (on wide screens) the mini index.
+// Only the category index is a grid. Size a plan from its own entries; let long
+// plans scroll without shrinking text or losing the position on a tree visit.
 function guideLayout(screen) {
     let scale = Math.min(1, screen.width / 320, screen.height / 200)
     let col = Math.min(164, Math.floor((screen.width / scale - 16) / 3))
-    let row = Math.min(38, Math.floor((screen.height / scale - 44) / 6))
+    let side = col >= 148 ? 26 : 0
+    let rows = Math.ceil(guideRoutes.length / 3)
+    let row = Math.min(38, Math.floor((screen.height / scale - 44) / rows))
+    let height = row * rows, tabs = 0, visible = 0, max = 0, stride = 0
+    if (!guideFind && guideRoute !== null) {
+        let plans = guideRoutes[guideRoute][2], count = plans[guidePlan][1].length
+        tabs = plans.length > 1 ? 24 : 0
+        visible = Math.min(count, Math.floor((height - tabs) / 25))
+        max = count - visible
+        guideFirst = Math.min(guideFirst, max)
+        // Keep tabs under the pointer, even when the next plan has fewer steps.
+        let longest = count
+        for (let plan of plans) longest = Math.max(longest, plan[1].length)
+        height = Math.min(height, Math.max(side ? rows * 22 : 0, tabs + longest * 40))
+        row = height / rows
+        stride = (height - tabs) / visible
+    }
     let x = Math.floor((screen.width / scale - 3 * col) / 2)
-    let y = Math.floor((screen.height / scale - row * 6 + 34 - 6) / 2)
-    return { x: x, y: y, w: 3 * col, row: row, col: col, scale: scale, side: col >= 148 ? 26 : 0 }
+    let y = Math.floor((screen.height / scale - height + 34 - 6) / 2)
+    return { x: x, y: y, w: 3 * col, row: row, col: col, scale: scale, side: side,
+        height: height, tabs: tabs, visible: visible, max: max, stride: stride }
 }
 
-// -2: tree, -3: back, -4…-6: stages, -7: quick help, 0–17: index/goal, 18–35: mini index.
+// -2 tree, -3 back, -4…-6 stages, -7 lookup, -8 and below plan tabs.
+// The mini index follows the visible rows so it cannot collide with a long plan.
 function guideHit(layout, mx, my) {
     if (guideFind) return guideFindHit(layout, mx, my)
     let x = mx / layout.scale - layout.x, y = my / layout.scale - layout.y
@@ -472,14 +568,24 @@ function guideHit(layout, mx, my) {
         if (x >= layout.w - 108 && x < layout.w - 27) return -7
         if (guideRoute !== null && x < 24) return -3
     }
-    if (y < 0 || y >= 6 * layout.row) return -1
-    let row = Math.floor(y / layout.row)
-    if (guideRoute !== null && x >= layout.side * 3 && x < layout.side * 3 + 23) {
-        return y % (2 * layout.row) < 2 * layout.row - 2 ? -4 - Math.floor(row / 2) : -1
+    if (y < 0 || y >= layout.height) return -1
+    let left = layout.side * 3
+    if (guideRoute === null || x < left) {
+        let col = guideRoute === null ? layout.col : layout.side
+        let i = Math.floor(y / layout.row) * 3 + Math.floor(x / col)
+        if (i >= guideRoutes.length || x % col >= col - 2 || y % layout.row >= layout.row - 2) return -1
+        return guideRoute === null ? i : layout.visible + i
     }
-    if (y % layout.row >= layout.row - 2) return -1
-    if (guideRoute === null) return x % layout.col < layout.col - 2 ? row * 3 + Math.floor(x / layout.col) : -1
-    if (x < layout.side * 3) return x % layout.side < layout.side - 2 ? row * 3 + Math.floor(x / layout.side) + 18 : -1
+    let plans = guideRoutes[guideRoute][2]
+    if (y < layout.tabs) {
+        let width = (layout.w - left) / plans.length
+        if (y >= layout.tabs - 3 || (x - left) % width >= width - 2) return -1
+        return -8 - Math.floor((x - left) / width)
+    }
+    y -= layout.tabs
+    if (y % layout.stride >= layout.stride - 2) return -1
+    let row = Math.floor(y / layout.stride)
+    if (x < left + 23) return -3 - plans[guidePlan][1][guideFirst + row][2]
     return row
 }
 
@@ -531,7 +637,8 @@ function guideDraw(event) {
     let layout = guideLayout(screen), hit = guideHit(layout, event.getMouseX(), event.getMouseY())
     let x = layout.x, y = layout.y, w = layout.w, row = layout.row
     let page = guideFind || guideRoute === null ? null : guidePages[guideRoute]
-    let hovered = page && hit >= 0 && page.goals[hit]
+    let plan = page && page.plans[guidePlan]
+    let hovered = plan && hit >= 0 && hit < layout.visible && plan.goals[guideFirst + hit]
     if (!hovered || !hovered.list.length) guideList = null
     let white = 0xf4f1e9, amber = 0xfbd394, tip = ''
     function text(value, left, top, color, limit) {
@@ -556,7 +663,7 @@ function guideDraw(event) {
             g[guideDrawLine](font, parts.get(1), left, center + 1, color, false)
         } else {
             text(goal.action, left, center - 4, color, width)
-            if (guideFind || (hit >= 0 && (page ? goal === page.goals[hit] : goal === guidePages[hit].next))) tip = goal.action
+            if (guideFind || !page || goal === hovered) tip = goal.action
         }
     }
     function highlight(left, top, width, height) {
@@ -566,7 +673,7 @@ function guideDraw(event) {
     g.fill(0, 0, screen.width, screen.height, 0xb008101b | 0)
     g.pose().pushPose()
     g.pose().scale(layout.scale, layout.scale, 1)
-    g.fill(x - 5, y - 34, x + w + 5, y + row * 6 + 6, 0xff111a26 | 0)
+    g.fill(x - 5, y - 34, x + w + 5, y + layout.height + 6, 0xff111a26 | 0)
     g[guideBlit](guideAtlas, x + w + 5 - 224, y - 34, 0, 0, 224, 32, 224, 48)
     if (guideFind) {
         let size = guideFindLayout(layout), answer = guideFind
@@ -605,68 +712,95 @@ function guideDraw(event) {
     text(guideLabel('find.open'), x + w - 85, y - 22, amber, 56)
     if (hit === -3) highlight(x, y - 29, 24, 22)
     guideSymbol(g, page ? 1 : 0, x + 4, y - 26)
-    let next = !page && hit >= 0 && guidePages[hit].next
-    if (next) lines(next, x + 27, y - 18, w - 175, amber)
-    else text(page ? page.name : guideLabel('title'), x + 27, y - 22, white)
-    if (page) text(page.done + '/6', x + 35 + font.width(page.name), y - 22, amber)
+    let next = !page && hit >= 0 && guidePages[hit].preview
+    if (next) lines(next, x + 27, y - 18, w - 143, amber)
+    else text(page ? page.name : guideLabel('title'), x + 27, y - 22, white, w - 177)
+    if (plan && plan.count) {
+        let start = x + 35 + Math.min(font.width(page.name), w - 177)
+        text(plan.count, start, y - 22, amber)
+        let mx = event.getMouseX() / layout.scale, my = event.getMouseY() / layout.scale
+        if (mx >= start && mx < start + 36 && my >= y - 26 && my < y - 10) tip = guideLabel('plan.count')
+    }
     g.fill(x + w - 24, y - 29, x + w, y - 7, hit === -2 ? 0xff42596d | 0 : 0xff26384b | 0)
     guideSymbol(g, 2, x + w - 20, y - 26)
     if (hit === -2) tip = guideLabel('tree')
     if (hit === -3) tip = guideLabel('back')
     if (hit === -7) tip = guideAction('find.hint')
-    else if (hit <= -4) tip = guideLabel('stage.' + (-4 - hit))
+    else if (hit <= -4 && hit >= -6) tip = guideLabel('stage.' + (-4 - hit))
     let col = page ? layout.side : layout.col
     if (col) {
         for (let i = 0; i < guidePages.length; ++i) {
-            let route = guidePages[i], left = x + (i % 3) * col, top = y + Math.floor(i / 3) * row
+            let route = guidePages[i], left = x + (i % 3) * col, top = y + Math.floor(Math.floor(i / 3) * row)
             let center = top + Math.floor((row - 2) / 2)
-            let hovered = hit === (page ? i + 18 : i)
+            let hovered = hit === (page ? i + layout.visible : i)
             if (hovered || guideRoute === i) highlight(left, top, col - 2, row - 2)
             else if (!page) g.fill(left, top, left + col - 2, top + row - 2, 0xff1b2937 | 0)
             g.renderFakeItem(route.icon, left + (page ? 4 : 7), center - 8)
             if (page) {
-                if (hovered) tip = route.name + '  ' + route.done + '/6'
+                if (hovered) tip = route.name + (route.tracked.length ? '  ' + route.done + '/' + route.tracked.length : '')
                 continue
             }
             text(route.name, left + 29, center - 8, white, col - 34)
             if (hovered && font.width(route.name) > col - 34) tip = route.name
-            // Each pair tracks the two independent objectives in one stage, not a running total.
-            for (let j = 0; j < 6; ++j) {
-                let sx = left + 29 + j * 7 + Math.floor(j / 2) * 2
-                let lit = route.goals[j].done
-                g.fill(sx, center + (lit ? 3 : 6), sx + 6, center + 8, lit ? 0xffeeb779 | 0 : 0xff60748a | 0)
+            let step = Math.min(9, Math.floor((col - 49) / Math.max(1, route.tracked.length)))
+            for (let j = 0; j < route.tracked.length; ++j) {
+                let sx = left + 29 + j * step, lit = route.tracked[j].done
+                g.fill(sx, center + (lit ? 3 : 6), sx + step - 1, center + 8, lit ? 0xffeeb779 | 0 : 0xff60748a | 0)
             }
-            if (!route.next) guideSymbol(g, 9, left + 76, center - 3)
+            if (route.done && route.done === route.tracked.length) guideSymbol(g, 9, left + col - 19, center - 5)
         }
     }
     if (page) {
         let left = x + col * 3, right = x + w
-        for (let i = 0; i < 6; ++i) {
-            let top = y + i * row, center = top + Math.floor((row - 2) / 2)
-            let goal = page.goals[i], stage = Math.floor(i / 2)
-            if (i % 2 === 0) {
-                g.fill(left, top, right, top + 2 * row - 2, 0xff1b2937 | 0)
-                g.fill(left, top, left + 23, top + 2 * row - 2, 0xff243042 | 0)
-                guideSymbol(g, 6 + stage, left + 4, top + row - 9)
+        if (layout.tabs) {
+            let width = (right - left) / page.plans.length
+            for (let i = 0; i < page.plans.length; ++i) {
+                let title = page.plans[i].title, start = left + Math.floor(i * width)
+                let active = i === guidePlan, hover = hit === -8 - i
+                let end = left + Math.floor((i + 1) * width) - 2
+                g.fill(start, y, end, y + 21, active || hover ? 0xff344a5b | 0 : 0xff202f40 | 0)
+                if (active) g.fill(start, y + 19, end, y + 21, 0xfffbd394 | 0)
+                let limit = end - start - 6
+                text(title, start + Math.floor((end - start - Math.min(font.width(title), limit)) / 2),
+                    y + 6, active ? amber : white, limit)
+                if (hover && font.width(title) > limit) tip = title
             }
-            if (hit === i && goal.node) highlight(left + 23, top, right - left - 23, row - 2)
+        }
+        let base = y + layout.tabs, stride = layout.stride
+        if (layout.max) {
+            let unit = (layout.height - layout.tabs) / plan.goals.length
+            g.fill(right - 3, base + Math.floor(guideFirst * unit), right,
+                base + Math.floor((guideFirst + layout.visible) * unit), 0xfffbd394 | 0)
+            right -= 6
+        }
+        for (let i = 0; i < layout.visible; ++i) {
+            let goal = plan.goals[guideFirst + i]
+            let top = base + Math.floor(i * stride), bottom = base + Math.floor((i + 1) * stride) - 2
+            let center = Math.floor((top + bottom) / 2)
+            g.fill(left, top, right, bottom, 0xff1b2937 | 0)
+            g.fill(left, top, left + 23, bottom, 0xff243042 | 0)
+            guideSymbol(g, 5 + goal.stage, left + 4, center - 8)
+            if (hovered === goal && goal.node) highlight(left + 23, top, right - left - 23, bottom - top)
             g.renderFakeItem(goal.icon, left + 29, center - 8)
             let countWidth = goal.count ? font.width(goal.count) : 0
-            lines(goal, left + 51, center, right - left - 92 - Math.max(0, countWidth - 16), white)
+            let margin = goal.id ? 41 + Math.max(0, countWidth - 16) : 6
+            lines(goal, left + 51, center, right - left - 51 - margin, white)
             if (goal.count) text(goal.count, right - 23 - countWidth, center - 4, amber)
-            else guideSymbol(g, goal.done ? 4 : 5, right - 39, center - 8)
+            else if (goal.id) guideSymbol(g, goal.done ? 4 : 5, right - 39, center - 8)
             if (goal.node) guideSymbol(g, 3, right - 20, center - 8)
             if (hovered === goal) {
                 let mx = event.getMouseX() / layout.scale
                 if (goal.node && mx >= right - 23) tip = goal.title
                 else if (goal.list.length && (!tip || mx >= right - 44)) tip = guideListTip(goal)
+                else if (mx < left + 49) tip = goal.icon.getHoverName().getString()
+                else if (layout.max && !tip) tip = guideLabel('plan.more')
             }
         }
     }
     g.pose().popPose()
     if (tip && hovered) {
-        let top = y + hit * row
-        guideTooltip(event, tip, top * layout.scale, (top + row) * layout.scale)
+        let top = y + layout.tabs + hit * layout.stride
+        guideTooltip(event, tip, top * layout.scale, (top + layout.stride) * layout.scale)
     } else if (tip) guideTooltip(event, tip)
 }
 
@@ -692,11 +826,10 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ClientChatReceivedEven
 NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Init$Post', event => {
     if (!(event.getScreen() instanceof GuideScreen)) return
     guideOpen = true
-    guideList = null
     guideFind = null
     guideSubject = guideTarget()
     if (guideSubject) guideFindSelect(guideSubject.group, guideSubject.index)
-    guideRoute = null
+    guideSelect(null, 0)
     guideFocus = null
     guidePages = null
 })
@@ -784,18 +917,20 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$MouseButto
         guideOpen = true
         guidePages = null
     } else {
-        let hit = guideHit(guideLayout(screen), event.getMouseX(), event.getMouseY())
+        let layout = guideLayout(screen)
+        let hit = guideHit(layout, event.getMouseX(), event.getMouseY())
         if (guideFind) {
             if (hit === -3) guideFind = null
             else if (hit >= guideTabStart) guideFindSelect(hit - guideTabStart, 0)
             else if (hit >= 0) guideFindSelect(guideFind.group, hit)
         } else if (hit === -7) guideFindSelect(0, 0)
         else if (hit === -2) guideOpen = false
-        else if (hit === -3) guideRoute = null
+        else if (hit === -3) guideSelect(null, 0)
+        else if (hit <= -8) guideSelect(guideRoute, -8 - hit)
         else if (hit >= 0 && guidePages) {
-            if (guideRoute === null) guideRoute = hit
-            else if (hit >= 18) guideRoute = hit - 18
-            else guideShow(screen, guidePages[guideRoute].goals[hit].node)
+            if (guideRoute === null) guideSelect(hit, 0)
+            else if (hit >= layout.visible) guideSelect(hit - layout.visible, 0)
+            else guideShow(screen, guidePages[guideRoute].plans[guidePlan].goals[guideFirst + hit].node)
         }
     }
     event.setCanceled(true)
@@ -809,7 +944,7 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$KeyPressed
         guideFocus = null
         guidePages = null
     } else if (guideFind) guideFind = null
-    else if (guideRoute !== null) guideRoute = null
+    else if (guideRoute !== null) guideSelect(null, 0)
     else return
     event.setCanceled(true)
 })
@@ -825,12 +960,18 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$MouseScrol
         return
     }
     if (guideRoute === null || !guidePages) return
-    let hit = guideHit(guideLayout(event.getScreen()), event.getMouseX(), event.getMouseY())
-    let goal = guidePages[guideRoute].goals[hit]
-    if (goal && goal.id === guideList && event.getScrollDeltaY() !== 0) {
+    let layout = guideLayout(event.getScreen()), delta = event.getScrollDeltaY()
+    let hit = guideHit(layout, event.getMouseX(), event.getMouseY())
+    if (!delta || hit === -1 || hit >= layout.visible || (hit < 0 && hit > -8)) return
+    let plans = guidePages[guideRoute].plans
+    let goal = hit >= 0 && plans[guidePlan].goals[guideFirst + hit]
+    let direction = delta < 0 ? 1 : -1
+    if (goal && goal.list.length > guidePageSize && goal.id === guideList) {
         let last = Math.ceil(goal.list.length / guidePageSize) - 1
-        guideOffset = Math.max(0, Math.min(last, guideOffset + (event.getScrollDeltaY() < 0 ? 1 : -1)))
-    }
+        guideOffset = Math.max(0, Math.min(last, guideOffset + direction))
+    } else if (layout.max && hit >= 0) {
+        guideFirst = Math.max(0, Math.min(layout.max, guideFirst + direction))
+    } else if (plans[guidePlan + direction]) guideSelect(guideRoute, guidePlan + direction)
 })
 
 // A drag can follow the press that opened the tree in the same mouse poll.

@@ -292,42 +292,85 @@ const routes = vm.runInContext('guideRoutes', guide)
 const linked = new Set()
 const emptyTree = { 'get(net.minecraft.resources.ResourceLocation)': () => null }
 for (const key of ['title', 'tree', 'info', 'back', 'return', 'scroll', 'effects', 'need', 'stage.0', 'stage.1', 'stage.2']) guide.guideLabel(key)
-assert.equal(routes.length, 18)
-for (const [name, icon, goals] of routes) {
-    assert.ok(guide.guideLabel(name) && icon)
-    assert.equal(goals.length, 6, name)
-    for (const [id, item] of goals) {
-        assert.match(id, /^[a-z_]+:[a-z0-9_/]+$/)
-        const unseen = guide.guideProgress({}, emptyTree, [id, item])
-        assert.ok(unseen.action && unseen.icon && !linked.has(id), id)
-        assert.ok(!unseen.node && !unseen.done && !unseen.count)
-        linked.add(id)
+const references = new Set()
+const allSteps = plans => plans.flatMap(([, steps]) => steps)
+const entries = name => allSteps(routes.find(r => r[0] === name)[2])
+const entryFor = id => routes.flatMap(r => allSteps(r[2])).find(g => g[0] === id)
+for (const [name, icon, plans] of routes) {
+    assert.ok(guide.guideLabel(name) && icon && plans.length)
+    for (const [title, steps] of plans) {
+        if (plans.length > 1) assert.ok(title && guide.guideLabel('plan.' + title))
+        assert.ok(steps.length)
+        for (const entry of steps) {
+            const [id, item, stage] = entry
+            assert.ok(item && [1, 2, 3].includes(stage), id)
+            // References have no server-side node or completion state, even with a synced tree.
+            const reference = id.startsWith('#')
+            const unseen = guide.guideProgress({}, reference ? null : emptyTree, entry)
+            assert.ok(unseen.action && unseen.icon && !unseen.node && !unseen.done && !unseen.count)
+            if (reference) {
+                assert.equal(unseen.id, undefined)
+                assert.equal(unseen.done, undefined)
+                assert.ok(!references.has(id), id)
+                references.add(id)
+            } else {
+                assert.match(id, /^[a-z_]+:[a-z0-9_/]+$/)
+                assert.ok(!linked.has(id), id)
+                linked.add(id)
+            }
+        }
     }
 }
 for (const [id, entry] of advances) assert.equal(linked.has(id), !!entry.parent, id)
+assert.ok(entries('home').length < entries('mining').length)
+assert.ok(!linked.has('minecraft:story/iron_tools'))
+for (const item of ['mechanical_drill', 'millstone', 'encased_fan', 'smart_chute', 'rope_pulley', 'gantry_carriage', 'portable_storage_interface']) {
+    assert.ok(entries('mining').some(([, icon]) => icon === 'create:' + item), item)
+}
+assert.match(guide.guideLabel('create.fan_processing'), /沙砾.*12\.5%.*铁粒/)
+assert.match(guide.guideLabel('tip.extract'), /白名单.*铁粒.*燧石/)
+assert.match(guide.guideLabel('tip.depth'), /12.*24.*24/)
+assert.match(guide.guideLabel('tip.lock'), /红石/)
+assert.match(guide.guideLabel('tip.variety'), /5.*两颗心.*25/)
+const testConnection = { getAdvancements: () => ({ getTree: () => emptyTree }) }
+guide.Client = { getConnection: () => testConnection }
+const pages = guide.guideRead({})
+assert.equal(pages.reduce((count, page) => count + page.tracked.length, 0), linked.size)
+assert.ok(pages.every(p => p.tracked.every(g => g.id) && p.done === 0))
 for (const [width, height] of [[256, 160], [320, 200], [320, 240], [427, 267], [640, 400], [1920, 1080]]) {
-    const box = guide.guideLayout({ width, height })
-    assert.ok(box.x >= 6 && box.y >= 34 && (box.y + box.row * 6 + 6) * box.scale <= height)
-    assert.ok(Math.abs(box.y - 34 - (height / box.scale - box.y - box.row * 6 - 6)) < 2)
-    const hit = (x, y) => guide.guideHit(box, x * box.scale, y * box.scale)
-    vm.runInContext('guideRoute = null', guide)
-    routes.forEach((_, i) => {
-        const x = box.x + box.col * (i % 3 + 0.5), y = box.y + (Math.floor(i / 3) + 0.5) * box.row
-        assert.equal(hit(x, y), i)
-    })
-    assert.equal(hit(box.x, box.y + box.row - 1), -1)
-    assert.equal(hit(box.x + box.col - 1, box.y), -1)
-    vm.runInContext('guideRoute = 0', guide)
-    for (let i = 0; i < 6; ++i) assert.equal(hit(box.x + box.w / 2, box.y + (i + 0.5) * box.row), i)
-    if (box.side) routes.forEach((_, i) => {
-        const x = box.x + box.side * (i % 3 + 0.5), y = box.y + (Math.floor(i / 3) + 0.5) * box.row
-        assert.equal(hit(x, y), i + 18)
-    })
-    for (let i = 0; i < 3; ++i) {
-        assert.equal(hit(box.x + box.side * 3 + 11, box.y + (2 * i + 1) * box.row - 1), -4 - i)
+    guide.guideSelect(null, 0)
+    let box = guide.guideLayout({ width, height })
+    const hit = (x, y) => guide.guideHit(box, (box.x + x) * box.scale, (box.y + y) * box.scale)
+    routes.forEach((_, i) => assert.equal(hit(box.col * (i % 3 + 0.5), (Math.floor(i / 3) + 0.5) * box.row), i))
+    assert.equal(hit(0, box.row - 1), -1)
+    assert.equal(hit(box.col - 1, 0), -1)
+    for (const [r, [, , plans]] of routes.entries()) {
+        for (const [p, [, steps]] of plans.entries()) {
+            guide.guideSelect(r, p)
+            box = guide.guideLayout({ width, height })
+            const left = box.side * 3
+            assert.ok(box.x >= 6 && box.y >= 34 && (box.y + box.height + 6) * box.scale <= height)
+            assert.ok(box.stride >= 25 && box.visible + box.max === steps.length)
+            const initial = box.y
+            guide.guideSelect(r, 0)
+            assert.equal(guide.guideLayout({ width, height }).y, initial)
+            guide.guideSelect(r, p)
+            if (box.side) routes.forEach((_, i) => {
+                assert.equal(hit(box.side * (i % 3 + 0.5), (Math.floor(i / 3) + 0.5) * box.row), box.visible + i)
+            })
+            if (plans.length > 1) plans.forEach((_, i) => {
+                assert.equal(hit(left + (box.w - left) * (i + 0.5) / plans.length, 10), -8 - i)
+            })
+            steps.slice(0, box.visible).forEach(([, , stage], i) => {
+                const y = box.tabs + (i + 0.5) * box.stride
+                assert.equal(hit(left + 11, y), -3 - stage)
+                assert.equal(hit(left + 88, y), i)
+            })
+            assert.equal(hit(left + 40, box.height + 1), -1)
+            assert.equal(hit(10, -10), -3)
+            assert.equal(hit(box.w - 10, -10), -2)
+        }
     }
-    assert.equal(hit(box.x + 10, box.y - 10), -3)
-    assert.equal(hit(box.x + box.w - 10, box.y - 10), -2)
 }
 const fixedFont = { width: text => text.length }
 const soloTip = guide.guideLabel('wither.wither.untouchable')
@@ -335,7 +378,7 @@ assert.equal(guide.guideWrap(fixedFont, soloTip, 17), soloTip.replace('。', '�
 assert.equal(guide.guideWrap(fixedFont, '一二，三四五', 3), '一二，\n三四五')
 assert.equal(guide.guideWrap(fixedFont, '一二，三四五', 2), '一二，三四五')
 assert.equal(guide.guideWrap(fixedFont, 'Press Space to jump', 12), 'Press Space to jump')
-const glide = routes[13][2][0]
+const glide = entryFor('wanzi:discovery/glide')
 assert.match(guide.guideProgress({}, emptyTree, glide).action, /F12/)
 jumpKey = 'Mouse 7'
 assert.match(guide.guideProgress({}, emptyTree, glide).action, /Mouse 7/)
@@ -361,7 +404,7 @@ for (const [id, prefix] of [['adventure/adventuring_time', 'biome'], ['husbandry
     const missing = guide.guideMissing('minecraft:' + id, requirements([['minecraft:first'], ['minecraft:last']]), recorded('minecraft:first'))
     assert.deepEqual([...missing], ['localized:' + prefix + '.minecraft.last'])
 }
-const step = routes[1][2][4]
+const step = entryFor('wanzi:discovery/one_filling')
 const stepNode = { advancement: () => ({ requirements: () => ({ requirements: () => foods }) }) }
 const kitchenTree = { 'get(net.minecraft.resources.ResourceLocation)': () => stepNode }
 const unstarted = guide.guideProgress({ getAdvancementWidget: () => ({
@@ -413,16 +456,45 @@ assert.ok(guideEvent('MouseButtonPressed', 66, 60))
 assert.ok(vm.runInContext('guideOpen && guideRoute === null', guide))
 
 // A single simultaneous requirement is a reference list, never a partial completion counter.
-const potions = guide.guideProgress({}, emptyTree, routes[16][2][5])
+const potions = guide.guideProgress({}, emptyTree, entryFor('minecraft:nether/all_potions'))
 assert.equal(new Set(potions.list).size, 17)
 assert.equal(potions.count, '')
 assert.ok(guide.guideListTip(potions).startsWith(guide.guideLabel('effects') + ' 1/3'))
 Object.assign(guideScreen, { width: 320, height: 200 })
-guide.testPages = [{ goals: [potions] }]
-vm.runInContext('guideRoute = 0; guidePages = testPages', guide)
-for (let i = 0; i < 3; i++) assert.ok(guideEvent('MouseScrolled', 155, 52))
+guide.testPages = pages
+vm.runInContext('guidePages = testPages', guide)
+const mineIndex = routes.findIndex(r => r[0] === 'mining')
+guide.guideSelect(mineIndex, 0)
+const selected = () => vm.runInContext('[guideRoute, guidePlan, guideFirst].join(":")', guide)
+assert.equal(pages[mineIndex].plans[0].count, '0/2')
+assert.equal(pages[mineIndex].plans[2].count, '')
+assert.ok(guideEvent('MouseButtonPressed', 161, 51))
+assert.equal(selected(), `${mineIndex}:2:0`)
+assert.ok(guideEvent('MouseScrolled', 160, 90))
+assert.equal(selected(), `${mineIndex}:3:0`)
+assert.ok(guideEvent('MouseButtonPressed', 160, 90)) // a reference must not open a tree
+assert.ok(vm.runInContext('guideOpen', guide))
+assert.ok(guideEvent('MouseButtonPressed', 245, 19))
+assert.ok(guideEvent('KeyPressed'))
+assert.equal(selected(), `${mineIndex}:3:0`)
+// Extra rows can be reached even at maximum GUI scale; changing plans resets the offset.
+const boring = routes[mineIndex][2][3][1]
+const extra = entries('home')
+boring.push(...extra)
+vm.runInContext('guidePages = guideRead({})', guide)
+for (let i = 0; i < 5; ++i) guideEvent('MouseScrolled', 160, 104)
+assert.equal(selected(), `${mineIndex}:3:${boring.length - 5}`)
+assert.ok(guideEvent('MouseScrolled', 150, 53, 1))
+assert.equal(selected(), `${mineIndex}:2:0`)
+boring.splice(-extra.length)
+vm.runInContext('guidePages = testPages', guide)
+guide.guideSelect(routes.findIndex(r => r[0] === 'magic'), 0)
+const magic = guide.guideLayout(guideScreen)
+const listY = magic.y + 3.5 * magic.stride
+guide.guideListTip(potions)
+for (let i = 0; i < 3; i++) assert.ok(guideEvent('MouseScrolled', 155, listY))
 assert.match(guide.guideListTip(potions), /3\/3[\s\S]*wind_charged/)
-guideEvent('MouseScrolled', 155, 52, 1)
+guideEvent('MouseScrolled', 155, listY, 1)
 assert.match(guide.guideListTip(potions), /2\/3/)
 assert.match(guide.guideListTip({ id: 'other', list: potions.list }), /1\/3/)
 
@@ -433,8 +505,11 @@ const lookup = () => vm.runInContext('guideFind', guide)
 const clearLookup = () => vm.runInContext('guideSubject = null; guideFind = null', guide)
 const cards = shelf.flatMap(section => section[2])
 assert.equal(new Set(cards.map(card => card[0])).size, cards.length)
-assert.ok(Object.keys(species).length >= 81)
-assert.equal(species['#lamp'], undefined)
+for (const key of ['#bag', '#lamp', '#hopper', '#furnace', 'minecraft:cow', 'minecraft:cod', 'minecraft:chicken']) {
+    assert.ok(!cards.some(([id]) => id === key))
+    assert.equal(species[key], undefined)
+    assert.ok(!languages[0]['guide.wanzi.find.' + key.replace('#', '').replace(':', '.')])
+}
 for (const key of ['open', 'hint', 'guide']) guide.guideAction('find.' + key)
 const GuidePet = vm.runInContext('GuidePet', guide)
 const GuideHorse = vm.runInContext('GuideHorse', guide)
@@ -465,7 +540,7 @@ assert.match(aim('crittersandcompanions:ferret').action, /生兔肉.*生鸡肉/)
 const wolf = Object.assign(new GuidePet(), { isTame: () => false, isOwnedBy: who => who === guide.Client.player })
 assert.match(aim('minecraft:wolf', wolf).action, /骨头/)
 wolf.isTame = () => true
-assert.match(aim('minecraft:wolf', wolf).action, /喂肉/)
+assert.match(aim('minecraft:wolf', wolf).action, /坐下.*犰狳鳞甲.*剪刀/)
 assert.equal(lookup().state, 'own')
 assert.equal(aim('minecraft:cat', wolf).action, guide.guideAction('find.care.cat'))
 assert.match(aim('spawn:hamster', wolf).action, /key.sneak.*key.use/)
@@ -476,7 +551,7 @@ assert.equal(aim('minecraft:wolf', wolf).action, guide.guideLabel('find.owner'))
 assert.equal(lookup().state, 'other')
 const tameMount = Object.assign(new GuideHorse(), { isTamed: () => true, getOwnerUUID: () => 'owner' })
 assert.match(aim('minecraft:llama', tameMount).action, /拴绳/)
-assert.match(aim('minecraft:horse', tameMount).action, /key.inventory/)
+assert.match(aim('minecraft:mule', tameMount).action, /key.inventory/)
 assert.equal(aim('minecraft:llama', tameMount).state, 'tamed')
 assert.ok(guideEvent('KeyPressed'))
 assert.equal(lookup(), null)
@@ -491,6 +566,7 @@ assert.equal(lookup().index, 1)
 assert.ok(guideEvent('MouseButtonPressed', 20, 18))
 assert.equal(lookup(), null)
 for (const [width, height] of [[256, 160], [320, 200], [320, 240], [427, 267], [640, 400], [1920, 1080]]) {
+    guide.guideSelect(null, 0)
     const box = guide.guideLayout({ width, height })
     const hit = (x, y) => guide.guideHit(box, (box.x + x) * box.scale, (box.y + y) * box.scale)
     clearLookup()
