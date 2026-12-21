@@ -4,8 +4,7 @@ const guideRoutes = [
     ['home', 'lantern', [
         ['', [
             ['wanzi:discovery/lantern', 'lantern', 1],
-            ['wanzi:discovery/backpack', 'quark:backpack', 1],
-            ['wanzi:discovery/outbox', 'hopper', 1]
+            ['wanzi:discovery/backpack', 'quark:backpack', 1]
         ]]
     ]],
     ['kitchen', 'bread', [
@@ -67,7 +66,7 @@ const guideRoutes = [
             ['create:saw_processing', 'create:mechanical_saw', 2]
         ]]
     ]],
-    ['animals', 'cod', [
+    ['animals', 'lead', [
         ['husbandry', [
             ['wanzi:discovery/catch', 'fishermens_trap:fishtrap', 1],
             ['touhou_little_maid:maid_base/maid_feed_animal', 'wheat', 2],
@@ -163,7 +162,7 @@ const guideRoutes = [
     ]],
     ['storage', 'chest', [
         ['sort', [
-            ['wanzi:discovery/chest_boat', 'oak_chest_boat', 1],
+            ['wanzi:discovery/outbox', 'hopper', 1],
             ['create:funnel', 'create:andesite_funnel', 1],
             ['#filter', 'create:brass_funnel', 2]
         ]],
@@ -196,7 +195,7 @@ const guideRoutes = [
             ['#arm_wait', 'create:mechanical_arm', 2]
         ]]
     ]],
-    ['crafting', 'crafter', [
+    ['crafting', 'create:mechanical_crafter', [
         ['basin', [
             ['create:compacting', 'iron_block', 1],
             ['create:mechanical_mixer', 'create:mechanical_mixer', 1],
@@ -214,12 +213,14 @@ const guideRoutes = [
             ['wanzi:discovery/explore', 'explorerscompass:explorerscompass', 1],
             ['archeological:the_archaeologist_dream', 'archeological:archeology_table', 2],
             ['minecraft:adventure/salvage_sherd', 'brush', 2],
+            ['minecraft:adventure/under_lock_and_key', 'trial_key', 2],
             ['create:diving_suit', 'create:copper_diving_helmet', 2],
             ['minecraft:adventure/adventuring_time', 'diamond_boots', 3]
         ]]
     ]],
-    ['travel', 'elytra', [
+    ['travel', 'vc_gliders:paraglider_wood', [
         ['', [
+            ['wanzi:discovery/chest_boat', 'oak_chest_boat', 1],
             ['wanzi:discovery/glide', 'vc_gliders:paraglider_wood', 1],
             ['wanzi:discovery/dragonfly', 'clockwork:clockwork_gear', 2],
             ['wanzi:discovery/ticket', 'paper', 2],
@@ -227,7 +228,7 @@ const guideRoutes = [
             ['wanzi:discovery/wings', 'clockwork:clockwork_wings', 3]
         ]]
     ]],
-    ['trains', 'minecart', [
+    ['trains', 'create:track', [
         ['', [
             ['wanzi:discovery/train', 'create:track', 1],
             ['create:track_0', 'create:track', 2],
@@ -291,7 +292,6 @@ const guideRoutes = [
     ['combat', 'shield', [
         ['', [
             ['maid_smart:shield_swap', 'shield', 1],
-            ['minecraft:adventure/under_lock_and_key', 'trial_key', 2],
             ['#supply', 'turnkey_factory:turret_machinegun', 2],
             ['maid_smart:air_raid', 'mace', 3],
             ['wither:wither/untouchable', 'totem_of_undying', 3]

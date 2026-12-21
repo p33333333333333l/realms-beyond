@@ -322,6 +322,13 @@ for (const [name, icon, plans] of routes) {
     }
 }
 for (const [id, entry] of advances) assert.equal(linked.has(id), !!entry.parent, id)
+for (const [category, id] of [
+    ['storage', 'wanzi:discovery/outbox'],
+    ['travel', 'wanzi:discovery/chest_boat'],
+    ['travel', 'wanzi:discovery/ticket'],
+    ['explore', 'minecraft:adventure/under_lock_and_key'],
+    ['maids', '#rescue']
+]) assert.ok(entries(category).some(([key]) => key === id), id)
 assert.ok(entries('home').length < entries('mining').length)
 assert.ok(!linked.has('minecraft:story/iron_tools'))
 for (const item of ['mechanical_drill', 'millstone', 'encased_fan', 'smart_chute', 'rope_pulley', 'gantry_carriage', 'portable_storage_interface']) {
