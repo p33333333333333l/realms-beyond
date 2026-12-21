@@ -409,7 +409,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - **蜜蜂外观**。新客户端默认关闭 Quark 的彩条蜜蜂彩蛋，用命名牌取名 `beequeer` 也不会换上彩条。其他动物的外观变体不变。
 - **太阳外观与光影**。默认日月风格 Reimagined（`SUN_MOON_STYLE_DEFINE=1`）沿用游戏的太阳贴图，当前 18 个锁定资源包都没有替换它。检查 `logs/latest.log` 中 Iris 最后一次加载的结果。`Using shaderpack: ComplementaryUnbound_r5.10.1.zip` 表示已加载，`Falling back to normal rendering without shaders` 表示加载失败。若 `shaderpacks/` 里只有 `.zip.txt` 预设，需补齐同名的 `.zip` 光影包。
 - **[官网首屏](https://mc.p3l.me/)实拍**用主世界副本，原版视距 13 区块，Distant Horizons 3.4.1 远景半径 64 区块。日志确认 27 项资源按预设顺序加载，Iris 启用 Complementary Unbound r5.10.1，进入主世界后未回退。固定时间和机位关闭远景，远处的桥拱、冰山和树林消失，重新开启后恢复。拍摄时把光影的 `ATM_FOG_DISTANCE` 设为 300、`ATM_FOG_MULT` 设为 0.50，未改变新实例默认设置。只有已生成且处理过的区块能显示远景。
-- [资源包顺序](overrides/client/configureddefaults/options.txt)从下到上为离线汉化、Serilum 翻译、Extract Rooms 的 Lootr 模型、Punchy 底包、原版、模组资源、Friendly Art、Vanilla Ultra、Create Ultra、机械动力附属汉化、模组剑、Hyper Punchy、游泳修复、灯笼、药水、风弹、末影水晶、箭、Waystones、Effect Icons Recrafted、I18n、钠汉化、结构汉化、Alterna 鲑鱼、Alterna 三叉戟、Respawned、Respawned Eggs。游泳修复和结构汉化均预设为「不兼容仍启用」。游泳修复标注 1.21.9 以上格式，1.21.1 实测读到了其中的玩家动作文件。
+- [资源包顺序](overrides/client/configureddefaults/options.txt)从下到上为离线汉化、Extract Rooms 的 Lootr 模型、Punchy 底包、原版、模组资源、Friendly Art、Vanilla Ultra、Create Ultra、机械动力附属汉化、模组剑、Hyper Punchy、游泳修复、灯笼、药水、风弹、末影水晶、箭、Waystones、Effect Icons Recrafted、I18n、钠汉化、结构汉化、Alterna 鲑鱼、Alterna 三叉戟、Respawned、Respawned Eggs。游泳修复和结构汉化均预设为「不兼容仍启用」。游泳修复标注 1.21.9 以上格式，1.21.1 实测读到了其中的玩家动作文件。
 
 | 包 | 版本 | 用途 |
 |---|---|---|
@@ -436,7 +436,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ### 汉化
 
-选择简体中文即可在菜单、单人和联机中使用[补充汉化](translations/zh_cn/)。译文随客户端 `kubejs/assets/` 更新，内测服不再推送。I18n 在运行时生成并自动更新，不计入外置包。同名译文取决于资源包优先级。Serilum 译文首次下载后按 `F3+T` 或重启生效。
+选择简体中文即可在菜单、单人和联机中使用[补充汉化](translations/zh_cn/)。译文随客户端 `kubejs/assets/` 更新，内测服不再推送。I18n 在运行时生成并自动更新，不计入外置包。同名译文取决于资源包优先级。
 
 补充汉化覆盖餐具、食物槽、按键和音乐、脚印、背部工具、资源包界面、幼狼提示和 42 条凋零文本。凋零的进度、战报和战斗提示随客户端语言显示，缺译时回退到英文。管理员配置菜单沿用英文。音乐曲名和内部标记保留原文。[女仆对话](#女仆对话)沿用模组自带的 93 条简中译文。
 
@@ -467,13 +467,12 @@ Spawn 自带的简中与在线汉化有 58 条译文不同。新实例[只排除
 - 迁移时按模组核对 `assets/<命名空间>/lang/zh_cn.json`，上游已有合适译文时移除对应补译。构建会把这些文件放入客户端的 `kubejs/assets/`，无需改模组 JAR。
 - 车万女仆手册的 139 个文字键均有模组自带简中译文，沿用原译。采脂人的营地使用[指南针结构译名](translations/zh_cn/assets/explorerscompass/lang/zh_cn.json)。PackMenu 的[支持者页](overrides/client/kubejs/assets/packmenu/texts/supporters.txt)由 KubeJS 提供。
 - Complementary Unbound 仅带英文，许可不允许修改光影包。Iris 优先读取游戏语言表，故自译放在 `kubejs/assets/minecraft/lang/zh_cn.json`。光影更新后用 `python3 tools/shader_lang.py <光影包 zip>` 检查增删键和格式码。检查只跳过同一文件里的「魔女审判」进度描述，r5.10.1 的 948 个光影键和格式码均已对齐。
-- 预置 `data/serilum/translations/pack.mcmeta`，避免 Collective 下载译文前游戏就把 Serilum 从启用列表移除。
 
 </details>
 
 ### 校验已有实例
 
-[锁定清单](pack.lock.json)共 327 项。231 个 JAR 装双端，71 个仅装客户端，4 个仅装专服（Vouch、I'm Fast、Guardian 和官方 REI）。客户端合计 302 个 JAR 和 21 个外置包，标准服务端 235 个 JAR。丸子星另装 BlueMap。离线译文包由构建生成，不计入下载项。校验官网版时请用同版服务端 ZIP 内的清单。
+[锁定清单](pack.lock.json)共 325 项。229 个 JAR 装双端，71 个仅装客户端，4 个仅装专服（Vouch、I'm Fast、Guardian 和官方 REI）。客户端合计 300 个 JAR 和 21 个外置包，标准服务端 233 个 JAR。丸子星另装 BlueMap。离线译文包由构建生成，不计入下载项。校验官网版时请用同版服务端 ZIP 内的清单。
 
 在仓库根目录运行，把参数换成实例目录。脚本只读核对 `mods/` 顶层 JAR 的文件名和 SHA-256，客户端也核对清单内的资源包、光影包和数据包。为兼容不区分大小写的文件系统，同一端的锁定路径不能仅大小写不同。随包复制的 FTA 预设是预置文件，独立于锁定清单。
 
@@ -776,7 +775,9 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 
 <a id="收藏候选"></a>**[蓝图加农炮保护](#蓝图炮保护)和蓝图上传检查均装双端**，让单人世界和专服执行相同的规则。
 
-Axolotl 共 330 项收藏，326 项已分组。标准配装使用其中 325 项，BlueMap 只装在丸子星。4 项未分组收藏均未安装。同一项目在 CurseForge 和 Modrinth 上的记录只计一次。[锁定清单](pack.lock.json)的 327 项按文件计数：REI 的客户端补丁版和专服官方版比收藏多一份，自制的 Wanzi Compat 没有对应收藏。启动日志还包括 Create 内嵌的 Flywheel 等库。
+Axolotl 共 328 项收藏，324 项已分组。标准配装使用其中 323 项，BlueMap 只装在丸子星。4 项未分组收藏均未安装。同一项目在 CurseForge 和 Modrinth 上的记录只计一次。[锁定清单](pack.lock.json)的 325 项按文件计数：REI 的客户端补丁版和专服官方版比收藏多一份，自制的 Wanzi Compat 没有对应收藏。启动日志还包括 Create 内嵌的 Flywheel 等库。
+
+新世界不保证在村庄出生。Village Spawn Point 6.1 和仅供它使用的 Collective 9.3 已取消收藏，双端均不再安装。核对两端 JAR 和内嵌库后，未发现其他模组依赖这两项。
 
 - [Fast Schematic Cannon 2.6.3](https://modrinth.com/mod/DebMSCVn/version/tzDRdHwO) 检查世界里已有的方块，只影响 Create 蓝图加农炮，不影响女仆建造。上游的[扫描不结束](https://github.com/duckgun13476/Create-FastCannon/issues/2)报告涉及 Forge 1.20.1、2.6.1 和 Schematic Energistics，未复现即关闭。本包未装该附属。
 - [SchematicChecker 3.30.63](https://modrinth.com/mod/ULzrAD1U/version/qVZjOC4V) 在上传时检查蓝图数据，不能保护目标位置已有的锅炉。保留默认模组白名单，部分方块的附加数据可能被清理。[配置反复归档](https://github.com/duckgun13476/Create-SchematicChecker/issues/10)在 1.21.24 修复；2.27.37 修正了[跨 Sable 子空间抽水](https://github.com/duckgun13476/Create-SchematicChecker/issues/12)，3.30.63 修正储罐和传送带处理。实际船上抽水和跨模组蓝图仍待[联测](#首测清单)。
@@ -1123,7 +1124,7 @@ Axolotl 共 330 项收藏，326 项已分组。标准配装使用其中 325 项�
 
 | 项目 | 决定 | 依据 |
 |---|---|---|
-| 仅服务端改双端：FTA、Lithostitched、Abridged、Deeper Oceans、Formations 及 Formations Overworld、Moog's 结构库和 5 个结构包、More Fossils、Hopo Better Underwater Ruins、Better Chorus Trees、Village Spawn Point、Loot Integrations 及其 Hopo 附属、Civillis 两个兼容包 | 12-10 改为双端 | 用户要求单人也能体验完整内容。都是世界生成、战利品或数据类模组，联机时以服务端为准。FTA 0.0.36 的 `neoforge.mods.toml` 两端都声明，带建世界界面的客户端 Mixin；公开 issue 里 NeoForge 1.21.1 创建世界崩溃（#19、#39）已修或查明是其他模组，没有客户端专属的未关闭问题。单人建世界和进服未实测。 |
+| 仅服务端改双端：FTA、Lithostitched、Abridged、Deeper Oceans、Formations 及 Formations Overworld、Moog's 结构库和 5 个结构包、More Fossils、Hopo Better Underwater Ruins、Better Chorus Trees、Loot Integrations 及其 Hopo 附属、Civillis 两个兼容包 | 12-10 改为双端 | 用户要求单人也能体验完整内容。都是世界生成、战利品或数据类模组，联机时以服务端为准。FTA 0.0.36 的 `neoforge.mods.toml` 两端都声明，带建世界界面的客户端 Mixin；公开 issue 里 NeoForge 1.21.1 创建世界崩溃（#19、#39）已修或查明是其他模组，没有客户端专属的未关闭问题。单人建世界和进服未实测。 |
 | FTA 0.0.40（双端） | 采用 | 沿用群岛平地预设，不改旧世界的[地形](#地形)。 |
 | Hopo Better Underwater Ruins 1.2.1b（双端） | 已装 | 新增 4 组水下遗迹，沉船间距从 24/4 改为 35/26，分布扩至海滩和河流。与现有文件无覆盖冲突。FTA 隔离服启停和重启无新增 `ERROR`，能定位水下城市、小遗迹和化石。对照中最近的沉船从 376 格变为 1,903 格。只影响新区块。 |
 | Better Chorus Trees 1.1.0.0（双端） | 已装 | 替换 `minecraft:blocks/chorus_flower`，砍茎会掉紫颂花。无同表覆盖，与 Hopo 水下遗迹通过 FTA 隔离服启停测试。 |
@@ -1214,7 +1215,7 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 - **内嵌前置**。两端均从 Kaleidoscope Lib 1.4.0 加载 Resourceful Config 3.0.11。它与原独立 JAR 的 SHA-256 相同，满足 Creeper、Enderman 和 Golem Overhaul 合并要求的 ≥ 3.0.7。以后升级或移除 Kaleidoscope Lib 时需复查这个前置。Gliders、KubeJS 内嵌的 Player Animator、Better Advanced Tooltips 与独立文件有差异，继续保留各自的独立版。
 - **保留双端前置**。客户端的 PackMenu、Rolling Tones 和 Satisfying Buttons 分别使用 Placebo、SnAssets 和 TxniLib。三项仍按原端别安装。
 - **汉化**：排除以 `_` 开头的键后，补充汉化与本次隔离客户端的 I18n 缓存有 135 个同名键，71 个译文不同。缓存未覆盖女仆对话增强的译文。在线包内容随下载结果变化。此前对照时，Waystones 材质包的 144 个中文键在 I18n 中都有，136 个译文不同，按预设 I18n 优先；移除材质包也会失去其模型和贴图。机械动力附属汉化与钠汉化共用 88 个键，预设优先用钠汉化。
-- **外置资源包**共锁定 18 个，默认预设启用其中 15 个。加上随包生成的离线汉化、下载成功的 I18n 和 10 个内置项，默认预设共 27 项，轻材质 25 项，SPBR 29 项。Tiny Skeletons 动态复制的骷髅贴图和 PackMenu 另行加载，不计入预设。实测默认 → 轻材质 → SPBR → 默认依次加载 29、27、31、29 项，切回后顺序与初始一致。Punchy Swimming Fix 提供玩家动作，Fresh End Crystal 提供末影水晶模型。两者的 `assets/minecraft/punchy/compat/tuning_template.json` 都出现在资源栈里，Punchy 3.2c 会合并配置。空手游泳和手持末影水晶的动作还需进游戏对照。
+- **外置资源包**共锁定 18 个，默认预设启用其中 15 个。加上随包生成的离线汉化、下载成功的 I18n 和 9 个内置项，默认预设共 26 项，轻材质 24 项，SPBR 28 项。Tiny Skeletons 动态复制的骷髅贴图和 PackMenu 另行加载，不计入预设。实测默认 → 轻材质 → SPBR → 默认依次加载 29、27、31、29 项，切回后顺序与初始一致。Punchy Swimming Fix 提供玩家动作，Fresh End Crystal 提供末影水晶模型。两者的 `assets/minecraft/punchy/compat/tuning_template.json` 都出现在资源栈里，Punchy 3.2c 会合并配置。空手游泳和手持末影水晶的动作还需进游戏对照。
 - **四个内置外观包**。三次启动都核对了游戏实际读取的 42 个文件。Alterna 提供 3 张鲑鱼物品贴图和 5 个三叉戟模型或贴图，Respawned 提供 5 张北极熊和鱿鱼贴图，Respawned Eggs 提供 29 个刷怪蛋模型。
 - **跳蛛和方块贴图**。Friendly Art 放在模组资源下方时，跳蛛模型和贴图会被主包覆盖。调整后，游戏读取的跳蛛模型和 8 张编号贴图都来自 Friendly Art。Vanilla Ultra 与 Create Ultra 重叠的 10 张贴图优先用 Create Ultra，已抽查铜块法线贴图。
 - **数据包**。单人和标准服务端的 FTA 预设哈希相同。熊猫神殿和废弃传送门需要手动启用。三包之间的 `data/` 文件没有同路径项。与客户端 JAR 根目录数据相比，仅 Hopo Better Ruined Portals 和 Lootr、Quark 共用 `minecraft:guarded_by_piglins` 方块标签，三方均追加条目，不替换整表。
@@ -1254,7 +1255,6 @@ Quark 能覆盖实际需求且体验更好时，优先移除独立模组。只�
 | Quark 4.1-490 及前置 | 沿用 Zeta 1.1-41。社区报告过 [1.21.1 客户端注册按键时崩溃](https://github.com/VazkiiMods/Zeta/issues/83)，触发组合未定；内嵌的 [Biolith 3.0.14](https://github.com/TerraformersMC/Biolith/issues/73) 可能沿用上个单人世界的群系数据。需测试客户端启动和连续换图。 |
 | Satisfying Buttons 2.0.0 | 旧版有第二次进世界时崩溃的报告，已关闭但未注明修复版本。[#7](https://github.com/txnitxnichopper/SatisfyingButtons/issues/7) |
 | More Fossils 3.0.1（双端） | 注入世界生成，与 FTA 的兼容待确认。 |
-| Village Spawn Point 6.1 | 有历史卡顿报告 [#3876](https://github.com/Serilum/.issue-tracker/issues/3876)。 |
 | Bigger Better Statue 1.0.0 | 引用客户端渲染类的 Mixin 放在通用段，专服放雕像时可能报 invalid dist。 |
 | Liubai 1.0.3（仅客户端） | 剔除实体、方块实体和粒子渲染，要和 Create、Sodium、Iris 一起看画面。 |
 | Punchy! 3.2c（仅客户端） | 闭源，只在 Discord 收问题，3.2c 的发行说明只写了“常规修复”。与 Fight Club 的[第一人称动作重叠](#客户端显示和输入)已修复，联机和第三人称待测。待看与 Vintage Animations、Spyglass Improvements 同屏时手部动作是否冲突，Create 的土豆加农炮、伸缩手、建造之杖手持时是否错位。不要装 Hold My Items，Punchy 会报冲突。 |
@@ -1541,7 +1541,7 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
 | 范围 | 更新内容 |
 | --- | --- |
 | 双端玩法和环境 | [FTA 0.0.40](#地形)、Towers of the Wild Modded 1.1.5、No Man’s Land 1.6.5、[Fight Club 1.1.2](#客户端显示和输入)、Living Wind 1.5.1。保留原地形预设、塔顶传送石和 Create 蜂蜜苹果注液配方。 |
-| 双端前置 | [Collective 9.3](https://modrinth.com/mod/e0M1UDsY/version/dWeAHuHP) 修复新实体标签干扰数据包的问题，满足 Village Spawn Point 要求的 ≥ 8.84。[CreativeCore 2.13.59](https://modrinth.com/mod/OsZiaDHq/version/Z1K0Wxbf) 满足 ItemPhysic 和 PlayerRevive 合用的 ≥ 2.13.48。[Cupboard 4.4](https://www.curseforge.com/minecraft/mc-mods/cupboard/files/10414983) 满足 Loot Integrations 4.9 要求的 `[1.21-1.4,)`。 |
+| 双端前置 | [CreativeCore 2.13.59](https://modrinth.com/mod/OsZiaDHq/version/Z1K0Wxbf) 满足 ItemPhysic 和 PlayerRevive 合用的 ≥ 2.13.48。[Cupboard 4.4](https://www.curseforge.com/minecraft/mc-mods/cupboard/files/10414983) 满足 Loot Integrations 4.9 要求的 `[1.21-1.4,)`。 |
 | 仅客户端 | [Diorama 0.15.1](https://modrinth.com/mod/kwpTgbCk/version/SsfWJEVF)、[Fancy Toasts 1.6.1](https://modrinth.com/mod/eUziWqPC/version/pcB0lYUK)、Arrow In The Knee 1.3.0、Interactive Foliage 2.3.1 和 Snappy Blocks 0.0.96 测试版。可选的 SPBR Legacy 261218 新增海草、海带和海泡菜材质。 |
 
 - **安装和存档**。从两个成品包还原实例，客户端 284 个 JAR 和 21 个包、标准服 222 个 JAR 均通过摘要校验。单人和隔离专服分别读取旧档副本，保存后 59 条游戏规则和世界生成设置均与原档一致。另用不带测试工具的标准服创建新世界，三个外置数据包均已启用。三次测试都保存了五个维度并正常退出。
@@ -1696,7 +1696,7 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
    - **Hopo 战利品**。在单人世界副本和隔离服开启 Loot Integrations 的 `debugOutput`，首次打开自然生成的矿井箱、水下遗迹箱和废弃传送门箱。核对目标表和额外物品。联机时两人分别取空同一 Lootr 箱，重开后应各自保持空箱。
 8. **死亡结算**。两人用普通物品联测 PlayerRevive、Curios 和[留存图腾](#功能与资源重叠)。倒地获救不生成图腾。先普通死亡，再带上另一批物品被玩家击杀。每次只生成一个图腾，另一名生存玩家无法代领。离开区块再重连，物主能分别取回两批物品，核对背包、挎包和饰品不丢不重。另测满包、消失诅咒和 `keepInventory=true`，经验不计入图腾。
     - **饰品和滑翔**。从界面给女仆、枪弹天使穿戴已有槽位的饰品，重连后核对物品数量和效果。在丸子星将木制滑翔伞放入背部槽，留空胸甲栏，从水面上方 30 格处开伞，确认滑翔全程不断线，重连后背部槽仍只有原来的一把伞。分别开启和关闭「滑翔视角」试飞，核对开伞和收伞时的镜头。
-9. **村庄选址和道路**。从出生村沿村道走到海岸和农田，检查地基悬空、积水、路面断层和水流冲毁作物。关闭自动跳跃，双向走过路口、石桥及铁路交会处，接头应无需跳跃或垫方块。重进后核对护栏、照明和轨道。
+9. **村庄选址和道路**。从村庄中心沿村道走到海岸和农田，检查地基悬空、积水、路面断层和水流冲毁作物。关闭自动跳跃，双向走过路口、石桥及铁路交会处，接头应无需跳跃或垫方块。重进后核对护栏、照明和轨道。
    - 在单人和专服各找一段穿过覆霜树林的新路。等道路补绘完成，沿路查看树冠和区块交界。清树处应无悬空的冰锥和雪层，保留的树冠仍有冰锥和积雪。保存重进后复查。
    - 在单人和专服各找一座原版村庄和一座 Moog’s 村庄。等车站和铁路生成后，检查屋顶、墙面和畜栏是否完整，门前台阶能否双向通行。乘车通过弯道、隧道口和斜桥，确认进出站不断轨，重进后复查。
    - 在新单人世界和专服分别到出生点以外的村庄附近探索。遇到按区块边界截断的路，在附近等规划结束，不重登、不运行命令。核对缺口是否接通、存档重进是否保留、已改建的路段是否原样保留。若仍断路，记录坐标和 `countryroads:road_columns` 是缺失、为空还是已有道路记录。
@@ -1710,7 +1710,7 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
 12. **单人世界**：按[单人开图](#单人开图)创建世界，检查岛屿、576 格高度、Moog's 结构和水下遗迹定位。退出重进无报错，再进内测服无注册表冲突。
     - 用 Configured Defaults 21.1.3 在隔离目录验证，首次写入的六份配置和专服包逐字节一致，升级时六份旧配置均原样保留。待进游戏复测村庄附近首次探索是否卡顿、铁路是否连通、掉落物能否随水流进入仙人掌并被销毁、死亡后饰品是否保留、踏云附魔是否生效。
     - 在单人和联机的下界新区块进入 Moog's 巨型要塞，检查能否触发原版「可怕的要塞」进度，并在远离刷怪笼的下界砖上确认烈焰人和凋灵骷髅能自然生成。
-    - **平地跑图**已完成[出生岛抽样](#地形)。在单人新档和丸子星分别从出生村跑到海岸，再穿过平原和草甸。普通生存模式下不带缓降或摔落保护，沿平缓地面往返应无突然踩空扣血。若有，记录群系、坐标和落差。大陆山脚、河岸各抽 20 块同坐标地面，复查深沟、洞口、断层和结构入口是否可达。
+    - **平地跑图**已完成[出生岛抽样](#地形)。在单人新档和丸子星分别从出生点跑到海岸，再穿过平原和草甸。普通生存模式下不带缓降或摔落保护，沿平缓地面往返应无突然踩空扣血。若有，记录群系、坐标和落差。大陆山脚、河岸各抽 20 块同坐标地面，复查深沟、洞口、断层和结构入口是否可达。
 13. **首次启动与升级**：新导入实例按[默认值](#按键和画面)核对语言、帧率、视场角、界面尺寸、两条线路、资源包顺序和两个不兼容包的启用状态。检查游泳、末影水晶、灯笼、药水、风弹动作。隔离客户端沿用已有的 `options.txt` 启动后，原有的 23 项资源包选择、167 项按键和自定义渲染距离均保留。Alterna 按默认配置额外加载了两个外观包，Spawn 的两个包仍需手动启用。
     - **按键和视频预设**。用随包的 Configured Defaults 实测，新实例写入 158 项按键，29 项画面和界面设置与本机实例一致。Chloride 只预设 7 项，加载后的 138 项设置全部一致。旧实例副本保留了 9 项自定义画面设置、已有按键和 Chloride、Iris、光影包配置，缺失的按键自动补齐。
     - **单人画面复测**。新实例启动后，Iris 按「高」档加载 Complementary Unbound，自定义的 4 项光影参数与本机一致，内置服务端将模拟距离设为 10。软件渲染测试在世界载入阶段未能完成。待进世界并退出后复核亮度 50%、粒子「全部」、云「高品质」和关闭帧率显示，确认光影未回退。

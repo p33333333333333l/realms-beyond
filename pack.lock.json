@@ -500,24 +500,6 @@
    }
   },
   {
-   "side": "both",
-   "path": "mods/collective-1.21.1-9.3.jar",
-   "sha256": "37245d54ff648b15e89afcd1fac95a75b2cd70525df2e09eefd987d59f43f8f9",
-   "version": "1.21.1-9.3-fabric+forge+neo",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "e0M1UDsY",
-    "version_id": "dWeAHuHP",
-    "url": "https://cdn.modrinth.com/data/e0M1UDsY/versions/dWeAHuHP/collective-1.21.1-9.3.jar",
-    "release_url": "https://modrinth.com/mod/e0M1UDsY/version/dWeAHuHP",
-    "sha512": "7b644deb3a9f2fc5b927c6273d1a155e71b7bd6844fa47f15faf02e22a9eb4f9e199ed9afb39734cf5a7ec388092efa94b3d9b06f2c1de52e1e7b2824a324c88",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
    "side": "client",
    "path": "mods/colorwheel-neoforge-1.3.3+mc1.21.1.jar",
    "sha256": "41674df89ec29fed6ec5518a8a9029c88a2ecd6cfbd82193772146dd7cd6259a",
@@ -3297,20 +3279,6 @@
      "sha1",
      "sha512"
     ]
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/villagespawnpoint-1.21.1-6.1.jar",
-   "sha256": "c92a357b39814857463920446f30b4ced847d33e665c74a3778ebeacc79496d4",
-   "version": "6.1",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "KplTt9Ku",
-    "version_id": "VXApkWmo",
-    "url": "https://cdn.modrinth.com/data/KplTt9Ku/versions/VXApkWmo/villagespawnpoint-1.21.1-6.1.jar",
-    "release_url": "https://modrinth.com/mod/KplTt9Ku/version/VXApkWmo",
-    "sha512": "e24ce528d8238d33b6f100e935f6ba0d88cf27eab554b57c8c778b00a49a0340d228872a7a1dc4245dc7dcece5dd5b978268a6392100f758f0eb5d21412cd89a"
    }
   },
   {
