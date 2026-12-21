@@ -143,6 +143,7 @@ public final class SeaBunnyCoremodTest {
             for (int i = 29; i < Math.min(args.length, 31); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
+                    checkVillageSpawn(jar);
                 }
             }
             runPredicate(p);
@@ -918,6 +919,17 @@ public final class SeaBunnyCoremodTest {
                 && ("L" + ENTITY + ";" + call).equals(annotationValue(at, "target"))
                 && Objects.equals(ordinal, annotationValue(at, "ordinal")),
             "Unexpected @At on " + label + ": " + at.values);
+    }
+
+    private static void checkVillageSpawn(JarFile jar) throws IOException {
+        var server = read(jar, "net/minecraft/server/MinecraftServer");
+        String desc = "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/storage/ServerLevelData;ZZ)V";
+        var spawn = server.methods.stream().filter(m -> m.name.equals("setInitialSpawn") && m.desc.equals(desc))
+            .findFirst().orElseThrow();
+        long targets = Arrays.stream(spawn.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call
+            && call.owner.equals("net/minecraft/world/level/biome/Climate$Sampler")
+            && call.name.equals("findSpawnPosition") && call.desc.equals("()Lnet/minecraft/core/BlockPos;")).count();
+        check(targets == 1, "Recheck village spawn redirect in " + jar.getName());
     }
 
     private static void checkTravelAnchors(JarFile jar) throws IOException {

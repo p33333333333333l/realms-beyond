@@ -135,6 +135,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ### 单人开图
 
+**新世界默认优先在村庄出生。** 关闭「生成结构」或附近没有找到村庄时，按原版方式选择出生点。
+
 在「创建世界 → 更多 → 数据包」启用实例 `datapacks/` 下的 3 个 ZIP，世界类型保持默认。[FTA 地形预设](#地形)只在首次建档前设置，**旧世界请保留原预设**。另外两个包生成改版废弃传送门和熊猫神殿，在旧世界只影响新区块。高塔由模组生成，无需另装数据包。
 
 **单人开图前**，检查 `mods/` 里的 `wanzi-compat` 版本。1.1.0 及更早版本请在实例的 Java 参数中加 `-Dcountryroads.deferAll=true`。从 1.2.0 起默认开启，已有的 `true` 可保留，显式指定 `false` 仍会关闭。保留 `config/countryroads.json` 的 `roadsInOldChunks=true`，这样铁路加载区块时不用等道路规划，路面稍后补绘。见[断轨原因](#infinite-railways)。
@@ -163,7 +165,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 旧测试实例请先退出游戏，备份存档和配置。含[星野牧歌](#选装取舍)的单人存档保留在原实例，只用副本试开。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
-**手动合并[玩法指南](#探索引导)**。从同一份客户端测试包取出 `overrides/kubejs/client_scripts/advancement_guide.js`、`overrides/kubejs/assets/wanzi/`（含图集和语言文件）和 `overrides/mods/wanzi-compat-1.4.15.jar`（需同版清单的 Fast Schematic Cannon），按对应路径放进实例，移出旧版 Wanzi Compat。保留自己的按键和固定分页。
+**手动合并[玩法指南](#探索引导)**。从同一份客户端测试包取出 `overrides/kubejs/client_scripts/advancement_guide.js`、`overrides/kubejs/assets/wanzi/`（含图集和语言文件）和 `overrides/mods/wanzi-compat-1.4.16.jar`（需同版清单的 Fast Schematic Cannon），按对应路径放进实例，移出旧版 Wanzi Compat。保留自己的按键和固定分页。
 
 **让 REI 在不搜索时收起右栏**。已有配置不会被覆盖。要使用[新预设](overrides/client/configureddefaults/config/roughlyenoughitems/config.json5)，在客户端 `config/roughlyenoughitems/config.json5` 的 `appearance` 下将 `hideEntryPanelIfIdle` 和 `scrollingEntryListWidget` 都设为 `true`，保留其他设置。
 
@@ -330,6 +332,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 </details>
 
 ### 安装服务端
+
+新服与[单人世界](#单人开图)使用相同的出生规则，已有世界保留原出生点。
 
 请完整解压服务端 ZIP，保留 `bundled/mods/`。安装器从这里校验并安装 Wanzi Compat，其余模组仍从上游下载。
 
@@ -777,7 +781,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 
 Axolotl 共 328 项收藏，324 项已分组。标准配装使用其中 323 项，BlueMap 只装在丸子星。4 项未分组收藏均未安装。同一项目在 CurseForge 和 Modrinth 上的记录只计一次。[锁定清单](pack.lock.json)的 325 项按文件计数：REI 的客户端补丁版和专服官方版比收藏多一份，自制的 Wanzi Compat 没有对应收藏。启动日志还包括 Create 内嵌的 Flywheel 等库。
 
-新世界不保证在村庄出生。Village Spawn Point 6.1 和仅供它使用的 Collective 9.3 已取消收藏，双端均不再安装。核对两端 JAR 和内嵌库后，未发现其他模组依赖这两项。
+[村庄出生](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/VillageSpawn.java)由双端 Wanzi Compat 1.4.16 实现，不安装 Village Spawn Point 和 Collective。只在首次建档时，从原版候选位置向外搜索最多 6 圈结构分布区域，按[村庄标签](overrides/server/kubejs/data/minecraft/tags/worldgen/structure/village.json)查找原版和新增村庄。找到后从村庄所在区块开始，由原版寻找落脚点。玩家实际落点仍受出生半径影响。
 
 - [Fast Schematic Cannon 2.6.3](https://modrinth.com/mod/DebMSCVn/version/tzDRdHwO) 检查世界里已有的方块，只影响 Create 蓝图加农炮，不影响女仆建造。上游的[扫描不结束](https://github.com/duckgun13476/Create-FastCannon/issues/2)报告涉及 Forge 1.20.1、2.6.1 和 Schematic Energistics，未复现即关闭。本包未装该附属。
 - [SchematicChecker 3.30.63](https://modrinth.com/mod/ULzrAD1U/version/qVZjOC4V) 在上传时检查蓝图数据，不能保护目标位置已有的锅炉。保留默认模组白名单，部分方块的附加数据可能被清理。[配置反复归档](https://github.com/duckgun13476/Create-SchematicChecker/issues/10)在 1.21.24 修复；2.27.37 修正了[跨 Sable 子空间抽水](https://github.com/duckgun13476/Create-SchematicChecker/issues/12)，3.30.63 修正储罐和传送带处理。实际船上抽水和跨模组蓝图仍待[联测](#首测清单)。
