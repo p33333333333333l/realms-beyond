@@ -332,6 +332,19 @@ assert.match(guide.guideLabel('tip.extract'), /白名单.*铁粒.*燧石/)
 assert.match(guide.guideLabel('tip.depth'), /12.*24.*24/)
 assert.match(guide.guideLabel('tip.lock'), /红石/)
 assert.match(guide.guideLabel('tip.variety'), /5.*两颗心.*25/)
+assert.match(guide.guideLabel('tip.wine_barrel'), /两级台阶.*桶顶/)
+assert.match(guide.guideLabel('tip.wine_tap'), /朝向你.*正中央.*留空/)
+// The list writes to the maid by default. Sneaking reads it back instead.
+assert.match(guide.guideAction('tip.wine_task'), /key\.use.*写入/)
+assert.match(guide.guideAction('tip.wine_read'), /key\.sneak.*覆盖/)
+assert.match(guide.guideLabel('tip.wine_level'), /一致.*典藏/)
+for (const [category, plan] of [
+    ['kitchen', 'grapes'], ['maids', 'brewing'], ['maids', 'bindings'], ['maids', 'restaurant'],
+    ['animals', 'helpers'], ['animals', 'guards'], ['animals', 'waters']
+]) {
+    const steps = routes.find(r => r[0] === category)[2].find(p => p[0] === plan)[1]
+    assert.ok(steps.every(([id]) => id.startsWith('#')), plan)
+}
 const testConnection = { getAdvancements: () => ({ getTree: () => emptyTree }) }
 guide.Client = { getConnection: () => testConnection }
 const pages = guide.guideRead({})
@@ -544,8 +557,28 @@ assert.match(aim('minecraft:wolf', wolf).action, /坐下.*犰狳鳞甲.*剪刀/)
 assert.equal(lookup().state, 'own')
 assert.equal(aim('minecraft:cat', wolf).action, guide.guideAction('find.care.cat'))
 assert.match(aim('spawn:hamster', wolf).action, /key.sneak.*key.use/)
-assert.match(aim('touhou_little_maid:maid', wolf).action, /面板/)
+assert.match(aim('touhou_little_maid:maid', wolf).action, /面板.*酿酒.*餐厅.*女仆伙伴/)
+// Tamed critters should show their actual uses, not the generic sit/follow hint.
+for (const [id] of cards.filter(([id]) => id.startsWith('crittersandcompanions:'))) {
+    const ref = '#pet_' + id.split(':')[1]
+    assert.ok(entries('animals').some(([key]) => key === ref), id)
+    if (shelf[species[id].group][0] === 'tame') {
+        assert.equal(aim(id, wolf).action, guide.guideProgress({}, null, entryFor(ref)).action)
+    }
+}
+assert.match(aim('crittersandcompanions:roly_poly', wolf).action, /key\.sneak.*key\.use.*10/)
+assert.match(aim('crittersandcompanions:ferret', wolf).action, /生兔肉.*挖/)
+assert.match(aim('crittersandcompanions:dumbo_octopus').action, /氧气/)
+assert.match(aim('crittersandcompanions:koi_fish').action, /水桶/)
+const critterLang = JSON.parse(fs.readFileSync(path.join(__dirname,
+    '../translations/zh_cn/assets/crittersandcompanions/lang/zh_cn.json'), 'utf8'))
+const weevil = aim('crittersandcompanions:weevil')
+assert.equal(weevil.name, '橡实象鼻虫')
+assert.equal(critterLang['entity.crittersandcompanions.weevil'], weevil.name)
+assert.equal(critterLang['item.crittersandcompanions.weevil_spawn_egg'], weevil.name + '刷怪蛋')
+assert.match(weevil.action, /泥球/)
 wolf.isOwnedBy = () => false
+assert.equal(aim('crittersandcompanions:roly_poly', wolf).action, guide.guideLabel('find.owner'))
 assert.match(aim('touhou_little_maid:maid', wolf).action, /契约/)
 assert.equal(aim('minecraft:wolf', wolf).action, guide.guideLabel('find.owner'))
 assert.equal(lookup().state, 'other')

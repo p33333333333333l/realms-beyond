@@ -25,6 +25,14 @@ const guideRoutes = [
             ['#wash_dough', 'kaleidoscope_cookery:raw_dough', 2],
             ['#smoke', 'campfire', 2],
             ['create:foods', 'create:chocolate_glazed_berries', 3]
+        ]],
+        ['grapes', [
+            ['#vines', 'kaleidoscope_tavern:grapevine', 1],
+            ['#fruit', 'kaleidoscope_tavern:trellis', 1],
+            ['#harvest_grapes', 'shears', 2],
+            ['#press_grapes', 'kaleidoscope_tavern:pressing_tub', 1],
+            ['#press_juice', 'create:mechanical_press', 3],
+            ['#first_wine', 'kaleidoscope_tavern:grape_bucket', 2]
         ]]
     ]],
     ['building', 'bricks', [
@@ -60,11 +68,34 @@ const guideRoutes = [
         ]]
     ]],
     ['animals', 'cod', [
-        ['', [
+        ['husbandry', [
             ['wanzi:discovery/catch', 'fishermens_trap:fishtrap', 1],
             ['touhou_little_maid:maid_base/maid_feed_animal', 'wheat', 2],
             ['create:honey_drain', 'beehive', 2],
             ['minecraft:husbandry/bred_all_animals', 'golden_carrot', 3]
+        ]],
+        ['helpers', [
+            ['#pet_ferret', 'rabbit', 1],
+            ['#pet_roly_poly', 'chest', 1],
+            ['#pet_ladybug', 'red_mushroom', 1],
+            ['#pet_snail', 'crittersandcompanions:snail_slime_bottle', 1],
+            ['#pet_leaf_insect', 'oak_leaves', 1],
+            ['#pet_shima_enaga', 'wheat_seeds', 1]
+        ]],
+        ['guards', [
+            ['#pet_red_panda', 'sweet_berries', 1],
+            ['#pet_stick_bug', 'oak_leaves', 1],
+            ['#pet_jumping_spider', 'crittersandcompanions:dragonfly_wing', 1],
+            ['#pet_stag_beetle', 'sweet_berries', 1],
+            ['#pet_weevil', 'crittersandcompanions:acorn', 1],
+            ['#pet_dragonfly', 'crittersandcompanions:iron_dragonfly_armor', 2]
+        ]],
+        ['waters', [
+            ['#pet_otter', 'crittersandcompanions:clam', 1],
+            ['#pet_pearl', 'crittersandcompanions:pearl', 2],
+            ['#pet_dumbo_octopus', 'crittersandcompanions:dumbo_octopus_bucket', 1],
+            ['#pet_sea_bunny', 'crittersandcompanions:sea_bunny_slime_bottle', 1],
+            ['#pet_koi_fish', 'crittersandcompanions:koi_fish_bucket', 1]
         ]]
     ]],
     ['mining', 'create:mechanical_drill', [
@@ -217,6 +248,36 @@ const guideRoutes = [
             ['#rescue', 'touhou_little_maid:smart_slab_empty', 2],
             ['#cooldown', 'clock', 2],
             ['#respawn', 'red_bed', 2]
+        ]],
+        ['brewing', [
+            ['#wine_stock', 'kaleidoscope_tavern:grape_bucket', 2],
+            ['#wine_bottles', 'kaleidoscope_tavern:empty_bottle', 2],
+            ['#wine_barrel', 'kaleidoscope_tavern:barrel', 2],
+            ['#wine_tap', 'kaleidoscope_tavern:tap', 2],
+            ['#wine_list', 'maidtavern:brewing_list', 2],
+            ['#wine_task', 'kaleidoscope_tavern:wine', 2],
+            ['#wine_read', 'book', 2],
+            ['#wine_level', 'kaleidoscope_tavern:barrel', 2],
+            ['#wine_extras', 'sweet_berries', 2]
+        ]],
+        ['bindings', [
+            ['#wine_storage', 'maidtavern:storage_binding_tool', 2],
+            ['#wine_bind', 'chest', 2],
+            ['#wine_bins', 'bucket', 2],
+            ['#wine_save', 'maidtavern:storage_binding_tool', 2],
+            ['#wine_assign', 'maidtavern:barrel_selection_tool', 2],
+            ['#wine_apply', 'maidtavern:brewing_list', 2]
+        ]],
+        ['restaurant', [
+            ['#chef', 'maid_restaurant:chef_license', 2],
+            ['#zones', 'chest', 2],
+            ['#chef_job', 'maid_restaurant:restaurant_manual', 2],
+            ['#recipe_book', 'maid_restaurant:cooking_guide', 2],
+            ['#menu', 'maid_restaurant:portable_menu', 2],
+            ['#order_meal', 'feather', 2],
+            ['#serve', 'maid_restaurant:waiter_license', 2],
+            ['#delivery', 'maid_restaurant:portable_menu', 2],
+            ['#bell', 'maid_restaurant:order_bell', 2]
         ]]
     ]],
     ['magic', 'enchanted_book', [
@@ -414,6 +475,8 @@ const guideShelf = [
         ['minecraft:dolphin', 'cod'],
         ['crittersandcompanions:otter', 'cod'],
         ['crittersandcompanions:sea_bunny', 'sponge'],
+        ['crittersandcompanions:dumbo_octopus', 'crittersandcompanions:dumbo_octopus_bucket'],
+        ['crittersandcompanions:koi_fish', 'crittersandcompanions:koi_fish_bucket'],
         ['ecologics:penguin', 'cod'],
         ['quark:crab', 'wheat'],
         ['spawn:sunfish', 'seagrass'],
@@ -445,9 +508,7 @@ const GuideHorse = Java.loadClass('net.minecraft.world.entity.animal.horse.Abstr
 const guideCare = {
     'touhou_little_maid:maid': 'maid', 'spawn:hamster': 'hamster',
     'minecraft:wolf': 'armor', 'minecraft:cat': 'cat',
-    'minecraft:llama': 'llama', 'minecraft:trader_llama': 'llama',
-    'crittersandcompanions:ferret': 'ferret', 'crittersandcompanions:red_panda': 'panda',
-    'crittersandcompanions:snail': 'snail', 'crittersandcompanions:roly_poly': 'roly'
+    'minecraft:llama': 'llama', 'minecraft:trader_llama': 'llama'
 }
 const guideSpecies = {}
 const guideTabStart = 21 // Three columns, up to seven rows of cards.
@@ -482,6 +543,7 @@ function guideFindSelect(group, index) {
     if (state) {
         name += '  ·  ' + guideLabel('find.' + state)
         if (state === 'other') action = guideLabel(card[0] === 'touhou_little_maid:maid' ? 'find.owner_maid' : 'find.owner')
+        else if (card[0].startsWith('crittersandcompanions:')) action = guideAction('tip.pet_' + card[0].split(':')[1])
         else if (guideCare[card[0]]) action = guideAction('find.care.' + guideCare[card[0]])
         else if (state === 'own') action = guideAction('find.care.pet')
         else action = guideAction('find.care.mount')
