@@ -39,6 +39,7 @@ assert.equal(pools.length, 1)
 assert.equal(pools[0].rolls, 1)
 assert.ok(pools[0].entries.every(entry => entry.type === 'minecraft:item'))
 const melons = advances.get('wanzi:discovery/melons')
+assert.equal(melons.display.title, '风吹过瓜田')
 assert.equal(melons.requirements, undefined) // Default AND, not either seed.
 for (const crop of ['melon', 'pumpkin']) {
     assert.ok(pools[0].entries.some(entry => entry.name === `minecraft:${crop}_seeds`))
@@ -292,7 +293,7 @@ vm.runInContext(fs.readFileSync(path.join(overrides, 'client/kubejs/client_scrip
 const routes = vm.runInContext('guideRoutes', guide)
 const linked = new Set()
 const emptyTree = { 'get(net.minecraft.resources.ResourceLocation)': () => null }
-for (const key of ['title', 'tree', 'info', 'back', 'return', 'scroll', 'effects', 'need', 'stage.0', 'stage.1', 'stage.2']) guide.guideLabel(key)
+for (const key of ['title', 'tree', 'info', 'locate', 'unavailable', 'back', 'return', 'scroll', 'effects', 'need', 'stage.0', 'stage.1', 'stage.2']) guide.guideLabel(key)
 const references = new Set()
 const allSteps = plans => plans.flatMap(([, steps]) => steps)
 const entries = name => allSteps(routes.find(r => r[0] === name)[2])
@@ -433,14 +434,14 @@ const step = entryFor('wanzi:discovery/one_filling')
 const stepNode = { advancement: () => ({ requirements: () => ({ requirements: () => foods }) }) }
 const kitchenTree = { 'get(net.minecraft.resources.ResourceLocation)': () => stepNode }
 const unstarted = guide.guideProgress({ getAdvancementWidget: () => ({
-    getDisplay: () => ({ getTitle: () => ({ getString: () => '一馅三吃' }) }),
+    getDisplay: () => ({ isHidden: () => false, getTitle: () => ({ getString: () => '一馅三吃' }) }),
     getProgress: () => null
 }) }, kitchenTree, step)
 assert.equal(unstarted.count, '0/3')
 assert.deepEqual([...unstarted.list].sort(), ['包子', '饺子', '馅饼'].sort())
 for (const done of [false, true]) {
     const widget = {
-        getDisplay: () => ({ getTitle: () => ({ getString: () => '目标' }) }),
+        getDisplay: () => ({ isHidden: () => false, getTitle: () => ({ getString: () => '目标' }) }),
         getProgress: () => ({ ...recorded('dumpling'), isDone: () => done, getProgressText: () => ({ getString: () => '1/3' }) })
     }
     const goal = guide.guideProgress({ getAdvancementWidget: () => widget }, kitchenTree, step)
@@ -449,6 +450,24 @@ for (const done of [false, true]) {
     assert.equal(goal.done, done)
     assert.equal(goal.count, done ? '' : '1/3')
 }
+
+// A tracked goal can precede its tree widget. Hidden titles stay private until completion.
+for (const widget of [null, {
+    getDisplay: () => ({ isHidden: () => true }),
+    getProgress: () => ({ isDone: () => false })
+}]) {
+    const screen = { getAdvancementWidget: () => widget }
+    const goal = guide.guideProgress(screen, kitchenTree, step)
+    assert.equal(goal.id, step[0])
+    assert.equal(goal.node, null)
+    assert.equal(goal.title, '')
+    assert.equal(guide.guideShow(screen, stepNode), false)
+}
+const revealed = {
+    getDisplay: () => ({ isHidden: () => true, getTitle: () => ({ getString: () => '目标' }) }),
+    getProgress: () => ({ isDone: () => true })
+}
+assert.equal(guide.guideProgress({ getAdvancementWidget: () => revealed }, kitchenTree, step).node, stepNode)
 
 // The click opening the tree can still dispatch a drag. A fresh press should pan normally.
 const guideScreen = vm.runInContext('new GuideScreen()', guide)

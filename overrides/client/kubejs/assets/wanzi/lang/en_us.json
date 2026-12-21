@@ -4,6 +4,8 @@
   "guide.wanzi.back": "Categories",
   "guide.wanzi.tree": "Advancements",
   "guide.wanzi.info": "Advancement",
+  "guide.wanzi.locate": "Click this row to find it in the advancement tree",
+  "guide.wanzi.unavailable": "This advancement isn't visible in your tree yet.",
   "guide.wanzi.stage.0": "Early",
   "guide.wanzi.stage.1": "Mid",
   "guide.wanzi.stage.2": "Advanced",

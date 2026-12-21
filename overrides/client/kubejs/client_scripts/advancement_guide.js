@@ -363,12 +363,19 @@ const guideEffects = ['fire_resistance', 'infested', 'invisibility', 'jump_boost
     'oozing', 'poison', 'regeneration', 'resistance', 'slow_falling', 'slowness', 'speed',
     'strength', 'water_breathing', 'weakness', 'weaving', 'wind_charged']
 
+function guideVisibleWidget(screen, node) {
+    let widget = node && screen.getAdvancementWidget(node)
+    if (!widget || !widget.getDisplay().isHidden()) return widget
+    let progress = widget.getProgress()
+    return progress && progress.isDone() ? widget : null
+}
+
 function guideProgress(screen, tree, entry) {
     if (entry[0].startsWith('#')) return {
         icon: Item.of(entry[1]), stage: entry[2], list: [], action: guideAction('tip.' + entry[0].slice(1))
     }
     let node = tree['get(net.minecraft.resources.ResourceLocation)'](GuideId.parse(entry[0]))
-    let widget = node && screen.getAdvancementWidget(node)
+    let widget = guideVisibleWidget(screen, node)
     let progress = widget && widget.getProgress()
     let done = !!(progress && progress.isDone())
     let summary = !done && progress && progress.getProgressText()
@@ -851,7 +858,8 @@ function guideDraw(event) {
             if (goal.node) guideSymbol(g, 3, right - 20, center - 8)
             if (hovered === goal) {
                 let mx = event.getMouseX() / layout.scale
-                if (goal.node && mx >= right - 23) tip = goal.title
+                if (goal.node && mx >= right - 23) tip = goal.title + '\n' + guideLabel('locate')
+                else if (goal.id && !goal.node && mx >= right - 41) tip = guideLabel('unavailable')
                 else if (goal.list.length && (!tip || mx >= right - 44)) tip = guideListTip(goal)
                 else if (mx < left + 49) tip = goal.icon.getHoverName().getString()
                 else if (layout.max && !tip) tip = guideLabel('plan.more')
@@ -866,8 +874,8 @@ function guideDraw(event) {
 }
 
 function guideShow(screen, node) {
-    let widget = node && screen.getAdvancementWidget(node)
-    if (!widget || (widget.getDisplay().isHidden() && !(widget.getProgress() && widget.getProgress().isDone()))) return false
+    let widget = guideVisibleWidget(screen, node)
+    if (!widget) return false
     let tab = widget.getTab()
     Client.getConnection().getAdvancements().setSelectedTab(node.root().holder(), true)
     // Bounds inside Forged Paginated Advancements 0.0.2's frame, minus the pin column.

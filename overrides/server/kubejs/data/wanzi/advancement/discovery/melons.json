@@ -2,7 +2,7 @@
   "parent": "wanzi:discovery/tumbleweed",
   "display": {
     "icon": {"id": "minecraft:melon_slice"},
-    "title": "风吹出一片瓜田",
+    "title": "风吹过瓜田",
     "description": "亲手种下西瓜和南瓜。风滚草里偶尔有瓜种，别处找的也行",
     "frame": "goal",
     "announce_to_chat": true

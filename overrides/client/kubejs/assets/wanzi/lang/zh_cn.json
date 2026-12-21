@@ -4,6 +4,8 @@
   "guide.wanzi.back": "分类",
   "guide.wanzi.tree": "进度树",
   "guide.wanzi.info": "进度详情",
+  "guide.wanzi.locate": "点击这一行，在进度树中定位",
+  "guide.wanzi.unavailable": "进度树里还看不到这项进度，暂时无法定位",
   "guide.wanzi.stage.0": "起步",
   "guide.wanzi.stage.1": "进阶",
   "guide.wanzi.stage.2": "深入",
