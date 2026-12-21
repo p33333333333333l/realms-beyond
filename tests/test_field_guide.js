@@ -116,6 +116,7 @@ load('client/kubejs/client_scripts/field_guide.js', {
 })
 for (const [item, key] of [
     ['minecraft:lantern', 'key.travelers_lantern.toggle'], ['minecraft:map', 'key.diorama.open_map'],
+    ['satchels:satchel', 'key.curios.open.desc'], ['minecraft:spyglass', 'key.spyglass-improvements.use'],
     ['satchels:satchel', 'key.satchels.toggle_satchel'], ['dinnerware:oak_plate', 'key.use'],
     ['clockwork:clockwork_gear', 'key.use'], ['clockwork:clockwork_gear', 'key.jump'],
     ['clockwork:clockwork_wings', 'key.jump'], ['quark:abacus', 'key.use'],
@@ -329,7 +330,10 @@ for (const [category, id] of [
     ['explore', 'minecraft:adventure/under_lock_and_key'],
     ['maids', '#rescue']
 ]) assert.ok(entries(category).some(([key]) => key === id), id)
-assert.ok(entries('home').length < entries('mining').length)
+assert.deepEqual(Array.from(entries('home'), ([, icon]) => icon),
+    ['lantern', 'quark:backpack', 'satchels:satchel', 'spyglass'])
+assert.match(guide.guideAction('tip.satchel'), /key\.curios\.open\.desc.*key\.satchels\.toggle_satchel.*6 格/)
+assert.match(guide.guideAction('tip.spyglass'), /key\.spyglass-improvements\.use.*滚轮/)
 assert.ok(!linked.has('minecraft:story/iron_tools'))
 for (const item of ['mechanical_drill', 'millstone', 'encased_fan', 'smart_chute', 'rope_pulley', 'gantry_carriage', 'portable_storage_interface']) {
     assert.ok(entries('mining').some(([, icon]) => icon === 'create:' + item), item)
@@ -355,11 +359,15 @@ for (const [category, plan] of [
 const testConnection = { getAdvancements: () => ({ getTree: () => emptyTree }) }
 guide.Client = { getConnection: () => testConnection }
 const pages = guide.guideRead({})
+assert.equal(pages.find(page => page.name === guide.guideLabel('home')).plans[0].count, '0/2')
 assert.equal(pages.reduce((count, page) => count + page.tracked.length, 0), linked.size)
 assert.ok(pages.every(p => p.tracked.every(g => g.id) && p.done === 0))
-for (const [width, height] of [[256, 160], [320, 200], [320, 240], [427, 267], [640, 400], [1920, 1080]]) {
+const guideSizes = [[256, 160], [320, 200], [320, 240], [427, 267], [496, 259], [640, 400], [1920, 1080]]
+for (const [width, height] of guideSizes) {
     guide.guideSelect(null, 0)
     let box = guide.guideLayout({ width, height })
+    const frame = ({ x, y, w, height, row, side, scale }) => [x, y, w, height, row, side, scale]
+    const indexFrame = frame(box)
     const hit = (x, y) => guide.guideHit(box, (box.x + x) * box.scale, (box.y + y) * box.scale)
     routes.forEach((_, i) => assert.equal(hit(box.col * (i % 3 + 0.5), (Math.floor(i / 3) + 0.5) * box.row), i))
     assert.equal(hit(0, box.row - 1), -1)
@@ -371,10 +379,7 @@ for (const [width, height] of [[256, 160], [320, 200], [320, 240], [427, 267], [
             const left = box.side * 3
             assert.ok(box.x >= 6 && box.y >= 34 && (box.y + box.height + 6) * box.scale <= height)
             assert.ok(box.stride >= 25 && box.visible + box.max === steps.length)
-            const initial = box.y
-            guide.guideSelect(r, 0)
-            assert.equal(guide.guideLayout({ width, height }).y, initial)
-            guide.guideSelect(r, p)
+            assert.deepEqual(frame(box), indexFrame, `category ${r}, tab ${p} at ${width}x${height}`)
             if (box.side) routes.forEach((_, i) => {
                 assert.equal(hit(box.side * (i % 3 + 0.5), (Math.floor(i / 3) + 0.5) * box.row), box.visible + i)
             })
@@ -611,7 +616,7 @@ assert.ok(guideEvent('MouseButtonPressed', 150, 85))
 assert.equal(lookup().index, 1)
 assert.ok(guideEvent('MouseButtonPressed', 20, 18))
 assert.equal(lookup(), null)
-for (const [width, height] of [[256, 160], [320, 200], [320, 240], [427, 267], [640, 400], [1920, 1080]]) {
+for (const [width, height] of guideSizes) {
     guide.guideSelect(null, 0)
     const box = guide.guideLayout({ width, height })
     const hit = (x, y) => guide.guideHit(box, (box.x + x) * box.scale, (box.y + y) * box.scale)

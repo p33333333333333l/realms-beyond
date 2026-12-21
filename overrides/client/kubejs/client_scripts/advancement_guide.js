@@ -4,7 +4,9 @@ const guideRoutes = [
     ['home', 'lantern', [
         ['', [
             ['wanzi:discovery/lantern', 'lantern', 1],
-            ['wanzi:discovery/backpack', 'quark:backpack', 1]
+            ['wanzi:discovery/backpack', 'quark:backpack', 1],
+            ['#satchel', 'satchels:satchel', 1],
+            ['#spyglass', 'spyglass', 1]
         ]]
     ]],
     ['kitchen', 'bread', [
@@ -323,7 +325,7 @@ const guidePageSize = 6
 const guideKeys = {
     belt: 'key.travelers_lantern.toggle', jump: 'key.jump', slots: 'key.curios.open.desc',
     use: 'key.use', sneak: 'key.sneak', attack: 'key.attack', guide: 'key.advancements', inventory: 'key.inventory',
-    map: 'key.diorama.open_map'
+    map: 'key.diorama.open_map', satchel: 'key.satchels.toggle_satchel', zoom: 'key.spyglass-improvements.use'
 }
 
 function guideLabel(key) {
@@ -599,18 +601,15 @@ function guideLayout(screen) {
     let side = col >= 148 ? 26 : 0
     let rows = Math.ceil(guideRoutes.length / 3)
     let row = Math.min(38, Math.floor((screen.height / scale - 44) / rows))
-    let height = row * rows, tabs = 0, visible = 0, max = 0, stride = 0
+    // Keep the header and category icons under the pointer when switching pages.
+    const height = row * rows
+    let tabs = 0, visible = 0, max = 0, stride = 0
     if (!guideFind && guideRoute !== null) {
         let plans = guideRoutes[guideRoute][2], count = plans[guidePlan][1].length
         tabs = plans.length > 1 ? 24 : 0
         visible = Math.min(count, Math.floor((height - tabs) / 25))
         max = count - visible
         guideFirst = Math.min(guideFirst, max)
-        // Keep tabs under the pointer, even when the next plan has fewer steps.
-        let longest = count
-        for (let plan of plans) longest = Math.max(longest, plan[1].length)
-        height = Math.min(height, Math.max(side ? rows * 22 : 0, tabs + longest * 40))
-        row = height / rows
         stride = (height - tabs) / visible
     }
     let x = Math.floor((screen.width / scale - 3 * col) / 2)

@@ -9,9 +9,9 @@ ItemEvents.modifyTooltips(event => {
         event.add(item, [Text.gray(line)])
     }
 
-    hint('minecraft:lantern', Text.join('关掉背包，按 ', key('key.travelers_lantern.toggle'), ' 把灯挂在腰间'))
-    hint('minecraft:spyglass', Text.join('放在背包里也能用。按住 ', key('key.spyglass-improvements.use'), '，滚轮调远近'))
-    hint('satchels:satchel', Text.join('按 ', slots, ' 装到挎包槽，按 ', key('key.satchels.toggle_satchel'), ' 换一排快捷栏'))
+    hint('minecraft:lantern', Text.join('关掉物品栏，按 ', key('key.travelers_lantern.toggle'), ' 把灯挂在腰间'))
+    hint('minecraft:spyglass', Text.join('放在物品栏里也能用。按住 ', key('key.spyglass-improvements.use'), '，滚轮调远近'))
+    hint('satchels:satchel', Text.join('按 ', slots, ' 装到挎包槽。关掉界面，按 ', key('key.satchels.toggle_satchel'), ' 交换快捷栏里的 6 格'))
     hint('vc_gliders:paraglider_wood', Text.join('按 ', slots, ' 装到背饰槽，下落时按 ', jump, ' 开伞'))
     hint('naturescompass:naturescompass', '想骑蜻蜓翻山？带几个发条齿轮去丛林找找')
     event.add('clockwork:clockwork_gear', [
