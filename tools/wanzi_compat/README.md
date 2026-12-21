@@ -6,7 +6,7 @@
 python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries"
 ```
 
-测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Villages & Pillages、Punchy、Guardian、Satchels、Fishermen’s Trap、Explorer’s Compass、Blur、森罗厨房、Cinematic Cookery、Iris 和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
+测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Villages & Pillages、Punchy、Guardian、Satchels、Fishermen’s Trap、Explorer’s Compass、Blur、森罗厨房和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
 
 同时核对客户端时，在命令末尾加 `--client-libraries "$CLIENT_LIBRARIES"`，指向包含 `net/neoforged/neoforge/` 的客户端库目录。
 
@@ -28,9 +28,7 @@ python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SER
 
 [村庄选址测试](src/test/java/SeaBunnyCoremodTest.java)检查出生站的网格、车站和线路各自的避让距离，以及写回缓存的原始村界。升级 Infinite Railways 时，确认 `getStationsNear` 按站台对齐后的中心检查邻村，再核对 `registerVillageCells` 中四处登记的顺序。只有已推算出布局的村庄用禁止穿越的网格。双端还要确认门口检查在地形装饰后执行，保留原版边界更新。实际铺轨前后的房屋对照和行车检查见[铁路](../../README.md#infinite-railways)。
 
-[森罗厨房补丁](src/main/resources/coremods/cookery.js)测试检查 Iris 的不透明和半透明手持物是否都经过 `canRender`，烹饪中应走隐藏分支。另用 `node tests/test_hand_animations.js` 检查 Player Animator 只在烹饪期间隐藏本人的第一人称模型。
-
-摆盘测试检查 `FoodBiteBlock.eat` 仍只调用一次 `FoodData.eat`，随后用实际吃到的菜更新一次食物槽。更新 EternalAppetite 或 Renourished Delight 后，先确认前者是否还会在后者识别菜品前取消 `FoodData.add`。若上游已经能记录这口菜，撤掉对应补丁再按[首测清单](../../README.md#首测清单)复测，避免重复结算。
+[森罗厨房补丁](src/main/resources/coremods/cookery.js)的摆盘测试检查 `FoodBiteBlock.eat` 仍只调用一次 `FoodData.eat`，随后用实际吃到的菜更新一次食物槽。更新 EternalAppetite 或 Renourished Delight 后，先确认前者是否还会在后者识别菜品前取消 `FoodData.add`。若上游已经能记录这口菜，撤掉对应补丁再按[首测清单](../../README.md#首测清单)复测，避免重复结算。
 
 饮食测试核对 Dinnerware 的 `attemptEat` 和 Create 的 `DeployerHandler.activateInner` 各只替换一处 `finishUsingItem` 调用。餐盘自行扣餐和返还容器，机械手沿用手中的物品栈，饮品和自身使用物品的分支保持原样。[补丁](src/main/java/wanzi/compat/MealFinish.java)按单份食物向 NeoForge 发送一次进食完成事件。升级时先检查上游是否已发送事件，再按[首测清单](../../README.md#首测清单)核对容器和饮食进度。
 

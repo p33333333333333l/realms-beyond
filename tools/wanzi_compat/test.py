@@ -116,8 +116,8 @@ def main():
         entry, = (e for e in locked if e["side"] == side and (e["source"] or {}).get("project_id") == project)
         inputs.append(entry)
 
-    # Blur, Kaleidoscope Cookery, Cinematic Cookery, Iris, Villages & Pillages, Mouse Tweaks and It Takes a Pillage.
-    for project, side in (("NK39zBp2", "client"), ("v17FatAc", "both"), ("FmIy1OeK", "client"), ("YL57xq9U", "client"),
+    # Blur, Kaleidoscope Cookery, Villages & Pillages, Mouse Tweaks and It Takes a Pillage.
+    for project, side in (("NK39zBp2", "client"), ("v17FatAc", "both"),
                           ("klXONLDA", "both"), ("aC3cM3Vq", "client"), ("QOJOg1gE", "both")):
         entry, = (e for e in by_side["client"].values() if e["side"] == side
                   and (e["source"] or {}).get("project_id") == project)

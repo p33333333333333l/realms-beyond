@@ -49,8 +49,8 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 47 || inputs.length == 49,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, Blur, Cookery, Cinematic Cookery, Iris, Villages & Pillages, Mouse Tweaks, It Takes a Pillage, server and optional client JARs and seventeen scripts");
+        check(inputs.length == 45 || inputs.length == 47,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, Blur, Cookery, Villages & Pillages, Mouse Tweaks, It Takes a Pillage, server and optional client JARs and seventeen scripts");
         var args = Arrays.copyOf(inputs, inputs.length - 17);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
@@ -59,7 +59,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 36, "Expected 36 coremod targets");
+            check(transforms.size() == 35, "Expected 35 coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
                 checkCanopy(transforms, roads, mod);
@@ -77,7 +77,7 @@ public final class SeaBunnyCoremodTest {
                 checkVillageStations(transforms, rail);
                 checkSpawnRoutes(transforms, rail);
             }
-            try (var arena = new JarFile(args[10]); var villages = new JarFile(args[25])) {
+            try (var arena = new JarFile(args[10]); var villages = new JarFile(args[23])) {
                 checkTreeQuery(transforms, arena, mod, "dev/ploats/slopstrocity/mixins/worldgen/TreeFeatureMixin",
                     "slopstrocity$fuhOffTrees", "hasAnyStructureAt", "(Lnet/minecraft/core/BlockPos;)Z");
                 checkTreeQuery(transforms, villages, mod, "com/faboslav/villagesandpillages/common/mixin/TreeFeatureMixin",
@@ -109,20 +109,20 @@ public final class SeaBunnyCoremodTest {
             try (var blur = new JarFile(args[21])) {
                 checkBlur(transforms, blur);
             }
-            try (var cookery = new JarFile(args[22]); var cinematic = new JarFile(args[23]); var iris = new JarFile(args[24])) {
-                checkCookery(transforms, cookery, cinematic, iris, mod);
+            try (var cookery = new JarFile(args[22])) {
+                checkCookery(transforms, cookery, mod);
             }
-            try (var mouse = new JarFile(args[26]); var siege = new JarFile(args[27])) {
+            try (var mouse = new JarFile(args[24]); var siege = new JarFile(args[25])) {
                 checkMenu(transforms, mouse, "yalter/mousetweaks/ConfigScreen", 12, 0, 0);
                 checkMenu(transforms, siege, "com/izofar/takesapillage/common/config/client/gui/ItTakesPillageConfigScreen", 2, 0, 0);
             }
-            try (var server = new JarFile(args[28])) {
+            try (var server = new JarFile(args[26])) {
                 checkShutdown(transforms, server, mod);
                 checkLocate(transforms, server);
                 checkEntrances(transforms, server);
             }
-            if (args.length == 32) {
-                try (var client = new JarFile(args[31])) {
+            if (args.length == 30) {
+                try (var client = new JarFile(args[29])) {
                     checkShutdown(transforms, client, mod);
                     checkFonts(transforms, client);
                     checkEntrances(transforms, client);
@@ -140,7 +140,7 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 29; i < Math.min(args.length, 31); i++) {
+            for (int i = 27; i < Math.min(args.length, 29); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                     checkVillageSpawn(jar);
@@ -148,7 +148,7 @@ public final class SeaBunnyCoremodTest {
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 32 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 30 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
     }
 
@@ -480,28 +480,7 @@ public final class SeaBunnyCoremodTest {
         System.out.println("Checked Dinnerware and Create food redirects, single consumption and finish event");
     }
 
-    private static void checkCookery(List<ITransformer<?>> transforms, JarFile cookery, JarFile cinematic,
-                                     JarFile iris, JarFile mod) throws IOException {
-        String scene = "com/example/cinematiccookery/CookScene";
-        int flags = Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC;
-        check(read(cinematic, scene).methods.stream().anyMatch(m -> m.name.equals("active") && m.desc.equals("()Z")
-            && (m.access & flags) == flags), "Missing Cinematic Cookery scene predicate");
-        var hands = read(iris, "net/irisshaders/iris/pathways/HandRenderer");
-        apply(transforms, hands);
-        var gate = hands.methods.stream().filter(m -> m.name.equals("canRender")).findFirst().orElseThrow();
-        for (String pass : List.of("renderSolid", "renderTranslucent")) {
-            var render = hands.methods.stream().filter(m -> m.name.equals(pass)).findFirst().orElseThrow();
-            check(calls(render, hands.name, gate.name, gate.desc) == 1, "Iris bypasses canRender in " + pass);
-        }
-        var ops = Arrays.stream(gate.instructions.toArray()).filter(i -> i instanceof MethodInsnNode)
-            .map(MethodInsnNode.class::cast).toList();
-        var visible = ops.stream().filter(i -> i.name.equals("getRenderHand")).findFirst().orElseThrow();
-        var active = ops.stream().filter(i -> i.owner.equals(scene)).findFirst().orElseThrow();
-        check(calls(gate, scene, "active", "()Z") == 1 && active.getOpcode() == Opcodes.INVOKESTATIC
-            && visible.getNext() instanceof JumpInsnNode hidden && hidden.getOpcode() == Opcodes.IFEQ
-            && active.getNext() instanceof JumpInsnNode cooking && cooking.getOpcode() == Opcodes.IFNE
-            && cooking.label == hidden.label, "Active cooking must use the Iris hidden-hand branch");
-
+    private static void checkCookery(List<ITransformer<?>> transforms, JarFile cookery, JarFile mod) throws IOException {
         var dish = read(cookery, "com/github/ysbbbbbb/kaleidoscopecookery/block/food/FoodBiteBlock");
         apply(transforms, dish);
         var eat = dish.methods.stream().filter(m -> m.name.equals("eat")).findFirst().orElseThrow();
@@ -521,7 +500,7 @@ public final class SeaBunnyCoremodTest {
         check(calls(finish, diet, "consume", "(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/Item;)V") == 1
             && calls(finish, diet + "Holder", "updateDiet", "()V") == 1 && calls(finish, food, "eat", "(IF)V") == 0,
             "Sync the diet once without adding nutrition twice");
-        System.out.println("Checked Iris cooking hands and Kaleidoscope Cookery dish bites");
+        System.out.println("Checked Kaleidoscope Cookery dish bites");
     }
 
     private static void checkMaidFeeding(List<ITransformer<?>> transforms, JarFile jar, JarFile mod) throws IOException {

@@ -1,8 +1,5 @@
 var Op = Java.type('org.objectweb.asm.Opcodes');
 var InsnList = Java.type('org.objectweb.asm.tree.InsnList');
-var JumpInsnNode = Java.type('org.objectweb.asm.tree.JumpInsnNode');
-var LabelNode = Java.type('org.objectweb.asm.tree.LabelNode');
-var LdcInsnNode = Java.type('org.objectweb.asm.tree.LdcInsnNode');
 var MethodInsnNode = Java.type('org.objectweb.asm.tree.MethodInsnNode');
 var VarInsnNode = Java.type('org.objectweb.asm.tree.VarInsnNode');
 
@@ -16,27 +13,6 @@ function singleCall(node, name, desc, owner, target, signature) {
         if (calls.length === 1) return {code: m.instructions, call: calls[0]};
     }
     throw new Error('Expected one ' + target + ' in ' + node.name + '.' + name);
-}
-
-// Iris bypasses GameRenderer.renderItemInHand. Mirror Cinematic Cookery's gate
-// in the shared solid/translucent path, including both camera transitions.
-function cookingHands(node) {
-    var anchor = singleCall(node, 'canRender', '(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;)Z',
-        'net/irisshaders/iris/mixin/GameRendererAccessor', 'getRenderHand', '()Z');
-    var skip = anchor.call.getNext();
-    if (skip.getOpcode() !== Op.IFEQ) throw new Error('Unexpected Iris hand visibility test');
-    var code = new InsnList();
-    var resume = new LabelNode();
-    var mods = 'net/neoforged/fml/ModList';
-    code.add(new MethodInsnNode(Op.INVOKESTATIC, mods, 'get', '()L' + mods + ';', false));
-    code.add(new LdcInsnNode('cinematic_cookery'));
-    code.add(new MethodInsnNode(Op.INVOKEVIRTUAL, mods, 'isLoaded', '(Ljava/lang/String;)Z', false));
-    code.add(new JumpInsnNode(Op.IFEQ, resume));
-    code.add(new MethodInsnNode(Op.INVOKESTATIC, 'com/example/cinematiccookery/CookScene', 'active', '()Z', false));
-    code.add(new JumpInsnNode(Op.IFNE, skip.label));
-    code.add(resume);
-    anchor.code.insert(skip, code);
-    return node;
 }
 
 // Only successful bites reach FoodData.eat. Keep Cookery's quality and serving logic.
@@ -56,7 +32,6 @@ function dishBite(node) {
 
 function initializeCoreMod() {
     return {
-        cookingHands: {target: {type: 'CLASS', name: 'net.irisshaders.iris.pathways.HandRenderer'}, transformer: cookingHands},
         dishBite: {target: {type: 'CLASS', name: 'com.github.ysbbbbbb.kaleidoscopecookery.block.food.FoodBiteBlock'}, transformer: dishBite}
     };
 }

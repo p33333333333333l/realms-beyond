@@ -1213,20 +1213,6 @@
    }
   },
   {
-   "side": "both",
-   "path": "mods/faewulf_lib-neoforge-1.21.1-1.4.0.jar",
-   "sha256": "c333a8f91acc5b4db6658e1de40b5039689f0dd5a46588ebae32b638705637eb",
-   "version": "1.4.0",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "q4N9H96q",
-    "version_id": "GMRYipxG",
-    "url": "https://cdn.modrinth.com/data/q4N9H96q/versions/GMRYipxG/faewulf_lib-neoforge-1.21.1-1.4.0.jar",
-    "release_url": "https://modrinth.com/mod/q4N9H96q/version/GMRYipxG",
-    "sha512": "3f2c5adbd926719e6dd0e11e5dbfaff5fb87cf21e2af9e8963b354431c673742dee5eb3cd68858d640e2bc91f84e87ea93f02df00199a23d1ea3c9a7422549da"
-   }
-  },
-  {
    "side": "client",
    "path": "mods/fancytoasts-1.6.1-neoforge-1.21.1.jar",
    "sha256": "74a677e37fc7fb318ca1378f3e2d1169764e8904fa6622b7de8863c08ef3662d",
@@ -3311,13 +3297,13 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.4.16.jar",
-   "sha256": "5253b2bdcd0a5954e25aab8c788e855237b713e97e333bad962654ad04c9de83",
-   "version": "1.4.16",
+   "path": "mods/wanzi-compat-1.4.17.jar",
+   "sha256": "27e0eb04b5ab2924828880cc564071cda1fbf24bbc30c1ad1e837b222338b1b9",
+   "version": "1.4.17",
    "source": {
     "provider": "bundled",
     "build_tool": "tools/wanzi_compat/build.py",
-    "sha512": "bbbf7e0646fdbd9ef24105be7ffe241ca8114fa1b3f4567a2e4c944503895cbd335076add6958869382aab3f2595392b148997e27ab323b389074f0102128471"
+    "sha512": "ac0667c46f00b4eeed1ed5f08509ae5ae1087f629480a8a3bdb00e7f66c3b163d2f1ddf33b6703f9696f7dcac8a04a2dbf24143ba89598d37d190eacbd97fabb"
    }
   },
   {
@@ -4733,24 +4719,6 @@
    }
   },
   {
-   "side": "client",
-   "path": "mods/cinematic-cookery-0.3.0-neoforge1.21.1.jar",
-   "sha256": "c6d746f3f70be6f10e7f324ad958beb7dfdcf5b9ebe8ee0d41ab511eb0d32a4e",
-   "version": "0.3.0+neoforge1.21.1",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "FmIy1OeK",
-    "version_id": "aWkn0JfX",
-    "url": "https://cdn.modrinth.com/data/FmIy1OeK/versions/aWkn0JfX/cinematic-cookery-0.3.0-neoforge1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/FmIy1OeK/version/aWkn0JfX",
-    "sha512": "9b5ef08b0622cb8f55ef672062a67b42ec5ee786bc9e069e50342deb96d15287d6572a6c798d059097024af63b7ae04f13bbdeeeb85278761c93e36bbdfea032",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
    "side": "both",
    "path": "mods/Ecologics-NeoForge-1.21.1-2.3.12.jar",
    "sha256": "abf200cc7a3e6c5583845b7f69f12a9b22127b52aadd8a71848b22acbfa40340",
@@ -4924,16 +4892,16 @@
   },
   {
    "side": "both",
-   "path": "mods/kaleidoscope_sculk-1.5.0-mc1.21.1-neoforge.jar",
-   "sha256": "b7f1e49f57efef9eb2737deae262977007feb1071a810a5ce9b81ca7dbd4b093",
-   "version": "1.5.0-mc1.21.1-neoforge",
+   "path": "mods/kaleidoscope_sculk-1.5.1-mc1.21.1-neoforge.jar",
+   "sha256": "695ccf134643ecfeeb09dc12283bdc3064ed84ac461fae6733f7848be1fbf8a6",
+   "version": "1.5.1-mc1.21.1-neoforge",
    "source": {
     "provider": "modrinth",
     "project_id": "ymmPNml2",
-    "version_id": "Qa5GB1jc",
-    "url": "https://cdn.modrinth.com/data/ymmPNml2/versions/Qa5GB1jc/kaleidoscope_sculk-1.5.0-mc1.21.1-neoforge.jar",
-    "release_url": "https://modrinth.com/mod/ymmPNml2/version/Qa5GB1jc",
-    "sha512": "f06121eb92040b9aaeae0da3724a8a60039507ff5ab69301c8165900751c7de145108dcc758a41fd29a0e590beba0afcc95c87edb28daedfa5175175fba5c1ac",
+    "version_id": "Dnj9R7JA",
+    "url": "https://cdn.modrinth.com/data/ymmPNml2/versions/Dnj9R7JA/kaleidoscope_sculk-1.5.1-mc1.21.1-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/ymmPNml2/version/Dnj9R7JA",
+    "sha512": "9818bc67707144f6c28f7845b3c5ea0ad34e301df3533d861d1456b17d4f330e1092eb88fefc431be3bb300079117b3db56e7f8ce68500a97d8a17bab2ca33f8",
     "official_hashes_verified": [
      "sha1",
      "sha512"
