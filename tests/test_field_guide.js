@@ -270,12 +270,19 @@ const languages = ['zh_cn', 'en_us'].map(code => JSON.parse(fs.readFileSync(
     path.join(overrides, `client/kubejs/assets/wanzi/lang/${code}.json`), 'utf8')))
 assert.deepEqual(Object.keys(languages[0]).sort(), Object.keys(languages[1]).sort())
 const guideEvents = new Map()
+let jumpKey = 'F12'
 const guide = vm.createContext({
+    Text: { keybind(key) {
+        assert.ok(key)
+        return { getString: () => key === 'key.jump' ? jumpKey : key }
+    } },
     Java: { loadClass: () => class {
         static parse(id) { return id }
         static translatable(key) {
+            if (!key.startsWith('guide.wanzi.')) return { getString: () => 'localized:' + key }
             for (const lang of languages) assert.ok(lang[key], key)
-            return { getString: () => languages[0][key] }
+            // Simulate Rhino exposing Java String methods on a translated value.
+            return { getString: () => ({ toString: () => languages[0][key] }) }
         }
     } },
     Item: { of: id => id }, NativeEvents: { onEvent(type, fn) { guideEvents.set(type, fn) } }
@@ -284,7 +291,7 @@ vm.runInContext(fs.readFileSync(path.join(overrides, 'client/kubejs/client_scrip
 const routes = vm.runInContext('guideRoutes', guide)
 const linked = new Set()
 const emptyTree = { 'get(net.minecraft.resources.ResourceLocation)': () => null }
-for (const key of ['title', 'tree', 'info', 'back', 'stage.0', 'stage.1', 'stage.2']) guide.guideLabel(key)
+for (const key of ['title', 'tree', 'info', 'back', 'return', 'scroll', 'effects', 'need', 'stage.0', 'stage.1', 'stage.2']) guide.guideLabel(key)
 assert.equal(routes.length, 18)
 for (const [name, icon, goals] of routes) {
     assert.ok(guide.guideLabel(name) && icon)
@@ -322,25 +329,66 @@ for (const [width, height] of [[256, 160], [320, 200], [320, 240], [427, 267], [
     assert.equal(hit(box.x + 10, box.y - 10), -3)
     assert.equal(hit(box.x + box.w - 10, box.y - 10), -2)
 }
-const step = routes[0][2][0]
+const fixedFont = { width: text => text.length }
+const soloTip = guide.guideLabel('wither.wither.untouchable')
+assert.equal(guide.guideWrap(fixedFont, soloTip, 17), soloTip.replace('。', '。\n'))
+assert.equal(guide.guideWrap(fixedFont, '一二，三四五', 3), '一二，\n三四五')
+assert.equal(guide.guideWrap(fixedFont, '一二，三四五', 2), '一二，三四五')
+assert.equal(guide.guideWrap(fixedFont, 'Press Space to jump', 12), 'Press Space to jump')
+const glide = routes[13][2][0]
+assert.match(guide.guideProgress({}, emptyTree, glide).action, /F12/)
+jumpKey = 'Mouse 7'
+assert.match(guide.guideProgress({}, emptyTree, glide).action, /Mouse 7/)
+assert.match(guide.guideLabel('wither.wither.untouchable'), /凋零/)
+assert.doesNotMatch(Object.values(languages[0]).join(' '), /强化凋|队友|队伍|机械动力/)
+for (const key of Object.keys(languages[0])) {
+    const placeholders = lang => (lang[key].match(/\{\w+\}/g) || []).sort()
+    assert.deepEqual(placeholders(languages[0]), placeholders(languages[1]), key)
+}
+
+const javaList = items => ({ size: () => items.length, get: i => items[i] })
+const requirements = groups => javaList(groups.map(javaList))
+const recorded = (...steps) => ({ getCriterion: key => ({ isDone: () => steps.includes(key) }) })
+const trip = requirements(ticket.requirements)
+assert.equal(guide.guideMissing('wanzi:discovery/ticket', trip, null).length, 3)
+for (const flight of ['glide', 'dragonfly', 'wings']) {
+    const missing = guide.guideMissing('wanzi:discovery/ticket', trip, recorded(flight, 'train'))
+    assert.deepEqual([...missing], [guide.guideLabel('need.chest_boat')])
+}
+const foods = requirements(Object.keys(tasting.criteria).map(key => [key]))
+assert.deepEqual([...guide.guideMissing('wanzi:discovery/one_filling', foods, recorded('dumpling'))], ['包子', '馅饼'])
+for (const [id, prefix] of [['adventure/adventuring_time', 'biome'], ['husbandry/bred_all_animals', 'entity']]) {
+    const missing = guide.guideMissing('minecraft:' + id, requirements([['minecraft:first'], ['minecraft:last']]), recorded('minecraft:first'))
+    assert.deepEqual([...missing], ['localized:' + prefix + '.minecraft.last'])
+}
+const step = routes[1][2][4]
+const stepNode = { advancement: () => ({ requirements: () => ({ requirements: () => foods }) }) }
+const kitchenTree = { 'get(net.minecraft.resources.ResourceLocation)': () => stepNode }
+const unstarted = guide.guideProgress({ getAdvancementWidget: () => ({
+    getDisplay: () => ({ getTitle: () => ({ getString: () => '一馅三吃' }) }),
+    getProgress: () => null
+}) }, kitchenTree, step)
+assert.equal(unstarted.count, '0/3')
+assert.deepEqual([...unstarted.list].sort(), ['包子', '饺子', '馅饼'].sort())
 for (const done of [false, true]) {
     const widget = {
         getDisplay: () => ({ getTitle: () => ({ getString: () => '目标' }) }),
-        getProgress: () => ({ isDone: () => done, getProgressText: () => ({ getString: () => '1/2' }) })
+        getProgress: () => ({ ...recorded('dumpling'), isDone: () => done, getProgressText: () => ({ getString: () => '1/3' }) })
     }
-    const goal = guide.guideProgress({ getAdvancementWidget: () => widget }, { 'get(net.minecraft.resources.ResourceLocation)': id => id }, step)
-    assert.equal(goal.node, step[0])
+    const goal = guide.guideProgress({ getAdvancementWidget: () => widget }, kitchenTree, step)
+    assert.equal(goal.node, stepNode)
+    assert.equal(goal.list.length, done ? 0 : 2)
     assert.equal(goal.done, done)
-    assert.equal(goal.count, done ? '' : '1/2')
+    assert.equal(goal.count, done ? '' : '1/3')
 }
 
 // The click opening the tree can still dispatch a drag. A fresh press should pan normally.
 const guideScreen = vm.runInContext('new GuideScreen()', guide)
-function guideEvent(name) {
+function guideEvent(name, x = 160, y = 120, delta = -1) {
     let cancelled = false
     guideEvents.get('net.neoforged.neoforge.client.event.ScreenEvent$' + name + '$Pre')({
         getScreen: () => guideScreen, getButton: () => 0, getKeyCode: () => 259,
-        getMouseX: () => 160, getMouseY: () => 120, setCanceled(value) { cancelled = value }
+        getMouseX: () => x, getMouseY: () => y, getScrollDeltaY: () => delta, setCanceled(value) { cancelled = value }
     })
     return cancelled
 }
@@ -354,3 +402,26 @@ assert.ok(vm.runInContext('guideOpen && guideRoute === 1', guide))
 assert.ok(guideEvent('KeyPressed'))
 assert.ok(vm.runInContext('guideRoute === null', guide))
 assert.ok(!guideEvent('KeyPressed'))
+
+// The book and arrow form one button. The title beside it must not intercept clicks.
+vm.runInContext('guideOpen = false; guideRoute = 3', guide)
+assert.ok(!guideEvent('MouseButtonPressed', 70, 60))
+assert.ok(guideEvent('MouseButtonPressed', 39, 60))
+assert.ok(vm.runInContext('guideOpen && guideRoute === 3', guide))
+vm.runInContext('guideOpen = false; guideRoute = null', guide)
+assert.ok(guideEvent('MouseButtonPressed', 66, 60))
+assert.ok(vm.runInContext('guideOpen && guideRoute === null', guide))
+
+// A single simultaneous requirement is a reference list, never a partial completion counter.
+const potions = guide.guideProgress({}, emptyTree, routes[16][2][5])
+assert.equal(new Set(potions.list).size, 17)
+assert.equal(potions.count, '')
+assert.ok(guide.guideListTip(potions).startsWith(guide.guideLabel('effects') + ' 1/3'))
+Object.assign(guideScreen, { width: 320, height: 200 })
+guide.testPages = [{ goals: [potions] }]
+vm.runInContext('guideRoute = 0; guidePages = testPages', guide)
+for (let i = 0; i < 3; i++) assert.ok(guideEvent('MouseScrolled', 155, 52))
+assert.match(guide.guideListTip(potions), /3\/3[\s\S]*wind_charged/)
+guideEvent('MouseScrolled', 155, 52, 1)
+assert.match(guide.guideListTip(potions), /2\/3/)
+assert.match(guide.guideListTip({ id: 'other', list: potions.list }), /1\/3/)

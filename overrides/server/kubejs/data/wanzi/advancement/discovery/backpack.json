@@ -5,7 +5,7 @@
       "id": "quark:backpack"
     },
     "title": "这下装得下了",
-    "description": "把大背包穿在胸甲栏",
+    "description": "把背包穿在胸甲栏",
     "announce_to_chat": true
   },
   "criteria": {

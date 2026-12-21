@@ -163,22 +163,68 @@ let guideRoute = null
 let guideFocus = null
 let guidePages = null
 let guideRefresh = 0
+let guideList = null
+let guideOffset = 0
+const guidePageSize = 6
+const guideKeys = {
+    belt: 'key.travelers_lantern.toggle', jump: 'key.jump', slots: 'key.curios.open.desc',
+    use: 'key.use', sneak: 'key.sneak', attack: 'key.attack'
+}
 
 function guideLabel(key) {
-    return GuideText.translatable('guide.wanzi.' + key).getString()
+    // Rhino otherwise dispatches .replace() to java.lang.String.replace(char, char).
+    return String(GuideText.translatable('guide.wanzi.' + key).getString())
 }
+
+// The server sends AND groups of OR alternatives, even before the first step.
+// Name each group once. A flight by any of the three methods closes the same gap.
+function guideMissing(id, groups, progress) {
+    let missing = []
+    let prefix = id === 'minecraft:adventure/adventuring_time' ? 'biome.' : 'entity.'
+    for (let i = 0; i < groups.size(); ++i) {
+        let group = groups.get(i), met = false
+        for (let j = 0; progress && j < group.size(); ++j) {
+            let step = progress.getCriterion(group.get(j))
+            if (step && step.isDone()) { met = true; break }
+        }
+        if (met) continue
+        let first = String(group.get(0))
+        let key = first.includes(':') ? prefix + first.replace(':', '.') : 'guide.wanzi.need.' + first
+        let label = String(GuideText.translatable(key).getString())
+        if (label === key) return [] // A server pack changed the requirements. Keep the native count.
+        missing.push(label)
+    }
+    return missing
+}
+
+// all_potions is one simultaneous check, not 17 individually tracked criteria.
+const guideEffects = ['fire_resistance', 'infested', 'invisibility', 'jump_boost', 'night_vision',
+    'oozing', 'poison', 'regeneration', 'resistance', 'slow_falling', 'slowness', 'speed',
+    'strength', 'water_breathing', 'weakness', 'weaving', 'wind_charged']
 
 function guideProgress(screen, tree, entry) {
     let node = tree['get(net.minecraft.resources.ResourceLocation)'](GuideId.parse(entry[0]))
     let widget = node && screen.getAdvancementWidget(node)
     let progress = widget && widget.getProgress()
     let done = !!(progress && progress.isDone())
-    let count = !done && progress && progress.getProgressText()
+    let summary = !done && progress && progress.getProgressText()
+    let count = summary ? summary.getString() : ''
+    let effects = entry[0] === 'minecraft:nether/all_potions', list = []
+    if (effects) list = guideEffects.map(name => GuideText.translatable('effect.minecraft.' + name).getString())
+    else if (widget && !done) {
+        let groups = node.advancement().requirements().requirements()
+        if (groups.size() > 1) {
+            list = guideMissing(entry[0], groups, progress)
+            if (!count && list.length === groups.size()) count = '0/' + list.length
+        }
+    }
+    let action = guideLabel(entry[0].replace(/[:/]/g, '.'))
     return {
         node: widget ? node : null, icon: Item.of(entry[1]),
         title: widget ? widget.getDisplay().getTitle().getString() : '',
-        action: guideLabel(entry[0].replace(/[:/]/g, '.')),
-        done: done, count: count ? count.getString() : ''
+        action: action.replace(/\{(\w+)\}/g, (_, key) => Text.keybind(guideKeys[key]).getString()),
+        id: entry[0], list: list, effects: effects,
+        done: done, count: count
     }
 }
 
@@ -224,11 +270,52 @@ function guideSymbol(g, tile, x, y) {
     g[guideBlit](guideAtlas, x, y, tile * 16, 32, 16, 16, 224, 48)
 }
 
+function guideTooltip(event, value, top, bottom) {
+    let width = Math.min(250, Math.floor(event.getScreen().width * 0.45))
+    let lines = Client.font.split(Text.of(value), width)
+    let y = event.getMouseY()
+    // Vanilla positions the box 12 px above its anchor. Keep the source row visible.
+    if (top !== undefined) {
+        let height = lines.size() * 10 + 12
+        y = top > height ? top - height + 12 : bottom + 19
+    }
+    event.getGuiGraphics()['renderTooltip(net.minecraft.client.gui.Font,java.util.List,int,int)'](
+        Client.font, lines, event.getMouseX(), Math.floor(y))
+}
+
+function guideListTip(goal) {
+    if (guideList !== goal.id) guideOffset = 0
+    guideList = goal.id
+    let pages = Math.ceil(goal.list.length / guidePageSize)
+    guideOffset = Math.min(guideOffset, pages - 1)
+    let start = guideOffset * guidePageSize
+    let title = guideLabel(goal.effects ? 'effects' : 'need')
+    if (pages > 1) title += ' ' + (guideOffset + 1) + '/' + pages + '  ' + guideLabel('scroll')
+    return title + '\n' + goal.list.slice(start, start + guidePageSize).join('\n')
+}
+
+// Minecraft prefers spaces around keys and numbers, even in Chinese sentences.
+// Prefer complete clauses when both fit. Keep vanilla wrapping for other text.
+function guideWrap(font, action, width) {
+    let best = 0, score = Infinity
+    for (let i = 1; i < action.length; ++i) {
+        let mark = action[i - 1]
+        if (mark !== '。' && mark !== '：' && mark !== '，') continue
+        let left = font.width(action.slice(0, i)), right = font.width(action.slice(i))
+        if (left > width || right > width) continue
+        let cost = Math.abs(left - right) + (mark === '，' ? width / 3 : 0)
+        if (cost < score) { best = i; score = cost }
+    }
+    return best ? action.slice(0, best) + '\n' + action.slice(best) : action
+}
+
 function guideDraw(event) {
     let screen = event.getScreen(), g = event.getGuiGraphics(), font = Client.font
     let layout = guideLayout(screen), hit = guideHit(layout, event.getMouseX(), event.getMouseY())
     let x = layout.x, y = layout.y, w = layout.w, row = layout.row
     let page = guideRoute === null ? null : guidePages[guideRoute]
+    let hovered = page && hit >= 0 && page.goals[hit]
+    if (!hovered || !hovered.list.length) guideList = null
     let white = 0xf4f1e9, amber = 0xfbd394, tip = ''
     function text(value, left, top, color, limit) {
         let line = String(value)
@@ -238,7 +325,7 @@ function guideDraw(event) {
     function lines(goal, left, center, width, color) {
         if (font.width(goal.action) <= width) return text(goal.action, left, center - 4, color)
         if (goal.wrapWidth !== width) {
-            let content = Text.of(goal.action)
+            let content = Text.of(guideWrap(font, goal.action, width))
             goal.wrapped = font.split(content, width)
             if (goal.wrapped.size() === 2 && font.width(goal.wrapped.get(1)) < width / 4) {
                 let balanced = font.split(content, Math.floor(width * 0.72))
@@ -316,12 +403,18 @@ function guideDraw(event) {
             if (goal.count) text(goal.count, right - 23 - countWidth, center - 4, amber)
             else guideSymbol(g, goal.done ? 4 : 5, right - 39, center - 8)
             if (goal.node) guideSymbol(g, 3, right - 20, center - 8)
-            if (hit === i && !tip && event.getMouseX() / layout.scale > right - 23) tip = goal.title
+            if (hovered === goal) {
+                let mx = event.getMouseX() / layout.scale
+                if (goal.node && mx >= right - 23) tip = goal.title
+                else if (goal.list.length && (!tip || mx >= right - 44)) tip = guideListTip(goal)
+            }
         }
     }
     g.pose().popPose()
-    if (tip) g['renderTooltip(net.minecraft.client.gui.Font,java.util.List,int,int)'](
-        font, font.split(Text.of(tip), Math.min(250, Math.floor(screen.width * 0.45))), event.getMouseX(), event.getMouseY())
+    if (tip && hovered) {
+        let top = y + hit * row
+        guideTooltip(event, tip, top * layout.scale, (top + row) * layout.scale)
+    } else if (tip) guideTooltip(event, tip)
 }
 
 function guideShow(screen, node) {
@@ -344,6 +437,7 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ClientChatReceivedEven
 NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Init$Post', event => {
     if (!(event.getScreen() instanceof GuideScreen)) return
     guideOpen = true
+    guideList = null
     guideRoute = null
     guideFocus = null
     guidePages = null
@@ -370,17 +464,21 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Render$Pre
 NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Render$Post', event => {
     if (!(event.getScreen() instanceof GuideScreen) || guideOpen) return
     let g = event.getGuiGraphics()
-    g.fill(68, 54, 123, 68, guideInsideButton(event) ? 0xff344a5b | 0 : 0xff192330 | 0)
-    guideSymbol(g, 1, 76, 53)
-    guideSymbol(g, 0, 99, 53)
+    // The native title starts at (40, 58). Move it past the book, including in
+    // languages where the original text would run underneath the button.
+    let title = GuideText.translatable('gui.advancements').getString()
+    let hover = guideInsideButton(event)
+    g.fill(39, 55, 41 + Client.font.width(title), 68, 0xffc6c6c6 | 0)
+    g[guideBlit](guideAtlas, 38, 53, hover ? 192 : 160, 32, 32, 16, 224, 48)
+    let label = guideFocus ? guideFocus.getDisplay().getTitle().getString() : title
+    let limit = Math.max(10, event.getScreen().width - 184)
+    if (Client.font.width(label) > limit) label = Client.font.plainSubstrByWidth(label, limit - 8) + '…'
+    g[guideDrawString](Client.font, label, 76, 57, guideFocus ? 0x105052 : 0x404040, false)
+    if (hover) guideReturnTip(event)
     if (!guideFocus) return
     let tab = guideFocus.getTab()
     let x = 41 + tab.wanzi$left() + guideFocus.getX() + 3
     let y = 70 + tab.wanzi$top() + guideFocus.getY()
-    let label = guideFocus.getDisplay().getTitle().getString()
-    let limit = Math.max(10, event.getScreen().width - 238)
-    if (Client.font.width(label) > limit) label = Client.font.plainSubstrByWidth(label, limit - 8) + '…'
-    g[guideDrawString](Client.font, label, 129, 57, 0x105052, false)
     let pose = g.pose()
     pose.pushPose()
     pose.translate(0, 0, 250)
@@ -389,8 +487,14 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Render$Pos
     pose.popPose()
 })
 
+function guideReturnTip(event) {
+    let destination = guideRoute === null ? guideLabel('title') : guideLabel(guideRoutes[guideRoute][0])
+    guideTooltip(event, guideLabel('return').replace('{page}', destination) + '  [' +
+        GuideText.translatable('key.keyboard.backspace').getString() + ']', 0, 69)
+}
+
 function guideInsideButton(event) {
-    return event.getMouseX() >= 68 && event.getMouseX() < 123 && event.getMouseY() >= 54 && event.getMouseY() < 68
+    return event.getMouseX() >= 38 && event.getMouseX() < 70 && event.getMouseY() >= 53 && event.getMouseY() < 69
 }
 
 NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$MouseButtonPressed$Pre', event => {
@@ -446,8 +550,15 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$KeyPressed
 
 NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$MouseScrolled$Pre', event => {
     if (!(event.getScreen() instanceof GuideScreen)) return
-    if (guideOpen) event.setCanceled(true)
-    else guideFocus = null
+    if (!guideOpen) { guideFocus = null; return }
+    event.setCanceled(true)
+    if (guideRoute === null || !guidePages) return
+    let hit = guideHit(guideLayout(event.getScreen()), event.getMouseX(), event.getMouseY())
+    let goal = guidePages[guideRoute].goals[hit]
+    if (goal && goal.id === guideList && event.getScrollDeltaY() !== 0) {
+        let last = Math.ceil(goal.list.length / guidePageSize) - 1
+        guideOffset = Math.max(0, Math.min(last, guideOffset + (event.getScrollDeltaY() < 0 ? 1 : -1)))
+    }
 })
 
 // A drag can follow the press that opened the tree in the same mouse poll.

@@ -3,7 +3,7 @@
   "display": {
     "icon": {"id": "minecraft:paper"},
     "title": "海陆空联票",
-    "description": "坐运输船或运输竹筏，搭火车，再任选一种飞法：开伞、骑蜻蜓起飞或用发条翼翅振翅",
+    "description": "坐运输船或运输竹筏、搭火车、飞一次，顺序不限。飞行可以开伞、骑蜻蜓起飞或用发条翼翅振翅",
     "frame": "challenge",
     "announce_to_chat": true
   },

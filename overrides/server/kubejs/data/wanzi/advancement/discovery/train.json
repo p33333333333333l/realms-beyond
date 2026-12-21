@@ -5,7 +5,7 @@
       "id": "create:track"
     },
     "title": "下一站，未知",
-    "description": "登上一列机械动力火车",
+    "description": "坐上火车的座位，或操作列车驾驶台",
     "announce_to_chat": true
   },
   "criteria": {
