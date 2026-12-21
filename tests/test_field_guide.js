@@ -267,15 +267,47 @@ for (const p of [flier, observer, pilot]) assert.ok(!p.done.has('wanzi:discovery
 boost('flier')
 assert.ok(flier.done.has('wanzi:discovery/wings'))
 
-// The guide links real progress, including all of our optional goals exactly once.
+// The native tree now carries the gameplay descriptions. Every optional goal belongs to it.
+const discovery = [...advances].filter(([id]) => id.startsWith('wanzi:discovery/'))
+assert.equal(discovery.length, 22) // root and 21 goals
+for (const [id, goal] of discovery) {
+    assert.ok(goal.display.title && goal.display.description, id)
+    const seen = new Set()
+    let current = id
+    while (current !== 'wanzi:discovery/root') {
+        assert.ok(!seen.has(current), current)
+        seen.add(current)
+        current = advances.get(current).parent
+        assert.ok(advances.has(current), id)
+    }
+}
+const defaults = fs.readFileSync(path.join(overrides, 'client/configureddefaults/options.txt'), 'utf8')
+assert.deepEqual(defaults.match(/^key_.*:key\.keyboard\.l$/gm), ['key_key.advancements:key.keyboard.l'])
+
 const languages = ['zh_cn', 'en_us'].map(code => JSON.parse(fs.readFileSync(
     path.join(overrides, `client/kubejs/assets/wanzi/lang/${code}.json`), 'utf8')))
 assert.deepEqual(Object.keys(languages[0]).sort(), Object.keys(languages[1]).sort())
 const guideEvents = new Map()
 let jumpKey = 'F12'
+let quickKey = 'Z'
+let quickPress
+load('client/kubejs/startup_scripts/quick_help.js', {
+    KeyBindEvents: { registry(fn) {
+        fn({ register(name, key) {
+            assert.equal(name, 'wanzi.quick_help')
+            assert.equal(key, 'KEY_Z')
+            return { category: () => ({ inGame() {} }) }
+        } })
+    } }
+})
 const guide = vm.createContext({
+    KeyBindEvents: { pressed(name, handler) {
+        assert.equal(name, 'wanzi.quick_help')
+        quickPress = handler
+    } },
     Text: { keybind(key) {
         assert.ok(key)
+        if (key === 'key.kubejs.wanzi.quick_help') return { getString: () => quickKey }
         return { getString: () => key === 'key.jump' ? jumpKey : key }
     } },
     Java: { loadClass: () => class {
@@ -290,184 +322,23 @@ const guide = vm.createContext({
     Item: { of: id => id }, NativeEvents: { onEvent(type, fn) { guideEvents.set(type, fn) } }
 })
 vm.runInContext(fs.readFileSync(path.join(overrides, 'client/kubejs/client_scripts/advancement_guide.js'), 'utf8'), guide)
-const routes = vm.runInContext('guideRoutes', guide)
-const linked = new Set()
-const emptyTree = { 'get(net.minecraft.resources.ResourceLocation)': () => null }
-for (const key of ['title', 'tree', 'info', 'locate', 'unavailable', 'back', 'return', 'scroll', 'effects', 'need', 'stage.0', 'stage.1', 'stage.2']) guide.guideLabel(key)
-const references = new Set()
-const allSteps = plans => plans.flatMap(([, steps]) => steps)
-const entries = name => allSteps(routes.find(r => r[0] === name)[2])
-const entryFor = id => routes.flatMap(r => allSteps(r[2])).find(g => g[0] === id)
-for (const [name, icon, plans] of routes) {
-    assert.ok(guide.guideLabel(name) && icon && plans.length)
-    for (const [title, steps] of plans) {
-        if (plans.length > 1) assert.ok(title && guide.guideLabel('plan.' + title))
-        assert.ok(steps.length)
-        for (const entry of steps) {
-            const [id, item, stage] = entry
-            assert.ok(item && [1, 2, 3].includes(stage), id)
-            // References have no server-side node or completion state, even with a synced tree.
-            const reference = id.startsWith('#')
-            const unseen = guide.guideProgress({}, reference ? null : emptyTree, entry)
-            assert.ok(unseen.action && unseen.icon && !unseen.node && !unseen.done && !unseen.count)
-            if (reference) {
-                assert.equal(unseen.id, undefined)
-                assert.equal(unseen.done, undefined)
-                assert.ok(!references.has(id), id)
-                references.add(id)
-            } else {
-                assert.match(id, /^[a-z_]+:[a-z0-9_/]+$/)
-                assert.ok(!linked.has(id), id)
-                linked.add(id)
-            }
-        }
-    }
+for (const key of ['info', 'find.open', 'find.hint', 'find.back']) guide.guideLabel(key)
+for (const lang of languages) {
+    assert.equal(lang['guide.wanzi.title'], undefined)
+    assert.ok(lang['key.kubejs.wanzi.quick_help'])
+    assert.match(lang['guide.wanzi.find.hint'], /\{lookup\}/)
 }
-for (const [id, entry] of advances) assert.equal(linked.has(id), !!entry.parent, id)
-for (const [category, id] of [
-    ['storage', 'wanzi:discovery/outbox'],
-    ['travel', 'wanzi:discovery/chest_boat'],
-    ['travel', 'wanzi:discovery/ticket'],
-    ['explore', 'minecraft:adventure/under_lock_and_key'],
-    ['maids', '#rescue']
-]) assert.ok(entries(category).some(([key]) => key === id), id)
-assert.deepEqual(Array.from(entries('home'), ([, icon]) => icon),
-    ['lantern', 'quark:backpack', 'satchels:satchel', 'spyglass'])
-assert.match(guide.guideAction('tip.satchel'), /key\.curios\.open\.desc.*key\.satchels\.toggle_satchel.*6 格/)
-assert.match(guide.guideAction('tip.spyglass'), /key\.spyglass-improvements\.use.*滚轮/)
-assert.ok(!linked.has('minecraft:story/iron_tools'))
-for (const item of ['mechanical_drill', 'millstone', 'encased_fan', 'smart_chute', 'rope_pulley', 'gantry_carriage', 'portable_storage_interface']) {
-    assert.ok(entries('mining').some(([, icon]) => icon === 'create:' + item), item)
-}
-assert.match(guide.guideLabel('create.fan_processing'), /沙砾.*12\.5%.*铁粒/)
-assert.match(guide.guideLabel('tip.extract'), /白名单.*铁粒.*燧石/)
-assert.match(guide.guideLabel('tip.depth'), /12.*24.*24/)
-assert.match(guide.guideLabel('tip.lock'), /红石/)
-assert.match(guide.guideLabel('tip.variety'), /5.*两颗心.*25/)
-assert.match(guide.guideLabel('tip.wine_barrel'), /两级台阶.*桶顶/)
-assert.match(guide.guideLabel('tip.wine_tap'), /朝向你.*正中央.*留空/)
-// The list writes to the maid by default. Sneaking reads it back instead.
-assert.match(guide.guideAction('tip.wine_task'), /key\.use.*写入/)
-assert.match(guide.guideAction('tip.wine_read'), /key\.sneak.*覆盖/)
-assert.match(guide.guideLabel('tip.wine_level'), /一致.*典藏/)
-for (const [category, plan] of [
-    ['kitchen', 'grapes'], ['maids', 'brewing'], ['maids', 'bindings'], ['maids', 'restaurant'],
-    ['animals', 'helpers'], ['animals', 'guards'], ['animals', 'waters']
-]) {
-    const steps = routes.find(r => r[0] === category)[2].find(p => p[0] === plan)[1]
-    assert.ok(steps.every(([id]) => id.startsWith('#')), plan)
-}
-const testConnection = { getAdvancements: () => ({ getTree: () => emptyTree }) }
-guide.Client = { getConnection: () => testConnection }
-const pages = guide.guideRead({})
-assert.equal(pages.find(page => page.name === guide.guideLabel('home')).plans[0].count, '0/2')
-assert.equal(pages.reduce((count, page) => count + page.tracked.length, 0), linked.size)
-assert.ok(pages.every(p => p.tracked.every(g => g.id) && p.done === 0))
-const guideSizes = [[256, 160], [320, 200], [320, 240], [427, 267], [496, 259], [640, 400], [1920, 1080]]
-for (const [width, height] of guideSizes) {
-    guide.guideSelect(null, 0)
-    let box = guide.guideLayout({ width, height })
-    const frame = ({ x, y, w, height, row, side, scale }) => [x, y, w, height, row, side, scale]
-    const indexFrame = frame(box)
-    const hit = (x, y) => guide.guideHit(box, (box.x + x) * box.scale, (box.y + y) * box.scale)
-    routes.forEach((_, i) => assert.equal(hit(box.col * (i % 3 + 0.5), (Math.floor(i / 3) + 0.5) * box.row), i))
-    assert.equal(hit(0, box.row - 1), -1)
-    assert.equal(hit(box.col - 1, 0), -1)
-    for (const [r, [, , plans]] of routes.entries()) {
-        for (const [p, [, steps]] of plans.entries()) {
-            guide.guideSelect(r, p)
-            box = guide.guideLayout({ width, height })
-            const left = box.side * 3
-            assert.ok(box.x >= 6 && box.y >= 34 && (box.y + box.height + 6) * box.scale <= height)
-            assert.ok(box.stride >= 25 && box.visible + box.max === steps.length)
-            assert.deepEqual(frame(box), indexFrame, `category ${r}, tab ${p} at ${width}x${height}`)
-            if (box.side) routes.forEach((_, i) => {
-                assert.equal(hit(box.side * (i % 3 + 0.5), (Math.floor(i / 3) + 0.5) * box.row), box.visible + i)
-            })
-            if (plans.length > 1) plans.forEach((_, i) => {
-                assert.equal(hit(left + (box.w - left) * (i + 0.5) / plans.length, 10), -8 - i)
-            })
-            steps.slice(0, box.visible).forEach(([, , stage], i) => {
-                const y = box.tabs + (i + 0.5) * box.stride
-                assert.equal(hit(left + 11, y), -3 - stage)
-                assert.equal(hit(left + 88, y), i)
-            })
-            assert.equal(hit(left + 40, box.height + 1), -1)
-            assert.equal(hit(10, -10), -3)
-            assert.equal(hit(box.w - 10, -10), -2)
-        }
-    }
-}
-const fixedFont = { width: text => text.length }
-const soloTip = guide.guideLabel('wither.wither.untouchable')
-assert.equal(guide.guideWrap(fixedFont, soloTip, 17), soloTip.replace('。', '。\n'))
-assert.equal(guide.guideWrap(fixedFont, '一二，三四五', 3), '一二，\n三四五')
-assert.equal(guide.guideWrap(fixedFont, '一二，三四五', 2), '一二，三四五')
-assert.equal(guide.guideWrap(fixedFont, 'Press Space to jump', 12), 'Press Space to jump')
-const glide = entryFor('wanzi:discovery/glide')
-assert.match(guide.guideProgress({}, emptyTree, glide).action, /F12/)
-jumpKey = 'Mouse 7'
-assert.match(guide.guideProgress({}, emptyTree, glide).action, /Mouse 7/)
-assert.match(guide.guideLabel('wither.wither.untouchable'), /凋零/)
-assert.doesNotMatch(Object.values(languages[0]).join(' '), /强化凋|队友|队伍|机械动力/)
-for (const key of Object.keys(languages[0])) {
-    const placeholders = lang => (lang[key].match(/\{\w+\}/g) || []).sort()
-    assert.deepEqual(placeholders(languages[0]), placeholders(languages[1]), key)
-}
+assert.equal(guide.guideAction('find.hint'), '对准目标按Z查')
+quickKey = 'F8'
+assert.equal(guide.guideAction('find.hint'), '对准目标按F8查')
 
-const javaList = items => ({ size: () => items.length, get: i => items[i] })
-const requirements = groups => javaList(groups.map(javaList))
-const recorded = (...steps) => ({ getCriterion: key => ({ isDone: () => steps.includes(key) }) })
-const trip = requirements(ticket.requirements)
-assert.equal(guide.guideMissing('wanzi:discovery/ticket', trip, null).length, 3)
-for (const flight of ['glide', 'dragonfly', 'wings']) {
-    const missing = guide.guideMissing('wanzi:discovery/ticket', trip, recorded(flight, 'train'))
-    assert.deepEqual([...missing], [guide.guideLabel('need.chest_boat')])
+// An announcement may only focus a widget the player can already see.
+const hidden = done => ({ getDisplay: () => ({ isHidden: () => true }), getProgress: () => ({ isDone: () => done }) })
+for (const widget of [null, hidden(false)]) {
+    assert.equal(guide.guideShow({ getAdvancementWidget: () => widget }, {}), false)
 }
-const foods = requirements(Object.keys(tasting.criteria).map(key => [key]))
-assert.deepEqual([...guide.guideMissing('wanzi:discovery/one_filling', foods, recorded('dumpling'))], ['包子', '馅饼'])
-for (const [id, prefix] of [['adventure/adventuring_time', 'biome'], ['husbandry/bred_all_animals', 'entity']]) {
-    const missing = guide.guideMissing('minecraft:' + id, requirements([['minecraft:first'], ['minecraft:last']]), recorded('minecraft:first'))
-    assert.deepEqual([...missing], ['localized:' + prefix + '.minecraft.last'])
-}
-const step = entryFor('wanzi:discovery/one_filling')
-const stepNode = { advancement: () => ({ requirements: () => ({ requirements: () => foods }) }) }
-const kitchenTree = { 'get(net.minecraft.resources.ResourceLocation)': () => stepNode }
-const unstarted = guide.guideProgress({ getAdvancementWidget: () => ({
-    getDisplay: () => ({ isHidden: () => false, getTitle: () => ({ getString: () => '一馅三吃' }) }),
-    getProgress: () => null
-}) }, kitchenTree, step)
-assert.equal(unstarted.count, '0/3')
-assert.deepEqual([...unstarted.list].sort(), ['包子', '饺子', '馅饼'].sort())
-for (const done of [false, true]) {
-    const widget = {
-        getDisplay: () => ({ isHidden: () => false, getTitle: () => ({ getString: () => '目标' }) }),
-        getProgress: () => ({ ...recorded('dumpling'), isDone: () => done, getProgressText: () => ({ getString: () => '1/3' }) })
-    }
-    const goal = guide.guideProgress({ getAdvancementWidget: () => widget }, kitchenTree, step)
-    assert.equal(goal.node, stepNode)
-    assert.equal(goal.list.length, done ? 0 : 2)
-    assert.equal(goal.done, done)
-    assert.equal(goal.count, done ? '' : '1/3')
-}
-
-// A tracked goal can precede its tree widget. Hidden titles stay private until completion.
-for (const widget of [null, {
-    getDisplay: () => ({ isHidden: () => true }),
-    getProgress: () => ({ isDone: () => false })
-}]) {
-    const screen = { getAdvancementWidget: () => widget }
-    const goal = guide.guideProgress(screen, kitchenTree, step)
-    assert.equal(goal.id, step[0])
-    assert.equal(goal.node, null)
-    assert.equal(goal.title, '')
-    assert.equal(guide.guideShow(screen, stepNode), false)
-}
-const revealed = {
-    getDisplay: () => ({ isHidden: () => true, getTitle: () => ({ getString: () => '目标' }) }),
-    getProgress: () => ({ isDone: () => true })
-}
-assert.equal(guide.guideProgress({ getAdvancementWidget: () => revealed }, kitchenTree, step).node, stepNode)
+const revealed = hidden(true)
+assert.equal(guide.guideVisibleWidget({ getAdvancementWidget: () => revealed }, {}), revealed)
 
 // The click opening the tree can still dispatch a drag. A fresh press should pan normally.
 const guideScreen = vm.runInContext('new GuideScreen()', guide)
@@ -479,68 +350,19 @@ function guideEvent(name, x = 160, y = 120, delta = -1) {
     })
     return cancelled
 }
-vm.runInContext('guideOpen = false; guideFocus = {}; guideRoute = 1', guide)
+Object.assign(guideScreen, { width: 320, height: 200 })
+vm.runInContext('guideFocus = {}', guide)
 assert.ok(guideEvent('MouseDragged'))
-assert.ok(vm.runInContext('guideFocus', guide))
 assert.ok(!guideEvent('MouseButtonPressed'))
 assert.ok(!guideEvent('MouseDragged'))
-assert.ok(guideEvent('KeyPressed'))
-assert.ok(vm.runInContext('guideOpen && guideRoute === 1', guide))
-assert.ok(guideEvent('KeyPressed'))
-assert.ok(vm.runInContext('guideRoute === null', guide))
+assert.ok(!guideEvent('MouseScrolled'))
 assert.ok(!guideEvent('KeyPressed'))
-
-// The book and arrow form one button. The title beside it must not intercept clicks.
-vm.runInContext('guideOpen = false; guideRoute = 3', guide)
-assert.ok(!guideEvent('MouseButtonPressed', 70, 60))
-assert.ok(guideEvent('MouseButtonPressed', 39, 60))
-assert.ok(vm.runInContext('guideOpen && guideRoute === 3', guide))
-vm.runInContext('guideOpen = false; guideRoute = null', guide)
-assert.ok(guideEvent('MouseButtonPressed', 66, 60))
-assert.ok(vm.runInContext('guideOpen && guideRoute === null', guide))
-
-// A single simultaneous requirement is a reference list, never a partial completion counter.
-const potions = guide.guideProgress({}, emptyTree, entryFor('minecraft:nether/all_potions'))
-assert.equal(new Set(potions.list).size, 17)
-assert.equal(potions.count, '')
-assert.ok(guide.guideListTip(potions).startsWith(guide.guideLabel('effects') + ' 1/3'))
-Object.assign(guideScreen, { width: 320, height: 200 })
-guide.testPages = pages
-vm.runInContext('guidePages = testPages', guide)
-const mineIndex = routes.findIndex(r => r[0] === 'mining')
-guide.guideSelect(mineIndex, 0)
-const selected = () => vm.runInContext('[guideRoute, guidePlan, guideFirst].join(":")', guide)
-assert.equal(pages[mineIndex].plans[0].count, '0/2')
-assert.equal(pages[mineIndex].plans[2].count, '')
-assert.ok(guideEvent('MouseButtonPressed', 161, 51))
-assert.equal(selected(), `${mineIndex}:2:0`)
-assert.ok(guideEvent('MouseScrolled', 160, 90))
-assert.equal(selected(), `${mineIndex}:3:0`)
-assert.ok(guideEvent('MouseButtonPressed', 160, 90)) // a reference must not open a tree
-assert.ok(vm.runInContext('guideOpen', guide))
-assert.ok(guideEvent('MouseButtonPressed', 245, 19))
+assert.ok(!guideEvent('MouseButtonPressed', 112, 60))
+assert.ok(!guideEvent('MouseButtonPressed', 70, 69))
+assert.ok(guideEvent('MouseButtonPressed', 38, 53))
+assert.ok(guideEvent('MouseDragged'))
 assert.ok(guideEvent('KeyPressed'))
-assert.equal(selected(), `${mineIndex}:3:0`)
-// Extra rows can be reached even at maximum GUI scale; changing plans resets the offset.
-const boring = routes[mineIndex][2][3][1]
-const extra = entries('home')
-boring.push(...extra)
-vm.runInContext('guidePages = guideRead({})', guide)
-for (let i = 0; i < 5; ++i) guideEvent('MouseScrolled', 160, 104)
-assert.equal(selected(), `${mineIndex}:3:${boring.length - 5}`)
-assert.ok(guideEvent('MouseScrolled', 150, 53, 1))
-assert.equal(selected(), `${mineIndex}:2:0`)
-boring.splice(-extra.length)
-vm.runInContext('guidePages = testPages', guide)
-guide.guideSelect(routes.findIndex(r => r[0] === 'magic'), 0)
-const magic = guide.guideLayout(guideScreen)
-const listY = magic.y + 3.5 * magic.stride
-guide.guideListTip(potions)
-for (let i = 0; i < 3; i++) assert.ok(guideEvent('MouseScrolled', 155, listY))
-assert.match(guide.guideListTip(potions), /3\/3[\s\S]*wind_charged/)
-guideEvent('MouseScrolled', 155, listY, 1)
-assert.match(guide.guideListTip(potions), /2\/3/)
-assert.match(guide.guideListTip({ id: 'other', list: potions.list }), /1\/3/)
+assert.ok(!guideEvent('KeyPressed'))
 
 // Looking up a mob must not require a known item, a synced advancement or a unique display name.
 const shelf = vm.runInContext('guideShelf', guide)
@@ -554,22 +376,52 @@ for (const key of ['#bag', '#lamp', '#hopper', '#furnace', 'minecraft:cow', 'min
     assert.equal(species[key], undefined)
     assert.ok(!languages[0]['guide.wanzi.find.' + key.replace('#', '').replace(':', '.')])
 }
-for (const key of ['open', 'hint', 'guide']) guide.guideAction('find.' + key)
 const GuidePet = vm.runInContext('GuidePet', guide)
 const GuideHorse = vm.runInContext('GuideHorse', guide)
 vm.runInContext('GuideEntityType', guide).getKey = id => id
-guide.Client = { player: {}, crosshairPickEntity: null }
+guide.Client = { player: {}, crosshairPickEntity: null,
+    getConnection: () => ({ getAdvancements: () => ({}) }),
+    setScreen(screen) {
+        this.screen = screen
+        guideEvents.get('net.neoforged.neoforge.client.event.ScreenEvent$Init$Post')({ getScreen: () => screen })
+    }
+}
+function quickLookup() {
+    clearLookup()
+    guide.Client.screen = null
+    quickPress()
+    return lookup()
+}
+assert.equal(quickLookup(), null)
+guide.Client.crosshairPickEntity = { getType: () => 'minecraft:cow' }
+assert.equal(quickLookup(), null)
+guide.Client.crosshairPickEntity = null
+guide.Client.hitResult = { getType: () => ({ name: () => 'BLOCK' }), getBlockPos: () => 'target' }
+for (const [, id] of shelf.find(section => section[0] === 'work')[2]) {
+    guide.Client.level = { getBlock: pos => ({ id: pos === 'target' ? id : null }) }
+    assert.equal(quickLookup().icon, id)
+}
+guide.Client.level = { getBlock: () => ({ id: 'minecraft:stone' }) }
+assert.equal(quickLookup(), null)
+guide.Client.hitResult = null
 function aim(id, pet) {
     guide.Client.crosshairPickEntity = id ? Object.assign(pet || {}, { getType: () => id }) : null
     guideEvents.get('net.neoforged.neoforge.client.event.ScreenEvent$Init$Post')({ getScreen: () => guideScreen })
+    assert.equal(lookup(), null, 'Even a known target must open the native tree first')
+    assert.ok(!guideEvent('Render'))
+    assert.ok(guideEvent('MouseButtonPressed', 80, 60))
     return lookup()
 }
-assert.equal(aim(null), null)
-assert.equal(aim('minecraft:creeper'), null)
+assert.equal(aim(null).index, 0)
+assert.equal(aim('minecraft:creeper').group, 0)
+assert.equal(aim('clockwork:dragonfly').action.includes(jumpKey), true)
 for (const [id, icon] of cards) {
     if (id.startsWith('#')) continue
     const answer = aim(id)
     assert.equal(answer.icon, icon)
+    assert.equal(quickLookup().name, answer.name)
+    quickPress() // Don't replace a screen that is already open.
+    assert.equal(lookup().name, answer.name)
     assert.ok(answer.name && answer.action && !answer.action.includes('{'))
 }
 for (const [insect, other] of [['dragonfly', 'clockwork:dragonfly'], ['snail', 'spawn:snail'], ['stick_bug', 'spawn:stickbug']]) {
@@ -594,13 +446,11 @@ assert.match(aim('minecraft:wolf', wolf).action, /坐下.*犰狳鳞甲.*剪刀/)
 assert.equal(lookup().state, 'own')
 assert.equal(aim('minecraft:cat', wolf).action, guide.guideAction('find.care.cat'))
 assert.match(aim('spawn:hamster', wolf).action, /key.sneak.*key.use/)
-assert.match(aim('touhou_little_maid:maid', wolf).action, /面板.*酿酒.*餐厅.*女仆伙伴/)
+assert.match(aim('touhou_little_maid:maid', wolf).action, /面板.*播种/)
 // Tamed critters should show their actual uses, not the generic sit/follow hint.
 for (const [id] of cards.filter(([id]) => id.startsWith('crittersandcompanions:'))) {
-    const ref = '#pet_' + id.split(':')[1]
-    assert.ok(entries('animals').some(([key]) => key === ref), id)
     if (shelf[species[id].group][0] === 'tame') {
-        assert.equal(aim(id, wolf).action, guide.guideProgress({}, null, entryFor(ref)).action)
+        assert.equal(aim(id, wolf).action, guide.guideAction('find.care.' + id.split(':')[1]))
     }
 }
 assert.match(aim('crittersandcompanions:roly_poly', wolf).action, /key\.sneak.*key\.use.*10/)
@@ -625,7 +475,9 @@ assert.match(aim('minecraft:mule', tameMount).action, /key.inventory/)
 assert.equal(aim('minecraft:llama', tameMount).state, 'tamed')
 assert.ok(guideEvent('KeyPressed'))
 assert.equal(lookup(), null)
-assert.ok(guideEvent('MouseButtonPressed', 244, 18))
+guide.Client.crosshairPickEntity = null
+guideEvents.get('net.neoforged.neoforge.client.event.ScreenEvent$Init$Post')({ getScreen: () => guideScreen })
+assert.ok(guideEvent('MouseButtonPressed', 111, 68))
 assert.equal(lookup().group, 0)
 assert.ok(guideEvent('MouseScrolled'))
 assert.equal(lookup().group, 1)
@@ -633,19 +485,20 @@ assert.ok(guideEvent('MouseButtonPressed', 21, 160))
 assert.equal(lookup().group, 4)
 assert.ok(guideEvent('MouseButtonPressed', 150, 85))
 assert.equal(lookup().index, 1)
+assert.ok(guideEvent('MouseScrolled'))
+assert.match(lookup().action, /风道/)
 assert.ok(guideEvent('MouseButtonPressed', 20, 18))
 assert.equal(lookup(), null)
+const guideSizes = [[256, 160], [320, 200], [320, 240], [427, 267], [496, 259], [640, 400], [1920, 1080]]
 for (const [width, height] of guideSizes) {
-    guide.guideSelect(null, 0)
     const box = guide.guideLayout({ width, height })
     const hit = (x, y) => guide.guideHit(box, (box.x + x) * box.scale, (box.y + y) * box.scale)
     clearLookup()
-    assert.equal(hit(box.w - 60, -16), -7)
     for (const [group, [, , entries]] of shelf.entries()) {
         guide.guideFindSelect(group, 0)
-        const size = guide.guideFindLayout(box)
+        const size = guide.guideGrid(box)
         assert.ok(entries.length <= 21 && size.row >= 16 && size.tab >= 16)
-        assert.equal(hit(10, -15), -3)
+        assert.equal(hit(10, -15), -2)
         assert.equal(hit(10, size.top + (group + 0.5) * size.tab), 21 + group)
         for (const [i, [, item]] of entries.entries()) {
             const x = size.side + (i % 3 + 0.5) * size.col

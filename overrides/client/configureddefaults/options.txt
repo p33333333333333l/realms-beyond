@@ -58,6 +58,7 @@ key_key.swapOffhand:key.keyboard.f
 key_key.saveToolbarActivator:key.keyboard.unknown
 key_key.loadToolbarActivator:key.keyboard.unknown
 key_key.advancements:key.keyboard.l
+key_key.kubejs.wanzi.quick_help:key.keyboard.z
 key_key.hotbar.1:key.keyboard.1
 key_key.hotbar.2:key.keyboard.2
 key_key.hotbar.3:key.keyboard.3
@@ -113,7 +114,7 @@ key_key.maid_useful_tasks.switch_vehicle_control:key.keyboard.v
 key_key.kaleidoscope_sculk.sonic_boom:key.keyboard.semicolon
 key_key.kaleidoscope_sculk.soul_sail:key.keyboard.apostrophe
 key_key.kaleidoscope_contraption.remove_block:key.keyboard.backslash
-key_key.spyglass-improvements.use:key.keyboard.z
+key_key.spyglass-improvements.use:key.keyboard.k
 key_key.curios.open.desc:key.mouse.4
 key_key.golemoverhaul.netherite_golem_summon:key.keyboard.r
 key_key.keybindatlas.open_keyboard:key.keyboard.unknown
