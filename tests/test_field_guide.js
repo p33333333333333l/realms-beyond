@@ -425,3 +425,89 @@ assert.match(guide.guideListTip(potions), /3\/3[\s\S]*wind_charged/)
 guideEvent('MouseScrolled', 155, 52, 1)
 assert.match(guide.guideListTip(potions), /2\/3/)
 assert.match(guide.guideListTip({ id: 'other', list: potions.list }), /1\/3/)
+
+// Looking up a mob must not require a known item, a synced advancement or a unique display name.
+const shelf = vm.runInContext('guideShelf', guide)
+const species = vm.runInContext('guideSpecies', guide)
+const lookup = () => vm.runInContext('guideFind', guide)
+const clearLookup = () => vm.runInContext('guideSubject = null; guideFind = null', guide)
+const cards = shelf.flatMap(section => section[2])
+assert.equal(new Set(cards.map(card => card[0])).size, cards.length)
+assert.ok(Object.keys(species).length >= 81)
+assert.equal(species['#lamp'], undefined)
+for (const key of ['open', 'hint', 'guide']) guide.guideAction('find.' + key)
+const GuidePet = vm.runInContext('GuidePet', guide)
+const GuideHorse = vm.runInContext('GuideHorse', guide)
+vm.runInContext('GuideEntityType', guide).getKey = id => id
+guide.Client = { player: {}, crosshairPickEntity: null }
+function aim(id, pet) {
+    guide.Client.crosshairPickEntity = id ? Object.assign(pet || {}, { getType: () => id }) : null
+    guideEvents.get('net.neoforged.neoforge.client.event.ScreenEvent$Init$Post')({ getScreen: () => guideScreen })
+    return lookup()
+}
+assert.equal(aim(null), null)
+assert.equal(aim('minecraft:creeper'), null)
+for (const [id, icon] of cards) {
+    if (id.startsWith('#')) continue
+    const answer = aim(id)
+    assert.equal(answer.icon, icon)
+    assert.ok(answer.name && answer.action && !answer.action.includes('{'))
+}
+for (const [insect, other] of [['dragonfly', 'clockwork:dragonfly'], ['snail', 'spawn:snail'], ['stick_bug', 'spawn:stickbug']]) {
+    const wild = aim('crittersandcompanions:' + insect), second = aim(other)
+    assert.notEqual(wild.icon, second.icon)
+    assert.notEqual(wild.action, second.action)
+}
+assert.match(aim('minecraft:axolotl').name, /不能驯服/)
+assert.match(aim('ecologics:squirrel').action, /核桃.*蜜脾/)
+assert.match(aim('quark:foxhound').action, /抗火.*煤炭/)
+assert.match(aim('crittersandcompanions:ferret').action, /生兔肉.*生鸡肉/)
+const wolf = Object.assign(new GuidePet(), { isTame: () => false, isOwnedBy: who => who === guide.Client.player })
+assert.match(aim('minecraft:wolf', wolf).action, /骨头/)
+wolf.isTame = () => true
+assert.match(aim('minecraft:wolf', wolf).action, /喂肉/)
+assert.equal(lookup().state, 'own')
+assert.equal(aim('minecraft:cat', wolf).action, guide.guideAction('find.care.cat'))
+assert.match(aim('spawn:hamster', wolf).action, /key.sneak.*key.use/)
+assert.match(aim('touhou_little_maid:maid', wolf).action, /面板/)
+wolf.isOwnedBy = () => false
+assert.match(aim('touhou_little_maid:maid', wolf).action, /契约/)
+assert.equal(aim('minecraft:wolf', wolf).action, guide.guideLabel('find.owner'))
+assert.equal(lookup().state, 'other')
+const tameMount = Object.assign(new GuideHorse(), { isTamed: () => true, getOwnerUUID: () => 'owner' })
+assert.match(aim('minecraft:llama', tameMount).action, /拴绳/)
+assert.match(aim('minecraft:horse', tameMount).action, /key.inventory/)
+assert.equal(aim('minecraft:llama', tameMount).state, 'tamed')
+assert.ok(guideEvent('KeyPressed'))
+assert.equal(lookup(), null)
+assert.ok(guideEvent('MouseButtonPressed', 244, 18))
+assert.equal(lookup().group, 0)
+assert.ok(guideEvent('MouseScrolled'))
+assert.equal(lookup().group, 1)
+assert.ok(guideEvent('MouseButtonPressed', 21, 160))
+assert.equal(lookup().group, 4)
+assert.ok(guideEvent('MouseButtonPressed', 150, 85))
+assert.equal(lookup().index, 1)
+assert.ok(guideEvent('MouseButtonPressed', 20, 18))
+assert.equal(lookup(), null)
+for (const [width, height] of [[256, 160], [320, 200], [320, 240], [427, 267], [640, 400], [1920, 1080]]) {
+    const box = guide.guideLayout({ width, height })
+    const hit = (x, y) => guide.guideHit(box, (box.x + x) * box.scale, (box.y + y) * box.scale)
+    clearLookup()
+    assert.equal(hit(box.w - 60, -16), -7)
+    for (const [group, [, , entries]] of shelf.entries()) {
+        guide.guideFindSelect(group, 0)
+        const size = guide.guideFindLayout(box)
+        assert.ok(entries.length <= 21 && size.row >= 16 && size.tab >= 16)
+        assert.equal(hit(10, -15), -3)
+        assert.equal(hit(10, size.top + (group + 0.5) * size.tab), 21 + group)
+        for (const [i, [, item]] of entries.entries()) {
+            const x = size.side + (i % 3 + 0.5) * size.col
+            const y = size.top + (Math.floor(i / 3) + 0.5) * size.row
+            assert.equal(hit(x, y), i)
+            guide.guideFindSelect(group, i)
+            assert.equal(lookup().icon, item)
+            assert.ok(lookup().action && lookup().name)
+        }
+    }
+}
