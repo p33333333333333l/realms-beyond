@@ -13,4 +13,4 @@ trueBrightness = "BRIGHTER"
 clearSpectator = true
 
 [darkness]
-mode = "DARK"
+mode = "DIM"

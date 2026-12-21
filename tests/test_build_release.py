@@ -706,7 +706,7 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertEqual(chloride["world"]["leavesCulling"], '"ALL"')
                 self.assertEqual(chloride["world"]["trueBrightness"], '"BRIGHTER"')
                 self.assertTrue(chloride.getboolean("player", "clearSpectator"))
-                self.assertEqual(chloride["darkness"]["mode"], '"DARK"')
+                self.assertEqual(chloride["darkness"]["mode"], '"DIM"')
                 self.assertIn(b"auto_respawn=false", client.read(defaults + "cinematic_respawn.properties").splitlines())
                 self.assertIn(b"enableAutoScale = false", client.read(defaults + "guiscaler-client.toml").splitlines())
                 for key, action in (
