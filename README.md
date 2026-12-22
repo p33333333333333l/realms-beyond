@@ -6,7 +6,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 [`20261222-d72c12e`](#模组更新核查)。[新世界默认优先在村庄出生](#单人开图)，丸子星的出生点不变。[铁砧和命名牌改名](#客户端显示和输入)时，点问号左边的 `§` 按钮就能插入格式符。新客户端的[真实黑暗](#按键和画面)默认设为「微光」，彩条蜜蜂彩蛋默认关闭，已修复[烈焰气球、玩偶缺图和部分音效](#客户端显示和输入)。
+**《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 [`20261222-02ea79c`](#模组更新核查)。[新世界默认优先在村庄出生](#单人开图)，丸子星的出生点不变。[铁砧和命名牌改名](#客户端显示和输入)时，点问号左边的 `§` 按钮就能插入格式符。新客户端按 `左 Shift+K` [抚摸实体](#按键和画面)，潜行右键仍用于抱幼崽。新客户端的[真实黑暗](#按键和画面)默认设为「微光」，彩条蜜蜂彩蛋默认关闭，已修复[烈焰气球、玩偶缺图和部分音效](#客户端显示和输入)。
 
 - **[部分文字变成紫黑块](#客户端显示和输入)**。在游戏里可按 `F3+T` 重载资源。测试包已修正静态表情并发写入纹理表的问题，仍待[联机复测](#首测清单)。
 - **丸子星已修补[雪原铁路上方的大型冰屋](#infinite-railways)**。两只箱子下方的支撑和烟囱已经补回，双轨保留原状。通车和开箱取物待[联测](#首测清单)。
@@ -382,6 +382,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 | 幽匿和移动厨房 | 分号键 `;` 发动声波攻击，单引号键 `'` 使用魂幡夺魂，反斜杠键 `\` 从动态结构移除方块 |
 | 显示优化 | Substrate 的剔除开关和 Gnetum 的设置入口默认不绑键，避免占用已有的 `R` 和 `End`。需要时在按键设置里搜索模组名 |
 | 音乐和改键 | `Y` 切换背景音乐，`Alt+K` 切换按键绑定方案。从控制设置打开键盘图，默认不绑快捷键 |
+| 抚摸实体 | 新实例用 `左 Shift+K`，与潜行右键分开。手动升级且已装过 PatPat 的实例请检查「抚摸实体」的组合键，保留自己的绑定 |
 | 进度和思索 | `L` 打开进度，点左上角的[随手查](#探索引导)或对准目标按 `Z`。Liubai 设置默认不绑键。指向带有思索提示的物品，按住 `W` 看演示。主键盘 `0` 打开 Ponderer，句点 `.` 触发区域思索 |
 | 女仆建造 | `]` 旋转女仆建造蓝图 |
 | 望远镜 | 准星旁没有随手查提示时，按住 `Z` 使用望远镜，滚轮调倍率，[遮罩](overrides/client/configureddefaults/config/spyglass-improvements/settings.json)为「透明」 |
@@ -455,7 +456,7 @@ Spawn 自带的简中与在线汉化有 58 条译文不同。新实例[只排除
 <details>
 <summary>翻译范围、许可和维护</summary>
 
-- 补译目录含 188 个命名空间、9,966 个非下划线开头的键，包含自译和 CFPA 等公开汉化。许可和上游署名见[来源和署名](translations/zh_cn/CREDITS.md)。保留「群组：stone」等模组原译，不改内部 ID、条件名和命令参数。
+- 补译目录含 189 个命名空间、10,017 个非下划线开头的键，包含自译和 CFPA 等公开汉化。许可和上游署名见[来源和署名](translations/zh_cn/CREDITS.md)。保留「群组：stone」等模组原译，不改内部 ID、条件名和命令参数。
 - 哥布林商人、永恒下界、幼年骷髅、灾厄围城、Gnetum、Substrate 和声音设置共补译 103 条。已逐键核对客户端包。单人抽查哥布林商人、幼年沼骸、下界合金钟、镀金下界合金盾牌、两项进度和四个设置标题，重载前后均显示中文。
 - 配置页要核对实际读取的键。NeoForge 没有显式指定翻译键时，按 `<模组 ID>.configuration.<末级字段>` 取名，说明用 `.tooltip`。例如[皮甲](translations/zh_cn/assets/chained_leather_armor/lang/zh_cn.json)的 `helmet_points` 不带 `armor.` 前缀。[灾厄围城](translations/zh_cn/assets/takesapillage/lang/zh_cn.json)使用 `yacl3.config.takesapillage:takesapillage`，旧的 `configGui` 键不生效。
 - 更新模组后按进度 `display` 实际引用的键核对标题和说明。比如 [AdoraBuild](translations/zh_cn/assets/adorabuild_structures/lang/zh_cn.json) 的主世界目标用 `Find all new structures in Overworld`，只核对语言表里的 `Find all new structures` 会漏译。
@@ -472,7 +473,7 @@ Spawn 自带的简中与在线汉化有 58 条译文不同。新实例[只排除
 
 ### 校验已有实例
 
-[锁定清单](pack.lock.json)共 324 项。229 个 JAR 装双端，70 个仅装客户端，4 个仅装专服（Vouch、I'm Fast、Guardian 和官方 REI）。客户端合计 299 个 JAR 和 21 个外置包，标准服务端 233 个 JAR。丸子星另装 BlueMap。离线译文包由构建生成，不计入下载项。校验官网版时请用同版服务端 ZIP 内的清单。
+[锁定清单](pack.lock.json)共 328 项。232 个 JAR 装双端，71 个仅装客户端，4 个仅装专服（Vouch、I'm Fast、Guardian 和官方 REI）。客户端合计 303 个 JAR 和 21 个外置包，标准服务端 236 个 JAR。丸子星另装 BlueMap。离线译文包由构建生成，不计入下载项。校验官网版时请用同版服务端 ZIP 内的清单。
 
 在仓库根目录运行，把参数换成实例目录。脚本只读核对 `mods/` 顶层 JAR 的文件名和 SHA-256，客户端也核对清单内的资源包、光影包和数据包。为兼容不区分大小写的文件系统，同一端的锁定路径不能仅大小写不同。随包复制的 FTA 预设是预置文件，独立于锁定清单。
 
@@ -781,9 +782,19 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 
 <a id="收藏候选"></a>**[蓝图加农炮保护](#蓝图炮保护)和蓝图上传检查均装双端**，让单人世界和专服执行相同的规则。
 
-Axolotl 共 328 项收藏，323 项已分组：标准配装对应 322 项，BlueMap 只装在丸子星。跨平台同一项目只计一次。[锁定清单](pack.lock.json)按文件计 324 项：REI 的客户端补丁版和专服官方版分开计，自制的 Wanzi Compat 没有对应收藏。
+Axolotl 共 333 项收藏，327 项已分组：标准配装对应 326 项，BlueMap 只装在丸子星。跨平台同一项目只计一次。[锁定清单](pack.lock.json)按文件计 328 项：REI 的客户端补丁版和专服官方版分开计，自制的 Wanzi Compat 没有对应收藏。
 
-5 项未分组收藏均未安装：L’s Spooky Music Trader、Kaleidoscope Startale、WaterFrames、WATERMeDIA 和 WATERMeDIA: Binaries。
+**本轮新增三项双端模组和一项客户端模组。** 六个候选项目都核对了 CurseForge 和 Modrinth 的同版文件，逐对一致。递归检查外置与内嵌 JAR，没有缺失的硬前置。
+
+- [PatPat 1.3.1](https://modrinth.com/mod/dw7LChq9/version/VKC3j9lS) 双端安装，方便联机互相抚摸。沿用现有的可选库 Cloth Config 15.0.166 和 YACL 3.8.2。上游这版修复了 NeoForge 服务端抚摸后崩溃的问题，但有玩家反馈[在按键界面改绑后仍是潜行加右键](https://github.com/LopyMine/PatPat/issues/70)。新实例从[默认配置](overrides/client/configureddefaults/config/patpat/patpat/patpat-client.json5)读取左 Shift 和 K，避免和抱幼崽、开鼠妇背箱共用潜行右键。单人在默认、轻材质、SPBR 和恢复默认后都读到了该组合键。PatPat 自带测试代码中的游戏规则命令只供测试模式使用，本包未开启该模式。
+- [Naturally Trimmed 3.6.1](https://modrinth.com/mod/hHVaPgFK/version/oAmnJqYm) 在生成生物装备、战利品和交易时随机添加纹饰，不替代锻造台或纹饰发光配方。联机由服务端处理，客户端也安装，供单人世界使用。沿用默认配置，YACL 只用于设置界面。3.6.1 修复了 [3.6.0 在 NeoForge 1.21.1 开图时崩溃](https://github.com/Imajo24I/Naturally-Trimmed/issues/55)的问题。隔离专服的末地城战利品中查到带纹饰的装备，单人抽取同一张表 64 次得到 8 件带纹饰的装备。
+- [Small Horse Stable 1.2.0](https://modrinth.com/mod/gfyIZI0R/version/Z36CfAVU) 双端安装，在平原、向日葵平原、森林和桦木森林生成小马厩，不会补到已生成的区块。未找到公开问题页。隔离专服定位后加载目标区块，在存档里确认了一个自然生成的 12 × 11 × 12 格马厩。另在未核实群系的测试点直接放置失败。
+- [Leave My Bars Alone 21.1.2](https://modrinth.com/mod/gK9mebQg/version/27kYf7JI) 只装客户端。单人骑马静止时，坐骑血量在饥饿条上方，经验条仍显示。需要 Puzzles Lib ≥ 21.1.14，合并已有模组的要求后至少要 21.1.27。沿用 21.1.66，已包含 21.1.65 对 [NeoForge 附魔掉落回调执行两次](https://github.com/Fuzss/puzzleslib/issues/210)的修复。上游的[骑乘时苹果皮显示异常](https://github.com/Fuzss/leave-my-bars-alone/issues/12)涉及同版，但本包已移除苹果皮。
+
+6 项未分组收藏均未安装。Kaleidoscope Startale、WaterFrames、WATERMeDIA 和 WATERMeDIA: Binaries 保持原状，另两项暂缓：
+
+- [Easel Does It! 2.0.3](https://modrinth.com/mod/SaKy2xRK/version/zZeTmYnM) 直接调用已排除的 Blueprint。发行页列为硬前置，JAR 的依赖段还留有未替换的版本变量，不能据此推断最低版本。上游收到 [1.21.1 资源重载时雕像贴图读取失败](https://github.com/thelegitdolt/easel-does-it/issues/13)的反馈，本版的 `statue_bottom.png` 实为 WebP。等有不依赖 Blueprint 的版本或重新确认前置取舍后，再测资源重载、画架选画和画家交易。
+- [L’s Spooky Music Trader 1.0.1](https://modrinth.com/mod/5QMhNIHB/version/ZEUNlbb8) 的 1.21.1 版在 CurseForge 和 Modrinth 分别于 2024 年 10 月、12 月上传，两个平台是同一文件，未找到公开问题页。JAR 在原版唱片目录下放入 16 份音频，14 份与原版路径重合，`bocks.ogg`、`mail.ogg` 又对不上原版文件名。等有独立唱片版本，或确认接受覆盖后，再检查唱片、点唱机和商人宅邸。
 
 Promenade、The Splash Milk 和沸鼎烟火已取消收藏，标准客户端和服务端均不安装。递归核对两端的模组和内嵌 JAR，未发现缺失的硬前置。No Man’s Land 和 Quark 仍需 Biolith，内嵌的 3.0.14 满足 `[3.0.9,3.1.0)`。森罗厨房仍有附属要求 ≥ 1.7.0，保留 1.7.0。
 
@@ -1504,11 +1515,11 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
 
 ### 模组更新核查
 
-**[官网测试构建 `20261222-d72c12e`](https://github.com/p33333333333333l/realms-beyond/actions/runs/51044897029)** 使用双端补丁 Wanzi Compat 1.4.20。已按[锁定清单](pack.lock.json)核验客户端 299 个 JAR 和 21 个外置包、标准专服 233 个 JAR。
+**[官网测试构建 `20261222-02ea79c`](https://github.com/p33333333333333l/realms-beyond/actions/runs/51052373431)** 使用双端补丁 Wanzi Compat 1.4.20。已按[锁定清单](pack.lock.json)核验客户端 303 个 JAR 和 21 个外置包、标准专服 236 个 JAR。
 
-- **[官网下载](https://mc.p3l.me/downloads/latest.mrpack)**。双端构建号 `51044897029.1`。客户端 2,339,236 字节，服务端 ZIP 445,991 字节。大小和 SHA-256 均与[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)一致。官网客户端与发行附件逐字节一致。客户端 566 项、服务端 285 项与本地成品逐项核对通过，双端内置 JAR 摘要与锁定清单一致。双端补丁内容相同，[表情纹理修复](#客户端显示和输入)只在客户端加载。
-- **[收藏与配装](#收藏候选)**。双端加入四个史莱姆模组，移除三项已取消收藏的模组，清理对应的配方、解锁、提示、随手查和补译。203 项 Python 测试、脚本和 Java 测试通过，含使用上游 JAR 的村庄和凋零规则测试。丸子星仍使用 `20261221-99fc21d`，联机测试须用配套客户端。
-- **[专服开图和重启](#安装服务端)**。启用 3 个外置数据包，首启加载 8,937 条配方，重启加载 8,938 条，差异项待查。两次都加载了 5,804 项进度，5 个维度均保存成功。重启前后，出生点、58 条游戏规则和地形设置不变。首轮停服时，道路规划任务因世界关闭报 `CancellationException: world closed`，重启成功。
+- **[官网下载](https://mc.p3l.me/downloads/latest.mrpack)**。双端构建号 `51052373431.1`。客户端 2,341,625 字节，服务端 ZIP 446,693 字节。大小和 SHA-256 均与[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)一致。官网客户端与发行附件逐字节一致。客户端 568 项、服务端 285 项与本地成品逐项核对通过，双端内置 JAR 摘要与锁定清单一致。双端补丁内容相同，[表情纹理修复](#客户端显示和输入)只在客户端加载。
+- **[收藏与配装](#收藏候选)**。新增抚摸、自然纹饰、小马厩和骑乘状态栏。203 项 Python 测试、脚本和 Java 测试通过，含使用上游 JAR 的村庄和凋零规则测试。丸子星仍使用 `20261221-99fc21d`，联机测试须用配套客户端。
+- **[专服开图和重启](#安装服务端)**。启用 3 个外置数据包，首启和重启均加载 8,938 条配方、5,804 项进度，5 个维度均保存成功。重启前后，出生点、58 条游戏规则和地形设置不变。上版首启与重启相差一条配方，本次未复现。
 - **[专服安装器](#安装服务端)**。在临时目录实测：空续行和注释后的 `level-name` 生效，`--force` 保留已有世界的设置，未向先前指定的目录写入地形包。`motd` 含无效 Unicode 转义时，安装器在写入前停止。
 - **[村庄出生](#收藏候选)**。单人新档的玩家满血落在雪原村庄的草地上，启用的奖励箱也已生成。两个新服的出生点分别在雪原村庄和平原村庄的结构范围内。关闭「生成结构」仍能正常开图。开启结构但搜索范围内没有村庄的情况尚未实测，预期回到原版选址。
 
@@ -1654,6 +1665,8 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
 ## 首测清单
 
 本次升级先用副本检查凋零掉落、配方、按键和高塔进度，再按 **2、9** 检查铁路和村庄。用可丢弃的物品测试。以下除注明已验证的部分外，均待实机确认。专服启停另按[服务器维护](#服务器维护)验收。
+
+**[抚摸、骑乘和自然纹饰](#收藏候选)待联测**。两人分别用左 Shift 加 K 抚摸对方和动物，确认双方动作一致。潜行右键仍能抱幼崽、打开驯服鼠妇的背箱，`Alt+K` 仍能切换按键方案。骑马蓄力、起跳和下马时检查饥饿条、经验条、坐骑血量和跳跃条不重叠。到新区块检查马厩地基与道路衔接，核对生物装备和盔甲匠交易的纹饰在重连后不变。
 
 **[史莱姆与黏液洞穴](#史莱姆合并)待联测**。单人和联机分别在主世界新区块找黏液泥，击杀在泥上生成的史莱姆，记录扩散范围和附近矿石、建筑的变化。让 1 只带命名物品的史莱姆与 4 只空腹同体型个体靠拢，重连后核对体型和掉落，命名物品应只取回 1 份。对照脚下是石头和史莱姆时的落地伤害，检查黏液块反弹箭的方向与两端显示是否一致。
 
