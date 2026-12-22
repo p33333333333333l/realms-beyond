@@ -4,17 +4,13 @@ const vm = require('node:vm')
 
 let login
 vm.runInNewContext(fs.readFileSync(`${__dirname}/../overrides/server/kubejs/server_scripts/starter_house.js`, 'utf8'), {
-    Java: { loadClass: () => ({ CUSTOM: 'custom', PLAY_TIME: 'play_time' }) },
     PlayerEvents: { loggedIn: callback => { login = callback } }
 })
 
 function join(ticks, data = new Map()) {
     const items = []
     login({ player: {
-        getStats: () => ({ getValue(type, stat) {
-            assert.deepEqual([type, stat], ['custom', 'play_time'])
-            return ticks
-        } }),
+        getStats: () => ({ getPlayTime: () => ticks }),
         persistentData: {
             getBoolean: key => data.get(key) ?? false,
             putBoolean: (key, value) => data.set(key, value)
