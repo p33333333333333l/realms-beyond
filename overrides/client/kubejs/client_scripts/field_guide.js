@@ -48,7 +48,6 @@ ItemEvents.modifyTooltips(event => {
     hint('kaleidoscope_cookery:raw_dough', '放进熔炉烤面包，或配上生肉和蔬菜做裹馅面食')
     hint('create:wheat_flour', '单独放入合成栏，换成面粉')
     hint('create:dough', '单独放入合成栏，换成生面团')
-    hint('create:copper_nugget', '可作机枪炮塔的弹药，九个铜粒能合成一个铜锭')
     hint('kaleidoscope_cookery:stuffed_dough_food', '蒸笼蒸包子，汤锅煮饺子，炒锅煎馅饼')
     hint('cratedelight:bread_bag', '放进合成栏，拆回九个面包')
     hint('fishermens_trap:fishtrap', '放进河里，旁边留一格水。试试用面包作饵')

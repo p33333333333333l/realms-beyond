@@ -129,6 +129,8 @@ for (const [item, key] of [
     assert.ok(render('F12').includes('F12'), item)
 }
 
+assert.equal(tips.has('create:copper_nugget'), false, 'Copper nuggets no longer supply machine gun turrets')
+
 // REI keeps production recipes visible and hides only the compatibility inputs and conversions.
 const hiddenItems = [], hiddenRecipes = []
 load('client/kubejs/client_scripts/unified_materials.js', {
