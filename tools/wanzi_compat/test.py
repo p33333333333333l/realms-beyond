@@ -76,7 +76,7 @@ def main():
     with ZipFile(mod) as jar:
         mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"}
-                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SlimeMerging", "RailSites", "RailClearing", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
+                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SlimeMerging", "RailSites", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
                 or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
             parser.error("unexpected common or client mixin registration")
         for name in mixins["mixins"] + mixins["client"]:

@@ -76,6 +76,11 @@ public final class SeaBunnyCoremodTest {
             try (var rail = new JarFile(args[9])) {
                 checkVillageStations(transforms, rail);
                 checkSpawnRoutes(transforms, rail);
+                var bed = read(rail, "com/infiniterailways/placement/TrackBed");
+                check(bed.methods.stream().filter(m -> m.name.equals("clearTrackVolume"))
+                    .mapToLong(m -> calls(m, bed.name, "clearColumn", "(Lnet/minecraft/server/level/ServerLevel;" +
+                        "Lnet/minecraft/core/BlockPos$MutableBlockPos;IIII)V")).sum() == 1,
+                    "Recheck RailClearance: the tie sweep must visit each column with its bed and top");
             }
             try (var arena = new JarFile(args[10]); var villages = new JarFile(args[23])) {
                 checkTreeQuery(transforms, arena, mod, "dev/ploats/slopstrocity/mixins/worldgen/TreeFeatureMixin",
