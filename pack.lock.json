@@ -5446,6 +5446,74 @@
     "url": "https://www.curseforge.com/minecraft/mc-mods/slime-merger/files/5480752",
     "download_url": "https://edge.forgecdn.net/files/5480/752/SlimeMerger-1.21-1.0.jar"
    }
+  },
+  {
+   "side": "both",
+   "path": "mods/PatPat-1.3.1+1.21.1+neoforge.jar",
+   "sha256": "f4589ff2b58c08821851d49019ef5ebb7e55c40439727ccca37a70615f0add80",
+   "version": "1.3.1+1.21.1+neoforge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "dw7LChq9",
+    "version_id": "VKC3j9lS",
+    "url": "https://cdn.modrinth.com/data/dw7LChq9/versions/VKC3j9lS/PatPat-1.3.1%2B1.21.1%2Bneoforge.jar",
+    "release_url": "https://modrinth.com/mod/dw7LChq9/version/VKC3j9lS",
+    "sha512": "a401c5687f8cc20c5c8c2f07bc04fcfaf8df64fcb343bef1a811e367814542633e93765facc0af280a5d427c9c7ecacdb7492d202d8b1ad4d9dfa28ab239e72f",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "client",
+   "path": "mods/LeaveMyBarsAlone-v21.1.2-1.21.1-NeoForge.jar",
+   "sha256": "77585e47cb30c13b8c6766c0d9ab43c77d16a2f63cea6fb44882dc310876131a",
+   "version": "v21.1.2-1.21.1-NeoForge",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "gK9mebQg",
+    "version_id": "27kYf7JI",
+    "url": "https://cdn.modrinth.com/data/gK9mebQg/versions/27kYf7JI/LeaveMyBarsAlone-v21.1.2-1.21.1-NeoForge.jar",
+    "release_url": "https://modrinth.com/mod/gK9mebQg/version/27kYf7JI",
+    "sha512": "b42b4dc923df1557a475e3528ff7aa21ed8fd031f99dc807ce4c06035bb40008bf7f713b4ba883d97d91d43064a0d7c5b4f73ba22473c72f32e0e0e36cacd8f2",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/naturally_trimmed-3.6.1+1.21.1-neoforge.jar",
+   "sha256": "93cfe3953024010ac52b98eb8b3e19914db571c155941ba60eca63c6933dc3b8",
+   "version": "3.6.1",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "hHVaPgFK",
+    "version_id": "oAmnJqYm",
+    "url": "https://cdn.modrinth.com/data/hHVaPgFK/versions/oAmnJqYm/naturally_trimmed-3.6.1%2B1.21.1-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/hHVaPgFK/version/oAmnJqYm",
+    "sha512": "4f7bfb7c9b9570cfc23d5353b255ceda00415f4af977710e579c63f8efd1e5fb51c74ed8fb6c705e889899055bd99f7b39ea3f86997b640bad451ab9baaf2211",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/smallhorsestable-1.2.0-neoforge-1.21.1.jar",
+   "sha256": "21a03a47209c2aa0d8f6b3cca8bf8d30376a766d4679ffc6bb94ab2bd7720e3d",
+   "version": "smallhorsestable-1.2.0-neoforge-1.21.1.jar",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 1069321,
+    "project_slug": "small-horse-stable",
+    "file_id": 6445142,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/small-horse-stable/files/6445142",
+    "download_url": "https://edge.forgecdn.net/files/6445/142/smallhorsestable-1.2.0-neoforge-1.21.1.jar"
+   }
   }
  ]
 }

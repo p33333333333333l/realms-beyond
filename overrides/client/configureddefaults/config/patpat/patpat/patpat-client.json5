@@ -1,0 +1,9 @@
+{
+  "version": "1.0.1",
+  "main": {
+    "patCombination": {
+      "attributeKey": {"id": 340, "type": "keysym"},
+      "key": {"id": 75, "type": "keysym"}
+    }
+  }
+}
