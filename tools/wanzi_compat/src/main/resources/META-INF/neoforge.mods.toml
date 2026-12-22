@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "wanzi_compat"
-version = "1.4.19"
+version = "1.4.20"
 displayName = "Wanzi Compat"
 description = "Compatibility fixes for the Wanzi modpack."
 
@@ -36,6 +36,18 @@ side = "BOTH"
 modId = "createfastschematiccannon"
 type = "required"
 versionRange = "[2.6.3-neoforge]"
+side = "BOTH"
+
+[[dependencies.wanzi_compat]]
+modId = "slimemerger"
+type = "required"
+versionRange = "[1.0]"
+side = "BOTH"
+
+[[dependencies.wanzi_compat]]
+modId = "slimyboyos"
+type = "required"
+versionRange = "[14.0.2]"
 side = "BOTH"
 
 [[mixins]]

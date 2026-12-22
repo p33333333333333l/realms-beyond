@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.19.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.20.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
@@ -55,6 +55,7 @@ def main():
         "nfn13YXA", "9s6osm5g", "lhGA9TYQ",  # REI, Cloth Config, Architectury
         "LNytGWDc", "qnQsVE2z", "kjZCvAn6",  # Create, Quark, No Man's Land
         "DebMSCVn",  # Create: FastSchematicCannon
+        "281993",  # SlimyBoyos
         "ePVLCraM", "cuIIkdlx",  # World Liquor, Chinese Food
     ):
         entry, = (e for e in entries if str((e["source"] or {}).get("project_id")) == project)

@@ -3,7 +3,7 @@
   "package": "wanzi.compat.mixin",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
-  "mixins": ["CannonTargets", "VillageSpawn"],
+  "mixins": ["CannonTargets", "VillageSpawn", "SlimeMerging"],
   "client": ["BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"],
   "injectors": {"defaultRequire": 1}
 }

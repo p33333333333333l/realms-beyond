@@ -37,6 +37,17 @@ class CompatDataTests(unittest.TestCase):
         with (DATA / namespace / kind / f"{path}.json").open(encoding="utf-8") as stream:
             return json.load(stream, object_pairs_hook=unique_keys)
 
+    def test_ooze_uses_tool_fortune_not_attacker(self):
+        pool, = self.load("loot_table", "slimebiome:blocks/ooze")["pools"]
+        self.assertEqual(pool["entries"], [loot_item("minecraft:slime_ball")])
+        self.assertEqual(pool["conditions"], [{
+            "condition": "minecraft:table_bonus", "enchantment": "minecraft:fortune", "chances": [0.3, 1.0],
+        }])
+        self.assertEqual(pool["functions"], [{
+            "function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune",
+            "formula": "minecraft:uniform_bonus_count", "parameters": {"bonusMultiplier": 1},
+        }])
+
     def test_legacy_materials_convert_only_to_the_canonical_items(self):
         flour, dough = "kaleidoscope_cookery:flour", "kaleidoscope_cookery:raw_dough"
         # Better Loot generates recipes and loot from this same pool on reload.

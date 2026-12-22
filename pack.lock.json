@@ -3265,13 +3265,13 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.4.19.jar",
-   "sha256": "aa71512b7665187883495f32d27ab9a27f2e7e0f03e5bada0e0c740fb7f1d8bb",
-   "version": "1.4.19",
+   "path": "mods/wanzi-compat-1.4.20.jar",
+   "sha256": "0d0648bf9a6bd619418d5ab522f8410f3b2391cab7979693674ca39c291cab35",
+   "version": "1.4.20",
    "source": {
     "provider": "bundled",
     "build_tool": "tools/wanzi_compat/build.py",
-    "sha512": "2f69c1eb4bd20a5633939dd1bbaa1f833ba3f0806d018de625ea995b421dbea50531e0ab8eef3e87fc5185d37104e96b6008d280e790368442224368531a9f72"
+    "sha512": "2bd8ae778dfe00356052544b2ca5c39f9fa2f743014e83dbb12542fd327d05d008f85a2278210a208fecf2932402fd3d903a9706756d0f5dcd191660408dff25"
    }
   },
   {
@@ -5381,6 +5381,70 @@
      "sha1",
      "sha512"
     ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/slime-jump-neoforge-1.21.1-1.0.0(1).jar",
+   "sha256": "eeb65def8ae1c90b3e53ea84418d6f5812a1c98d178364aed7b30686c9d5dad4",
+   "version": "1.0.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "m7rNOr2S",
+    "version_id": "cu8WIJwD",
+    "url": "https://cdn.modrinth.com/data/m7rNOr2S/versions/cu8WIJwD/slime-jump-neoforge-1.21.1-1.0.0%281%29.jar",
+    "release_url": "https://modrinth.com/mod/m7rNOr2S/version/cu8WIJwD",
+    "sha512": "2fda2c0f0ca9745b682a84aa817f2fd26c619d3cd45a97ee3bd4a2a581fb10025bcaad729d8058c557e602d79b3cbf61430dba0828b5e2145df376a6ecaa73a9",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/slimebiome-1.1.0.jar",
+   "sha256": "d3dbb93bb5b9b7327f0d23dd303aba101182884bdf8dbdf5614e20d0bcdaccbb",
+   "version": "1.21.1-1.1.0",
+   "source": {
+    "provider": "modrinth",
+    "project_id": "ttdzhXgG",
+    "version_id": "pzIZEMvW",
+    "url": "https://cdn.modrinth.com/data/ttdzhXgG/versions/pzIZEMvW/slimebiome-1.1.0.jar",
+    "release_url": "https://modrinth.com/mod/ttdzhXgG/version/pzIZEMvW",
+    "sha512": "cae8a78654322e50566806300d56520b9a6383da797036653a4492fdfe5c738754012338954c59efdc6efc9582e948343c05f8654cba535beebc03f7f90d06c9",
+    "official_hashes_verified": [
+     "sha1",
+     "sha512"
+    ]
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/pbosb-1.21.1-1.2.jar",
+   "sha256": "c5205b2e661c985d4d56b7d0b59f314f4972de79eb86af60803a2f325cb8cdc9",
+   "version": "pbosb-1.21.1-1.2.jar",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 643099,
+    "project_slug": "pbosb-projectiles-bounce-off-slime-blocks",
+    "file_id": 8197390,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/pbosb-projectiles-bounce-off-slime-blocks/files/8197390",
+    "download_url": "https://edge.forgecdn.net/files/8197/390/pbosb-1.21.1-1.2.jar"
+   }
+  },
+  {
+   "side": "both",
+   "path": "mods/SlimeMerger-1.21-1.0.jar",
+   "sha256": "e36cf3c82d0ab552763372f096104d2d1d0b70d567f87b9b724cfcf2c4be3c0a",
+   "version": "SlimeMerger-1.21-1.0.jar",
+   "source": {
+    "provider": "curseforge",
+    "project_id": 821147,
+    "project_slug": "slime-merger",
+    "file_id": 5480752,
+    "url": "https://www.curseforge.com/minecraft/mc-mods/slime-merger/files/5480752",
+    "download_url": "https://edge.forgecdn.net/files/5480/752/SlimeMerger-1.21-1.0.jar"
    }
   }
  ]

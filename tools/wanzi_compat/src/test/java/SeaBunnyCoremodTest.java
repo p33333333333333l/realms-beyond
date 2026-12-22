@@ -49,9 +49,9 @@ public final class SeaBunnyCoremodTest {
     private static final String FLUID_CALL = "moveInFluid" + FLUID_DESC;
 
     public static void main(String[] inputs) throws Exception {
-        check(inputs.length == 45 || inputs.length == 47,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, Blur, Cookery, Villages & Pillages, Mouse Tweaks, It Takes a Pillage, server and optional client JARs and seventeen scripts");
-        var args = Arrays.copyOf(inputs, inputs.length - 17);
+        check(inputs.length == 48 || inputs.length == 50,
+            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, Blur, Cookery, Villages & Pillages, Mouse Tweaks, It Takes a Pillage, Slime Jump, Slime Merger, server and optional client JARs and eighteen scripts");
+        var args = Arrays.copyOf(inputs, inputs.length - 18);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);
             var engine = new CoreModScriptingEngine();
@@ -59,7 +59,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 35, "Expected 35 coremod targets");
+            check(transforms.size() == 36, "Expected 36 coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
                 checkCanopy(transforms, roads, mod);
@@ -116,13 +116,16 @@ public final class SeaBunnyCoremodTest {
                 checkMenu(transforms, mouse, "yalter/mousetweaks/ConfigScreen", 12, 0, 0);
                 checkMenu(transforms, siege, "com/izofar/takesapillage/common/config/client/gui/ItTakesPillageConfigScreen", 2, 0, 0);
             }
-            try (var server = new JarFile(args[26])) {
+            try (var jump = new JarFile(args[26]); var merger = new JarFile(args[27])) {
+                checkSlimes(transforms, jump, merger);
+            }
+            try (var server = new JarFile(args[28])) {
                 checkShutdown(transforms, server, mod);
                 checkLocate(transforms, server);
                 checkEntrances(transforms, server);
             }
-            if (args.length == 30) {
-                try (var client = new JarFile(args[29])) {
+            if (args.length == 32) {
+                try (var client = new JarFile(args[31])) {
                     checkShutdown(transforms, client, mod);
                     checkFonts(transforms, client);
                     checkEntrances(transforms, client);
@@ -140,7 +143,7 @@ public final class SeaBunnyCoremodTest {
                 "Critters redirect was not limited to ordinal 1 or other bytes changed");
             checkPrestigeRedirects(p, "transformed");
             check(Arrays.equals(pMetadata, withoutCode(p)), "Prestige annotations or other non-code metadata changed");
-            for (int i = 27; i < Math.min(args.length, 29); i++) {
+            for (int i = 29; i < Math.min(args.length, 31); i++) {
                 try (var jar = new JarFile(args[i])) {
                     checkTravelAnchors(jar);
                     checkVillageSpawn(jar);
@@ -148,7 +151,7 @@ public final class SeaBunnyCoremodTest {
             }
             runPredicate(p);
             System.out.println("PASS: real NeoForge coremods engine; Critters narrowed to ordinal 1; both Prestige redirects retained; "
-                + (args.length == 30 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
+                + (args.length == 32 ? 2 : 1) + " patched NeoForge travel anchor set(s); 16 predicate combinations and short-circuit order");
         }
     }
 
@@ -795,6 +798,25 @@ public final class SeaBunnyCoremodTest {
         apply(transforms, actual);
         check(Arrays.equals(bytes(expected), bytes(actual)), "Expected only the Punchy buildMixCatalog entry wrapper");
         System.out.println("Checked Punchy catalog wrapper, both profile calls and resource stack fallback");
+    }
+
+    private static void checkSlimes(List<ITransformer<?>> transforms, JarFile jump, JarFile merger) throws IOException {
+        String owner = "fr/shoqapik/slimejump/mixin/EntityMixin";
+        var expected = read(jump, owner);
+        var code = expected.methods.stream().filter(m -> m.name.equals("push")).findFirst().orElseThrow().instructions;
+        var log = Arrays.stream(code.toArray()).filter(i -> i instanceof LdcInsnNode text
+            && "Slime push detected".equals(text.cst)).findFirst().orElseThrow();
+        code.remove(log.getPrevious());
+        code.remove(log.getNext());
+        code.remove(log);
+        var actual = read(jump, owner);
+        apply(transforms, actual);
+        check(Arrays.equals(bytes(actual), bytes(expected)), "Only remove Slime Jump's collision log");
+
+        var targets = read(merger, "dev/gigaherz/slimemerger/Merger");
+        check(targets.methods.stream().anyMatch(m -> m.name.equals("isValidTarget") && (m.access & Opcodes.ACC_STATIC) != 0
+            && m.desc.equals("(Lnet/minecraft/world/entity/monster/Slime;Lnet/minecraft/world/entity/LivingEntity;)Z")),
+            "Recheck the targeting predicate used by SlimeMerging");
     }
 
     private static void checkBlur(List<ITransformer<?>> transforms, JarFile jar) throws IOException {

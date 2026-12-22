@@ -71,12 +71,12 @@ def main():
     if sha256_of(mod) != mod_hashes(patch[0])["sha256"]:
         parser.error(f"built artifact does not match pack.lock.json: {mod}")
     expected = {f"wanzi_compat_{name}": f"coremods/{name}.js"
-                for name in ("shutdown_budget", "arena_trees", "sea_bunny_travel", "road_gate", "blueprint_warmup", "blur_logging", "font_reload", "locate",
+                for name in ("shutdown_budget", "arena_trees", "sea_bunny_travel", "road_gate", "blueprint_warmup", "blur_logging", "slime_jump", "font_reload", "locate",
                              "punchy_catalog", "cookery", "menu_text", "guardian_slots", "meal_finish", "backrooms_death", "village_stations", "village_entrances", "field_guide")}
     with ZipFile(mod) as jar:
         mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"}
-                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn"] or mixins.get("server")
+                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SlimeMerging"] or mixins.get("server")
                 or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
             parser.error("unexpected common or client mixin registration")
         for name in mixins["mixins"] + mixins["client"]:
@@ -116,9 +116,10 @@ def main():
         entry, = (e for e in locked if e["side"] == side and (e["source"] or {}).get("project_id") == project)
         inputs.append(entry)
 
-    # Blur, Kaleidoscope Cookery, Villages & Pillages, Mouse Tweaks and It Takes a Pillage.
+    # Blur, Kaleidoscope Cookery, Villages & Pillages, Mouse Tweaks, It Takes a Pillage, Slime Jump and Slime Merger.
     for project, side in (("NK39zBp2", "client"), ("v17FatAc", "both"),
-                          ("klXONLDA", "both"), ("aC3cM3Vq", "client"), ("QOJOg1gE", "both")):
+                          ("klXONLDA", "both"), ("aC3cM3Vq", "client"), ("QOJOg1gE", "both"),
+                          ("m7rNOr2S", "both"), (821147, "both")):
         entry, = (e for e in by_side["client"].values() if e["side"] == side
                   and (e["source"] or {}).get("project_id") == project)
         inputs.append(entry)
