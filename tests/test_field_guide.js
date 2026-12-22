@@ -286,7 +286,7 @@ assert.deepEqual(defaults.match(/^key_.*:key\.keyboard\.l$/gm), ['key_key.advanc
 
 const languages = ['zh_cn', 'en_us'].map(code => JSON.parse(fs.readFileSync(
     path.join(overrides, `client/kubejs/assets/wanzi/lang/${code}.json`), 'utf8')))
-const cabinTips = tips.get('touhou_little_maid:maid_spawn_egg')
+const cabinTips = tips.get('touhou_little_maid:smart_slab_init')
 assert.equal(cabinTips.length, 3)
 for (const lang of languages) {
     for (const key of cabinTips) assert.ok(lang[key], key)

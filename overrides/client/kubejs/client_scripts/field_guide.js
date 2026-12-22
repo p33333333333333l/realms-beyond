@@ -9,8 +9,8 @@ ItemEvents.modifyTooltips(event => {
         event.add(item, [Text.gray(line)])
     }
 
-    event.add('touhou_little_maid:maid_spawn_egg', [
-        Text.gray(Text.translate('wanzi.cabin.tame')),
+    event.add('touhou_little_maid:smart_slab_init', [
+        Text.gray(Text.translate('wanzi.cabin.release')),
         Text.gray(Text.translate('wanzi.cabin.site')),
         Text.yellow(Text.translate('wanzi.cabin.warning'))
     ])

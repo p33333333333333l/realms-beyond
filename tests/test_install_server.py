@@ -330,6 +330,8 @@ class InstallServerTests(unittest.TestCase):
         originals = {path: json.dumps({'values': ids + ['custom:extra']}).encode() for path, ids in tags.items()}
         hint = Path('kubejs/server_scripts/quest_hint.js')
         originals[hint] = "PlayerEvents.loggedIn(e => e.player.tell('默认按 H 查看任务。'))".encode()
+        starter = Path('kubejs/server_scripts/starter_house.js')
+        originals[starter] = b"PlayerEvents.loggedIn(e => e.player.persistentData.getBoolean('wanziStarterHouse'))"
         script = 'kubejs/server_scripts/epic_villages.js'
         originals[script] = (b"const mod = 'mr_epic_structuresvillagesstandaloneedition'\n"
                              b"event.json('epic:worldgen/template_pool/' + path, {})")
@@ -360,6 +362,9 @@ class InstallServerTests(unittest.TestCase):
             self.assertNotIn(str(Path(relative)), stderr.getvalue())
             self.assertEqual((self.instance / relative).read_bytes(), current)
 
+        self.assertIn('move the old starter gift script', stderr.getvalue())
+        self.assertEqual((self.instance / starter).read_bytes(), originals[starter])
+        (self.instance / starter).unlink()
         (self.instance / hint).unlink()
         (self.instance / script).unlink()
         with patch('sys.stderr', io.StringIO()) as stderr:
@@ -373,6 +378,7 @@ class InstallServerTests(unittest.TestCase):
             install_server.BACKROOMS_TAGS[0]: (
                 b'{"values":[{"id":"hexalia:shelf","required":false},'
                 b'{"id":"untitledduckmod:empty_duck_sack","required":false}]}'),
+            install_server.OLD_STARTER_HOUSE: b"PlayerEvents.loggedIn(e => e.player.tell('custom'))",
             install_server.OLD_QUEST_HINT: b"PlayerEvents.loggedIn(e => e.player.tell('custom'))",
             Path('config/heracles/quests/wanzi/wanzi_scabbard.json'): b'{"item":"scabbards:scabbard"}',
         }
