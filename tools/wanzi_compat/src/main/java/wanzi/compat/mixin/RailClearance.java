@@ -36,8 +36,11 @@ abstract class RailClearance {
             if (y > ceiling && state != trunk) break;
             if (state.isAir() || state.liquid() || CreateTrackUtil.isTrackBlock(state)
                     || CreateTrackUtil.isGirderBlock(state) || state.getDestroySpeed(level, cursor) < 0) continue;
-            // Tunnel lamps hang at least five blocks above the rail. Keep their anchor too.
             if (y >= top + 4 && state.is(Blocks.LANTERN) && state.getValue(BlockStateProperties.HANGING)) break;
+            // The arch narrows in the upper two rows. Only trim vegetation there:
+            // a sloped track's swept ties can overlap the lining or its lights.
+            if (y > ceiling - 2 && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES)
+                    && !state.is(Blocks.BEE_NEST) && !state.canBeReplaced()) continue;
             var pos = cursor.immutable();
             if (state.hasBlockEntity()) {
                 if (!state.is(Blocks.BEE_NEST) || !(chunk.getBlockEntity(pos) instanceof BeehiveBlockEntity nest)) continue;
