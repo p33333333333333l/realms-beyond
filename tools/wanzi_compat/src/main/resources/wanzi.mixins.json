@@ -3,7 +3,7 @@
   "package": "wanzi.compat.mixin",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
-  "mixins": ["CannonTargets", "VillageSpawn", "SlimeMerging", "RailSites", "RailClearing", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp"],
+  "mixins": ["CannonTargets", "VillageSpawn", "SlimeMerging", "RailSites", "RailClearing", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"],
   "client": ["BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"],
   "injectors": {"defaultRequire": 1}
 }

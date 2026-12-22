@@ -76,7 +76,7 @@ def main():
     with ZipFile(mod) as jar:
         mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"}
-                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SlimeMerging", "RailSites", "RailClearing", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp"] or mixins.get("server")
+                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SlimeMerging", "RailSites", "RailClearing", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
                 or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
             parser.error("unexpected common or client mixin registration")
         for name in mixins["mixins"] + mixins["client"]:
@@ -137,7 +137,17 @@ def main():
               and (entry["source"] or {}).get("project_id") == "72GXx2MO")
     railways, = (e for e in locked if e["side"] == "both" and (e["source"] or {}).get("project_id") == "R7r9n6Wu")
     maidtask, = (e for e in locked if e["side"] == "both" and (e["source"] or {}).get("project_id") == 1618047)
-    fetch_mods([*inputs, original, breeding, emoji, railways, maidtask], cache_path, strict_cache=True)
+    logging_mod, = (e for e in locked if e["side"] == "both" and (e["source"] or {}).get("project_id") == "J8yr3TFW")
+    fetch_mods([*inputs, original, breeding, emoji, railways, maidtask, logging_mod], cache_path, strict_cache=True)
+    # Recheck the bridge if the upstream task starts using player breaks or Timber itself.
+    code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(logging_mod),
+                                    "studio.fantasyit.maid_useful_task.task.MaidTreeTask",
+                                    "studio.fantasyit.maid_useful_task.util.MaidUtils"], text=True)
+    cut = code.partition("boolean tryDestroyBlock(")[2].split("\n\n")[0]
+    if (cut.count("MaidUtils.destroyBlock:") != 1 or "ServerPlayerGameMode.destroyBlock:" in code
+            or "vanillatimber/" in code or "EntityMaid.dropResourcesToMaidInv:" not in code):
+        parser.error("recheck MaidTimber: ordinary logging must notify Timber only once")
+
     code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(maidtask),
                                     "com.example.maidtask.task.MaidCampTask",
                                     "com.example.maidtask.behavior.BuildHouseBehavior"], text=True)

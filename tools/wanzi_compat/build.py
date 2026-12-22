@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.24.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.25.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
@@ -58,6 +58,7 @@ def main():
         "DebMSCVn",  # Create: FastSchematicCannon
         "281993",  # SlimyBoyos
         "R0bDWFAW",  # Touhou Little Maid
+        "J8yr3TFW", "1709833",  # Maid Useful Task, Profet’s Timber
         "vxjWPILz",  # Infinite Railways
         "ePVLCraM", "cuIIkdlx",  # World Liquor, Chinese Food
     ):
