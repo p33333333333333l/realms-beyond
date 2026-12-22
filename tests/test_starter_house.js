@@ -21,8 +21,8 @@ function join(ticks, data = new Map()) {
 }
 
 const first = new Map()
-assert.deepEqual(join(0, first), ['turnkey_factory:starter_house'])
+assert.deepEqual(join(0, first), ['touhou_little_maid:maid_spawn_egg', 'minecraft:cake'])
 assert.deepEqual(join(0, first), []) // immediate reconnect
 assert.deepEqual(join(100, first), [])
 assert.deepEqual(join(1), []) // existing player without a marker
-assert.deepEqual(join(0), ['turnkey_factory:starter_house']) // another player or save
+assert.deepEqual(join(0), ['touhou_little_maid:maid_spawn_egg', 'minecraft:cake']) // another player or save
