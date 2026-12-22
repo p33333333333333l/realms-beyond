@@ -84,18 +84,14 @@ class CompatDataTests(unittest.TestCase):
             self.assertEqual(entry["criteria"]["has_item"]["conditions"]["items"], [{"items": dough}])
             self.assertEqual(entry["rewards"], {"recipes": [f"create:{path}"]})
 
-    def test_utility_recipe_unlocks_are_silent(self):
-        for name, ingredient, recipe in (
-            ("milk_bottle", "minecraft:milk_bucket", "splash_milk:milk_bottle"),
-            ("disenchanting_table", "minecraft:obsidian", "disenchanting_table:disenchanting_table"),
-        ):
-            entry = self.load("advancement", f"wanzi:recipes/{name}")
-            self.assertNotIn("display", entry)
-            self.assertEqual(entry["parent"], "minecraft:recipes/root")
-            self.assertEqual(list(entry["criteria"].values()), [{
-                "trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ingredient}]}
-            }])
-            self.assertEqual(entry["rewards"], {"recipes": [recipe]})
+    def test_disenchanting_table_recipe_unlock_is_silent(self):
+        entry = self.load("advancement", "wanzi:recipes/disenchanting_table")
+        self.assertNotIn("display", entry)
+        self.assertEqual(entry["parent"], "minecraft:recipes/root")
+        self.assertEqual(list(entry["criteria"].values()), [{
+            "trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:obsidian"}]}
+        }])
+        self.assertEqual(entry["rewards"], {"recipes": ["disenchanting_table:disenchanting_table"]})
 
     def test_only_cookery_unlocks_bucket_kneading(self):
         # Create also derives an automatic mixing display from each bucket recipe.
@@ -273,7 +269,7 @@ class CompatDataTests(unittest.TestCase):
             CONDITIONS: [{"type": "neoforge:false"}],
         })
 
-    def test_distinct_book_pancake_dye_and_leaf_inputs(self):
+    def test_distinct_book_pancake_and_dye_inputs(self):
         book = self.load("recipe", "solmaid:food_book")
         pancake = self.load("recipe", "nomansland:food/pancake")
         purple = self.load("recipe", "archeological:purple_aquatic_stone_petroglyph_recipe")
@@ -290,11 +286,6 @@ class CompatDataTests(unittest.TestCase):
         self.assertEqual(pancake[CONDITIONS], [
             {"type": "neoforge:not", "value": {"type": "neoforge:mod_loaded", "modid": "farmersdelight"}},
         ])
-        leaves = self.load("recipe", "promenade:fallen_vermilion_maple_leaves")
-        self.assertEqual(leaves["type"], "minecraft:crafting_shaped")
-        self.assertEqual(leaves["pattern"], ["##"])
-        self.assertEqual(leaves["key"], {"#": item("promenade:vermilion_maple_leaves")})
-        self.assertEqual(leaves["result"], {"id": "promenade:fallen_vermilion_maple_leaves", "count": 2})
 
     def test_quark_furnaces_cannot_bypass_smoker_resin(self):
         for variant in ("blackstone", "deepslate"):

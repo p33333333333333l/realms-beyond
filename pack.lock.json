@@ -1758,24 +1758,6 @@
    }
   },
   {
-   "side": "both",
-   "path": "mods/promenade-neoforge-6.0.1.jar",
-   "sha256": "f535f64809053ae3cac0b43ec16826979da642325a09525a261a2b0fda7f4fdb",
-   "version": "6.0.1+neoforge",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "GuE5FpvB",
-    "version_id": "giEoCx7h",
-    "url": "https://cdn.modrinth.com/data/GuE5FpvB/versions/giEoCx7h/promenade-neoforge-6.0.1.jar",
-    "release_url": "https://modrinth.com/mod/GuE5FpvB/version/giEoCx7h",
-    "sha512": "3f09439ca5b5a72f37e8301e042672c019104d96dc6e79635bb6420da50dd9d9844df9bd23e90edcab8d7657065631f7c320eb4e31af2a376e7e283ef40d5a86",
-    "official_hashes_verified": [
-     "sha1",
-     "sha512"
-    ]
-   }
-  },
-  {
    "side": "client",
    "path": "mods/punchy-3.2c-neoforge-1.21.1.jar",
    "sha256": "e2257ab2440117360a520cb7dd76cf7f697950b557562591b971d87c91d2f544",
@@ -3077,20 +3059,6 @@
   },
   {
    "side": "both",
-   "path": "mods/TheSplashMilk-neoforge-3.0.1.jar",
-   "sha256": "a3b3313e5c4da30daebc8a81ac267e4d50907a9a2ddc7320c88a4aeb5a04d7e4",
-   "version": "3.0.1",
-   "source": {
-    "provider": "modrinth",
-    "project_id": "ELrdP6OH",
-    "version_id": "a1zk4rj9",
-    "url": "https://cdn.modrinth.com/data/ELrdP6OH/versions/a1zk4rj9/TheSplashMilk-neoforge-3.0.1.jar",
-    "release_url": "https://modrinth.com/mod/ELrdP6OH/version/a1zk4rj9",
-    "sha512": "fa1fd8b1589af059712aad104c42b30123e85de2042443ada3375f1033688a28ff172df6819ee87e72a3686c78290b96175b42bb1c43fd70d5c21674a7c1b4c8"
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/tlm-agent-tweaks-1.0.0-beta.1-neoforge-1.21.1.jar",
    "sha256": "a2984347ee97af7cdd2a174417c0d7ebb335ccb9dbcb09ff2baf05767772c20e",
    "version": "1.0.0-beta.1",
@@ -3297,13 +3265,13 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.4.18.jar",
-   "sha256": "79ea9f4d3cbc9d6267eefeefdd4c0903eb6f815f7a186189e3d2fe8ff97c7c8a",
-   "version": "1.4.18",
+   "path": "mods/wanzi-compat-1.4.19.jar",
+   "sha256": "aa71512b7665187883495f32d27ab9a27f2e7e0f03e5bada0e0c740fb7f1d8bb",
+   "version": "1.4.19",
    "source": {
     "provider": "bundled",
     "build_tool": "tools/wanzi_compat/build.py",
-    "sha512": "cf24b2a69ccb8bf7189bf13045d05d71e14c2adca2bfb3538a456eec72ba81995563f5cc6b06d3b90667de56ba483d3a7d27e7b9c938d179c198fd64a86a2d00"
+    "sha512": "2f69c1eb4bd20a5633939dd1bbaa1f833ba3f0806d018de625ea995b421dbea50531e0ab8eef3e87fc5185d37104e96b6008d280e790368442224368531a9f72"
    }
   },
   {
@@ -4702,20 +4670,6 @@
      "sha1",
      "sha512"
     ]
-   }
-  },
-  {
-   "side": "both",
-   "path": "mods/boiling-cauldron-1.0.5-neoforge.jar",
-   "sha256": "11d1d04ff119833f9c11d8c263ff6b33848d709c6863a38ac8843ed3bd37661e",
-   "version": "boiling-cauldron-1.0.5-neoforge.jar",
-   "source": {
-    "provider": "curseforge",
-    "project_id": 1820442,
-    "project_slug": "boiling-cauldron-forge",
-    "file_id": 10184559,
-    "url": "https://www.curseforge.com/minecraft/mc-mods/boiling-cauldron-forge/files/10184559",
-    "download_url": "https://edge.forgecdn.net/files/10184/559/boiling-cauldron-1.0.5-neoforge.jar"
    }
   },
   {

@@ -37,8 +37,6 @@ ItemEvents.modifyTooltips(event => {
     hint('waystones:return_scroll', '通常回到本维度最近的已激活石碑，不一定是家')
     hint('minecraft:paper', '配金粒和羽毛做空白卷轴，把羽毛换成墨囊做回程卷轴')
     hint('disenchanting_table:disenchanting_table', '带上普通书，花经验把装备上的附魔转到书里')
-    hint('minecraft:milk_bucket', '加三个玻璃瓶分装，去海底神殿时带上几瓶')
-    hint('splash_milk:milk_bottle', '能解除挖掘疲劳，水下呼吸等有益效果也会消失')
     hint('minecraft:wither_skeleton_skull', '远离聚落再召唤凋零，半血前备好近战武器')
     hint('minecraft:wet_sponge', '晴天放在露天竹匾上晒干，或用动力冲压机配工作盆挤水')
     hint('create:copper_backtank', '放在地上接入动力充气，穿上后配铜潜水头盔下水')

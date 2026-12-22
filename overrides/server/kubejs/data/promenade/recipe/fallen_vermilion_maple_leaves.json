@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "group": "fallen_leaves",
-  "key": {"#": {"item": "promenade:vermilion_maple_leaves"}},
-  "pattern": ["##"],
-  "result": {"id": "promenade:fallen_vermilion_maple_leaves", "count": 2}
-}

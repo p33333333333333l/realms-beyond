@@ -74,8 +74,6 @@ const guideShelf = [
         ['minecraft:panda', 'bamboo'],
         ['minecraft:armadillo', 'spider_eye'],
         ['minecraft:hoglin', 'crimson_fungus'],
-        ['promenade:capybara', 'carrot'],
-        ['promenade:duck', 'wheat_seeds'],
         ['nomansland:deer', 'apple'],
         ['nomansland:goose', 'pumpkin_seeds'],
         ['nomansland:tortoise', 'beetroot'],

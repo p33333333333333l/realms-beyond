@@ -1,6 +1,5 @@
 package wanzi.compat;
 
-import com.adeahejshshsh.boilingcauldron.recipe.BoboSoakRecipe;
 import com.bmt.kaleidoscope_chinesefood.crafting.BaseProcessingRecipe;
 import com.bmt.kaleidoscope_chinesefood.crafting.PickleJarRecipe;
 import com.bmt.kaleidoscope_world_liquor.crafting.FreezerRecipe;
@@ -57,7 +56,6 @@ public final class RecipePages implements REIClientPlugin {
         CHILLING("kaleidoscope_chinesefood:freezer", "kaleidoscope_chinesefood:refrigerating",
                 "kaleidoscope_chinesefood:refrigerating_brew_level"),
         PICKLE("kaleidoscope_chinesefood:pickle_jar", "kaleidoscope_chinesefood:pickle_jar"),
-        SOAK("boiling-cauldron:bobo_chicken_pot", "boiling-cauldron:bobo_soak"),
         BARREL("kaleidoscope_adventurer:cocktail_barrel", "kaleidoscope_adventurer:cocktail_barrel"),
         GARNISH("kaleidoscope_tavern:signature_cocktail", "kaleidoscope_lib:cocktail_garnishing"),
         STAR("kaleidoscope_nether:star_dust", "kaleidoscope_nether:star_dust"),
@@ -170,12 +168,6 @@ public final class RecipePages implements REIClientPlugin {
                 }
                 case FREEZING, CHILLING -> note = text("fridge.hint", ((BaseProcessingRecipe) recipe).calculateProcessingTime(1) / 20);
                 case PICKLE -> note = text("pickle.hint", ((PickleJarRecipe) recipe).getFermentTime() / 20);
-                case SOAK -> {
-                    var soak = (BoboSoakRecipe) recipe;
-                    inputs.add(EntryIngredients.ofItemStacks(BuiltInRegistries.ITEM.stream()
-                            .filter(i -> i.components().has(DataComponents.FOOD)).map(ItemStack::new).toList()));
-                    note = text("soak.hint", soak.getSoakTime() / 20, soak.getUses());
-                }
                 case STAR -> inputs.add(EntryIngredients.of(process.station));
                 case CAULDRON -> {
                     var cauldron = (CauldronInteractionRecipe) recipe;
