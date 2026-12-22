@@ -6,10 +6,10 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 [`20261222-75d7efa`](#模组更新核查)。点击聊天公告里的[进度名](#探索引导)会打开进度目录，即使暂时无法定位也不再弹出详情页。[新规划的铁路](#infinite-railways)优先绕开地表建筑，已有线路不重排。[单人开图](#单人开图)启用随包的 3 个数据包后，新世界有更大的山岛和更宽的主河道，仍优先在村庄出生。[铁砧和命名牌改名](#客户端显示和输入)时，点问号左边的 `§` 按钮就能插入格式符。新客户端按 `左 Shift+K` [抚摸实体](#按键和画面)，潜行右键仍用于抱幼崽。新客户端的[真实黑暗](#按键和画面)默认设为「微光」，彩条蜜蜂彩蛋默认关闭，已修复[烈焰气球、玩偶缺图和部分音效](#客户端显示和输入)。
+**《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 [`20261223-8e8cea7`](#模组更新核查)。点击聊天公告里的[进度名](#探索引导)会打开进度目录，即使暂时无法定位也不再弹出详情页。[新规划的铁路](#infinite-railways)优先绕开地表建筑，已有线路不重排。[单人开图](#单人开图)启用随包的 3 个数据包后，新世界有更大的山岛和更宽的主河道，仍优先在村庄出生。[铁砧和命名牌改名](#客户端显示和输入)时，点问号左边的 `§` 按钮就能插入格式符。新客户端按 `左 Shift+K` [抚摸实体](#按键和画面)，潜行右键仍用于抱幼崽。新客户端的[真实黑暗](#按键和画面)默认设为「微光」，彩条蜜蜂彩蛋默认关闭，已修复[烈焰气球、玩偶缺图和部分音效](#客户端显示和输入)。
 
 - **[女仆任务](#首测清单)**。官网测试包和丸子星都已移除「建造简易木屋」，隐藏缺少适用武器的「长矛战斗」。初始魂符照常发放，女仆拿铁矛时仍能选「攻击」。
-- **官网测试包**隐藏了「PM伐木」「PM挖矿」，请选「伐木」「采矿」。**「建造营地」仍无需材料，每名玩家在同一存档中每 24 小时只能开工一次。** 从清场开工起算现实时间，离线和停服也计时。你的所有女仆在不同维度共用冷却。中途取消不退次数，到期后请重新指派。
+- **官网测试包**隐藏了「PM伐木」「PM挖矿」，请选「伐木」「采矿」。女仆用斧头[伐木](#首测清单)时，符合 Timber 规则的树会整棵倒下。**「建造营地」仍无需材料，每名玩家在同一存档中每 24 小时只能开工一次。** 从清场开工起算现实时间，离线和停服也计时。你的所有女仆在不同维度共用冷却。中途取消不退次数，到期后请重新指派。
 - **[部分文字变成紫黑块](#客户端显示和输入)**。在游戏里可按 `F3+T` 重载资源。测试包已修正静态表情并发写入纹理表的问题，仍待[联机复测](#首测清单)。
 - **单人世界和丸子星内测服的[蓝图加农炮](#蓝图炮保护)都会跳过锅炉热源和指定的多方块部件。** 覆盖和清空时都不会拆除这些方块，也不扣对应的材料和燃料。要改建请先手动拆除。上传蓝图时会检查方块附加数据，打印前请核对材料表。
 - **官网测试包和丸子星内测服已统一[面粉和生面团](#功能与资源重叠)。** 两种石磨磨出的面粉能直接堆叠。用工作台、鼓风机或搅拌机和面，得到的都是能拉面、包馅的生面团。连续供料和桶酿装瓶待[联测](#首测清单)。
@@ -155,7 +155,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **装过 Promenade 的世界不要直接用新版打开。** 旧档副本重存的 49 个区块里，47,147 格石材、树干和树叶变成了空气。要保留地形和建筑，请保留原实例和原档，另建实例测试新包。自建服同样适用。
 
-**手动合并[随手查](#探索引导)**。从同一份客户端测试包取出 `overrides/kubejs/startup_scripts/quick_help.js`、`overrides/kubejs/client_scripts/advancement_guide.js`、`overrides/kubejs/client_scripts/field_guide.js`、`overrides/kubejs/assets/wanzi/`（含图集和语言文件）和 `overrides/mods/wanzi-compat-1.4.24.jar`（需同版清单的车万女仆、Fast Schematic Cannon、Slime Merger、SlimyBoyos、Infinite Railways 和 Railways Untold），按对应路径放进实例，移出旧版 Wanzi Compat。保留自己的按键和固定分页。想用默认键位，在「按键控制」里把「使用望远镜」和「随手查」都设为 `Z`。
+**手动合并[随手查](#探索引导)**。从同一份客户端测试包取出 `overrides/kubejs/startup_scripts/quick_help.js`、`overrides/kubejs/client_scripts/advancement_guide.js`、`overrides/kubejs/client_scripts/field_guide.js`、`overrides/kubejs/assets/wanzi/`（含图集和语言文件）和 `overrides/mods/wanzi-compat-1.4.25.jar`（需同版清单的车万女仆、Maid Useful Task、Profet’s Timber、Fast Schematic Cannon、Slime Merger、SlimyBoyos、Infinite Railways 和 Railways Untold），按对应路径放进实例，移出旧版 Wanzi Compat。保留自己的按键和固定分页。想用默认键位，在「按键控制」里把「使用望远镜」和「随手查」都设为 `Z`。
 
 **让 REI 在不搜索时收起右栏**。已有配置不会被覆盖。要使用[新预设](overrides/client/configureddefaults/config/roughlyenoughitems/config.json5)，在客户端 `config/roughlyenoughitems/config.json5` 的 `appearance` 下将 `hideEntryPanelIfIdle` 和 `scrollingEntryListWidget` 都设为 `true`，保留其他设置。
 
@@ -1530,9 +1530,9 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
 
 ### 模组更新核查
 
-**[官网测试构建 `20261222-75d7efa`](https://github.com/p33333333333333l/realms-beyond/actions/runs/51102317662)** 使用双端补丁 Wanzi Compat 1.4.24。已按[锁定清单](pack.lock.json)核验客户端 302 个 JAR 和 21 个外置包、标准专服 235 个 JAR。
+**[官网测试构建 `20261223-8e8cea7`](https://github.com/p33333333333333l/realms-beyond/actions/runs/51103993258)** 使用双端补丁 Wanzi Compat 1.4.25。已按[锁定清单](pack.lock.json)核验客户端 302 个 JAR 和 21 个外置包、标准专服 235 个 JAR。
 
-- **[官网下载](https://mc.p3l.me/downloads/latest.mrpack)**。双端构建号 `51102317662.1`。客户端 2,343,826 字节，服务端 ZIP 452,026 字节。大小和 SHA-256 均与[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)一致。官网客户端与发行附件逐字节一致。客户端 566 项、服务端 282 项与本地成品逐项核对通过，双端内置 JAR 摘要与锁定清单一致。双端补丁内容相同，[表情纹理修复](#客户端显示和输入)只在客户端加载。
+- **[官网下载](https://mc.p3l.me/downloads/latest.mrpack)**。双端构建号 `51103993258.1`。客户端 2,344,280 字节，服务端 ZIP 452,480 字节。大小和 SHA-256 均与[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)一致。官网客户端与发行附件逐字节一致。客户端 566 项、服务端 282 项与本地成品逐项核对通过，双端内置 JAR 摘要与锁定清单一致。双端补丁内容相同，[表情纹理修复](#客户端显示和输入)只在客户端加载。
 - **构建验证**。205 项 Python 测试、脚本和 Java 测试通过，含使用上游 JAR 的村庄和凋零规则测试。双端递归检查外置与内嵌 JAR，未发现缺失的必需模组。
 - **[隔离专服](#安装服务端)**。世界副本启用 3 个外置数据包，58 条游戏规则与原值一致。查熊测试首启和重启均加载 8,921 条配方、5,804 项进度，5 个维度均保存成功。
 - **[专服安装器](#安装服务端)**。在临时目录实测：空续行和注释后的 `level-name` 生效，`--force` 保留已有世界的设置，未向先前指定的目录写入地形包。`motd` 含无效 Unicode 转义时，安装器在写入前停止。
@@ -1692,6 +1692,8 @@ Country Roads、Having a Blast、Profet’s Timber 和 Snappy Blocks 用的是�
 Promaid 1.4.0 的「长矛战斗」只认长矛核心，持铁矛也无法启用。[双端补丁](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/MaidSpearVisibility.java)保留 `maid_smart:spear_attack` 注册，只在没有适用武器时隐藏。空手、持铁剑和持铁矛时「攻击」均可选。
 
 [采集任务](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/MaidGatheringVisibility.java)只隐藏「PM伐木」「PM挖矿」，保留注册。隔离专服对照：注册数仍为 50，可见任务从 48 减至 46，空手、持铁斧和持铁镐时，其余任务顺序不变。待在单人新档和联机中确认魂符没有建屋提示，菜单没有简易木屋、长矛战斗和这两个 PM 任务，仍能选「伐木」「采矿」「建造营地」。另测排班与「第一镐」等进度的实际触发条件。
+
+[女仆伐木](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/MaidTimber.java)。隔离专服用 5 段原木的橡树做对照。修复前，调用一次「伐木」只收走底部 1 块，树上还剩 4 块。修复后触发 Timber，女仆收走首块，地上掉落 4 块，铁斧消耗 5 点耐久。另让女仆自主找树，最终背包里有 5 块橡木原木，地上没有剩余。待在单人和联机中核对倒树动画，以及多人同时伐木的掉落和耐久。
 
 [营地冷却](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/MaidCamp.java)按主人 UUID 记在[主世界存档](tools/wanzi_compat/src/main/java/wanzi/compat/CampCooldowns.java)。隔离服移出 Vouch 后，初始魂符放出的女仆未领建材就搭好营地。保留 Vouch 的专服模拟换女仆和重启后再次开工，均收到剩余时间提示，施工区标记方块完好，另一名玩家可独立开工。主世界和下界共用记录。模拟时间戳距到期 1 毫秒仍拒绝，满 24 小时放行。待单人和联机核对任务说明、剩余时间显示及实际跨日重建。
 
