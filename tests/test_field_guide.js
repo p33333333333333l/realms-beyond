@@ -322,7 +322,7 @@ const guide = vm.createContext({
     Item: { of: id => id }, NativeEvents: { onEvent(type, fn) { guideEvents.set(type, fn) } }
 })
 vm.runInContext(fs.readFileSync(path.join(overrides, 'client/kubejs/client_scripts/advancement_guide.js'), 'utf8'), guide)
-for (const key of ['info', 'find.open', 'find.hint', 'find.back']) guide.guideLabel(key)
+for (const key of ['unlocated', 'find.open', 'find.hint', 'find.back']) guide.guideLabel(key)
 for (const lang of languages) {
     assert.equal(lang['guide.wanzi.title'], undefined)
     assert.ok(lang['key.kubejs.wanzi.quick_help'])
@@ -509,4 +509,34 @@ for (const [width, height] of guideSizes) {
             assert.ok(lookup().action && lookup().name)
         }
     }
+}
+
+// Click the actual chat handler, including announcements from another player's tree.
+const chat = vm.runInContext('new GuideChat()', guide)
+const links = vm.runInContext('GuideLinks', guide)
+const screenType = vm.runInContext('GuideScreen', guide)
+const details = '干杯~\n获得一杯嗨棒'
+const root = 'minecraft:husbandry/root'
+const node = { root: () => ({ holder: () => root }) }
+let selected, focused
+const handler = { getTree: () => ({}), setSelectedTab: id => { selected = id } }
+guide.Client.getConnection = () => ({ getAdvancements: () => handler })
+guide.Client.gui = { getChat: () => ({ getClickedComponentStyleAt: () => details }) }
+links.details = style => style
+vm.runInContext('GuideTabs', guide).hasPins = () => true
+const visible = { getDisplay: () => ({ isHidden: () => false }), getX: () => 7, getY: () => 11,
+    getTab: () => ({ wanzi$focus: (x, y) => { focused = [x, y] } }) }
+for (const [match, widget] of [[null, null], [node, null], [node, hidden(false)], [node, visible]]) {
+    links.find = () => match
+    screenType.prototype.getAdvancementWidget = () => widget
+    guide.Client.screen = chat
+    let cancelled = false
+    guideEvents.get('net.neoforged.neoforge.client.event.ScreenEvent$MouseButtonPressed$Pre')({
+        getScreen: () => chat, getButton: () => 0, getMouseX: () => 1, getMouseY: () => 1,
+        setCanceled(value) { cancelled = value }
+    })
+    assert.ok(cancelled && guide.Client.screen instanceof screenType)
+    assert.equal(vm.runInContext('guideMissing', guide), widget === visible ? null : details)
+    assert.equal(selected, widget === visible ? root : undefined)
+    assert.deepEqual(focused, widget === visible ? [7, 11] : undefined)
 }

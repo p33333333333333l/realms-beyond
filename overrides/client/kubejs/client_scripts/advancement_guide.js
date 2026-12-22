@@ -2,7 +2,6 @@
 const GuideId = Java.loadClass('net.minecraft.resources.ResourceLocation')
 const GuideScreen = Java.loadClass('de.dafuqs.paginatedadvancements.client.PaginatedAdvancementScreen')
 const GuideTabs = Java.loadClass('de.dafuqs.paginatedadvancements.PaginatedAdvancementsClient')
-const GuideAlert = Java.loadClass('net.minecraft.client.gui.screens.AlertScreen')
 const GuideChat = Java.loadClass('net.minecraft.client.gui.screens.ChatScreen')
 const GuideLinks = Java.loadClass('wanzi.compat.AdvancementLinks')
 const guideDrawString = 'drawString(net.minecraft.client.gui.Font,java.lang.String,float,float,int,boolean)'
@@ -11,6 +10,7 @@ const guideDrawLine = 'drawString(net.minecraft.client.gui.Font,net.minecraft.ut
 const guideAtlas = GuideId.parse('wanzi:textures/gui/guide.png')
 const guideBlit = 'blit(net.minecraft.resources.ResourceLocation,int,int,float,float,int,int,int,int)'
 let guideFocus = null
+let guideMissing = null
 const guideKeys = {
     lookup: 'key.kubejs.wanzi.quick_help', jump: 'key.jump', use: 'key.use', sneak: 'key.sneak', attack: 'key.attack',
     inventory: 'key.inventory', map: 'key.diorama.open_map'
@@ -357,6 +357,7 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Init$Post'
     guideFind = null
     guideSubject = guideTarget()
     guideFocus = null
+    guideMissing = null
 })
 
 NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Closing', event => {
@@ -364,6 +365,7 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Closing', 
         guideFind = null
         guideSubject = null
         guideFocus = null
+        guideMissing = null
     }
 })
 
@@ -384,11 +386,13 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Render$Pos
     g.fill(38, 53, 112, 69, hover ? 0xff42596d | 0 : 0xff26384b | 0)
     g.renderFakeItem(Item.of('spyglass'), 39, 53)
     g[guideDrawString](Client.font, guideLabel('find.open'), 57, 57, 0xfbd394, false)
-    let label = guideFocus ? guideFocus.getDisplay().getTitle().getString() : title
+    let label = guideMissing ? guideLabel('unlocated') : guideFocus ? guideFocus.getDisplay().getTitle().getString() : title
     let limit = Math.max(10, event.getScreen().width - 225)
     if (Client.font.width(label) > limit) label = Client.font.plainSubstrByWidth(label, limit - 8) + '…'
     g[guideDrawString](Client.font, label, 117, 57, guideFocus ? 0x105052 : 0x404040, false)
     if (hover) guideTooltip(event, guideAction('find.hint'))
+    if (guideMissing && event.getMouseX() >= 117 && event.getMouseX() < 117 + Client.font.width(label)
+            && event.getMouseY() >= 53 && event.getMouseY() < 69) guideTooltip(event, guideMissing)
     if (!guideFocus) return
     let tab = guideFocus.getTab()
     let x = 41 + tab.wanzi$left() + guideFocus.getX() + 3
@@ -418,15 +422,14 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$MouseButto
         event.setCanceled(true)
         let handler = Client.getConnection().getAdvancements()
         let node = GuideLinks.find(style, handler.getTree())
-        if (node) {
-            Client.setScreen(new GuideScreen(handler))
-            if (Client.screen instanceof GuideScreen && guideShow(Client.screen, node)) return
-        }
-        Client.setScreen(new GuideAlert(() => Client.setScreen(null), Text.of(guideLabel('info')), details))
+        Client.setScreen(new GuideScreen(handler))
+        // Other players can announce nodes the server hasn't sent to this client.
+        if (Client.screen instanceof GuideScreen && !guideShow(Client.screen, node)) guideMissing = details
         return
     }
     if (!(screen instanceof GuideScreen)) return
     if (!guideFind) {
+        guideMissing = null
         if (!guideInsideButton(event)) { guideFocus = null; return }
         if (guideSubject) guideFindSelect(guideSubject.group, guideSubject.index)
         else guideFindSelect(0, 0)
@@ -448,7 +451,7 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$KeyPressed
 
 NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$MouseScrolled$Pre', event => {
     if (!(event.getScreen() instanceof GuideScreen)) return
-    if (!guideFind) { guideFocus = null; return }
+    if (!guideFind) { guideFocus = null; guideMissing = null; return }
     event.setCanceled(true)
     let delta = event.getScrollDeltaY()
     let next = guideFind.group + (delta < 0 ? 1 : -1)
