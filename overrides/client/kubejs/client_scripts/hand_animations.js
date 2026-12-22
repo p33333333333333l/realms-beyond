@@ -1,8 +1,14 @@
+const InteractionHand = Java.loadClass('net.minecraft.world.InteractionHand')
 const HumanoidArm = Java.loadClass('net.minecraft.world.entity.HumanoidArm')
 const PunchyApi = Java.loadClass('punchy.api.PunchyApi')
 const Consume = Java.loadClass('punchy.client.state.ConsumeStateMachine')
 
-// Fight Club 1.1.2 handles special poses itself; leave ordinary swings to Punchy.
+// Eternal Nether draws the blocking cutlass itself, but not the other hand.
+PunchyApi.leaveHandsToMinecraft('wanzi_compat:cutlass', (player, mainHand) =>
+    player.isBlocking() &&
+    player.getUsedItemHand() === (mainHand ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND) &&
+    player.getUseItem().id === 'eternalnether:cutlass')
+
 // Punchy keeps a copy to finish eating or drinking. Only hide that copy,
 // not the item being lowered during an ordinary hand change.
 PunchyApi.heldItemLook('wanzi_compat:food', (player, leftArm, stack) => {

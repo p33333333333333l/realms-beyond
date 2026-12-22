@@ -4,11 +4,15 @@ const hidden = Symbol('NO_STACK')
 const handlers = {}
 const forced = {}
 const classes = {
+    InteractionHand: { MAIN_HAND: 'main', OFF_HAND: 'off' },
     HumanoidArm: { LEFT: 'left', RIGHT: 'right' },
     PunchyApi: {
         NO_STACK: hidden,
         onReload: (id, callback) => { handlers.reload = callback },
-        leaveHandsToMinecraft: () => assert.fail('Fight Club handles its own Punchy compatibility'),
+        leaveHandsToMinecraft: (id, callback) => {
+            assert.equal(id, 'wanzi_compat:cutlass')
+            handlers.leave = callback
+        },
         heldItemLook: (id, callback) => { handlers.look = callback },
     },
     ConsumeStateMachine: { getForcedRenderStack: arm => forced[arm] },
@@ -17,6 +21,22 @@ const classes = {
 }
 global.Java = { loadClass: name => classes[name.split('.').pop()] }
 require('../overrides/client/kubejs/client_scripts/hand_animations.js')
+
+for (const mainHand of [true, false]) {
+    let blocking = false
+    let id = 'eternalnether:cutlass'
+    const player = {
+        isBlocking: () => blocking,
+        getUsedItemHand: () => mainHand ? 'main' : 'off',
+        getUseItem: () => ({ id }),
+    }
+    assert.equal(handlers.leave(player, mainHand), false, 'before the block starts')
+    blocking = true
+    assert.equal(handlers.leave(player, mainHand), true, 'cutlass renders its own block')
+    assert.equal(handlers.leave(player, !mainHand), false, 'keep the other hand animated')
+    id = 'minecraft:shield'
+    assert.equal(handlers.leave(player, mainHand), false, 'ordinary shield block')
+}
 
 function stack(item) {
     return { getItem: () => item, isEmpty: () => !item }
