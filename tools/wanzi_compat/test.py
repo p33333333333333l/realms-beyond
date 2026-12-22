@@ -76,7 +76,7 @@ def main():
     with ZipFile(mod) as jar:
         mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"}
-                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SlimeMerging", "RailSites", "RailClearing", "MaidTasks", "MaidSpearVisibility"] or mixins.get("server")
+                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SlimeMerging", "RailSites", "RailClearing", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp"] or mixins.get("server")
                 or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
             parser.error("unexpected common or client mixin registration")
         for name in mixins["mixins"] + mixins["client"]:
@@ -136,9 +136,23 @@ def main():
     emoji, = (entry for entry in locked if entry["side"] == "both"
               and (entry["source"] or {}).get("project_id") == "72GXx2MO")
     railways, = (e for e in locked if e["side"] == "both" and (e["source"] or {}).get("project_id") == "R7r9n6Wu")
-    fetch_mods([*inputs, original, breeding, emoji, railways], cache_path, strict_cache=True)
-    # Visibility must depend on the available weapons, not the maid's current equipment.
+    maidtask, = (e for e in locked if e["side"] == "both" and (e["source"] or {}).get("project_id") == 1618047)
+    fetch_mods([*inputs, original, breeding, emoji, railways, maidtask], cache_path, strict_cache=True)
+    code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(maidtask),
+                                    "com.example.maidtask.task.MaidCampTask",
+                                    "com.example.maidtask.behavior.BuildHouseBehavior"], text=True)
+    start = code.partition("protected void start(")[2].split("\n\n")[0]
+    if ("// String camp_site\n" not in code or start.count("Method clearVolume:") != 1
+            or "Level.setBlock" in start or "Level.destroyBlock" in start):
+        parser.error("recheck MaidCamp: cooldown must run before the camp changes any blocks")
+
     promaid, = (e for e in inputs if e["source"].get("project_id") == 1707246)
+    for task, uid in (("MaidMineTask", "mine"), ("MaidWoodTask", "woodcut")):
+        code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(promaid),
+                                        f"com.maidsmart.task.{task}"], text=True)
+        if "boolean isHidden(" in code or f"// String maid_smart:{uid}\n" not in code:
+            parser.error(f"recheck MaidGatheringVisibility: {task} changed its visibility or ID")
+    # Visibility must depend on the available weapons, not the maid's current equipment.
     code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(promaid),
                                     "com.maidsmart.combat.MaidSpearTask"], text=True)
     enabled = code.partition("boolean isEnable(")[2].split("\n\n")[0]
