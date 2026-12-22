@@ -108,9 +108,12 @@ class PublishTest(unittest.TestCase):
     def test_prunes_only_old_pack_ids_after_publication(self):
         keep = [LEGACY, "original.jar", "modpack-neoforge-1.21.1-zh_cn-0d147a0125ff.zip",
                 "realms-beyond-v2-1.1.mrpack", "realms-beyond-server-v2-1.1.zip",
+                "realms-beyond-20261212-123abcdef.mrpack", f"modpack-neoforge-1.21.1-20261212-{OLD}1.mrpack",
+                "modpack-neoforge-1.21.1-server-20261212-123abc.zip", "modpack-neoforge-1.21.1-v2-1.1.mrpack",
                 "realms-beyond-20261301-123abcd.mrpack", "other-20261212-33c2fb6.mrpack",
                 "realms-beyond-20261212-33c2fb6.zip", "realms-beyond-server-20261212-33c2fb6.jar"]
-        remove = [OLD_PACK, "modpack-neoforge-1.21.1-server-20261212-33c2fb6.zip"]
+        remove = [OLD_PACK, "modpack-neoforge-1.21.1-server-20261212-33c2fb6.zip",
+                  f"modpack-neoforge-1.21.1-20261212-{OLD}.mrpack"]
         for i, name in enumerate(keep + remove + [OLD_SERVER], 1):
             self.github.files[name] = {"id": i, "state": "uploaded"}
         added = "realms-beyond-20261217-abcdef0-99.1.mrpack"
@@ -123,8 +126,9 @@ class PublishTest(unittest.TestCase):
 
         with patch.object(self.github, "wait_for_download_cache", concurrent_edit):
             self.publish()
-        self.assertEqual(self.github.events[-6:], ["pointer", "wait", f"verify {CLIENT}-1.1.mrpack",
-                                                  f"verify {SERVER}-1.1.zip", *(f"delete {name}" for name in remove)])
+        switches = self.github.events[self.github.events.index("pointer"):]
+        self.assertEqual(switches, ["pointer", "wait", f"verify {CLIENT}-1.1.mrpack", f"verify {SERVER}-1.1.zip",
+                                    *(f"delete {name}" for name in remove)])
         self.assertEqual(set(self.github.files), {*keep, added, OLD_SERVER, f"{CLIENT}-1.1.mrpack", f"{SERVER}-1.1.zip"})
 
     def test_download_lost_during_cache_wait_preserves_both_old_packs(self):
@@ -183,8 +187,8 @@ class PublishTest(unittest.TestCase):
     def test_legacy_pointer_verifies_same_commit_then_advances_and_prunes_old_pair(self):
         self.github = FakeGitHub("p33333333333333l/realms-beyond")
         legacy = GitHub("p33333333333333l/modpack-neoforge-1.21.1")
-        client = "modpack-neoforge-1.21.1-20261211-1111111-9.1.mrpack"
-        server = "modpack-neoforge-1.21.1-server-20261211-1111111-9.1.zip"
+        client = "modpack-neoforge-1.21.1-20261211-111111111-9.1.mrpack"
+        server = "modpack-neoforge-1.21.1-server-20261211-111111111-9.1.zip"
         heading = download_heading(legacy, "latest", client, server)
         body = f"<!-- wanzi-pack-release: {OLD} {client} -->\n\n{heading}"
         self.github.current["body"] = body

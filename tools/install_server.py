@@ -498,10 +498,16 @@ LEGACY_TRANSLATION_KEYS = {"resource-pack", "resource-pack-sha1", "require-resou
 
 
 def unescape_property(value, encoding):
-    escapes = {"t": "\t", "n": "\n", "r": "\r", "f": "\f", "u": "\0"}
-    return re.sub(r"\\(?:u([0-9a-fA-F]{4})|(.))",
-                  lambda item: chr(int(item[1], 16)) if item[1] else escapes.get(item[2], item[2]),
-                  value.decode(encoding))
+    escapes = {"t": "\t", "n": "\n", "r": "\r", "f": "\f"}
+
+    def decode(match):
+        if match[1]:
+            return chr(int(match[1], 16))
+        if match[2] == "u":
+            raise ValueError(r"server.properties: invalid Unicode escape; expected \u followed by four hex digits")
+        return escapes.get(match[2], match[2])
+
+    return re.sub(r"\\(?:u([0-9a-fA-F]{4})|(.))", decode, value.decode(encoding))
 
 
 def property_records(text):
@@ -518,7 +524,8 @@ def property_records(text):
         body = body or tail
         raw = [body + ending]
         logical = body.lstrip(b" \t\f")
-        if not logical or logical.startswith((b"#", b"!")):
+        # A lone continuation leaves Java's logical line empty, so the next line can start a comment.
+        if logical in (b"", b"\\") or logical.startswith((b"#", b"!")):
             yield raw[0], None, None
             continue
         continued = (len(body) - len(body.rstrip(b"\\"))) % 2
@@ -532,10 +539,8 @@ def property_records(text):
             raw.append(body + ending)
             logical += body.lstrip(b" \t\f")
             continued = (len(body) - len(body.rstrip(b"\\"))) % 2
-        match = re.match(rb"((?:\\.|[^\\ \t\f:=])+)[ \t\f]*[:=]?[ \t\f]*(.*)", logical)
-        key = unescape_property(match[1], encoding) if match else None
-        value = unescape_property(match[2], encoding) if key in {"resource-pack", "level-name"} else None
-        yield b"".join(raw), key, value
+        match = re.match(rb"((?:\\.|[^\\ \t\f:=])*)[ \t\f]*[:=]?[ \t\f]*(.*)", logical)
+        yield b"".join(raw), unescape_property(match[1], encoding), unescape_property(match[2], encoding)
 
 
 def configured_world(instance):

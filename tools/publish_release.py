@@ -22,8 +22,10 @@ ARCHIVES = "wanzi-pack-archives:"
 SHA = r"[0-9a-f]{40}"
 PACK_SLUG = rf"(?:{re.escape(SLUG)}|{re.escape(LEGACY_SLUG)})"
 RUN = r"[0-9]+\.[0-9]+"
-BUILD_SUFFIX = r"([0-9]{8})-[0-9a-f]{7}" + rf"(?:-{RUN})?"
-PACK_NAME = re.compile(rf"{PACK_SLUG}-(?:{BUILD_SUFFIX}\.mrpack|server-{BUILD_SUFFIX}\.zip)")
+PACK_NAME = re.compile(
+    rf"(?P<slug>{PACK_SLUG})-(?P<server>server-)?(?P<day>[0-9]{{8}})-(?P<commit>[0-9a-f]{{7,40}})"
+    rf"(?:-{RUN})?(?(server)\.zip|\.mrpack)"
+)
 
 
 class GitHub:
@@ -226,10 +228,10 @@ def verified_selection(github, release, tag, assets, selected=None):
 
 def rolling_pack(name):
     match = PACK_NAME.fullmatch(name)
-    if not match:
+    if not match or (match["slug"] == SLUG and len(match["commit"]) != 7):
         return False
     try:
-        date.fromisoformat(match[1] or match[2])
+        date.fromisoformat(match["day"])
     except ValueError:
         return False
     return True
@@ -275,8 +277,9 @@ def publish(github, tag, commit, run, directory=Path("dist")):
         previous, selected = current_selection(release) if public else (None, None)
         if previous == commit:
             # Pre-rename builds used Git's variable-length abbreviated commit.
-            legacy = re.fullmatch(rf"{re.escape(LEGACY_SLUG)}-[0-9]{{8}}-([0-9a-f]{{7,40}})(?:-{RUN})?\.mrpack", selected)
-            matches = (legacy and commit.startswith(legacy[1])) or (
+            pack = PACK_NAME.fullmatch(selected)
+            legacy = pack and pack["slug"] == LEGACY_SLUG and commit.startswith(pack["commit"])
+            matches = legacy or (
                 len(clients) == 1 and re.fullmatch(rf"{re.escape(clients[0].stem)}-{RUN}\.mrpack", selected))
             existing = github.assets(release)
             verified = matches and verified_selection(github, release, tag, existing, selected)

@@ -325,6 +325,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 在解压目录用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为新世界补齐缺少的 `difficulty=normal` 和 `allow-flight=true`。即使用 `--force`，也不会改写这两项的已有设置，或为已建档世界补上这两项。
 
+若安装器提示 `invalid Unicode escape`，请检查 `server.properties` 的键和值。`\u` 后须写四位十六进制数，普通反斜杠写成 `\\`。安装器会在写入前停止，修正后再运行。
+
 **新服首次启动前，确认 `world/datapacks/reterraforged-preset-1.21.1.zip` 已装好。** 自定义世界请把 `world` 换成 `level-name` 的值。安装器在写入前检查随包的 FTA 地形包，也检查目标目录中将保留的同名文件。它会校验 ZIP 内容能否完整读出，以及 `pack.mcmeta` 和 `preset.json` 中是否有 `pack` 和 `world` 对象。
 
 若报错指向解压目录，请检查读取权限，重新下载并完整解压服务端 ZIP。若指向**尚未建档**的目标世界，请先把损坏的地形包移到实例外备份，再重跑安装器，无需 `--force`。建档后即使用 `--force` 也会保留原地形，不再补装。
@@ -489,15 +491,17 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 更新已有公开发行页时，先检查附件能否从公网下载，再切换双端链接。首次发布草稿时，先校验上传摘要，公开后立即检查下载。若此时检查失败，发行页已经公开，工作流会报错。请在下载恢复后重试，并按[模组更新核查](#模组更新核查)核对实际下载的两个文件。
 
-`latest` 只保留最新一对构建包。切换后，工作流等官网两分钟的文件名缓存过期，再检查双端公网下载，复核发行页指向的提交、双端链接和附件摘要，最后按原附件 ID 清理旧构建。若复查失败，新链接已经生效，旧包仍保留。恢复后可重跑同一提交完成清理。固定版本和无关附件不参与清理。
+`latest` 只保留最新一对构建包。切换后，工作流等官网两分钟的文件名缓存过期，再检查双端公网下载，复核发行页指向的提交、双端链接和附件摘要，最后按原附件 ID 清理旧构建。若复查失败，新链接已经生效，旧包仍保留。恢复后可重跑同一提交完成清理。清理时，仓库改名前的 `modpack-neoforge-1.21.1` 包名接受 7 至 40 位提交哈希，现用包名只认 7 位。固定版本和无关附件不参与清理。
 
 构建时把[海岸铁路和随手查图标](tools/guide_atlas.txt)转成一张 224×48 的 PNG，只装客户端。
 
-CI 校验文件摘要，运行 Python、道路、[探索引导](tests/test_field_guide.js)、REI、[滑翔视角](tests/test_glider_perspective.js)、[手持动画](tests/test_hand_animations.js)、箭模型、[脚印贴图重载](tests/test_soft_imprints.js)、[酒馆龙头液流](tests/test_tavern_tap.js)、[物品回收](tests/test_item_returns.js)、[结构命令反馈](tests/test_ltab.js)和 [Java 21 兼容测试](tools/wanzi_compat/test.py)。兼容测试[比对整个 Blur 类](tools/wanzi_compat/README.md)，确认只有五处逐帧日志及其参数计算被移除。另用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存，让 ZIP 中的安装器从包内安装 Wanzi Compat、从上游下载一个最小的第三方 JAR，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
+CI 校验文件摘要，运行 Python 测试和所有匹配 `tests/test_*.js` 的脚本，包括[网页地图刷新](tests/test_bluemap.js)、[配方转换](tests/test_recipe_conflicts.js)、道路、[探索引导](tests/test_field_guide.js)、REI、[滑翔视角](tests/test_glider_perspective.js)、[手持动画](tests/test_hand_animations.js)、箭模型、[脚印贴图重载](tests/test_soft_imprints.js)、[酒馆龙头液流](tests/test_tavern_tap.js)、[物品回收](tests/test_item_returns.js)、[结构命令反馈](tests/test_ltab.js)等。构建后，[Java 21 兼容测试](tools/wanzi_compat/test.py)会[比对整个 Blur 类](tools/wanzi_compat/README.md)，确认只有五处逐帧日志及其参数计算被移除。另用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存，让 ZIP 中的安装器从包内安装 Wanzi Compat、从上游下载一个最小的第三方 JAR，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
 
 离线测试缺少原包时，会跳过对应的上游比对。发布工作流在构建后核对[原版和 Moog’s Missing Villages 的村庄标签](tests/test_villages.py)及[凋零规则](tests/test_withers_wrath.py)。本地复测时，把 `MMV_JAR` 和 `WITHERS_WRATH_JAR` 分别指向 Moog’s Missing Villages 和 Wither’s Wrath 原包，把 `MINECRAFT_UNPACKED_JAR` 指向 NeoForge 安装目录下的 `libraries/net/minecraft/server/*/*-unpacked.jar`。导出这三个变量后运行 `python3 -B -m unittest discover -s tests -v`。
 
 本地验证使用[采脂营地测试](tests/test_resin_camp.py)、[配方转换测试](tests/test_recipe_conflicts.js)和上述三项上游比对。用 `python3 -B tools/resin_camp.py` 重建[营地模板](overrides/server/kubejs/data/wanzi/structure/resin_camp.nbt)，再与双端包逐字节比对。
+
+[安装器回归测试](tests/test_install_server.py)按 Java 21 的解析结果核对 `server.properties`：单独的反斜杠续行后，`#` 和 `!` 仍可开始注释。即使注释末尾有反斜杠，下一行的 `level-name` 也生效。用 `--force` 重装时，已有世界保留原设置，不会向已被覆盖的目录名写入地形包。
 
 用 `20261217-1f9b704` 的村庄与后室规则、`20261217-783fe20` 的凋零函数和旧高塔包模拟升级。安装器列出残留引用、旧脚本、凋零函数差异和自定义世界目录里的高塔包，保留全部 53 份测试文件。按提示合并并移出旧包后重跑，告警消失，原地形预设不变。
 

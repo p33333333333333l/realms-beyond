@@ -217,6 +217,34 @@ class InstallServerTests(unittest.TestCase):
         self.assertFalse((world / "datapacks").exists())
         self.assertFalse((self.instance / "world").exists())
 
+    def test_comment_after_empty_continuation_does_not_hide_existing_world(self):
+        world = self.instance / "saved"
+        world.mkdir(parents=True)
+        (world / "level.dat").touch()
+        properties = self.instance / "server.properties"
+        for marker in (b"#", b"!"):
+            with self.subTest(marker=marker):
+                original = b"level-name=first\n  \\\n  " + marker + b" comment\\\nlevel-name=saved\n"
+                properties.write_bytes(original)
+                self.assertEqual(self.install_jars([], force=True), 0)
+                self.assertFalse((self.instance / "first").exists())
+                self.assertEqual(properties.read_bytes(), original)
+
+    def test_invalid_unicode_escape_stops_before_install(self):
+        self.instance.mkdir()
+        path = self.instance / "server.properties"
+        for original in (br"motd=\u123", br"level-\u00XX=map", br"level-name=bad\unicode"):
+            with self.subTest(original=original):
+                path.write_bytes(original)
+                with self.assertRaisesRegex(ValueError, "server.properties.*Unicode"):
+                    self.install_jars([])
+                self.assertEqual(path.read_bytes(), original)
+                self.assertEqual(list(self.instance.iterdir()), [path])
+
+    def test_escaped_backslash_and_continued_comment_marker_are_literal(self):
+        text = b"# \\uXYZ\nlevel-name=\\u4e16\\u754c\\\n #map\nmotd=\\\\user\n"
+        self.assertEqual(install_server.world_from_records(install_server.property_records(text)), Path("世界#map"))
+
     def test_install_seeds_new_custom_world_even_if_default_world_exists(self):
         default_world = self.instance / "world"
         default_world.mkdir(parents=True)
