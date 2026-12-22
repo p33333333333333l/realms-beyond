@@ -9,11 +9,6 @@ ItemEvents.modifyTooltips(event => {
         event.add(item, [Text.gray(line)])
     }
 
-    event.add('touhou_little_maid:smart_slab_init', [
-        Text.gray(Text.translate('wanzi.cabin.release')),
-        Text.gray(Text.translate('wanzi.cabin.site')),
-        Text.yellow(Text.translate('wanzi.cabin.warning'))
-    ])
     hint('minecraft:lantern', Text.join('关掉物品栏，按 ', key('key.travelers_lantern.toggle'), ' 把灯挂在腰间'))
     hint('minecraft:spyglass', Text.join('放在物品栏里也能用。按住 ', key('key.spyglass-improvements.use'), '，滚轮调远近'))
     hint('satchels:satchel', Text.join('按 ', slots, ' 装到挎包槽。关掉界面，按 ', key('key.satchels.toggle_satchel'), ' 交换快捷栏里的 6 格'))

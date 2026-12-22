@@ -106,7 +106,7 @@ for (const food of ['baozi', 'dumpling', 'meat_pie']) {
 }
 
 // Keep key components intact until rendering, rather than substituting default keys.
-const Text = { translate: key => key, keybind: key => ({ key }), join: (...parts) => parts, yellow: x => x, gray: x => x }
+const Text = { keybind: key => ({ key }), join: (...parts) => parts, yellow: x => x, gray: x => x }
 function load(file, globals) {
     const filename = path.join(overrides, file)
     vm.runInNewContext(fs.readFileSync(filename, 'utf8'), { Text, ...globals }, { filename })
@@ -286,12 +286,6 @@ assert.deepEqual(defaults.match(/^key_.*:key\.keyboard\.l$/gm), ['key_key.advanc
 
 const languages = ['zh_cn', 'en_us'].map(code => JSON.parse(fs.readFileSync(
     path.join(overrides, `client/kubejs/assets/wanzi/lang/${code}.json`), 'utf8')))
-const cabinTips = tips.get('touhou_little_maid:smart_slab_init')
-assert.equal(cabinTips.length, 3)
-for (const lang of languages) {
-    for (const key of cabinTips) assert.ok(lang[key], key)
-    assert.match(lang[cabinTips[2]], /7×7/)
-}
 assert.deepEqual(Object.keys(languages[0]).sort(), Object.keys(languages[1]).sort())
 const guideEvents = new Map()
 let jumpKey = 'F12'
