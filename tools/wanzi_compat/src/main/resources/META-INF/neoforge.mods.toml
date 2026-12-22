@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "wanzi_compat"
-version = "1.4.20"
+version = "1.4.21"
 displayName = "Wanzi Compat"
 description = "Compatibility fixes for the Wanzi modpack."
 
@@ -48,6 +48,18 @@ side = "BOTH"
 modId = "slimyboyos"
 type = "required"
 versionRange = "[14.0.2]"
+side = "BOTH"
+
+[[dependencies.wanzi_compat]]
+modId = "infiniterailways"
+type = "required"
+versionRange = "[0.3.1]"
+side = "BOTH"
+
+[[dependencies.wanzi_compat]]
+modId = "railwaysuntold"
+type = "required"
+versionRange = "[1.2.2]"
 side = "BOTH"
 
 [[mixins]]

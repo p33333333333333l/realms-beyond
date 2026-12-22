@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.20.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.21.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
@@ -33,6 +33,7 @@ def main():
         Path(f"net/minecraft/{args.side}/1.21.1-20240808.144430/{args.side}-1.21.1-20240808.144430-srg.jar"),
         NEOFORGE / "neoforge-21.1.268-universal.jar",
         Path("com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar"),
+        Path("it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar"),
         Path("com/google/code/gson/gson/2.10.1/gson-2.10.1.jar"),
         LOADER,
         Path("net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar"),
@@ -56,6 +57,7 @@ def main():
         "LNytGWDc", "qnQsVE2z", "kjZCvAn6",  # Create, Quark, No Man's Land
         "DebMSCVn",  # Create: FastSchematicCannon
         "281993",  # SlimyBoyos
+        "vxjWPILz",  # Infinite Railways
         "ePVLCraM", "cuIIkdlx",  # World Liquor, Chinese Food
     ):
         entry, = (e for e in entries if str((e["source"] or {}).get("project_id")) == project)

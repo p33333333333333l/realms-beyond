@@ -76,7 +76,7 @@ def main():
     with ZipFile(mod) as jar:
         mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"}
-                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SlimeMerging"] or mixins.get("server")
+                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SlimeMerging", "RailSites", "RailClearing"] or mixins.get("server")
                 or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
             parser.error("unexpected common or client mixin registration")
         for name in mixins["mixins"] + mixins["client"]:
@@ -135,7 +135,17 @@ def main():
                  and (entry["source"] or {}).get("project_id") == "9Pk89J3g")
     emoji, = (entry for entry in locked if entry["side"] == "both"
               and (entry["source"] or {}).get("project_id") == "72GXx2MO")
-    fetch_mods([*inputs, original, breeding, emoji], cache_path, strict_cache=True)
+    railways, = (e for e in locked if e["side"] == "both" and (e["source"] or {}).get("project_id") == "R7r9n6Wu")
+    fetch_mods([*inputs, original, breeding, emoji, railways], cache_path, strict_cache=True)
+    # Both single cuts and the batch log remover must still pass the same two guards.
+    access = "com.vodmordia.railwaysuntold.util.block.ChunkSafeBlockAccess"
+    code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(railways), access], text=True)
+    for method in ("setBlockStateNonBlocking", "setBlockStateWithChunk"):
+        body = code.partition(f"boolean {method}(")[2].split("\n\n")[0]
+        if "Method setBlockWithBoundaryChecks:" not in body:
+            parser.error(f"recheck RailClearing: {method} no longer uses the guarded writer")
+    if "void clearContainerContents(" not in code:
+        parser.error("recheck RailClearing before updating Railways Untold")
     # The GIF path already uses executeBlocking; redirect only the static image registration.
     code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(emoji),
                                     "com.hrznstudio.emojiful.api.Emoji"], text=True)

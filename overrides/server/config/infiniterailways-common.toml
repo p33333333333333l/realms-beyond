@@ -197,7 +197,7 @@
 	#Let routes hold a steady grade instead of only following the terrain. Smoother climbs, slower search.
 	verticalCandidates = true
 	#Route lines round structures other than villages. Off = faster first scan.
-	avoidStructures = false
+	avoidStructures = true
 	#Check villages and structures through the game's full structure generation step, so mods that move or remove structures there are followed. Streams Reflowing does, and waits there while it plans its streams: about 12 s per village instead of 0.2 s.
 	#Off = the check runs vanilla's own steps directly (jigsaw start, biome test, assembly), the same result without such mods; with one, a few villages it would move are planned where vanilla puts them (2 in 57 with Streams Reflowing).
 	exactStructureChecks = false
