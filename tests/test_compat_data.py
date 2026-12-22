@@ -61,8 +61,6 @@ class CompatDataTests(unittest.TestCase):
             ("wanzi:unify/flour_manual_only", "create:wheat_flour", flour,
              ("flours", "flours/wheat")),
             ("wanzi:unify/dough_manual_only", "create:dough", dough, ("foods/dough", "foods/dough/wheat")),
-            ("wanzi:unify/copper_nugget_manual_only", "turnkey_factory:copper_nugget", "create:copper_nugget",
-             ("nuggets", "nuggets/copper")),
         ):
             recipe = self.load("recipe", name)
             self.assertEqual(recipe["type"], "minecraft:crafting_shapeless")

@@ -76,7 +76,7 @@ def main():
     with ZipFile(mod) as jar:
         mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"}
-                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SlimeMerging", "RailSites", "RailClearing", "MaidTasks"] or mixins.get("server")
+                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SlimeMerging", "RailSites", "RailClearing", "MaidTasks", "MaidSpearVisibility"] or mixins.get("server")
                 or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
             parser.error("unexpected common or client mixin registration")
         for name in mixins["mixins"] + mixins["client"]:
@@ -137,6 +137,14 @@ def main():
               and (entry["source"] or {}).get("project_id") == "72GXx2MO")
     railways, = (e for e in locked if e["side"] == "both" and (e["source"] or {}).get("project_id") == "R7r9n6Wu")
     fetch_mods([*inputs, original, breeding, emoji, railways], cache_path, strict_cache=True)
+    # Visibility must depend on the available weapons, not the maid's current equipment.
+    promaid, = (e for e in inputs if e["source"].get("project_id") == 1707246)
+    code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(promaid),
+                                    "com.maidsmart.combat.MaidSpearTask"], text=True)
+    enabled = code.partition("boolean isEnable(")[2].split("\n\n")[0]
+    if ("boolean isHidden(" in code or "SpearCoreCompat.iconStack:" not in enabled
+            or "ItemStack.isEmpty:" not in enabled or "aload_1" in enabled):
+        parser.error("recheck MaidSpearVisibility: Promaid changed its visibility or equipment checks")
     # Both single cuts and the batch log remover must still pass the same two guards.
     access = "com.vodmordia.railwaysuntold.util.block.ChunkSafeBlockAccess"
     code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(railways), access], text=True)

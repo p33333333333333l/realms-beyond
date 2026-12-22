@@ -371,6 +371,21 @@ class InstallServerTests(unittest.TestCase):
             self.assertEqual(self.install_jars([]), 0)
         self.assertEqual(stderr.getvalue(), '')
 
+    def test_old_copper_files_warn_without_deleting_custom_data(self):
+        for relative in install_server.OLD_COPPER_FILES:
+            target = self.instance / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text('{"remove":["turnkey_factory:copper_nugget"]}')
+        with patch('sys.stderr', io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([], force=True), 0)
+        for relative in install_server.OLD_COPPER_FILES:
+            self.assertIn(str(relative), stderr.getvalue())
+            self.assertIn('turnkey_factory:copper_nugget', (self.instance / relative).read_text())
+            (self.instance / relative).write_text('{"values":["custom:copper"]}')
+        with patch('sys.stderr', io.StringIO()) as stderr:
+            self.assertEqual(self.install_jars([]), 0)
+        self.assertEqual(stderr.getvalue(), '')
+
     def test_kubejs_upgrade_ignores_custom_script_and_optional_or_unrelated_ids(self):
         custom = {
             install_server.EPIC_SCRIPT: b"console.log('custom')",
@@ -714,7 +729,7 @@ class InstallServerTests(unittest.TestCase):
                 bundled.append((entry["side"], entry["path"]))
         self.assertCountEqual(bundled, [
             ("client", "mods/RoughlyEnoughItems-16.0.799-neoforge.jar"),
-            ("both", "mods/wanzi-compat-1.4.22.jar"),
+            ("both", "mods/wanzi-compat-1.4.23.jar"),
         ])
         for repository in ("realms-beyond", "modpack-neoforge-1.21.1"):
             self.assertNotIn(f"https://github.com/p33333333333333l/{repository}/releases/download/", json.dumps(lock))

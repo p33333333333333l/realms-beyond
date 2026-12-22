@@ -140,10 +140,10 @@ load('client/kubejs/client_scripts/unified_materials.js', {
         removeRecipes: fn => fn({ remove: ids => hiddenRecipes.push(...ids) })
     }
 })
-assert.deepEqual(hiddenItems.sort(), ['create:dough', 'create:wheat_flour', 'turnkey_factory:copper_nugget'])
+assert.deepEqual(hiddenItems.sort(), ['create:dough', 'create:wheat_flour'])
 for (const id of hiddenItems) assert.ok(tips.has(id), id)
 assert.deepEqual(hiddenRecipes.sort(), [
-    'wanzi:unify/copper_nugget_manual_only', 'wanzi:unify/dough_manual_only', 'wanzi:unify/flour_manual_only'
+    'wanzi:unify/dough_manual_only', 'wanzi:unify/flour_manual_only'
 ])
 
 for (const name of ['catch', 'explore', 'tumbleweed']) {

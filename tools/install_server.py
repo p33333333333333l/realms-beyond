@@ -392,6 +392,9 @@ def apply_overrides(instance, files, force, *, replace=None):
 VILLAGE_TAG = Path("kubejs/data/minecraft/tags/worldgen/structure/village.json")
 EPIC_SCRIPT = Path("kubejs/server_scripts/epic_villages.js")
 OLD_STARTER_HOUSE = Path("kubejs/server_scripts/starter_house.js")
+OLD_COPPER_FILES = tuple(Path("kubejs/data") / name for name in (
+    "wanzi/recipe/unify/copper_nugget_manual_only.json", "c/tags/item/nuggets.json", "c/tags/item/nuggets/copper.json",
+))
 OLD_QUEST_HINT = Path("kubejs/server_scripts/quest_hint.js")
 BACKROOMS_TAGS = [Path(f"kubejs/data/wanzi/tags/item/backrooms_{name}.json")
                   for name in ("drawer", "pantry", "garden")]
@@ -410,12 +413,16 @@ OLD_TOWERS = "Towers_Of_The_Wild_Reworked-v4.4.4+1.21-26.2-Regular.zip"
 
 def warn_upgrade_files(instance, kept):
     issues = []
-    for relative in (VILLAGE_TAG, *BACKROOMS_TAGS, EPIC_SCRIPT, OLD_QUEST_HINT, OLD_STARTER_HOUSE):
+    for relative in (VILLAGE_TAG, *BACKROOMS_TAGS, EPIC_SCRIPT, OLD_QUEST_HINT, OLD_STARTER_HOUSE, *OLD_COPPER_FILES):
         try:
             target = instance_path(instance, relative)
             if regular_file_mode(target) is None:
                 continue
             text = target.read_text(encoding="utf-8-sig")
+            if relative in OLD_COPPER_FILES:
+                if "turnkey_factory:copper_nugget" in text:
+                    issues.append(f"{relative}: remove the old Turnkey Factory copper conversion or tag reference")
+                continue
             if relative == EPIC_SCRIPT:
                 if "mr_epic_structuresvillagesstandaloneedition" in text and "epic:worldgen/template_pool/" in text:
                     issues.append(f"{relative}: move the old Epic Villages script outside kubejs/")

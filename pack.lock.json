@@ -3170,21 +3170,6 @@
   },
   {
    "side": "both",
-   "path": "mods/turnkey_factory-1.0.5.jar",
-   "sha256": "8819b0403624d8397c1d8cb0abbc584c0727268752d16c8bdff6504e794e4cec",
-   "version": "1.0.5",
-   "source": {
-    "provider": "curseforge",
-    "project_id": 1613044,
-    "file_id": 8661376,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/turnkey-factory/files/8661376",
-    "filename": "turnkey_factory-1.0.5.jar",
-    "download_url": "https://edge.forgecdn.net/files/8661/376/turnkey_factory-1.0.5.jar",
-    "sha512": "0b516fb48c4d33059fcc995fca4292031c1e398af685f64babfca59301b02611508bf2f31bc920dea03af27015c3b0d83fc6460fd8fc0bd7618fb4ae5413859e"
-   }
-  },
-  {
-   "side": "both",
    "path": "mods/txnilib-2.1.0+1.21.1-neoforge.jar",
    "sha256": "2fd805fd2c7fcc2640b3dfc369422cf6dae5451e273d265b53658c962dcce588",
    "version": "2.1.0+1.21.1-neoforge",
@@ -3265,13 +3250,13 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.4.22.jar",
-   "sha256": "13ce3ad83307250b8d582ae65d919c377409cb02ab639de3d0a5226d30d11b5e",
-   "version": "1.4.22",
+   "path": "mods/wanzi-compat-1.4.23.jar",
+   "sha256": "839d2a8d678475eae2d23ceb26b5b0a5c2d62a0ad098bff9d80b34670b56e68c",
+   "version": "1.4.23",
    "source": {
     "provider": "bundled",
     "build_tool": "tools/wanzi_compat/build.py",
-    "sha512": "dd4a2025851b74d7eec66b9c751cb5daa8b28f494cc8ebef95139d2738d3c5807dc1844071e0b861ba4ea7bd1cbaefcf5c533852548b3be39dc4d454d7db6564"
+    "sha512": "dfe285d337b34e757083dd0506d1bfc6b0c7739fcfe17fc969d16432d1522d3d168bec8cedce0ddc6642f32038047fef761b49c06dc2c59c6212b699d40b8c61"
    }
   },
   {
