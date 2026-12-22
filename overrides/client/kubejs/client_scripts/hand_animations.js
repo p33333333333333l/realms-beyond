@@ -9,6 +9,18 @@ PunchyApi.leaveHandsToMinecraft('wanzi_compat:cutlass', (player, mainHand) =>
     player.getUsedItemHand() === (mainHand ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND) &&
     player.getUseItem().id === 'eternalnether:cutlass')
 
+// Fight Club still draws the main-hand recovery dip after its two-hand pose ends.
+const CombatConfig = Java.loadClass('com.craisinlord.fightclub.CombatConfig')
+const WeaponKind = Java.loadClass('com.craisinlord.fightclub.combat.WeaponKind')
+PunchyApi.leaveHandsToMinecraft('wanzi_compat:fight_club_recovery', (player, mainHand) => {
+    if (!mainHand) return false
+    const stack = player.getMainHandItem()
+    if (!player.getCooldowns().isOnCooldown(stack.getItem())) return false
+    const kind = WeaponKind.of(stack)
+    return (kind === WeaponKind.MACE || kind === WeaponKind.LONGSWORD || kind === WeaponKind.DAGGER) &&
+        CombatConfig.enabled(CombatConfig.ANIMATIONS) && CombatConfig.enabled(CombatConfig.PUNCHY_SPECIAL_POSES)
+})
+
 // Punchy keeps a copy to finish eating or drinking. Only hide that copy,
 // not the item being lowered during an ordinary hand change.
 PunchyApi.heldItemLook('wanzi_compat:food', (player, leftArm, stack) => {

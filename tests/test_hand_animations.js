@@ -1,17 +1,19 @@
 const assert = require('node:assert/strict')
 
 const hidden = Symbol('NO_STACK')
-const handlers = {}
+const handlers = { leave: {} }
 const forced = {}
+const settings = { animations: true, special: true }
 const classes = {
+    CombatConfig: { ANIMATIONS: 'animations', PUNCHY_SPECIAL_POSES: 'special', enabled: key => settings[key] },
+    WeaponKind: { MACE: 'mace', LONGSWORD: 'longsword', DAGGER: 'dagger', of: stack => stack.kind },
     InteractionHand: { MAIN_HAND: 'main', OFF_HAND: 'off' },
     HumanoidArm: { LEFT: 'left', RIGHT: 'right' },
     PunchyApi: {
         NO_STACK: hidden,
         onReload: (id, callback) => { handlers.reload = callback },
         leaveHandsToMinecraft: (id, callback) => {
-            assert.equal(id, 'wanzi_compat:cutlass')
-            handlers.leave = callback
+            handlers.leave[id] = callback
         },
         heldItemLook: (id, callback) => { handlers.look = callback },
     },
@@ -22,6 +24,7 @@ const classes = {
 global.Java = { loadClass: name => classes[name.split('.').pop()] }
 require('../overrides/client/kubejs/client_scripts/hand_animations.js')
 
+const cutlassLeave = handlers.leave['wanzi_compat:cutlass']
 for (const mainHand of [true, false]) {
     let blocking = false
     let id = 'eternalnether:cutlass'
@@ -30,12 +33,38 @@ for (const mainHand of [true, false]) {
         getUsedItemHand: () => mainHand ? 'main' : 'off',
         getUseItem: () => ({ id }),
     }
-    assert.equal(handlers.leave(player, mainHand), false, 'before the block starts')
+    assert.equal(cutlassLeave(player, mainHand), false, 'before the block starts')
     blocking = true
-    assert.equal(handlers.leave(player, mainHand), true, 'cutlass renders its own block')
-    assert.equal(handlers.leave(player, !mainHand), false, 'keep the other hand animated')
+    assert.equal(cutlassLeave(player, mainHand), true, 'cutlass renders its own block')
+    assert.equal(cutlassLeave(player, !mainHand), false, 'keep the other hand animated')
     id = 'minecraft:shield'
-    assert.equal(handlers.leave(player, mainHand), false, 'ordinary shield block')
+    assert.equal(cutlassLeave(player, mainHand), false, 'ordinary shield block')
+}
+
+const recoveryLeave = handlers.leave['wanzi_compat:fight_club_recovery']
+const weapon = { kind: 'mace', getItem: () => 'weapon' }
+let cooling = false
+const fighter = {
+    getMainHandItem: () => weapon,
+    getCooldowns: () => ({ isOnCooldown: item => item === 'weapon' && cooling }),
+}
+for (const kind of ['mace', 'longsword', 'dagger']) {
+    weapon.kind = kind
+    cooling = true
+    assert.equal(recoveryLeave(fighter, true), true, kind)
+    assert.equal(recoveryLeave(fighter, false), false, 'keep offhand animation')
+    for (const key of Object.keys(settings)) {
+        settings[key] = false
+        assert.equal(recoveryLeave(fighter, true), false, `disabled: ${key}`)
+        settings[key] = true
+    }
+    cooling = false
+    assert.equal(recoveryLeave(fighter, true), false, 'return to Punchy after recovery')
+}
+cooling = true
+for (const kind of ['sword', 'shield', 'spear', 'trident', 'none']) {
+    weapon.kind = kind
+    assert.equal(recoveryLeave(fighter, true), false, `unrelated cooldown: ${kind}`)
 }
 
 function stack(item) {
