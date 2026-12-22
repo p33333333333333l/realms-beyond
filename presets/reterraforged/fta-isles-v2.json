@@ -78,10 +78,10 @@
     "islandBaseScale": 0.3,
     "islandDensity": 0.8,
     "islandHeight": 0.55,
-    "islandHorizontalScale": 1.3,
-    "islandSize": 330.0,
-    "islandVerticalScale": 0.95,
-    "mountainChance": 0.35,
+    "islandHorizontalScale": 1.7,
+    "islandSize": 405.0,
+    "islandVerticalScale": 1.5,
+    "mountainChance": 0.5,
     "offshoreDepth": 0.5,
     "volcanoChance": 0.08
   },
@@ -96,7 +96,7 @@
     "smoothLayerDecorator": true,
     "snowLine": {
       "enabled": true,
-      "height": 300,
+      "height": 240,
       "variation": 14
     },
     "strata": {
@@ -132,9 +132,9 @@
       "sizeMin": 75
     },
     "mainRivers": {
-      "bankWidth": 20,
+      "bankWidth": 25,
       "bedDepth": 5,
-      "bedWidth": 8,
+      "bedWidth": 12,
       "fade": 0.75,
       "maxBankHeight": 6,
       "minBankHeight": 2

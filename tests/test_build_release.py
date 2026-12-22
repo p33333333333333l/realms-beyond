@@ -414,6 +414,17 @@ class BuildReleaseTests(unittest.TestCase):
                 build_release.build()
             self.assertFalse((dist / "realms-beyond-v1.mrpack").exists())
 
+    def test_terrain_export_matches_preset_and_snow_line(self):
+        root = build_release.ROOT
+        preset = json.loads((root / "presets/reterraforged/fta-isles-v2.json").read_bytes())
+        with ZipFile(root / "overrides/server" / build_release.SERVER_PRESET) as terrain:
+            data = "data/reterraforged/"
+            self.assertEqual(json.loads(terrain.read(data + "reterraforged/worldgen/preset/preset.json")), preset)
+            snow = json.loads(terrain.read(data + "worldgen/configured_feature/decorate_snow.json"))["config"]
+        line = preset["miscellaneous"]["snowLine"]
+        self.assertEqual(snow.get("snow_line", -1), line["height"] if line["enabled"] else -1)
+        self.assertEqual(snow["snow_line_variation"], line["variation"])
+
     def test_offline_build_packages_side_specific_presets_and_release_assets(self):
         repo = build_release.ROOT
         with self.offline_build() as (root, dist):
