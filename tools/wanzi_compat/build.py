@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.17.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.18.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
@@ -67,8 +67,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="wanzi-compat-", dir=args.output.parent) as temporary:
         work = Path(temporary)
         classes = work / "classes"
-        # A server install lacks two parent interfaces of REI Widget. Resolve only the type
-        # names; never compile/package substitutes. Client builds use the actual game types.
+        # Server installs lack client GUI and texture APIs. Never package compile-only stubs.
         gui = ["-sourcepath", ROOT / "src/compileOnly", "-implicit:none"] if args.side == "server" else []
         subprocess.run([
             javac, *gui, "--release", "21", "-proc:none", "-g:none", "-encoding", "UTF-8",

@@ -4,6 +4,6 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": ["CannonTargets", "VillageSpawn"],
-  "client": ["BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab"],
+  "client": ["BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"],
   "injectors": {"defaultRequire": 1}
 }

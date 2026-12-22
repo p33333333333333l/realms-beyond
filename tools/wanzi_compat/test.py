@@ -75,7 +75,7 @@ def main():
                              "punchy_catalog", "cookery", "menu_text", "guardian_slots", "meal_finish", "backrooms_death", "village_stations", "village_entrances", "field_guide")}
     with ZipFile(mod) as jar:
         mixins = json.loads(jar.read("wanzi.mixins.json"))
-        if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab"}
+        if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"}
                 or mixins.get("mixins") != ["CannonTargets", "VillageSpawn"] or mixins.get("server")
                 or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
             parser.error("unexpected common or client mixin registration")
@@ -132,7 +132,15 @@ def main():
     CACHE.mkdir(exist_ok=True)
     breeding, = (entry for entry in by_side["client"].values() if entry["side"] == "client"
                  and (entry["source"] or {}).get("project_id") == "9Pk89J3g")
-    fetch_mods([*inputs, original, breeding], cache_path, strict_cache=True)
+    emoji, = (entry for entry in locked if entry["side"] == "both"
+              and (entry["source"] or {}).get("project_id") == "72GXx2MO")
+    fetch_mods([*inputs, original, breeding, emoji], cache_path, strict_cache=True)
+    # The GIF path already uses executeBlocking; redirect only the static image registration.
+    code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(emoji),
+                                    "com.hrznstudio.emojiful.api.Emoji"], text=True)
+    load = code.partition("private void loadImage();")[2].split("\n\n")[0]
+    if load.count("TextureManager.register:") != 1 or "Minecraft.execute" in load:
+        parser.error("recheck Emojiful texture registration before applying EmojiTextures")
     # AnimalPages redirects one recipe lookup per JEB category in registerRecipes.
     code = subprocess.check_output([java_home / "bin/javap", "-c", "-classpath", cache_path(breeding),
                                     "com.christofmeg.justenoughbreeding.rei.REIUtils"], text=True)
