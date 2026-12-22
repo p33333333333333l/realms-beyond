@@ -46,6 +46,7 @@ SHARED_CONFIGS = (
     "config/tlm_agent_tweaks-common.toml",
 )
 SHARED_SCRIPTS = (
+    "kubejs/server_scripts/starter_house.js",
     "kubejs/server_scripts/country_roads.js",
     "kubejs/server_scripts/ltab_functions.js",
     "kubejs/startup_scripts/ltab_mills.js",
