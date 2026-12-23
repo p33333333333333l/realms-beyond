@@ -155,7 +155,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **装过 Promenade 的世界不要直接用新版打开。** 旧档副本重存的 49 个区块里，47,147 格石材、树干和树叶变成了空气。要保留地形和建筑，请保留原实例和原档，另建实例测试新包。自建服同样适用。
 
-**手动合并[随手查](#探索引导)**。从同一份客户端测试包取出 `overrides/kubejs/startup_scripts/quick_help.js`、`overrides/kubejs/client_scripts/advancement_guide.js`、`overrides/kubejs/client_scripts/field_guide.js`、`overrides/kubejs/assets/wanzi/`（含图集和语言文件）和 `overrides/mods/wanzi-compat-1.4.27.jar`（需同版清单的车万女仆、Maid Useful Task、Profet’s Timber、Fast Schematic Cannon、Slime Merger、SlimyBoyos、Infinite Railways 和 Railways Untold），按对应路径放进实例，移出旧版 Wanzi Compat。保留自己的按键和固定分页。想用默认键位，在「按键控制」里把「使用望远镜」和「随手查」都设为 `Z`。
+**手动合并[随手查](#探索引导)**。从同一份客户端测试包取出 `overrides/kubejs/startup_scripts/quick_help.js`、`overrides/kubejs/client_scripts/advancement_guide.js`、`overrides/kubejs/client_scripts/field_guide.js`、`overrides/kubejs/assets/wanzi/`（含图集和语言文件）和 `overrides/mods/wanzi-compat-1.4.28.jar`（需同版清单的车万女仆、Maid Useful Task、Profet’s Timber、Fast Schematic Cannon、Slime Merger、SlimyBoyos、Infinite Railways 和 Railways Untold），按对应路径放进实例，移出旧版 Wanzi Compat。保留自己的按键和固定分页。想用默认键位，在「按键控制」里把「使用望远镜」和「随手查」都设为 `Z`。
 
 **进度提示**。`config/fancytoasts/` 下已有的文件不会被覆盖。想用随包样式，可在 `F6` 里选「自然」材质和「怀旧风格」动画。要同时套用位置和音量，退出游戏后备份 `general.json` 和 `toast.json`，再用[随包预设](overrides/client/configureddefaults/config/fancytoasts)中的同名文件替换。
 
@@ -1408,6 +1408,12 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
 
 ### 联机和玩法
 
+<a id="居民点避让"></a>**掠夺者营寨与村民住宅重叠**。独立农庄会生成村民，却不属于原版村庄结构集。原先农庄和营寨都避开原版村庄，彼此不避让。现在只在新区块选址时处理，不拆已有建筑，也不改变村庄出生和袭击规则。
+
+[双端补丁](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/SettlementBuffer.java)保留[居民点](tools/wanzi_compat/src/main/resources/data/wanzi_compat/tags/worldgen/structure/settlements.json)，包括 8 种村庄在内共 29 种。[敌对据点](tools/wanzi_compat/src/main/resources/data/wanzi_compat/tags/worldgen/structure/raider_sites.json)共 55 种，另查有掠夺者驻守的桥。把据点的三维边界向各面扩出 32 格，若与居民点相交，就跳过这座据点。普通桥和据点自带的囚笼不单独拦截。两类建筑共用一组候选位置时，本区块按实际抽中的建筑判断；相邻区块按种子、群系和模板预留可能生成住宅的范围，不强制加载邻区块。
+
+- **同种子对照**。杂石平原的 `takesapillage:pillager_camp` 与 `explorify:farmstead` 起点只差一个区块，寨墙和马厩穿过主屋。单人先请求农庄区块，隔离专服先请求营寨区块。两边新生成的主屋、道路、两块南瓜田和两个村民出生点位置不变，现场都有两名村民。周围区块的营寨引用从 36 条降到 0，营寨的 20 个敌对实体不再生成。附近的猎人屋、地牢和地下矿井仍在。旧世界副本原地安装后，两座原有建筑都保留。
+
 **进丸子星时提示「服务器发送含有未知键的注册表」**。如果出现 `slimebiome:ooze`、`slimebiome:ooze_coating` 或 `slimemerger:shlop`，先核对启动的实例和版本。将[官网标准包](https://mc.p3l.me/downloads/latest.mrpack)导入为新实例再连接，不要只补报错的模组。
 
 <a id="后室救援"></a>**后室倒地后获救，倒计时消失**。Extractrooms 2.3.0 和 PlayerRevive 2.1.3 原先都以最高优先级处理死亡。后室先把倒地玩家移出小队，清掉计时和返回点。附近有空位时玩家可能重新入队，但原来的返回点已经丢失。
@@ -1879,6 +1885,7 @@ Promaid 1.4.0 的「长矛战斗」只认长矛核心，持铁矛也无法启用
     - **烟熏炉**。单人和联机分别在 REI 指向烟熏炉按 `R`，应只见树脂配方。用普通、黑石和深板岩熔炉各配 4 块原木，工作台均应无产物。先用营地里的树脂做第一台，再自己架锅[采树脂](#采集树脂)，空手从锅中取两层共 4 份，再做一台。重进世界后复查配方。
     - 在单人和专服分别查 REI、实际制作两种蜂蜜苹果，确认产物、原料消耗与配方一致。对比 Quark 和 Crate Delight 的储存配方，装箱再拆箱不应增减物品。测试 No Man’s Land 的赠礼地图和新群系，重进后地图能打开，地形和生物正常加载。
     - Spawn 的蚁丘考古表已通过重载和命令抽取。实地刷扫可疑方块确认掉落。在 FTA 新世界跑图，检查渡渡鸟岛落位、地下群系及实体变种。让海岸螃蟹的气泡带走小型机械，卸载区块、重连并释放后核对方块和物品数量，光影下气泡应正常显示。
+    - **[居民点避让](#居民点避让)**。两名玩家从相反方向进入新区块，分别检查海上商船与敌船、村庄与掠夺者桥、山坡住宅与营寨。核对结构边界和出入口，重启后复查。近处不应有相交的据点或残留守军，远处同类据点、普通桥和据点自带的囚笼仍可生成。
     - Illager Structures 在 FTA 新世界跑图。检查海岸、冰山和山坡上的建筑有无悬空、埋入和断层，两名玩家能否各自领取 Lootr 战利品。将自然跑图与单次定位分开计时，记录主线程停顿，确认重启后区块完整。
     - 皮革回收和皮甲升级分别用工作台和锻造台测试。核对 REI 填入、消耗和产物，每件只回收一张皮革，升级后的附魔、染色和属性符合预期，重连后无重复或丢失。穿戴外观装备时检查两人看到的护甲和实际生效的效果。
     - Iris Search 分别搜光影包和选项，检查中英文输入、退格清空、切换光影和重启后设置。缩放界面后确认鼠标仍对准控件。Scribble 另测手动翻页、编辑、撤销和签名，重开后逐页对照中文原稿。

@@ -1,4 +1,4 @@
-"""Check the additive village tag against Minecraft and Moog's Missing Villages."""
+"""Check village membership and which structures yield to inhabited sites."""
 
 import json
 import os
@@ -8,10 +8,26 @@ from zipfile import ZipFile
 
 
 TAG = 'data/minecraft/tags/worldgen/structure/village.json'
-OVERRIDE = Path(__file__).resolve().parents[1] / 'overrides/server/kubejs' / TAG
+ROOT = Path(__file__).resolve().parents[1]
+OVERRIDE = ROOT / 'overrides/server/kubejs' / TAG
+SITES = ROOT / 'tools/wanzi_compat/src/main/resources/data/wanzi_compat/tags/worldgen/structure'
 
 
 class VillageTagTest(unittest.TestCase):
+    def test_settlement_buffer(self):
+        homes = json.loads((SITES / 'settlements.json').read_text())['values']
+        enemies = json.loads((SITES / 'raider_sites.json').read_text())['values']
+        self.assertEqual(len(homes + enemies), len(set(homes + enemies)))
+        self.assertIn('#minecraft:village', homes)
+        self.assertNotIn('explorify:farmstead', json.loads(OVERRIDE.read_text())['values'])
+        # The latter two pairs share their placement sets. Occupied bridges are selected by template.
+        for home, enemy in [('explorify:farmstead', 'takesapillage:pillager_camp'),
+                            ('illagerstructures:lone_house', 'illagerstructures:illager_camp'),
+                            ('adorabuild_structures:oak_ship_1', 'adorabuild_structures:dark_oak_ship_1')]:
+            self.assertIn(home, homes)
+            self.assertIn(enemy, enemies)
+        self.assertNotIn('abridged:bridge', enemies)
+
     @unittest.skipUnless(os.getenv('MINECRAFT_UNPACKED_JAR'), 'requires the unpacked Minecraft JAR')
     def test_vanilla_villages(self):
         self.assertIs(json.loads(OVERRIDE.read_text())['replace'], False)

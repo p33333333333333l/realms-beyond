@@ -1,0 +1,26 @@
+{
+  "values": [
+    "#minecraft:village",
+    "minecraft:igloo",
+    "epic:large_igloo",
+    "epic:small_igloo",
+    "explorify:dark_forest_settlement",
+    "explorify:farmstead",
+    "explorify:tavern",
+    "millager:command_post",
+    "millager:floating_island",
+    "millager:trading_hall",
+    "illagerstructures:herbalist_house",
+    "illagerstructures:lone_house",
+    "illagerstructures:monastery",
+    "illagerstructures:monk_tower",
+    "create_ltab:mangrove_structures",
+    "create_ltab:plains_small",
+    "smallhorsestable:horse_stable",
+    "adorabuild_structures:bamboo_raft_1",
+    "adorabuild_structures:jungle_boat_1",
+    "adorabuild_structures:mangrove_ship_1",
+    "adorabuild_structures:oak_ship_1",
+    "mos:wanderer_raft"
+  ]
+}

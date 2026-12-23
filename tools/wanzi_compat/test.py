@@ -76,11 +76,15 @@ def main():
     with ZipFile(mod) as jar:
         mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"}
-                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SlimeMerging", "RailSites", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
+                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SettlementBuffer", "SlimeMerging", "RailSites", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
                 or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
             parser.error("unexpected common or client mixin registration")
         for name in mixins["mixins"] + mixins["client"]:
             jar.getinfo(mixins["package"].replace(".", "/") + f"/{name}.class")
+        for tag in ("settlements", "raider_sites"):
+            name = f"data/wanzi_compat/tags/worldgen/structure/{tag}.json"
+            if jar.read(name) != (TOOL / "src/main/resources" / name).read_bytes():
+                parser.error(f"outdated structure tag in {mod}: {tag}")
         jar.getinfo("wanzi/compat/RecipePages.class")
         if any(name.startswith("net/minecraft/") for name in jar.namelist()):
             parser.error("compile-only Minecraft interfaces leaked into Wanzi Compat")
