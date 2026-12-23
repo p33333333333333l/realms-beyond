@@ -11,34 +11,51 @@ Ponder.registry(event => {
     const bark = [2.5, 2.5, 2]
     const rim = [2.5, 1.8, 1.5]
     scene.configureBasePlate(0, 0, 5)
-    scene.scaleSceneView(0.66)
-    scene.setSceneOffsetY(-0.9)
+    scene.scaleSceneView(0.56)
+    scene.setSceneOffsetY(-1.5)
     world.setBlocks(select.layer(0), 'minecraft:grass_block', false)
     world.setBlocks(select.fromTo(1, 0, 1, 3, 0, 2), 'minecraft:podzol', false)
     world.setBlock([3, 0, 3], 'minecraft:podzol', false)
     scene.showBasePlate()
     world.setBlock([0, 1, 2], 'minecraft:fern', false)
     world.setBlock([3, 1, 1], 'minecraft:red_mushroom', false)
-    world.setBlocks(select.fromTo(2, 1, 2, 2, 3, 2), 'minecraft:spruce_log[axis=y]', false)
+    world.setBlocks(select.fromTo(2, 1, 2, 2, 5, 2), 'minecraft:spruce_log[axis=y]', false)
     world.showSection(select.layers(1, 3), 'down')
     scene.idle(8)
 
-    const leaves = 'minecraft:spruce_leaves[persistent=false,distance=1]'
-    const tips = 'minecraft:spruce_leaves[persistent=false,distance=2]'
-    world.setBlock([1, 3, 2], leaves, false)
-    world.setBlock([3, 3, 2], leaves, false)
-    world.setBlock([2, 3, 3], leaves, false)
-    world.setBlock([1, 3, 3], tips, false)
-    world.setBlock([3, 3, 3], tips, false)
-    world.setBlock([2, 3, 4], tips, false)
-    world.setBlocks(select.fromTo(1, 4, 1, 3, 4, 3), 'minecraft:spruce_leaves[persistent=false,distance=3]', false)
-    world.setBlocks(select.fromTo(1, 4, 2, 3, 4, 2), tips, false)
-    world.setBlocks(select.fromTo(2, 4, 1, 2, 4, 3), tips, false)
-    world.setBlock([2, 4, 2], leaves, false)
-    world.setBlock([2, 5, 2], tips, false)
-    world.showSection(select.layers(4, 2), 'down')
+    const foliage = []
+    for (let y = 4; y <= 7; y++) {
+      var radius = y === 4 ? 2 : y === 7 ? 0 : 1
+      for (let x = 2 - radius; x <= 2 + radius; x++) {
+        for (let z = 2 - radius; z <= 2 + radius; z++) {
+          var reach = Math.abs(x - 2) + Math.abs(z - 2)
+          var distance = reach + Math.max(0, y - 5)
+          if (!distance || reach > radius) continue
+          foliage.push([x, y, z])
+          world.setBlock([x, y, z], 'minecraft:spruce_leaves[persistent=false,distance=' + distance + ']', false)
+        }
+      }
+    }
+    world.showIndependentSectionImmediately(select.layers(4, 4))
+    const Element = Java.loadClass('com.almostreliable.ponderjs.api.CustomPonderSceneElement')
+    const RenderType = Java.loadClass('net.minecraft.client.renderer.RenderType')
+    const Renderer = Java.loadClass('net.minecraft.client.renderer.LevelRenderer')
+    scene.addInstruction(current => {
+      const core = new Element()
+      core.forceApplyFade(1)
+      core.onRenderFirst(context => {
+        const pose = context.getGraphics().pose()
+        const buffer = context.getBuffer().getBuffer(RenderType.debugFilledBox())
+        for (var pos of foliage) {
+          var x = pos[0], y = pos[1], z = pos[2]
+          Renderer.addChainedFilledBoxVertices(pose, buffer, x + 0.01, y + 0.01, z + 0.01,
+            x + 0.99, y + 0.99, z + 0.99, 0.055, 0.15, 0.09, 1)
+        }
+      })
+      current.addElement(core)
+    })
     scene.idle(20)
-    scene.text(85, '找一棵枝叶茂密的云杉或松树。光有原木柱可不行。', [2.5, 4.5, 1.5])
+    scene.text(85, '找一棵枝叶茂密的云杉或松树。光有原木柱可不行。', [2.5, 5.5, 1.5])
     scene.idle(92)
 
     scene.text(85, '在没去皮的树干侧面装一个铁龙头。每棵树只装一个。', bark).attachKeyFrame()

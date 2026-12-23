@@ -532,3 +532,47 @@ for (const [match, widget] of [[null, null], [node, null], [node, hidden(false)]
     assert.equal(selected, widget === visible ? root : undefined)
     assert.deepEqual(focused, widget === visible ? [7, 11] : undefined)
 }
+
+const leaves = new Set()
+const backing = new Set()
+const resinSteps = []
+const renderer = {
+    debugFilledBox() {},
+    addChainedFilledBoxVertices(pose, buffer, x, y, z, x1, y1, z1, r, g, b, alpha) {
+        assert.equal(alpha, 1)
+        for (const span of [x1 - x, y1 - y, z1 - z]) assert.ok(span > 0.95 && span < 1)
+        backing.add([x, y, z].map(Math.floor).join())
+    }
+}
+class Canopy {
+    forceApplyFade() {}
+    onRenderFirst(draw) { this.draw = draw }
+}
+const noop = () => {}
+const scene = {
+    world: {
+        setBlocks: noop, showSection: noop, showIndependentSectionImmediately: noop, createItemEntity: noop,
+        setBlock(pos, block) {
+            if (block.startsWith('minecraft:spruce_leaves')) leaves.add(pos.join())
+            if (pos.join() === '2,1,1') resinSteps.push(block)
+        }
+    },
+    configureBasePlate: noop, scaleSceneView: noop, setSceneOffsetY: noop, showBasePlate: noop, idle: noop,
+    addInstruction(run) {
+        run({ addElement: el => el.draw({ getGraphics: () => ({ pose: noop }), getBuffer: () => ({ getBuffer: noop }) }) })
+    },
+    text: () => ({ attachKeyFrame: noop }), overlay: { showOutline: noop },
+    showControls: () => ({ rightClick: () => ({ withItem: noop }) })
+}
+let playResin
+load('client/kubejs/client_scripts/field_ponder.js', {
+    Java: { loadClass: name => name.endsWith('CustomPonderSceneElement') ? Canopy : renderer },
+    PonderPointing: {}, PonderPalette: {},
+    Ponder: { registry: init => init({ create: () => ({ scene(id, title, play) {
+        if (id === 'wanzi_resin') playResin = play
+    } }) }) }
+})
+playResin(scene, { select: { layer: noop, fromTo: noop, layers: noop, position: noop } })
+assert.ok(leaves.size > 0)
+assert.deepEqual(backing, leaves)
+assert.deepEqual(resinSteps, ['minecraft:cauldron', 'nomansland:resin_cauldron[level=1]', 'minecraft:cauldron'])
