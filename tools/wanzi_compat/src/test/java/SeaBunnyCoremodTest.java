@@ -31,6 +31,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import wanzi.compat.BlueprintWarmup;
+import wanzi.compat.StreetAccess;
 import wanzi.compat.VillageStations;
 
 public final class SeaBunnyCoremodTest {
@@ -62,6 +63,7 @@ public final class SeaBunnyCoremodTest {
             check(transforms.size() == 36, "Expected 36 coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
+                checkApproaches(roads, mod);
                 checkCanopy(transforms, roads, mod);
             }
             try (var promaid = new JarFile(args[4])) {
@@ -620,6 +622,63 @@ public final class SeaBunnyCoremodTest {
         // beta.22 also defers the center chunk when its mask is not ready.
         check(calls.equals(List.of("masks", "deferred", "defer", "undefer")), "Road gate order: " + calls);
         System.out.println("Checked Country Roads deferAll default, overrides, mismatch guard and deferred registration");
+    }
+
+    private static void checkApproaches(JarFile roads, JarFile mod) throws IOException {
+        String base = "io/github/profetgit/countryroads/";
+        String oracle = base + "world/VillageOracle";
+        var village = read(roads, oracle);
+        String work = "(Ljava/util/function/Supplier;)Ljava/lang/Object;";
+        var layout = village.methods.stream().filter(m -> m.name.equals("lambda$footprint$14")).findFirst().orElseThrow();
+        var jigsaw = village.methods.stream().filter(m -> m.name.equals("jigsaw")).findFirst().orElseThrow();
+        check(calls(layout, oracle, "jigsaw", work) == 1 && calls(jigsaw, base + "world/FastHeights", "with", work) == 2,
+            "Recheck village layout prediction and both palette guards");
+        var planner = read(roads, base + "plan/Planner");
+        var plan = planner.methods.stream().filter(m -> m.name.equals("plan") && m.desc.contains("Z[Z")).findFirst().orElseThrow();
+        check(calls(plan, oracle, "footprint", "(L" + oracle + "$Village;)L" + oracle + "$Footprint;") == 2,
+            "Recheck the two village approach hooks");
+        var route = planner.methods.stream().filter(m -> m.name.equals("route")).findFirst().orElseThrow();
+        check(calls(route, planner.name, plan.name, plan.desc) == 2, "Recheck dry and fallback routes");
+
+        var approach = read(mod, "wanzi/compat/mixin/RoadApproach");
+        var cache = approach.methods.stream().filter(m -> m.name.equals("wanzi$cache")).findFirst().orElseThrow();
+        check((cache.access & Opcodes.ACC_SYNCHRONIZED) != 0 &&
+            calls(cache, "java/util/concurrent/ConcurrentHashMap", "<init>", "()V") == 1,
+            "Mixin must create the planner cache even in a -g:none release build");
+
+        // Actual relief from the blocked northern approach, road Y=99 to village street Y=133.
+        int[] slope = {99,99,101,103,105,107,108,110,111,112,114,115,117,118,119,121,122,124,125,132,133};
+        var path = new ArrayList<int[]>();
+        for (int z = -7; z <= 13; z++) path.add(new int[]{-1, z});
+        var cliff = StreetAccess.reachable(path, -1, 133, 13, (x, z) -> slope[z + 7]);
+        check(!cliff.contains(-7L), "A street outline is not a climbable road");
+        // A switchback can still gain the full 34 blocks when the direct line is impassable.
+        path.removeIf(p -> p[1] > -7 && p[1] < 13);
+        for (int x = 0; x <= 5; x++) {
+            path.add(new int[]{x, -7});
+            path.add(new int[]{x, 13});
+        }
+        for (int z = -7; z <= 13; z++) path.add(new int[]{6, z});
+        var detour = StreetAccess.reachable(path, -1, 133, 13,
+            (x, z) -> x < 0 ? slope[z + 7] : x == 6 ? 113 + z : z < 0 ? 100 + x : 132 - x);
+        check(detour.contains(-7L), "Do not reject a connected uphill detour based on total elevation");
+        var shelf = new ArrayList<int[]>();
+        for (int z = 18; z <= 40; z++) shelf.add(new int[]{110, z});
+        var graded = StreetAccess.reachable(shelf, 110, 134, 40, (x, z) -> z < 20 ? 142 : 135);
+        check(!graded.contains(110L << 32 | 20L) && !graded.contains(110L << 32 | 24L)
+            && graded.contains(110L << 32 | 25L), "Leave room for the shifted cliff, not the whole street");
+        var isolated = StreetAccess.reachable(List.of(new int[]{0, 0}, new int[]{0, -2}, new int[]{1, 1},
+            new int[]{32, 0}, new int[]{0, 2}), 0, 64, 0, (x, z) -> z == 0 ? 64 : 90);
+        check(isolated.size() == 1 && isolated.contains(0L), "Do not seed a cliff directly below the plaza or wrap at Z=0");
+        var row = new ArrayList<int[]>();
+        for (int z = -20; z <= 2; z++) row.add(new int[]{-16, z});
+        var flat = StreetAccess.reachable(row, -16, 64, 2, (x, z) -> 64);
+        check(flat.size() == row.size(), "Keep flat and water-level streets across zero and chunk edges");
+        var rise = StreetAccess.reachable(row, -16, 64, 2, (x, z) -> z < -16 ? 62 : 64);
+        check(rise.size() == 19, "No jumping a two-block riser outside the centre");
+        check(StreetAccess.reachable(row, -16, 94, 2, (x, z) -> 64).isEmpty(), "No fallback below a cliff");
+        check(StreetAccess.reachable(List.of(), 0, 64, 0, (x, z) -> 64).isEmpty(), "No roads invented");
+        System.out.println("Checked Country Roads layout, fallback and cliff access");
     }
 
     private static void checkCanopy(List<ITransformer<?>> transforms, JarFile roads, JarFile mod) throws IOException {

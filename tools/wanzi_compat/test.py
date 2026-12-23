@@ -21,6 +21,7 @@ from verify_pack import BASELINE, load_lock, sha256_of
 
 
 DEPENDENCIES = (
+    "it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar",
     "net/neoforged/coremods/7.0.3/coremods-7.0.3.jar",
     "cpw/mods/modlauncher/11.0.5/modlauncher-11.0.5.jar",
     "cpw/mods/securejarhandler/3.0.8/securejarhandler-3.0.8.jar",
@@ -76,7 +77,7 @@ def main():
     with ZipFile(mod) as jar:
         mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"}
-                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SettlementBuffer", "SlimeMerging", "RailSites", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
+                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SettlementBuffer", "VillageLayout", "StreetView", "RoadApproach", "SlimeMerging", "RailSites", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
                 or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
             parser.error("unexpected common or client mixin registration")
         for name in mixins["mixins"] + mixins["client"]:

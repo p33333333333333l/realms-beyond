@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.28.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.29.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
@@ -55,6 +55,7 @@ def main():
         "YDWv8k6N",  # Renourished Delight
         "nfn13YXA", "9s6osm5g", "lhGA9TYQ",  # REI, Cloth Config, Architectury
         "LNytGWDc", "qnQsVE2z", "kjZCvAn6",  # Create, Quark, No Man's Land
+        "1777943",  # Country Roads
         "DebMSCVn",  # Create: FastSchematicCannon
         "281993",  # SlimyBoyos
         "R0bDWFAW",  # Touhou Little Maid

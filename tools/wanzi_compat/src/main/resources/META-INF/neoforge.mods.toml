@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "wanzi_compat"
-version = "1.4.28"
+version = "1.4.29"
 displayName = "Wanzi Compat"
 description = "Compatibility fixes for the Wanzi modpack."
 
@@ -60,6 +60,12 @@ side = "BOTH"
 modId = "railwaysuntold"
 type = "required"
 versionRange = "[1.2.2]"
+side = "BOTH"
+
+[[dependencies.wanzi_compat]]
+modId = "countryroads"
+type = "required"
+versionRange = "[1.0.0-beta.22+1.21.1-neoforge]"
 side = "BOTH"
 
 [[mixins]]
