@@ -33,7 +33,6 @@ function defaultDeferred(node) {
         }
     }
     if (!match) throw new Error('Expected one countryroads.deferAll read in RoadGate.<clinit>');
-    // Default only this read; explicit values still use Java's boolean parsing.
     code.insertBefore(match, new LdcInsnNode('true'));
     code.insertBefore(match, new MethodInsnNode(Opcodes.INVOKESTATIC, 'java/lang/System', 'getProperty',
         '(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;', false));
@@ -50,8 +49,6 @@ function registerDeferred(node) {
         for (var call = insns.getFirst(); call !== null; call = call.getNext()) {
             if (call.getOpcode() !== Opcodes.INVOKESTATIC || call.owner !== gate ||
                 call.name !== 'deferred' || call.desc !== '(' + pos + ')Z') continue;
-            // beta.10 can reach feature generation without passing the chunk gate. With
-            // deferAll, masks only registers the chunk for Retrofit (an idempotent set add).
             var code = new InsnList();
             var skip = new LabelNode();
             code.add(new FieldInsnNode(Opcodes.GETSTATIC, gate, 'DEFER_ALL', 'Z'));

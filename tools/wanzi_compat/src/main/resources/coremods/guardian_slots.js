@@ -24,8 +24,6 @@ function skipSatchelSlots(node) {
     return node;
 }
 
-// Change only Guardian's default node levels. Permission providers still decide
-// each request; the command handlers and administrative grants stay untouched.
 function publicHistory(node) {
     var InsnNode = Java.type('org.objectweb.asm.tree.InsnNode');
     var levels = {}, wanted = ['inspect', 'lookup'];

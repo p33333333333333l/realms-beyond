@@ -24,7 +24,6 @@ assert.deepEqual(immune.sort(), ['kaleidoscope_tavern:lava_tap_drip', 'kaleidosc
 assert.deepEqual([...providers.keys()].sort(), ['lava', 'water'])
 const level = { getBlock: pos => ({ id: pos.join() === '-2,64,3' ? tap : 'minecraft:air' }) }
 for (const [type, create] of providers) {
-  // A neighbouring dripstone and the same column below the tap stay windblown.
   for (const [x, y, anchored] of [[-1.5, 64.25, true], [-1.5, 64.02, true], [-0.5, 64.25, false], [-1.5, 63.9, false]]) {
     const args = [type, level, x, y, 3.5, 0, -0.02, 0]
     const drop = create(...args)

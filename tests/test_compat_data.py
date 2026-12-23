@@ -1,5 +1,3 @@
-"""Static contracts for data overrides (no game or JARs needed)."""
-
 import json
 from pathlib import Path
 import unittest
@@ -50,13 +48,11 @@ class CompatDataTests(unittest.TestCase):
 
     def test_legacy_materials_convert_only_to_the_canonical_items(self):
         flour, dough = "kaleidoscope_cookery:flour", "kaleidoscope_cookery:raw_dough"
-        # Better Loot generates recipes and loot from this same pool on reload.
         pool = self.load("better_loot_zibura/item_unifications", "better_loot_zibura:convertible/flour")
         self.assertEqual(pool, {"replace": True, "values": [flour]})
         prefix = "better_loot_zibura:convertible/flour_from_"
         for name in ("kaleidoscope_cookery_flour_to_create_wheat_flour", "create_wheat_flour_to_kaleidoscope_cookery_flour"):
             self.assertEqual(self.load("recipe", prefix + name), {CONDITIONS: [{"type": "neoforge:false"}]})
-        # Create excludes IDs ending in _manual_only from its automatic processing pages.
         for name, source, target, tags in (
             ("wanzi:unify/flour_manual_only", "create:wheat_flour", flour,
              ("flours", "flours/wheat")),
@@ -103,7 +99,6 @@ class CompatDataTests(unittest.TestCase):
         self.assertEqual(entry["rewards"], {"recipes": ["disenchanting_table:disenchanting_table"]})
 
     def test_only_cookery_unlocks_bucket_kneading(self):
-        # Create also derives an automatic mixing display from each bucket recipe.
         disabled = {CONDITIONS: [{"type": "neoforge:false"}]}
         self.assertEqual(self.load("recipe", "create:crafting/appliances/dough"), disabled)
         self.assertEqual(self.load("advancement", "create:recipes/misc/crafting/appliances/dough"), disabled)
@@ -115,7 +110,6 @@ class CompatDataTests(unittest.TestCase):
         self.assertEqual(entry["rewards"], {"recipes": ["minecraft:flour_from_1_wheat"]})
 
     def test_backrooms_random_loot_is_limited_to_supplies(self):
-        # Extractrooms scans the full registry if both whitelists are empty.
         pool = self.load("tags/item", "extractrooms:chest_whitelist")
         self.assertTrue(pool["replace"])
         supplies = ("bread apple baked_potato dried_kelp cookie carrot torch candle charcoal stick "
@@ -421,7 +415,6 @@ class CompatDataTests(unittest.TestCase):
         powder = self.load("advancement", "kaleidoscope_dim_wine:the_bumblezone_carbocretin_powder")
         self.assertNotIn(CONDITIONS, powder)
         self.assertEqual(powder["parent"], "kaleidoscope_dim_wine:root")
-        # Keep the upstream criterion ID so existing progress still matches.
         self.assertEqual(powder["requirements"], [["has_rangers_satchel"]])
         self.assertEqual(powder["criteria"]["has_rangers_satchel"], {
             "trigger": "minecraft:inventory_changed",
@@ -460,7 +453,6 @@ class CompatDataTests(unittest.TestCase):
                 })
         vault = self.load("advancement", "archeological:ancient_relics")
         self.assertEqual(vault["parent"], "archeological:the_key_to_the_past")
-        # AncientVaultKeyProcedure grants this itself; holding a key is insufficient.
         self.assertEqual(vault["criteria"], {"ancient_relics_0": {"trigger": "minecraft:impossible"}})
 
     def test_any_one_crafted_idol_completes_the_museum_advancement(self):
@@ -470,7 +462,6 @@ class CompatDataTests(unittest.TestCase):
         self.assertCountEqual(alternatives, museum["criteria"].keys())
         for criterion in museum["criteria"].values():
             self.assertEqual(criterion["trigger"], "minecraft:recipe_crafted")
-        # The locked JAR really spells the skeleton recipe "skeketon".
         self.assertCountEqual(
             [c["conditions"]["recipe_id"] for c in museum["criteria"].values()],
             [f"archeological:{name}_idol_recipe"
@@ -482,7 +473,6 @@ class CompatDataTests(unittest.TestCase):
         self.assertEqual(challenge["parent"], "create_ltab:lucky")
         criterion = challenge["criteria"]["gladstone_gander"]
         self.assertEqual(criterion["trigger"], "minecraft:consume_item")
-        # Create: Let The Adventure Begin 4.1.1, create:potion_of_luck1.
         self.assertEqual(criterion["conditions"]["item"], {
             "items": "minecraft:potion",
             "components": {"minecraft:potion_contents": {
@@ -496,7 +486,6 @@ class CompatDataTests(unittest.TestCase):
             path = ROOT / "translations/zh_cn/assets" / namespace / "lang/zh_cn.json"
             return json.loads(path.read_bytes(), object_pairs_hook=unique_keys)
 
-        # NeoForge drops the group prefix for implicit keys, and uses .tooltip, not .comment.
         armor = lang("chained_leather_armor")
         for key in ("durability_multiplier", "helmet_points", "chestplate_points"):
             leaf = "chained_leather_armor.configuration." + key
@@ -530,7 +519,6 @@ class CompatDataTests(unittest.TestCase):
             self.assertRegex(timber[f"vanilla_timber.config.{key}.desc"], r"[\u4e00-\u9fff]")
 
     def test_advancements_use_the_keys_in_their_display_components(self):
-        # Some mods use English sentences as keys or omit them from en_us.json entirely.
         root = ROOT / "translations/zh_cn/assets"
         for namespace, key in (
             ("adorabuild_structures", "Find all new structures in Overworld"),

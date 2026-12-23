@@ -1,0 +1,3 @@
+Wither's Wrath 1.17.1 by ImHer0, https://modrinth.com/mod/qqIrLnDt/version/frzQvaZN
+CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/
+Realms Beyond: modified defaults, world rules, combat effects and translations in data/wither/.

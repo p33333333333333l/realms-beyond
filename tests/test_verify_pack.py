@@ -51,7 +51,6 @@ class VerifyTests(unittest.TestCase):
         (self.instance / "mods" / "a.jar").write_bytes(jar_bytes)
         (self.instance / "resourcepacks").mkdir()
         (self.instance / "resourcepacks" / "locked.zip").write_bytes(pack_bytes)
-        # Extra user resource packs are allowed.
         (self.instance / "resourcepacks" / "user-extra.zip").write_bytes(b"user")
         expected = {
             "mods/a.jar": {"sha256": _sha256(jar_bytes)},

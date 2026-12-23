@@ -7,7 +7,6 @@ var player = 'Lnet/minecraft/world/entity/player/Player;';
 var menu = 'net/minecraft/world/inventory/AbstractContainerMenu';
 var click = 'Lnet/minecraft/world/inventory/ClickType;' + player;
 
-// FishtrapMenu inherits clicked. Its quickMoveStack bypasses Slot.onTake.
 function trapClicks(node) {
     if (node.superName !== menu) throw new Error('Unexpected FishtrapMenu parent');
     for (var i = 0; i < node.methods.size(); i++) {

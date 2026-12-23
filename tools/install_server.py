@@ -25,7 +25,6 @@ import zlib
 BUNDLE = Path(__file__).resolve().parent
 CHUNK = 1024 * 1024
 BUILD_HASHES = ("sha1", "sha256", "sha512")
-# From the official NeoForge Maven .jar.sha256 sidecar for each installer.
 NEOFORGE_INSTALLER_SHA256 = {
     "21.1.268": "6e9da1f350ab34b303ebdec2d446389bd176632d84b61f7ba52eb5a80086c8ff",
 }
@@ -34,7 +33,6 @@ SOURCE_HOSTS = {
     "curseforge": {"edge.forgecdn.net", "mediafilez.forgecdn.net"},
     "github": {"github.com"},
 }
-# Self-hosted patched JARs may only come from this repository's release assets.
 GITHUB_PREFIX = "/p33333333333333l/realms-beyond/releases/download/"
 LEGACY_GITHUB_PREFIX = "/p33333333333333l/modpack-neoforge-1.21.1/releases/download/"
 TERRAIN_PRESET = Path("world/datapacks/reterraforged-preset-1.21.1.zip")
@@ -48,7 +46,6 @@ INSTALL_IF_MISSING = {
     Path("config/sprintify-common.toml"),
     Path("config/tlm_agent_tweaks-common.toml"),
 }
-# Published server overrides from before Super Powers was removed in 82f54d5.
 RETIRED_OVERRIDES = {
     Path("kubejs/data/minecraft/tags/function/load.json"):
         b'{\n  "values": ["wanzi:command_feedback"]\n}\n',
@@ -71,7 +68,6 @@ def source_url(entry):
     if parts.scheme != "https" or parts.netloc not in SOURCE_HOSTS[provider]:
         raise ValueError(f"{entry['path']}: unsupported download URL {raw}")
     if provider == "github":
-        # Resolve historical locks against the renamed repository, never a reused old slug.
         for prefix in (GITHUB_PREFIX, LEGACY_GITHUB_PREFIX):
             if parts.path.startswith(prefix):
                 asset = parts.path[len(prefix):]
@@ -102,7 +98,6 @@ def check_hashes(hashes, expected):
 
 
 def download(url, target, expected, *, algorithms=None):
-    """Verify bytes before replacing the target, and retry transient transfer errors."""
     if algorithms is None:
         algorithms = expected
     request = Request(url, headers={"User-Agent": "realms-beyond release downloader"})
@@ -132,7 +127,6 @@ def download(url, target, expected, *, algorithms=None):
 
 
 def regular_file_mode(path):
-    """Return the mode of an existing regular file, or None for a missing path."""
     try:
         mode = path.lstat().st_mode
     except FileNotFoundError:
@@ -193,7 +187,6 @@ def fetch_mods(entries, target_for, *, strict_cache=False):
 
 def stage_bundled_mod(relative, pending, expected):
     source = BUNDLE
-    # Check the actual spelling even on case-insensitive filesystems.
     for name in ("bundled", *relative.split("/")):
         if not any(child.name == name for child in source.iterdir()):
             raise ValueError(f"missing or incorrectly cased path: {source / name}")
@@ -237,7 +230,6 @@ def stage_mod(entry, mods, staging):
 
 @contextmanager
 def publish_files():
-    """Keep the original files until the entire batch commits."""
     backups = {}
     published = {}
     committed = False
@@ -248,7 +240,6 @@ def publish_files():
             return
         backup = None
         if regular_file_mode(target) is not None:
-            # Keep recovery files on the same filesystem for atomic restoration.
             if target.parent not in backups:
                 backups[target.parent] = Path(tempfile.mkdtemp(prefix=".install-backups-", dir=target.parent))
             backup = backups[target.parent] / target.name
@@ -294,7 +285,6 @@ def instance_path(instance, relative):
 
 
 def override_sources(directory):
-    # Unlike rglob, iterdir propagates directory read errors.
     for source in directory.iterdir():
         if stat.S_ISDIR(source.lstat().st_mode):
             yield from override_sources(source)
@@ -388,7 +378,6 @@ def apply_overrides(instance, files, force, *, replace=None):
     return kept
 
 
-# Files from older releases that may still reference removed mods.
 VILLAGE_TAG = Path("kubejs/data/minecraft/tags/worldgen/structure/village.json")
 EPIC_SCRIPT = Path("kubejs/server_scripts/epic_villages.js")
 OLD_STARTER_HOUSE = Path("kubejs/server_scripts/starter_house.js")
@@ -475,7 +464,6 @@ def warn_upgrade_files(instance, kept):
 
 def remove_retired_overrides(instance):
     targets = []
-    # The tag calls the function. Keep both if either file is custom or missing.
     for relative, published in RETIRED_OVERRIDES.items():
         try:
             target = instance_path(instance, relative)
@@ -490,7 +478,6 @@ def remove_retired_overrides(instance):
             raise OSError(f"could not check {relative}: {exc}") from exc
         targets.append(target)
 
-    # Remove the tag first so an interrupted cleanup cannot leave a dangling reference.
     for target in targets:
         try:
             target.unlink()
@@ -523,8 +510,6 @@ def unescape_property(value, encoding):
 
 
 def property_records(text):
-    """Yield raw bytes and the logical key and value of each property."""
-    # Minecraft loads UTF-8 properties and falls back to ISO-8859-1 for older files.
     try:
         text.decode("utf-8")
     except UnicodeDecodeError:
@@ -536,7 +521,6 @@ def property_records(text):
         body = body or tail
         raw = [body + ending]
         logical = body.lstrip(b" \t\f")
-        # A lone continuation leaves Java's logical line empty, so the next line can start a comment.
         if logical in (b"", b"\\") or logical.startswith((b"#", b"!")):
             yield raw[0], None, None
             continue
@@ -567,7 +551,6 @@ def world_from_records(records):
     for _, key, value in records:
         if key == "level-name":
             name = value
-    # Java properties encode supplemental characters as pairs of UTF-16 escapes.
     world = Path(name.encode("utf-16", "surrogatepass").decode("utf-16"))
     if world.anchor or ".." in world.parts or "\0" in name:
         raise ValueError(f"level-name must identify a world within the instance: {name!r}")
@@ -595,7 +578,6 @@ def update_server_properties(path, *, replace=None):
     original = path.read_bytes()
     records = list(property_records(original))
     urls = [value for _, key, value in records if key == "resource-pack"]
-    # Leave mixed duplicate URLs alone because the companion properties may belong to a custom pack.
     remove_pack = bool(urls) and all(LEGACY_TRANSLATION_URL.fullmatch(url) for url in urls)
     keys = {key for _, key, _ in records}
     missing = [line for key, line in NEW_WORLD_DEFAULTS.items() if key not in keys]
@@ -605,7 +587,6 @@ def update_server_properties(path, *, replace=None):
         return
     with atomic_output(path, mode, replace) as output:
         if missing:
-            # Prepend so an unfinished continuation at EOF cannot absorb the new key.
             ending = re.search(rb"\r\n|\r|\n", original)
             for line in missing:
                 output.write(line + (ending[0] if ending else b"\n"))
@@ -641,8 +622,6 @@ def install_neoforge(instance, version):
         subprocess.run(["java", "-jar", str(installer), "--installServer"], cwd=instance, check=True)
 
 
-# Country Roads: cap scan threads; deferAll lets chunks loaded by tickets (Infinite Railways)
-# generate without waiting for road plans, the roads are painted in afterwards.
 JVM_ARGS = ("-Dcountryroads.scanThreads=3", "-Dcountryroads.deferAll=true")
 
 
@@ -651,7 +630,6 @@ def ensure_jvm_args(path, *, replace=None):
     text = path.read_bytes() if mode is not None else b""
     keys = set()
     for line in text.splitlines():
-        # Keep quoted arguments together, including spaces and '#' in values.
         for token in re.findall(rb'''(?:[^\s'"#]+|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')+|#''', line):
             if token == b"#":
                 break

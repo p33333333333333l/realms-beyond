@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = SchematicannonBlockEntity.class, remap = false)
 abstract class CannonTargets {
-    // CFC's final placement check runs after Create has taken the materials and fuel.
     @Inject(method = "shouldPlace", at = @At("HEAD"), cancellable = true)
     private void skipProtected(BlockPos pos, BlockState planned, BlockEntity entity, BlockState existing,
                                BlockState otherHalf, boolean solid, CallbackInfoReturnable<Boolean> result) {

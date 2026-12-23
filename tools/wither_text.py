@@ -1,8 +1,5 @@
-"""Localize public text components from ImHer0's Wither's Wrath 1.17.1."""
-
 import re
 
-# Keep the original SNBT escaping inside single-quoted strings (trophy lore).
 TEXT_KEYS = {
     "Swift Wrath": "wanzi.wither.swift_wrath",
     "Defeat the Wither's Wrath in under 5 minutes": "wanzi.wither.swift_wrath.desc",
@@ -62,14 +59,12 @@ def _component(match: re.Match[str]) -> str:
 
 
 def translate(files: dict[str, str]) -> None:
-    """Keep commands, styling, scores and non-Chinese display text intact."""
     for name, source in files.items():
         if not (name.startswith("data/wither/") or name == "assets/minecraft/items/wither_rose.json"):
             continue
         if "/toggle/" in name or name.endswith("/config.mcfunction"):
             continue
         updated = re.sub(r'"text"\s*:\s*"([^"]+)"', _component, source)
-        # Some names shown in death messages are bare JSON strings in SNBT.
         updated = re.sub(r"""CustomName:'"([^"]+)"'""", _component, updated)
         if updated != source:
             files[name] = updated

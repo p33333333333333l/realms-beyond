@@ -9,7 +9,6 @@ import java.util.function.IntBinaryOperator;
 public final class StreetAccess {
     private StreetAccess() {}
 
-    // Same encoding as StreetBands.pack, including negative Z at a region boundary.
     private static long column(int x, int z) {
         return (long) x << 32 | (z & 0xffffffffL);
     }
@@ -24,8 +23,6 @@ public final class StreetAccess {
         };
     }
 
-    // Village grading can move a sharp ledge several blocks relative to terrain sampling.
-    // Keep four street steps clear of abrupt drops larger than the docking tolerance.
     private static void avoidLedges(Long2IntOpenHashMap heights) {
         var buffer = new LongOpenHashSet();
         for (long key : heights.keySet()) {
@@ -58,8 +55,6 @@ public final class StreetAccess {
         var reached = new LongOpenHashSet();
         var queue = new LongArrayFIFOQueue();
         for (long key : heights.keySet()) {
-            // A village centre is often a well or plaza, not itself a street block.
-            // Allow one chunk around it, but not an unrelated tier of the hillside.
             int dx = (int) (key >> 32) - cx, dz = (int) key - cz;
             if (dx * dx + dz * dz <= 16 * 16 && Math.abs(heights.get(key) - cy) <= 6) {
                 reached.add(key);

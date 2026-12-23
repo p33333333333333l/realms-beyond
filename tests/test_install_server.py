@@ -674,7 +674,6 @@ class InstallServerTests(unittest.TestCase):
         self.assertEqual(path.stat().st_ino, inode)
 
     def test_new_install_ignores_leftover_resource_pack_metadata(self):
-        # Extracting a new server ZIP over an old one can leave this file in the bundle.
         metadata = self.bundle / "server-resource-pack.json"
         metadata.write_bytes(b"not JSON")
         self.assertEqual(self.install_jars([]), 0)
@@ -729,7 +728,7 @@ class InstallServerTests(unittest.TestCase):
                 bundled.append((entry["side"], entry["path"]))
         self.assertCountEqual(bundled, [
             ("client", "mods/RoughlyEnoughItems-16.0.799-neoforge.jar"),
-            ("both", "mods/wanzi-compat-1.4.29.jar"),
+            ("both", "mods/wanzi-compat-1.4.30.jar"),
         ])
         for repository in ("realms-beyond", "modpack-neoforge-1.21.1"):
             self.assertNotIn(f"https://github.com/p33333333333333l/{repository}/releases/download/", json.dumps(lock))

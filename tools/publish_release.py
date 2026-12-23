@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Publish verified assets before changing the public pack selection."""
 
 from datetime import date
 import hashlib
@@ -13,7 +12,11 @@ import time
 from urllib.parse import quote
 
 
-SLUG = "realms-beyond"
+if __package__:
+    from .build_release import SLUG, rolling_version
+else:
+    from build_release import SLUG, rolling_version
+
 LEGACY_SLUG = "modpack-neoforge-1.21.1"
 REPOSITORY = f"p33333333333333l/{SLUG}"
 POINTER = "wanzi-pack-release:"
@@ -62,14 +65,12 @@ class GitHub:
                        capture_output=True, text=True, check=True)
 
     def wait_for_download_cache(self):
-        # The website caches the selected filenames for 120 seconds.
         time.sleep(125)
 
     def public_url(self, tag, name):
         return f"{self.downloads}/{quote(tag, safe='')}/{quote(name, safe='')}"
 
     def check_public(self, tag, name, size):
-        # GitHub can take a moment to serve a freshly uploaded asset on its public CDN.
         result = subprocess.run([
             "curl", "--silent", "--show-error", "--fail", "--location", "--head", "--max-time", "20",
             "--retry", "3", "--retry-all-errors", "--write-out", "%{http_code}",
@@ -122,7 +123,6 @@ def published_version_commit(release):
         if len(markers) == 1 and match:
             return match[1]
         raise ValueError("Malformed published version commit")
-    # A legacy branch name cannot establish where the tag pointed at publication.
     target = release.get("target_commitish") or ""
     if not re.fullmatch(SHA, target):
         raise ValueError("Cannot verify the published version commit")
@@ -150,7 +150,6 @@ def ensure_assets(github, release, files, existing):
     for path, name in files:
         asset = existing.get(name)
         if asset and asset["state"] == "starter" and asset["size"] == 0:
-            # GitHub can leave an empty asset after a failed upload. No published file is removed.
             github.api(f"{github.repo}/releases/assets/{asset['id']}", method="DELETE")
             asset = None
         if not asset:
@@ -170,7 +169,6 @@ def download_heading(github, tag, client_name, server_name):
 def selected_pair(github, release, tag, assets, selected):
     body = release["body"] or ""
     headings = [line for line in body.splitlines() if line.startswith("[下载客户端 `")]
-    # Older fixed releases used unnumbered tag filenames and had no download heading.
     if not headings and tag != "latest" and VERSION not in body:
         pairs = [(f"{slug}-{tag}.mrpack", f"{slug}-server-{tag}.zip")
                  for slug in (SLUG, LEGACY_SLUG) if f"{slug}-{tag}.mrpack" in assets]
@@ -209,7 +207,6 @@ def verified_selection(github, release, tag, assets, selected=None):
     pair = selected_pair(github, release, tag, assets, selected)
     if not pair:
         return None
-    # Rebuilt archives can differ in timestamps. Check the selected uploads, not the rebuilds.
     identities = {}
     for name in pair:
         asset = assets.get(name, {})
@@ -219,7 +216,6 @@ def verified_selection(github, release, tag, assets, selected=None):
             return None
         identities[name] = (asset.get("digest"), asset["size"])
     records = [line for line in (release["body"] or "").splitlines() if ARCHIVES in line]
-    # Pre-rename releases had no archive record. Keep their read-only migration check.
     if (records or not pair[0].startswith(f"{LEGACY_SLUG}-")) and records != [archive_record(identities)]:
         return None
     check_downloads(github, tag, identities)
@@ -245,7 +241,6 @@ def prune_latest(github, release, commit, existing, expected):
     if not old:
         return
     github.wait_for_download_cache()
-    # Public checks may retry for a while. Read the deletion targets only after they finish.
     check_downloads(github, "latest", expected)
     client, server = expected
     assets = github.assets(release)
@@ -271,16 +266,14 @@ def publish(github, tag, commit, run, directory=Path("dist")):
 
     release = github.release(tag)
     existing = None
-    clients = list(directory.glob("*.mrpack"))
+    version = rolling_version(commit) if rolling else tag
     if rolling:
         public = release is not None and not release["draft"]
         previous, selected = current_selection(release) if public else (None, None)
         if previous == commit:
-            # Pre-rename builds used Git's variable-length abbreviated commit.
-            pack = PACK_NAME.fullmatch(selected)
-            legacy = pack and pack["slug"] == LEGACY_SLUG and commit.startswith(pack["commit"])
-            matches = legacy or (
-                len(clients) == 1 and re.fullmatch(rf"{re.escape(clients[0].stem)}-{RUN}\.mrpack", selected))
+            legacy = rf"{re.escape(LEGACY_SLUG)}-{version[:8]}-([0-9a-f]{{7,40}})-{RUN}\.mrpack"
+            old = re.fullmatch(legacy, selected)
+            matches = (old and commit.startswith(old[1])) or re.fullmatch(rf"{SLUG}-{version}-{RUN}\.mrpack", selected)
             existing = github.assets(release)
             verified = matches and verified_selection(github, release, tag, existing, selected)
             if verified:
@@ -288,7 +281,6 @@ def publish(github, tag, commit, run, directory=Path("dist")):
                     prune_latest(github, release, commit, existing, verified)
                 print(f"Already published: {commit}")
                 return
-        # The tag is only a migration baseline. From the first pointer onward, use its commit.
         if public and not previous:
             previous = tagged_commit(github, github.api(f"{github.repo}/git/ref/tags/latest")["object"])
         if not public:
@@ -309,20 +301,21 @@ def publish(github, tag, commit, run, directory=Path("dist")):
         print(f"Already published: {tag}")
         return
 
+    clients = list(directory.glob("*.mrpack"))
     servers = list(directory.glob("*-server-*.zip"))
     if len(clients) != 1 or len(servers) != 1:
         raise ValueError("Expected exactly one client and one server pack in dist/")
     client, = clients
     server, = servers
-    version = client.stem.removeprefix(f"{SLUG}-")
-    if (not client.stem.startswith(f"{SLUG}-") or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", version)
-            or server.stem != f"{SLUG}-server-{version}" or (not rolling and version != tag)):
-        raise ValueError("Expected matching realms-beyond client and server versions")
+    if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", version)
+            or (client.stem, server.stem) != (f"{SLUG}-{version}", f"{SLUG}-server-{version}")):
+        raise ValueError(f"Expected matching realms-beyond client and server versions: {version}")
+    if not re.fullmatch(RUN, run):
+        raise ValueError(f"Invalid build run: {run}")
     for path in (client, server):
         if not path.stat().st_size:
             raise ValueError(f"Cannot publish empty archive: {path.name}")
     notes = (directory / "RELEASE_NOTES.md").read_text(encoding="utf-8")
-    # Build archives contain timestamps. An attempt can stage a fresh pair without replacing the previous one.
     client_name = f"{client.stem}-{run}{client.suffix}"
     server_name = f"{server.stem}-{run}{server.suffix}"
     title = "Latest pack build" if rolling else f"Pack {tag}"
@@ -339,7 +332,6 @@ def publish(github, tag, commit, run, directory=Path("dist")):
     if existing is None:
         existing = github.assets(release)
     if not rolling and release["draft"]:
-        # Unlike latest, a fixed release cannot shed failed attempts after it goes public.
         suffix = rf"{re.escape(tag)}(?:-{RUN})?"
         pack = re.compile(rf"{PACK_SLUG}-(?:{suffix}\.mrpack|server-{suffix}\.zip)")
         other = [name for name in existing if name not in (client_name, server_name) and pack.fullmatch(name)]
@@ -356,7 +348,6 @@ def publish(github, tag, commit, run, directory=Path("dist")):
     if not rolling:
         verify_version_tag(github, tag, commit)
 
-    # One write publishes a verified draft or changes the selection on the existing public release.
     draft_target = {"target_commitish": commit} if draft else {}
     github.edit(release, name=title, body=body, draft=False, make_latest="true" if rolling else "false", **draft_target)
     if draft:

@@ -27,7 +27,6 @@ function patchMeal(node, name, desc, plate) {
                 throw new Error(name + ' already posts the finish event');
             if (call.getOpcode() !== Opcodes.INVOKEVIRTUAL || call.owner !== stack ||
                 call.name !== 'finishUsingItem' || call.desc !== finishDesc) continue;
-            // Create's later calls serve drinks or use items as the fake player.
             if (++count !== 1) continue;
             var player = call.getPrevious();
             var level = player.getPrevious();
@@ -69,7 +68,6 @@ function patchMaid(node) {
     }
     if (!rank || !finish) throw new Error('Missing maid feeding methods');
 
-    // LOWEST is still eaten below half health. NONE lets the maid try another slot.
     var guard = new InsnList();
     var allowed = new LabelNode();
     guard.add(new VarInsnNode(Opcodes.ALOAD, 1));
@@ -81,7 +79,6 @@ function patchMaid(node) {
     guard.add(allowed);
     rank.instructions.insert(guard);
 
-    // Remove only the Item receiver, retaining the original stack, level and owner arguments.
     var food = finish.getPrevious().getPrevious().getPrevious().getPrevious();
     var item = food.getPrevious();
     var receiver = item.getPrevious();

@@ -1,5 +1,3 @@
-// Iris replaces Itemed arrows' core shader in the world. Use the matching item
-// model only while both the shader pack and the original entity texture are active.
 ClientEvents.entityRendererRegistry(event => {
   var Type = Java.loadClass('net.minecraft.world.entity.EntityType')
   var Normal = Java.loadClass('net.minecraft.client.renderer.entity.TippableArrowRenderer')

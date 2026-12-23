@@ -1,5 +1,3 @@
-// Create: Let The Adventure Begin 4.1.1 (NeoForge metadata says 4.1.0).
-// Keep the castle encounter and assembly commands, without changing world rules.
 ServerEvents.generateData('after_mods', event => {
     if (!Platform.isLoaded('create_ltab') || String(Platform.getInfo('create_ltab').getVersion()) !== '4.1.0') return
 

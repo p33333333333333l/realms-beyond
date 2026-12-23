@@ -39,7 +39,6 @@ import net.minecraft.world.item.crafting.SmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import org.violetmoon.quark.content.tools.recipe.SmithingRuneRecipe;
 
-// REI invokes this plugin on the client only. Never add or replace recipes in the recipe manager.
 @REIPluginClient
 public final class RecipePages implements REIClientPlugin {
     private static Item item(String id) {
@@ -125,7 +124,6 @@ public final class RecipePages implements REIClientPlugin {
 
     @Override
     public void registerDisplays(DisplayRegistry registry) {
-        // Several mods don't register a RecipeType. Match by serializer, not by type or output item.
         var processes = new java.util.HashMap<Object, Process>();
         for (Process process : Process.values()) {
             for (var id : process.serializers) {
@@ -176,7 +174,6 @@ public final class RecipePages implements REIClientPlugin {
                     note = text(block, cauldron.levelCost());
                 }
                 case MIXED -> {
-                    // Quark exposes placeholders instead of the material tag; the centre must stay empty.
                     var tag = switch (holder.id().getPath()) {
                         case "building/crafting/chests/mixed_chest" -> ItemTags.PLANKS;
                         case "building/crafting/chests/mixed_chest_wood" -> ItemTags.LOGS;
@@ -186,7 +183,6 @@ public final class RecipePages implements REIClientPlugin {
                     if (tag == null) break;
                     inputs.clear();
                     var choices = EntryIngredients.ofItemTag(tag);
-                    // All slots cycle together. Offset alternate slots to show a valid mix.
                     var alternate = new ArrayList<>(choices);
                     java.util.Collections.rotate(alternate, 1);
                     var offset = alternate.stream().collect(EntryIngredient.collector());
@@ -197,7 +193,6 @@ public final class RecipePages implements REIClientPlugin {
                 case RUNE -> {
                     var rune = (SmithingRuneRecipe) recipe;
                     inputs.add(EntryIngredients.of(item("quark:smithing_template_rune")));
-                    // Quark's example result is an iron chestplate. Keep both sides of the preview consistent.
                     var base = SmithingRuneRecipe.makeEnchantedDisplayItem(new ItemStack(Items.IRON_CHESTPLATE));
                     inputs.add(EntryIngredients.of(base));
                     if (!rune.addition.isEmpty()) inputs.add(EntryIngredients.ofIngredient(rune.addition));
@@ -217,7 +212,7 @@ public final class RecipePages implements REIClientPlugin {
                     inputs.add(EntryIngredients.of(addition));
                     outputs.add(EntryIngredients.of(recipeTrim.assemble(new SmithingRecipeInput(template, base, addition), access)));
                 }
-                default -> { /* Standard inputs and result, with a process-specific instruction. */ }
+                default -> { }
             }
             if (outputs.isEmpty()) outputs.add(EntryIngredients.of(recipe.getResultItem(registryAccess())));
         }

@@ -1,19 +1,10 @@
-"""Build-time multiplayer rules for ImHer0's Wither's Wrath 1.17.1."""
-
 from collections import Counter
 from hashlib import sha256
 import re
 
 
 ROOT = 'data/wither/function/'
-# The reward chain spans scheduled functions, macros and selectors. Reject even
-# same-count changes before rewriting it or moving commands between functions.
 FUNCTIONS_SHA256 = '1bf45f46c3b2652868e231fd3e43f3a4af10a2f3bbda7b50fa3c37009b5f97ff'
-NOTICE = (
-    "# Wither's Wrath 1.17.1 by ImHer0, https://modrinth.com/mod/qqIrLnDt/version/frzQvaZN\n"
-    "# CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/\n"
-    "# Realms Beyond: modified defaults, world rules and combat effects.\n"
-)
 STORAGE = 'data storage wither:options '
 TERRAIN = 'if ' + STORAGE + '{toggledestruction:Enabled}'
 WEATHER = 'if ' + STORAGE + '{toggleweather:Enabled}'
@@ -21,7 +12,6 @@ RULE_WRITE = re.compile(r'\bgamerule \w+ (?:true|false)$')
 DESTRUCTIVE = re.compile(
     r'\b(?:fill |setblock |summon (?:minecraft:)?(?:creeper|tnt|lightning_bolt|wither_skull|small_fireball) )'
 )
-# Number of unguarded commands in the pinned version, including the 24-skull volley.
 EXPECTED = {
     'wither/safemode': 3,
     'wither/fight_start/init': 4,
@@ -49,8 +39,6 @@ EXPECTED = {
 
 
 def _defaults(text: str) -> str:
-    # Upstream load also invokes this initializer on older storage versions.
-    # Backfill missing fields individually, without resetting any existing option.
     for key in ('toggledestruction', 'toggleweather'):
         for field, before, after in ((key, 'Enabled', 'Disabled'),
                                      (key + '_string', "'\"#13e800\"'", "'\"#e80f00\"'")):
@@ -71,10 +59,8 @@ def _defaults(text: str) -> str:
 def _command(line: str) -> str:
     if not line or line.startswith('#'):
         return line
-    # Never borrow server-wide gamerules, even temporarily or on reload.
     if RULE_WRITE.search(line):
         return ''
-    # Existing wSkel cleanup covers the summoning wave once Bedrock adds are tagged.
     if 'summon minecraft:wither_skeleton ' in line and line.endswith('{Team:"Wither"}'):
         return line.replace('{Team:"Wither"}', '{Team:"Wither",Tags:["wSkel"]}')
     if line.endswith(('kill @e[type=wither_skeleton,distance=..100]',
@@ -82,7 +68,6 @@ def _command(line: str) -> str:
         return ''
     if line == 'kill @e[type=minecraft:small_fireball]':
         return 'kill @e[type=minecraft:small_fireball,tag=wFire]'
-    # Launch tags are temporary and wsSeen also marks vanilla skulls.
     if 'summon minecraft:wither_skull ' in line and 'wanzi_wrath_skull' not in line:
         if line.count('Tags:[') != 1:
             raise ValueError('Unexpected Wither skull summon')
@@ -102,7 +87,7 @@ def _command(line: str) -> str:
 
 def _combat(name: str, line: str) -> str:
     if line.endswith('run function wither:wither/rubble'):
-        return ''  # Nearby player drops have no reliable terrain-break provenance.
+        return ''
     if name == 'wither/lifecycle/prevent_multiple':
         if line == 'kill @s':
             return 'tag @s add wanzi_wrath_extra\nkill @s'
@@ -144,10 +129,8 @@ def _rewards(files: dict[str, str], updates: dict[str, str]) -> None:
         return files[ROOT + name + '.mcfunction']
 
     def write(name, lines):
-        updates[ROOT + name + '.mcfunction'] = NOTICE + '\n'.join(lines) + '\n'
+        updates[ROOT + name + '.mcfunction'] = '\n'.join(lines) + '\n'
 
-    # The startup hook invokes main once as/at the actual drop. Keep its stack,
-    # components and existing entity tags, including in Bedrock animation mode.
     selector = re.compile(r'@e\[type=item,.*?\]')
     main = ['execute unless entity @s[type=item,nbt={Item:{id:"minecraft:nether_star",count:1}}] run return 0']
     for line in source('nether_star/main').splitlines():
@@ -167,8 +150,6 @@ def _rewards(files: dict[str, str], updates: dict[str, str]) -> None:
         main.append(line.replace('hostile @a ', 'hostile @a[distance=..100] '))
     write('nether_star/trophy', [selector.sub('@s', line) for line in source('nether_star/trophy').splitlines()])
 
-    # Cleanup is also called on abandonment/uninstall. Only a real drop may
-    # anchor victory sounds and the nearby combat-entity cleanup.
     path = ROOT + 'wither/lifecycle/cleanup.mcfunction'
     cleanup = []
     for line in updates[path].splitlines():
@@ -184,8 +165,6 @@ def _rewards(files: dict[str, str], updates: dict[str, str]) -> None:
     updates[path] = '\n'.join(cleanup) + '\n'
     write('nether_star/main', main)
 
-    # Each display resolves its own UUID every tick. A picked-up star cannot
-    # transfer the animation to another star, even at exactly the same position.
     display = '@e[type=item_display,tag=wanzi_wrath_display]'
     xp = '@e[type=marker,tag=wanzi_wrath_xp]'
     write('nether_star/tick', [
@@ -204,8 +183,6 @@ def _rewards(files: dict[str, str], updates: dict[str, str]) -> None:
     write('nether_star/tick_star', [line for line in source('nether_star/tick_star').splitlines()
                                   if not line.startswith('tp @e[')])
 
-    # Keep the original 5-tick cleanup offset and ten XP bursts, independent of
-    # star pickup. A new fight must never replay XP at a previous anchor.
     burst = ['scoreboard players add @s wither.stats 1']
     for name, delay in re.findall(r'schedule function wither:(xp/xp\d+) (\d+)t', source('xp/xp')):
         burst.append(f'execute if score @s wither.stats matches {int(delay) + 5} run function wither:{name}')
@@ -216,7 +193,6 @@ def _rewards(files: dict[str, str], updates: dict[str, str]) -> None:
 
 
 def patch_rules(files: dict[str, str]) -> None:
-    """Patch the pinned upstream data in place, rejecting partial or repeated input."""
     digest = sha256()
     for path in sorted(files):
         if path.startswith(ROOT) and path.endswith('.mcfunction'):
@@ -227,7 +203,7 @@ def patch_rules(files: dict[str, str]) -> None:
     if files.get(ROOT + 'load.mcfunction', '').splitlines().count(gate) != 1:
         raise ValueError('Unexpected Wither initialization gate')
     init = ROOT + 'initialize_storage.mcfunction'
-    updates = {init: NOTICE + _defaults(files.get(init, ''))}
+    updates = {init: _defaults(files.get(init, ''))}
     counts = Counter()
     for path, text in files.items():
         if not path.startswith(ROOT) or not path.endswith('.mcfunction') or path == init:
@@ -244,7 +220,7 @@ def patch_rules(files: dict[str, str]) -> None:
                 line = line.replace(command, patched)
             output.append(line)
         if ''.join(output) != text:
-            updates[path] = NOTICE + ''.join(output)
+            updates[path] = ''.join(output)
     if counts != EXPECTED:
         raise ValueError(f'Unexpected Wither rule changes: {dict(counts)}')
     _rewards(files, updates)

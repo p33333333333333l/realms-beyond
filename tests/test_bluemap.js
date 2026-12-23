@@ -1,4 +1,3 @@
-// Run with node tests/test_bluemap.js.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
@@ -51,7 +50,6 @@ async function test() {
     assert.equal(viewer.updates, 2)
     assert.deepEqual(warnings, [])
 
-    // First unloading fails, then the viewer fails with the changed tile already gone.
     const key = 'x0z10'
     high.tiles.set(key, { unload() { throw new Error('unload') } })
     low.tiles.set(key, { unload() { throw new Error('unrelated tile') } })

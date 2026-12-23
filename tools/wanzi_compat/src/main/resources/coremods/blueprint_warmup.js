@@ -42,7 +42,6 @@ function splitWarmup(node) {
         owner.getOpcode() !== Opcodes.GETSTATIC || owner.owner !== node.name || owner.name !== 'SERVER' ||
         owner.desc !== 'L' + server + ';') throw new Error('Unexpected Promaid scan continuation');
 
-    // Reuse the original continuation: force a fresh scan but keep Promaid's per-batch budget.
     lifecycle.instructions.insert(hook('reset', '()V'));
     warmup.instructions.insertBefore(first, owner.clone(null));
     warmup.instructions.insertBefore(first, resume.clone(null));
@@ -54,9 +53,9 @@ function splitWarmup(node) {
     code.add(hook('finishOnRead', '()Z'));
     code.add(new JumpInsnNode(Opcodes.IFEQ, normal));
     code.add(new InsnNode(Opcodes.ICONST_1));
-    code.add(new VarInsnNode(Opcodes.ISTORE, 0)); // force
+    code.add(new VarInsnNode(Opcodes.ISTORE, 0));
     code.add(new InsnNode(Opcodes.ICONST_0));
-    code.add(new VarInsnNode(Opcodes.ISTORE, 1)); // unbudgeted
+    code.add(new VarInsnNode(Opcodes.ISTORE, 1));
     code.add(normal);
     scan.instructions.insert(code);
     return node;

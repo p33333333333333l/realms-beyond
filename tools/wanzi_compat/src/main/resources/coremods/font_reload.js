@@ -1,7 +1,6 @@
 var Opcodes = Java.type('org.objectweb.asm.Opcodes');
 
 function synchronizeFontReload(node) {
-    // A tooltip worker must not repopulate the cache while apply closes the old fonts.
     var targets = {
         apply: '(Lnet/minecraft/client/gui/font/FontManager$Preparation;Lnet/minecraft/util/profiling/ProfilerFiller;)V',
         getFontSetCached: '(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/gui/font/FontSet;'

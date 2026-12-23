@@ -1,5 +1,3 @@
-"""Static checks for the resin camp; no game or third-party NBT library."""
-
 import gzip
 import json
 import unittest
@@ -18,7 +16,6 @@ class ResinCampTest(unittest.TestCase):
         self.blocks = {tuple(b['pos']): self.root['palette'][b['state']] for b in self.root['blocks']}
 
     def test_artifact(self):
-        # Ignore compressor version differences, but compare every NBT byte.
         with gzip.open(resin_camp.OUTPUT, 'rb') as stream:
             self.assertEqual(stream.read(), resin_camp.build())
         self.assertEqual(self.root['DataVersion'], 3955)
@@ -35,7 +32,6 @@ class ResinCampTest(unittest.TestCase):
         self.assertEqual(entries['placement']['exclusion_zone']['other_set'], 'minecraft:villages')
         structure = worldgen('structure')
         self.assertEqual(structure['start_pool'], registry_id)
-        # At depth zero 1.21.1 returns before adding even the starting piece.
         self.assertEqual(structure['size'], 1)
         self.assertEqual(structure['start_height'], {'absolute': -1})
         self.assertEqual(structure['project_start_to_heightmap'], 'WORLD_SURFACE_WG')

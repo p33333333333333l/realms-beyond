@@ -59,7 +59,6 @@ SHARED_SCRIPTS = (
     "kubejs/startup_scripts/maid_friendly_fire.js",
     "kubejs/startup_scripts/backrooms_loot.js",
 )
-# Shared files kept once under overrides/server/ and copied into the client .mrpack at build time.
 CLIENT_SHARED_FROM_SERVER = (
     (SERVER_PRESET, f"datapacks/{Path(SERVER_PRESET).name}"),
     *((path, f"configureddefaults/{path}") for path in SHARED_CONFIGS),
@@ -84,6 +83,11 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 
+def rolling_version(revision):
+    day, sha = git("show", "-s", "--format=%cd-%H", "--date=format:%Y%m%d", revision).split("-")
+    return f"{day}-{sha[:7]}"
+
+
 def release_version():
     ref_type = os.environ.get("GITHUB_REF_TYPE")
     tags = [] if ref_type else git("tag", "--points-at", "HEAD", "--list", "v*").splitlines()
@@ -94,9 +98,7 @@ def release_version():
     elif tags:
         version = tags[0]
     else:
-        # The release cleanup matches seven digits; Git's %h varies with core.abbrev and repo size.
-        day, commit = git("show", "-s", "--format=%cd-%H", "--date=format:%Y%m%d", "HEAD").split("-")
-        version = f"{day}-{commit[:7]}"
+        version = rolling_version("HEAD")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", version):
         raise ValueError(f"Git version is not usable in an asset filename: {version!r}")
     return version
@@ -125,7 +127,6 @@ def add_overrides(archive, side, prefix):
 
 
 def check_install_paths(archive, side, locked):
-    # Overrides and locked downloads share one filesystem after installation.
     prefix = "overrides/" if side == "client" else "overrides/server/"
     files = {name.casefold(): name for name in archive.namelist() if name.startswith(prefix)}
     for path in locked:
@@ -188,7 +189,6 @@ def add_client_translations(archive, root):
 
 
 def guide_atlas_png():
-    # 224×32 coastal railway above a strip of 16×16 guide controls.
     palette, *rows = Path(__file__).with_name('guide_atlas.txt').read_text(encoding='ascii').splitlines()
     if len(rows) != 48 or any(len(row) != 224 for row in rows):
         raise ValueError('expected a 224x48 guide atlas')
@@ -196,7 +196,6 @@ def guide_atlas_png():
 
 
 def profet_sidebar_png():
-    # Profet draws 已安装 at 11–13 px. Downsampling 16px Unifont drops whole strokes.
     rows = (
         '........... .....#..... ...#...#...',
         '.#########. .#########. .#.#.#####.',
@@ -215,7 +214,6 @@ def profet_sidebar_png():
 
 
 def nether_scrap_png():
-    # Original 16px sherd with a glazed rim and a chipped lower edge.
     rows = (
         '................',
         '.........####...',
@@ -242,7 +240,6 @@ def pixel_art_png(rows, palette, color_type):
     def chunk(kind, data):
         return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
 
-    # PNG color types 4 (gray + alpha) and 6 (RGBA); no scanline filters.
     header = struct.pack('>IIBBBBB', len(rows[0]), len(rows), 8, color_type, 0, 0, 0)
     pixels = b''.join(b'\0' + bytes.fromhex(''.join(palette[c] for c in row)) for row in rows)
     return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) + chunk(b'IDAT', zlib.compress(pixels))
@@ -250,7 +247,6 @@ def pixel_art_png(rows, palette, color_type):
 
 
 def add_pack_profiles(archive):
-    # Derive each preset from the actual first-run selection, lowest priority first.
     options = archive.read('overrides/configureddefaults/options.txt').decode().splitlines()
     packs = json.loads(next(line.split(':', 1)[1] for line in options if line.startswith('resourcePacks:')))
     light = [p for p in packs if not p.startswith(('file/Vanilla_Ultra_', 'file/Create_Ultra_'))]
@@ -267,7 +263,6 @@ def add_pack_profiles(archive):
         target = f'{base}realms-beyond-{key}.profile.json'
         if target.casefold() in {name.casefold() for name in archive.namelist()}:
             raise ValueError(f'duplicate profile: {target}')
-        # Packed Packs stores the visible, highest-priority-first list. Options stores the reverse.
         profile = dict(name=title, description=description, locked=True, packIds=selected[::-1])
         write_resource_entry(archive, target, resource_json(profile))
 
@@ -291,7 +286,14 @@ def wither_overrides(entries, artifact):
         files = original.copy()
         withers_wrath.patch_rules(files)
         wither_text.translate(files)
-        return {name: text.encode() for name, text in files.items() if text != original[name]}
+        changes = {'Withers-Wrath-CREDITS.txt': (ROOT / 'licenses/Withers-Wrath.txt').read_bytes()}
+        for name, text in files.items():
+            if text == original[name]:
+                continue
+            if name.endswith('.mcfunction'):
+                text = ''.join(line for line in text.splitlines(keepends=True) if not line.lstrip().startswith('#'))
+            changes[name] = text.encode()
+        return changes
     return {}
 
 
@@ -310,15 +312,12 @@ def tower_overrides(entries, artifact):
                 location = advancement['criteria'][kind]['conditions']['player']['location']
                 if location != {'structure': f'totw_modded:{kind}'}:
                     raise ValueError(f'Unexpected structure condition in {name}')
-                # 1.21.1 silently discards the singular field, leaving no location check.
                 location['structures'] = location.pop('structure')
                 changes[name] = resource_json(advancement)
     return changes
 
 
 def nether_loot_overrides(entries, artifact):
-    # Entity loot contexts have an attacker, but no mining tool. Keep the three
-    # independent bonus rolls and check Looting on the attacker's main hand.
     changes = {}
     for entry in entries:
         source = entry['source'] or {}
@@ -343,8 +342,6 @@ def nether_loot_overrides(entries, artifact):
 
 
 def undamageable_loot(loot):
-    # In 2.2.3 an omitted damage field inherits the group roll. Explicit null
-    # opts just that item out. These registered stacks have max damage zero.
     items = {'minecraft:' + item for item in (
         'andesite barrel bone bowl bucket chiseled_sandstone clay_ball cobblestone cobblestone_slab cod '
         'compass cracked_stone_bricks cut_sandstone diamond diamond_horse_armor enchanted_golden_apple '
@@ -385,8 +382,6 @@ def undamageable_loot(loot):
 
 
 def maid_loot_overrides(entries, artifact):
-    # Better Loot's required packs load above static KubeJS files. Restore the
-    # matching Maid resources in the last data event, without patching either JAR.
     mods = {(entry['source'] or {}).get('project_id'): entry for entry in entries}
     if 'XdmLK51k' not in mods:
         return {}
@@ -396,7 +391,6 @@ def maid_loot_overrides(entries, artifact):
             raise ValueError('Review Better Loot and Touhou Little Maid chest rewards')
 
     prefix = 'packs/touhou_little_maid/data/touhou_little_maid/'
-    # These two rewards already come from Better Loot's own pools.
     duplicates = {'loot_modifiers/pillager_outpost_gift.json', 'loot_modifiers/woodland_mansion_bauble.json'}
     script = ["ServerEvents.generateData('last', event => {"]
     with ZipFile(artifact(mods['XdmLK51k'])) as loot, ZipFile(artifact(mods['R0bDWFAW'])) as maid:
@@ -420,8 +414,6 @@ def maid_loot_overrides(entries, artifact):
 
 
 def sickle_overrides(entries, artifact):
-    # TagLoader parses every contributing file, even below a replacing tag.
-    # KubeJS loads ZIPs in data/ as packs, so their metadata can filter empty files.
     names = {f'data/kaleidoscope_cookery/tags/block/sickle_breakable_{kind}_drops.json'
              for kind in ('no', 'with')}
     for entry in entries:
@@ -484,7 +476,6 @@ def bundled(entry):
 
 
 def bundled_jar(entry, server, artifact, libraries):
-    """Return the exact bytes checked against the lock, never an unchecked override."""
     path = entry["path"]
     source = entry["source"]
     target = artifact(entry)
@@ -512,7 +503,6 @@ def bundled_jar(entry, server, artifact, libraries):
         raw = Path(work) / "patched.jar"
         output = Path(work) / "locked.jar"
         subprocess.run(["java", "-cp", asm, ROOT / tool, artifact(server[path]), raw], check=True)
-        # Only the outer .mrpack uses compression. Different JVMs ship different deflaters.
         with ZipFile(raw) as patched, ZipFile(output, "w") as jar:
             for name in patched.namelist():
                 info = ZipInfo(name)

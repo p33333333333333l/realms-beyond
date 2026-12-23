@@ -4,8 +4,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
-// PaginatedAdvancements.move only accepts relative drags after the first render.
-// Position once, keeping small trees centered and large ones within their pan limits.
 @Mixin(targets = "de.dafuqs.paginatedadvancements.client.PaginatedAdvancementTab", remap = false)
 abstract class GuideTab {
     @Shadow private double originX, originY;

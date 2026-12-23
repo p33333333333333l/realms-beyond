@@ -6,7 +6,6 @@ import java.util.zip.*;
 import org.objectweb.asm.*;
 import static org.objectweb.asm.Opcodes.*;
 
-// Run with Java 21 and ASM on the classpath. Arguments: original.jar patched.jar
 class PatchReiTags extends ClassVisitor {
     static final String ORIGINAL = "dae9610fd6da7bbd55c7836fcce4bb25e86e7bd000d383c9caa54b506141e2ee";
     static final String TARGET = "me/shedaniel/rei/plugin/common/displays/tag/TagNodes$Client.class";
@@ -25,13 +24,12 @@ class PatchReiTags extends ClassVisitor {
             @Override public void visitMethodInsn(int op, String owner, String name, String desc, boolean itf) {
                 if (op == INVOKESTATIC && owner.equals(MANAGER) && name.equals("registerReceiver")
                         && desc.equals(PREFIX + RECEIVER)) {
-                    // Mirror TagNodes.init on the dedicated server, before Architectury decodes the buffer.
                     visitTypeInsn(NEW, SPLIT);
                     visitInsn(DUP);
                     super.visitMethodInsn(INVOKESPECIAL, SPLIT, "<init>", "()V", false);
                     super.visitMethodInsn(INVOKESTATIC, "java/util/Collections", "singletonList",
                             "(Ljava/lang/Object;)Ljava/util/List;", false);
-                    visitInsn(SWAP); // side, id, transformers, receiver
+                    visitInsn(SWAP);
                     desc = PREFIX + "Ljava/util/List;" + RECEIVER;
                     matches++;
                 }

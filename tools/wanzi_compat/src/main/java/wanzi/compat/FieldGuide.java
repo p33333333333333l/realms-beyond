@@ -22,7 +22,6 @@ public final class FieldGuide {
         return started;
     }
 
-    // Only count the nine output slots, within one synchronous click by one player.
     public static int fish(AbstractContainerMenu menu, ClickType action, Player player) {
         if (!(player instanceof ServerPlayer) || player.isSpectator() || action == ClickType.THROW) return 0;
         int count = 0;

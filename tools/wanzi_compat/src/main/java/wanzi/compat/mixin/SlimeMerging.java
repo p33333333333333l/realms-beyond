@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(targets = "dev.gigaherz.slimemerger.Merger", remap = false)
 abstract class SlimeMerging {
-    // Merging discards three slimes without running SlimyBoyos' death drops.
     @Inject(method = "isValidTarget", at = @At("RETURN"), cancellable = true)
     private static void keepAbsorbedItems(Slime slime, LivingEntity other, CallbackInfoReturnable<Boolean> result) {
         if (result.getReturnValueZ() && (carrying(slime) || carrying(other))) {

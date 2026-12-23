@@ -1,5 +1,3 @@
-"""Check village membership and which structures yield to inhabited sites."""
-
 import json
 import os
 from pathlib import Path
@@ -20,7 +18,6 @@ class VillageTagTest(unittest.TestCase):
         self.assertEqual(len(homes + enemies), len(set(homes + enemies)))
         self.assertIn('#minecraft:village', homes)
         self.assertNotIn('explorify:farmstead', json.loads(OVERRIDE.read_text())['values'])
-        # The latter two pairs share their placement sets. Occupied bridges are selected by template.
         for home, enemy in [('explorify:farmstead', 'takesapillage:pillager_camp'),
                             ('illagerstructures:lone_house', 'illagerstructures:illager_camp'),
                             ('adorabuild_structures:oak_ship_1', 'adorabuild_structures:dark_oak_ship_1')]:

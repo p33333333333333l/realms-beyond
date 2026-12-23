@@ -64,6 +64,17 @@ class TranslationPackTests(unittest.TestCase):
                     names.assert_called_once_with()
                 self.assertEqual(archive.read(existing), b"existing")
 
+    def test_invalid_namespace_never_reaches_either_archive(self):
+        self.lang.write_bytes(b'{"a":"b"}')
+        directory = self.lang.parents[1]
+        for namespace in ("Bad", "bad name"):
+            directory = directory.rename(directory.with_name(namespace))
+            for package in (build_release.add_client_translations, build_release.add_client_i18n_fallback):
+                with self.subTest(namespace=namespace, package=package), ZipFile(self.client, "w") as archive:
+                    with self.assertRaisesRegex(ValueError, "resource path"):
+                        package(archive, self.source)
+                    self.assertEqual(archive.namelist(), [])
+
     def test_unreadable_namespace_is_not_skipped_by_either_packager(self):
         self.lang.write_bytes(b'{"hello":"hello"}')
         hidden = self.source / "assets/hidden/lang/zh_cn.json"
@@ -612,17 +623,16 @@ class BuildReleaseTests(unittest.TestCase):
                     self.assertFalse(any(name.endswith(path) for name in server.namelist()))
                 atlas = "kubejs/assets/wanzi/textures/gui/guide.png"
                 guide = client.read("overrides/" + atlas)
-                self.assertEqual(guide[16:26], bytes.fromhex("000000e0 00000030 08 06"))  # 224x48 RGBA
+                self.assertEqual(guide[16:26], bytes.fromhex("000000e0 00000030 08 06"))
                 self.assertFalse(any("kubejs/assets/wanzi/" in name for name in server.namelist()))
                 scrap = "kubejs/assets/archeological/textures/item/nether_ceramic_scrap.png"
                 png = client.read("overrides/" + scrap)
                 self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
-                self.assertEqual(png[16:26], bytes.fromhex("00000010 00000010 08 06"))  # 16x16 RGBA
+                self.assertEqual(png[16:26], bytes.fromhex("00000010 00000010 08 06"))
                 self.assertFalse(any(name.endswith(scrap) for name in server.namelist()))
                 self.assertFalse(any("/assets/profet_settings/" in name for name in server.namelist()))
                 self.assertIn("overrides/kubejs/assets/minecraft/lang/zh_cn.json", client.namelist())
                 self.assertNotIn("overrides/kubejs/assets/scabbards/lang/zh_cn.json", client.namelist())
-                # An existing packmenu/resources directory suppresses extraction of the built-in menu.
                 self.assertFalse(any("/packmenu/resources/" in name for name in client.namelist()))
                 menu = client.read("overrides/configureddefaults/config/packmenu.cfg").decode()
                 self.assertIn('B:"Draw Panorama"=true', menu)

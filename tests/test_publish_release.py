@@ -11,8 +11,9 @@ OLD, BUILD, DOCS, NEWER = (digit * 40 for digit in "1234")
 LEGACY = "modpack-neoforge-1.21.1.mrpack"
 OLD_PACK = "realms-beyond-20261213-0832868-49117250272.1.mrpack"
 OLD_SERVER = "realms-beyond-server-20261213-0832868-49117250272.1.zip"
-CLIENT = "realms-beyond-v1"
-SERVER = "realms-beyond-server-v1"
+VERSION = "20261211-2222222"
+CLIENT = f"realms-beyond-{VERSION}"
+SERVER = f"realms-beyond-server-{VERSION}"
 
 
 class FakeGitHub(GitHub):
@@ -85,17 +86,26 @@ class FakeGitHub(GitHub):
             raise ValueError("public download failed")
 
 
-class PublishTest(unittest.TestCase):
+class ReleaseCase(unittest.TestCase):
+    client = CLIENT
+    server = SERVER
+
     def setUp(self):
         self.enterContext(patch.dict("os.environ", RB_KEEP_OLD_PACKS="0"))
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.dist = Path(temporary.name)
-        (self.dist / f"{CLIENT}.mrpack").write_bytes(b"client")
-        (self.dist / f"{SERVER}.zip").write_bytes(b"server")
+        (self.dist / f"{self.client}.mrpack").write_bytes(b"client")
+        (self.dist / f"{self.server}.zip").write_bytes(b"server")
         (self.dist / "new.jar").write_bytes(b"patch")
-        (self.dist / "RELEASE_NOTES.md").write_text(f"Use `{CLIENT}.mrpack` or `{SERVER}.zip`.")
+        (self.dist / "RELEASE_NOTES.md").write_text(f"Use `{self.client}.mrpack` or `{self.server}.zip`.")
         self.github = FakeGitHub()
+
+
+class PublishTest(ReleaseCase):
+    def setUp(self):
+        super().setUp()
+        self.enterContext(patch("tools.build_release.git", side_effect=lambda *args: "20261211-" + args[-1]))
 
     def publish(self, commit=BUILD, attempt="1.1"):
         publish(self.github, "latest", commit, attempt, self.dist)
@@ -308,14 +318,14 @@ class PublishTest(unittest.TestCase):
                 self.assertEqual(self.github.current["body"], body.replace("-1.1.", "-1.2."))
 
     def test_same_commit_republishes_when_both_links_point_at_another_build(self):
-        for wrong in ("v2-1.1", "v1-not-a-run"):
+        for wrong in ("v2-1.1", f"{VERSION}-not-a-run"):
             with self.subTest(wrong=wrong):
                 self.github = FakeGitHub()
                 self.publish()
                 body = self.github.current["body"]
-                self.github.current["body"] = body.replace("v1-1.1", wrong)
+                self.github.current["body"] = body.replace(f"{VERSION}-1.1", wrong)
                 for name in (f"{CLIENT}-1.1.mrpack", f"{SERVER}-1.1.zip"):
-                    self.github.files[name.replace("v1-1.1", wrong)] = self.github.files[name].copy()
+                    self.github.files[name.replace(f"{VERSION}-1.1", wrong)] = self.github.files[name].copy()
                 self.github.events.clear()
                 self.publish(attempt="1.2")
                 self.assertEqual(self.github.events[-1], "pointer")
@@ -372,16 +382,46 @@ class PublishTest(unittest.TestCase):
         self.assertFalse(self.github.current["draft"])
         self.assertEqual(self.github.current["target_commitish"], BUILD)
 
+    def test_stale_pair_or_bad_run_cannot_create_a_release(self):
+        self.github.current = None
+        current = VERSION
+        for version, run in (("20261211-1111111", "1.1"), ("20261210-2222222", "1.1"), (VERSION, "test")):
+            with self.subTest(version=version, run=run):
+                for archive in self.dist.glob("realms-beyond-*"):
+                    archive.rename(archive.with_name(archive.name.replace(current, version)))
+                with self.assertRaises(ValueError):
+                    self.publish(attempt=run)
+                self.assertEqual([], self.github.events)
+                current = version
+
+    def test_bad_legacy_date_or_missing_run_does_not_suppress_repair(self):
+        for suffix in ("20261210-2222222-1.1", VERSION):
+            with self.subTest(suffix=suffix):
+                self.github = FakeGitHub()
+                name = f"modpack-neoforge-1.21.1-{suffix}.mrpack"
+                server = f"modpack-neoforge-1.21.1-server-{suffix}.zip"
+                heading = download_heading(self.github, "latest", name, server)
+                self.github.current["body"] = f"<!-- wanzi-pack-release: {BUILD} {name} -->\n\n{heading}"
+                for asset in (name, server):
+                    self.github.files[asset] = {"state": "uploaded", "size": 42}
+                self.publish()
+                self.assertIn("pointer", self.github.events)
+
+
+class TaggedReleaseTest(ReleaseCase):
+    client = "realms-beyond-v1"
+    server = "realms-beyond-server-v1"
+
     def test_empty_local_archive_is_rejected_before_creating_a_draft(self):
         self.github.current = None
-        (self.dist / f"{SERVER}.zip").write_bytes(b"")
+        (self.dist / f"{self.server}.zip").write_bytes(b"")
         with self.assertRaisesRegex(ValueError, "empty"):
             publish(self.github, "v1", BUILD, "1.1", self.dist)
         self.assertEqual(self.github.events, [])
 
     def test_initial_version_reports_unavailable_download_and_retries_read_only(self):
         self.github.current = None
-        self.github.unavailable = f"{SERVER}-1.1.zip"
+        self.github.unavailable = f"{self.server}-1.1.zip"
         with self.assertRaisesRegex(ValueError, "public download failed"):
             publish(self.github, "v1", BUILD, "1.1", self.dist)
         self.assertFalse(self.github.current["draft"])
@@ -397,17 +437,17 @@ class PublishTest(unittest.TestCase):
             publish(self.github, "v1", BUILD, "1.1", self.dist)
         self.github.fail_edit = False
         self.github.events.clear()
-        for name in (f"{CLIENT}-1.1.mrpack", f"{SERVER}-1.1.zip"):
+        for name in (f"{self.client}-1.1.mrpack", f"{self.server}-1.1.zip"):
             with self.assertRaises(ValueError) as error:
                 publish(self.github, "v1", BUILD, "1.2", self.dist)
             self.assertIn(name, str(error.exception))
             self.assertTrue(self.github.current["draft"])
             self.assertEqual(self.github.events, [])
-            del self.github.files[name]  # Maintainer removes only the failed attempt.
+            del self.github.files[name]
 
         publish(self.github, "v1", BUILD, "1.3", self.dist)
         self.assertFalse(self.github.current["draft"])
-        self.assertEqual(set(self.github.files), {"original.jar", LEGACY, f"{CLIENT}-1.3.mrpack", f"{SERVER}-1.3.zip"})
+        self.assertEqual(set(self.github.files), {"original.jar", LEGACY, f"{self.client}-1.3.mrpack", f"{self.server}-1.3.zip"})
 
     def test_version_tag_rejects_a_matching_pair_for_another_version(self):
         self.github.current = None
@@ -433,12 +473,12 @@ class PublishTest(unittest.TestCase):
         self.github.current = None
         publish(self.github, "v1", BUILD, "1.1", self.dist)
         self.github.events.clear()
-        server = f"{SERVER}-1.1.zip"
+        server = f"{self.server}-1.1.zip"
         self.github.files[server]["digest"] = "sha256:" + "0" * 64
         with self.assertRaisesRegex(ValueError, "matching published"):
             publish(self.github, "v1", BUILD, "1.2", self.dist)
-        self.github.files[server]["digest"] = asset_identity(self.dist / f"{SERVER}.zip")[0]
-        for name in (f"{CLIENT}-1.1.mrpack", server):
+        self.github.files[server]["digest"] = asset_identity(self.dist / f"{self.server}.zip")[0]
+        for name in (f"{self.client}-1.1.mrpack", server):
             self.github.files[name.replace("-v1-", "-v2-")] = self.github.files.pop(name)
         self.github.current["body"] = self.github.current["body"].replace("-v1-", "-v2-")
         with self.assertRaisesRegex(ValueError, "matching published"):
@@ -454,17 +494,17 @@ class PublishTest(unittest.TestCase):
         self.assertNotIn("new.jar", self.github.files)
         self.assertEqual(self.github.current["make_latest"], "false")
         self.assertNotIn("wanzi-pack-release:", self.github.current["body"])
-        self.assertIn(f"/releases/download/v1/{CLIENT}-1.1.mrpack", self.github.current["body"])
+        self.assertIn(f"/releases/download/v1/{self.client}-1.1.mrpack", self.github.current["body"])
         self.assertIn(f"<!-- wanzi-pack-version: {BUILD} -->", self.github.current["body"])
         self.github.events.clear()
         self.github.current["target_commitish"] = "main"
-        (self.dist / f"{CLIENT}.mrpack").write_bytes(b"rebuilt client")
-        (self.dist / f"{SERVER}.zip").write_bytes(b"rebuilt server")
+        (self.dist / f"{self.client}.mrpack").write_bytes(b"rebuilt client")
+        (self.dist / f"{self.server}.zip").write_bytes(b"rebuilt server")
         with patch.object(self.github, "check_public", wraps=self.github.check_public) as check:
             publish(self.github, "v1", BUILD, "1.2", self.dist)
-        self.assertEqual(check.call_args_list, [call("v1", f"{CLIENT}-1.1.mrpack", 6),
-                                                call("v1", f"{SERVER}-1.1.zip", 6)])
-        self.assertEqual(self.github.events, [f"verify {CLIENT}-1.1.mrpack", f"verify {SERVER}-1.1.zip"])
+        self.assertEqual(check.call_args_list, [call("v1", f"{self.client}-1.1.mrpack", 6),
+                                                call("v1", f"{self.server}-1.1.zip", 6)])
+        self.assertEqual(self.github.events, [f"verify {self.client}-1.1.mrpack", f"verify {self.server}-1.1.zip"])
         self.github.events.clear()
         self.github.tag_commit = NEWER
         with self.assertRaisesRegex(ValueError, "published commit"):
@@ -472,7 +512,7 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(self.github.events, [])
 
     def test_version_retry_rejects_missing_incomplete_or_unavailable_pair_without_writes(self):
-        for name in (f"{CLIENT}-1.1.mrpack", f"{SERVER}-1.1.zip"):
+        for name in (f"{self.client}-1.1.mrpack", f"{self.server}-1.1.zip"):
             for problem in ("missing", "starter", "empty", "unavailable"):
                 with self.subTest(name=name, problem=problem):
                     self.github = FakeGitHub()
@@ -496,7 +536,7 @@ class PublishTest(unittest.TestCase):
         self.github.current = None
         publish(self.github, "v1", BUILD, "1.1", self.dist)
         self.github.events.clear()
-        self.github.current["body"] = self.github.current["body"].replace(f"{SERVER}-1.1.zip", f"{SERVER}-1.2.zip")
+        self.github.current["body"] = self.github.current["body"].replace(f"{self.server}-1.1.zip", f"{self.server}-1.2.zip")
         with self.assertRaisesRegex(ValueError, "matching published"):
             publish(self.github, "v1", BUILD, "1.3", self.dist)
         self.assertEqual(self.github.events, [])

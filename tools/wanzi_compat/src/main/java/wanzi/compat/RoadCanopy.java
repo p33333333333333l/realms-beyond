@@ -18,8 +18,6 @@ public final class RoadCanopy {
 
     private RoadCanopy() {}
 
-    // Country Roads suppresses shape updates during bulk clearing. Keep its flags and
-    // RoadColumns.own scope, and only remove decorations attached to the lost canopy.
     public static boolean setBlock(ServerLevel level, BlockPos pos, BlockState state, int flags) {
         if (!state.isAir()) return level.setBlock(pos, state, flags);
         var old = level.getBlockState(pos);

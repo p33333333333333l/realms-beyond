@@ -1,4 +1,3 @@
-// For a disposable dedicated server only. Do not ship in overrides.
 let tested = false
 ServerEvents.tick(event => {
     if (tested) return
@@ -13,7 +12,6 @@ ServerEvents.tick(event => {
     const Mth = Java.loadClass('net.minecraft.util.Mth')
     const profile = name => new Profile(Mth.createInsecureUUID(), name)
     function player(name) {
-        // FakePlayer supplies a connection, but cannot ride or earn these advancements.
         const p = new ServerPlayer(server, level, profile(name), Info.createDefault())
         p.connection = new Fake(level, profile('Helper')).connection
         p.setPos(pos.getX(), pos.getY(), pos.getZ())

@@ -13,7 +13,6 @@ function initializeCoreMod() {
                     sub.values.size() !== 2 || sub.values.get(0) !== 'priority') break;
                 var priority = sub.values.get(1);
                 if (priority[0] !== 'Lnet/neoforged/bus/api/EventPriority;' || priority[1] !== 'HIGHEST') break;
-                // Let PlayerRevive cancel a downing at HIGHEST before Extractrooms ends the run.
                 priority[1] = 'HIGH';
                 return node;
             }

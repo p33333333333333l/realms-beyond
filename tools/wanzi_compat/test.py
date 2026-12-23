@@ -102,7 +102,6 @@ def main():
             parser.error(f"expected one locked dual-side artifact for {provider}/{project}")
         inputs.append(matches[0])
 
-    # Inspect the client-only bytecode even without optional client Minecraft libraries.
     punchy = [entry for entry in by_side["client"].values()
               if (entry["source"] or {}).get("provider") == "modrinth"
               and entry["source"].get("project_id") == "8aoMKplv"]
@@ -110,7 +109,6 @@ def main():
         parser.error("expected one locked client-only artifact for modrinth/8aoMKplv")
     inputs.append(punchy[0])
 
-    # The settings pages live in four projects, including client-only Snappy Blocks.
     for project in (1715908, 1709833, 1779874, 1717907):
         menu, = (e for e in by_side["client"].values() if (e["source"] or {}).get("provider") == "curseforge"
                  and e["source"].get("project_id") == project)
@@ -121,7 +119,6 @@ def main():
         entry, = (e for e in locked if e["side"] == side and (e["source"] or {}).get("project_id") == project)
         inputs.append(entry)
 
-    # Blur, Kaleidoscope Cookery, Villages & Pillages, Mouse Tweaks, It Takes a Pillage, Slime Jump and Slime Merger.
     for project, side in (("NK39zBp2", "client"), ("v17FatAc", "both"),
                           ("klXONLDA", "both"), ("aC3cM3Vq", "client"), ("QOJOg1gE", "both"),
                           ("m7rNOr2S", "both"), (821147, "both")):
@@ -144,7 +141,6 @@ def main():
     maidtask, = (e for e in locked if e["side"] == "both" and (e["source"] or {}).get("project_id") == 1618047)
     logging_mod, = (e for e in locked if e["side"] == "both" and (e["source"] or {}).get("project_id") == "J8yr3TFW")
     fetch_mods([*inputs, original, breeding, emoji, railways, maidtask, logging_mod], cache_path, strict_cache=True)
-    # Recheck the bridge if the upstream task starts using player breaks or Timber itself.
     code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(logging_mod),
                                     "studio.fantasyit.maid_useful_task.task.MaidTreeTask",
                                     "studio.fantasyit.maid_useful_task.util.MaidUtils"], text=True)
@@ -167,14 +163,12 @@ def main():
                                         f"com.maidsmart.task.{task}"], text=True)
         if "boolean isHidden(" in code or f"// String maid_smart:{uid}\n" not in code:
             parser.error(f"recheck MaidGatheringVisibility: {task} changed its visibility or ID")
-    # Visibility must depend on the available weapons, not the maid's current equipment.
     code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(promaid),
                                     "com.maidsmart.combat.MaidSpearTask"], text=True)
     enabled = code.partition("boolean isEnable(")[2].split("\n\n")[0]
     if ("boolean isHidden(" in code or "SpearCoreCompat.iconStack:" not in enabled
             or "ItemStack.isEmpty:" not in enabled or "aload_1" in enabled):
         parser.error("recheck MaidSpearVisibility: Promaid changed its visibility or equipment checks")
-    # Both single cuts and the batch log remover must still pass the same two guards.
     access = "com.vodmordia.railwaysuntold.util.block.ChunkSafeBlockAccess"
     code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(railways), access], text=True)
     for method in ("setBlockStateNonBlocking", "setBlockStateWithChunk"):
@@ -183,13 +177,11 @@ def main():
             parser.error(f"recheck RailClearing: {method} no longer uses the guarded writer")
     if "void clearContainerContents(" not in code:
         parser.error("recheck RailClearing before updating Railways Untold")
-    # The GIF path already uses executeBlocking; redirect only the static image registration.
     code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(emoji),
                                     "com.hrznstudio.emojiful.api.Emoji"], text=True)
     load = code.partition("private void loadImage();")[2].split("\n\n")[0]
     if load.count("TextureManager.register:") != 1 or "Minecraft.execute" in load:
         parser.error("recheck Emojiful texture registration before applying EmojiTextures")
-    # AnimalPages redirects one recipe lookup per JEB category in registerRecipes.
     code = subprocess.check_output([java_home / "bin/javap", "-c", "-classpath", cache_path(breeding),
                                     "com.christofmeg.justenoughbreeding.rei.REIUtils"], text=True)
     registration = code.partition("void registerRecipes(")[2].split("\n  public ")[0]
@@ -211,7 +203,6 @@ def main():
         rebuilt = work / "rei.jar"
         subprocess.run([java, "-classpath", compile_path, ROOT / rei_tool, cache_path(original), rebuilt],
                        cwd=work, check=True)
-        # Different JDKs may compress identical JAR entries differently.
         with ZipFile(rebuilt) as actual, ZipFile(cache_path(rei)) as expected:
             if actual.namelist() != expected.namelist() or any(
                     actual.read(name) != expected.read(name) for name in expected.namelist()):

@@ -1,6 +1,3 @@
-// Compat 2.9.7 Patch.2 ships optional recipes even when their items are absent.
-// Skip only the affected IDs before RecipeManager tries to decode the ingredients.
-// Compat's built-in world packs override the after_mods stage.
 ServerEvents.generateData('last', event => {
     if (!Platform.isLoaded('kaleidoscope_compat') ||
         String(Platform.getInfo('kaleidoscope_compat').getVersion()) !== '2.9.7-neoforge+mc1.21.1') return
@@ -13,7 +10,6 @@ ServerEvents.generateData('last', event => {
     }
 
     if (!Platform.isLoaded('farmersdelight')) {
-        // The always-on pack also duplicates Create's bread recipes for the same dough tag.
         skip('farmersdelight', '', 'bread_from_smelting bread_from_smoking cod_roll honey_glazed_ham_block kelp_roll roasted_mutton_chops salmon_roll steak_and_potatoes tomato_seeds')
         skip('farmersdelight', 'chopping_board/add/', 'apple_pie_slice cabbage_leaf cake_slice chocolate_pie_slice kelp_roll_slice pumpkin_slice sweet_berry_cheesecake_slice')
         skip('farmersdelight', 'pot/add/', 'bacon_and_eggs beef_patty cooked_bacon cooked_chicken_cuts cooked_cod_slice cooked_mutton_chops cooked_salmon_slice')

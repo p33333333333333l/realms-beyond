@@ -2,7 +2,6 @@ package wanzi.compat;
 
 import net.minecraft.locale.Language;
 
-/** Translate literal client menu text before layout. Never change stored values. */
 public final class MenuText {
     private MenuText() {}
 

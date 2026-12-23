@@ -1,4 +1,3 @@
-// Run with node tests/test_country_roads.js.
 const assert = require('node:assert/strict')
 const config = { roadsInOldChunks: true }
 const queued = []
@@ -65,7 +64,6 @@ assert.deepEqual(queued, [spawn, missing])
 scan(true)
 assert.equal(queued.length, 2)
 
-// The second player leaves the overworld just before their first turn.
 reads.length = 0
 players.push(pos(512, 512))
 scan(true, 1, 14)

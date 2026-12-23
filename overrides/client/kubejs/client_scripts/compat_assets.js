@@ -1,4 +1,3 @@
-// Minecraft 1.21.1 reads the generated pack last, including on the initial reload.
 (() => {
   const Minecraft = Java.loadClass('net.minecraft.client.Minecraft')
   const PackType = Java.loadClass('net.minecraft.server.packs.PackType')
@@ -14,8 +13,6 @@
     return Math.max(-45, Math.min(45, Math.sign(angle) * Math.round(Math.abs(angle) / 22.5) * 22.5))
   }
 
-  // Bake whole turns of 90 degrees into cuboids and their UV directions.
-  // This keeps the wind charge animation and the blaze balloon's 135-degree fins when we quantize the remainder.
   function rotateQuarter(element, origin) {
     const from = element.from
     const to = element.to
@@ -64,8 +61,6 @@
   }
 
   function patchAngel(text) {
-    // Promaid uses custom flight rather than vanilla elytra. Use TLM's supported entity queries
-    // to select its existing airborne pose, excluding swimming and riding.
     const flying = '(!query.is_on_ground && !query.is_in_water && !query.is_riding)'
     const patched = text.split('"(-7.5+(1-0.7)*ysm.head_pitch))+(ctrl.elytra_fly==true?-30:0)"')
       .join('"(-7.5+(1-0.7)*ysm.head_pitch)+(ctrl.elytra_fly==true?-30:0)"')
@@ -73,8 +68,6 @@
     return patched === text ? null : patched
   }
 
-  // Baby snail sit vectors contain the easing name instead of coordinates. Hold the
-  // existing end pose of hide, the transition into sit, without changing other clips.
   function patchSnail(text) {
     const file = JSON.parse(text)
     const clips = file.animations
@@ -106,8 +99,6 @@
   }
 
   ClientEvents.generateAssets('last', event => {
-    // KubeJS injects this callback before the new ResourceManager exists. Open the current
-    // repository selection instead of reading the previous reload's ResourceManager.
     const selected = Minecraft.getInstance().getResourcePackRepository().getSelectedPacks()
     const packs = []
 
@@ -141,7 +132,6 @@
     }
 
     function patchedModel(index, location, supplier, rotateY) {
-      // Respect any pack selected above the original, including manual model overrides.
       for (let higher = index + 1; higher < packs.length; higher++) {
         if (packs[higher].resources.getResource(PackType.CLIENT_RESOURCES, location) != null) return
       }
@@ -149,7 +139,6 @@
     }
 
     try {
-      // Rhino's interpreted mode does not reliably support block-scoped const in try/loops.
       var iterator = selected.iterator()
       while (iterator.hasNext()) {
         var pack = iterator.next()
@@ -159,7 +148,6 @@
       for (let index = 0; index < packs.length; index++) {
         var source = packs[index]
         if (source.id === 'file/Vanilla_Ultra_0.9.zip') {
-          // Vanilla Ultra 0.9's uppercase Light_gray_candle_s.png is identical to candle_s.png.
           aliasMissing(source.resources, 'minecraft', 'textures/block/candle_s.png', 'textures/block/light_gray_candle_s.png')
         } else if (source.id === 'mod_resources' || source.id === 'mod/clockwork') {
           for (let i = 1; i <= 4; i++) {
@@ -167,7 +155,6 @@
               'sounds/clockwork_barrel_crossbow_loading_' + i + '.ogg')
           }
         } else if (source.id === 'vanilla') {
-          // Spawn 4.0.8 uses the pre-1.21 asset names. The audio hashes are unchanged.
           var music = { hal2: 'living_mice', hal3: 'haggstrom', piano3: 'mice_on_venus' }
           for (var old of Object.keys(music)) {
             aliasMissing(source.resources, 'minecraft', 'sounds/music/game/' + music[old] + '.ogg', 'sounds/music/game/' + old + '.ogg')
@@ -185,8 +172,6 @@
       patchMod('maid_smart', 'animation/bullet_angel.animation.json', patchAngel, 'promaid')
       patchMod('crittersandcompanions', 'animations/entity/baby_snail.animation.json', patchSnail)
       patchMod('create_things_and_misc', 'models/custom/blazeblock.json', text => patchModel(text, true))
-      // These models export unassigned faces as #missing. Keep the existing UVs,
-      // including transparent areas, and bind only to the doll's own atlas.
       for (var id of [155, 271, 280, 350, 368, 500, 505, 587, 596]) {
         var doll = 'block/doll/doll_' + id
         patchMod('kaleidoscope_doll', 'models/' + doll + '.json', text => {

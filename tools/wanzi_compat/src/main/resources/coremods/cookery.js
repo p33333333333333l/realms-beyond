@@ -15,7 +15,6 @@ function singleCall(node, name, desc, owner, target, signature) {
     throw new Error('Expected one ' + target + ' in ' + node.name + '.' + name);
 }
 
-// Only successful bites reach FoodData.eat. Keep Cookery's quality and serving logic.
 function dishBite(node) {
     var player = 'Lnet/minecraft/world/entity/player/Player;';
     var desc = '(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;'

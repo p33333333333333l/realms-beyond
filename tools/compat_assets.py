@@ -17,8 +17,6 @@ WIND_MODEL = 'minecraft:models/item/wind_charge.json'
 ANGEL = 'maid_smart:animation/bullet_angel.animation.json'
 ANGLES = {-45, -22.5, 0, 22.5, 45}
 
-# Exercise the published callback with fresh PackResources on each invocation. The Java
-# API surface is mocked here; this is not an in-game integration test.
 HARNESS = r'''
 const assert = require('node:assert/strict')
 const fs = require('node:fs')

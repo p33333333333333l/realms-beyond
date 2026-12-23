@@ -1,4 +1,3 @@
-// BlueMap 5.7 caches both terrain and empty tiles, even while markers update.
 (() => {
     const app = window.bluemap
     const viewer = app.mapViewer
@@ -17,7 +16,6 @@
             const map = viewer.map
             if (document.hidden || !map?.isLoaded || !version) return
             if (version !== viewer.tileCacheHash) {
-                // After a missed revision we cannot rely on the last delta alone.
                 const delta = previous === viewer.tileCacheHash && changed ? new Set(changed) : null
                 const layers = [map.hiresTileManager, ...map.lowresTileManager]
                 for (const [level, manager] of layers.entries()) {
@@ -31,7 +29,6 @@
                 viewer.clearTileCache(version)
             } else if (!refreshPending) return
 
-            // If loading fails, the removed tiles are no longer in the managers.
             if (refreshPending) {
                 viewer.updateLoadedMapArea()
                 refreshPending = false

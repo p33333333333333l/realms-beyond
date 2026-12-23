@@ -1,4 +1,3 @@
-// Keybind components resolve on the player's client, including after a rebind.
 ItemEvents.modifyTooltips(event => {
     const key = id => Text.yellow(Text.keybind(id))
     const use = key('key.use')

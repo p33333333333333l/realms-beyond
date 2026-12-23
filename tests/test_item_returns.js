@@ -1,4 +1,3 @@
-// Run with node tests/test_item_returns.js.
 const assert = require('node:assert/strict')
 const keepRule = Symbol('RULE_KEEPINVENTORY')
 const returnSlot = Symbol('RETURN_SLOT')

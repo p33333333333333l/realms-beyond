@@ -1,5 +1,3 @@
-"""Package the client-only offline Simplified Chinese resource pack."""
-
 import io
 import json
 from pathlib import Path
@@ -14,7 +12,6 @@ LANGUAGE_PATH = re.compile(r"assets/[a-z0-9_.-]+/lang/zh_cn\.json")
 
 
 def language_files(assets):
-    # Match */lang/zh_cn.json without glob suppressing permission errors.
     try:
         namespaces = sorted(assets.iterdir())
     except (FileNotFoundError, NotADirectoryError):
@@ -26,6 +23,9 @@ def language_files(assets):
             path.lstat()
         except (FileNotFoundError, NotADirectoryError):
             continue
+        name = path.relative_to(assets.parent).as_posix()
+        if not LANGUAGE_PATH.fullmatch(name):
+            raise ValueError(f"invalid translation resource path: {name}")
         languages.append(path)
     return languages
 
@@ -48,7 +48,6 @@ def resource_json(data):
 
 
 def add_client_i18n_fallback(archive, source):
-    """Add a reproducible resource-pack ZIP to the .mrpack client's overrides."""
     root = Path(source).absolute()
     if not root.is_dir() or root.resolve() != root:
         raise ValueError(f"missing or symlinked I18n fallback directory: {root}")
@@ -69,8 +68,6 @@ def add_client_i18n_fallback(archive, source):
         write_resource_entry(resource_pack, "CREDITS.md", credits)
         for path in languages:
             name = path.relative_to(root).as_posix()
-            if LANGUAGE_PATH.fullmatch(name) is None:
-                raise ValueError(f"invalid I18n fallback resource path: {name}")
             data = json.loads(_read_regular_file(root, path))
             if not isinstance(data, dict) or not data or any(not isinstance(value, str) for value in data.values()):
                 raise ValueError(f"{name}: expected a nonempty JSON object of string values")

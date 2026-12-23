@@ -1,5 +1,3 @@
-"""Rebuild the original 1.21.1 template: python3 tools/resin_camp.py."""
-
 import gzip
 import struct
 from pathlib import Path
@@ -26,8 +24,6 @@ def template():
             raise ValueError(f'Overlapping blocks at {x, y, z}')
         cells[x, y, z] = block
 
-    # Rigid pool ground delta 1 + start height -1 puts local y=2 at foot level.
-    # Only clear the little walkable apron, leaving the surrounding forest intact.
     for z, row in enumerate(('..ppc', '.pcpc', '..ccp'), start=2):
         for x, tile in enumerate(row):
             if tile == '.':
@@ -44,7 +40,6 @@ def template():
 
     for y in range(2, 9):
         put(2, y, 2, 'spruce_log', axis='y')
-    # Alternating skirts with clipped corners; natural leaves decay if cut down.
     for y, radius in enumerate((2, 1, 2, 1, 1, 0), start=5):
         for dx in range(-radius, radius + 1):
             for dz in range(-radius, radius + 1):
@@ -73,7 +68,6 @@ def template():
 
 
 def encode(value):
-    """Big-endian NBT subset used here. Strings and names are ASCII identifiers."""
     if isinstance(value, bytes) and len(value) == 1:
         return 1, value
     if isinstance(value, int):

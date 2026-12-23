@@ -529,7 +529,6 @@ public final class SeaBunnyCoremodTest {
         var expected = read(jar, maid + "entity/task/TaskFeedOwner");
         var rank = expected.methods.stream().filter(m -> m.name.equals("getPriority")
             && m.desc.equals(args + "L" + priority + ";")).findFirst().orElseThrow();
-        // LOWEST still feeds an injured owner. Only NONE skips this slot.
         var guard = new InsnList();
         var allowed = new LabelNode();
         guard.add(new VarInsnNode(Opcodes.ALOAD, 1));
@@ -619,7 +618,6 @@ public final class SeaBunnyCoremodTest {
                 }
             }
         }
-        // beta.22 also defers the center chunk when its mask is not ready.
         check(calls.equals(List.of("masks", "deferred", "defer", "undefer")), "Road gate order: " + calls);
         System.out.println("Checked Country Roads deferAll default, overrides, mismatch guard and deferred registration");
     }
@@ -646,13 +644,11 @@ public final class SeaBunnyCoremodTest {
             calls(cache, "java/util/concurrent/ConcurrentHashMap", "<init>", "()V") == 1,
             "Mixin must create the planner cache even in a -g:none release build");
 
-        // Actual relief from the blocked northern approach, road Y=99 to village street Y=133.
         int[] slope = {99,99,101,103,105,107,108,110,111,112,114,115,117,118,119,121,122,124,125,132,133};
         var path = new ArrayList<int[]>();
         for (int z = -7; z <= 13; z++) path.add(new int[]{-1, z});
         var cliff = StreetAccess.reachable(path, -1, 133, 13, (x, z) -> slope[z + 7]);
         check(!cliff.contains(-7L), "A street outline is not a climbable road");
-        // A switchback can still gain the full 34 blocks when the direct line is impassable.
         path.removeIf(p -> p[1] > -7 && p[1] < 13);
         for (int x = 0; x <= 5; x++) {
             path.add(new int[]{x, -7});
@@ -722,7 +718,6 @@ public final class SeaBunnyCoremodTest {
         check(calls(init, "java/lang/Boolean", "getBoolean", "(Ljava/lang/String;)Z") == reads - 1,
             "Only deferAll should change in RoadGate");
 
-        // Execute the transformed initializer expression without starting RoadGate's executor.
         var writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
         writer.visit(Opcodes.V21, Opcodes.ACC_PUBLIC, "RoadDefaultFixture", null, "java/lang/Object", null);
         var method = writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "value", "()Z", null, null);
@@ -751,7 +746,6 @@ public final class SeaBunnyCoremodTest {
             else System.setProperty(property, previous);
         }
 
-        // A second pass no longer matches. NeoForge's transform logs and swallows script errors.
         var transformer = transformerFor(transforms, gate);
         var run = transformer.getClass().getDeclaredMethod("runCoremod", ClassNode.class);
         run.setAccessible(true);
@@ -888,7 +882,6 @@ public final class SeaBunnyCoremodTest {
         var expected = read(jar, owner);
         var actual = read(jar, owner);
         apply(transforms, actual);
-        // Independently identify the five statements by their literals in the locked JAR.
         var messages = new ArrayList<>(List.of("onRender: {}", "onRender: null", "onRenderEnd: {}", "onRenderEnd: null",
             "processed render pass: {},blur radius animation target: {}, background alpha animation target: {}"));
         for (var m : expected.methods) {
@@ -1011,7 +1004,6 @@ public final class SeaBunnyCoremodTest {
                 }
             }
         }
-        // Prestige uses the first water call and the sole moveInFluid call. Critters keeps the second water call.
         check(anchors.equals(List.of(WATER_CALL, WATER_CALL, FLUID_CALL)),
             "Unexpected LivingEntity.travel anchors in " + jar.getName() + ": " + anchors);
         System.out.println("Checked travel anchors in " + jar.getName());
@@ -1076,7 +1068,6 @@ public final class SeaBunnyCoremodTest {
         check(calls(method, HELPER, "isOnSeaBunnySlime", SLIME_DESC) == 1,
             "Transformed handler must use exactly one slime fallback");
 
-        // Run the real rewritten control flow with probe calls instead of game objects.
         String probe = Probe.class.getName().replace('.', '/');
         method.access = Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC;
         method.desc = "(Ljava/lang/Object;L" + probe + ";)Z";

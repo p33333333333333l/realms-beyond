@@ -1,6 +1,5 @@
 var Op = Java.type('org.objectweb.asm.Opcodes');
 
-// Slime Jump 1.0.0 prints once per collision, even when nothing bounces.
 function removePushLog(node) {
     for (var i = 0; i < node.methods.size(); i++) {
         var m = node.methods.get(i);

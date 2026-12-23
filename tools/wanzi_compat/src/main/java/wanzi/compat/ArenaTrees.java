@@ -9,7 +9,6 @@ public final class ArenaTrees {
     }
 
     public static StructureManager forPlacement(StructureManager manager, FeaturePlaceContext<?> context) {
-        // A generation worker must not wait for the server to load a chunk during shutdown.
         return context.level() instanceof WorldGenRegion region ? manager.forWorldGenRegion(region) : manager;
     }
 }

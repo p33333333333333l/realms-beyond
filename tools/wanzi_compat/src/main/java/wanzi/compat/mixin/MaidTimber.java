@@ -14,8 +14,6 @@ import studio.fantasyit.maid_useful_task.util.WrappedMaidFakePlayer;
 
 @Mixin(value = MaidTreeTask.class, remap = false)
 abstract class MaidTimber {
-    // MaidUtils bypasses ServerPlayerGameMode. Keep its first drop and axe wear, then
-    // notify Timber exactly as for a successful player break, using the maid's own tool.
     @Redirect(method = "tryDestroyBlock", at = @At(value = "INVOKE", target =
             "Lstudio/fantasyit/maid_useful_task/util/MaidUtils;destroyBlock(Lcom/github/tartaricacid/touhoulittlemaid/entity/passive/EntityMaid;Lnet/minecraft/core/BlockPos;)Z"))
     private boolean fellTree(EntityMaid maid, BlockPos pos) {

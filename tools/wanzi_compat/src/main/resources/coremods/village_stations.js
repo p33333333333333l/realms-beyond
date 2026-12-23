@@ -17,8 +17,6 @@ var box = 'net/minecraft/world/level/levelgen/structure/BoundingBox';
 var occupancy = 'com/infiniterailways/terrain/OccupancyIndex';
 var entry = graph + 'VillageNodeSavedData$Entry';
 
-// Match the grid used to snap the platform. With main lines disabled the
-// station still uses MAIN, even when the spawnLine preference is BRANCH.
 function stationGrid(spawn) {
     var code = new InsnList();
     var main = new LabelNode();
@@ -41,9 +39,6 @@ function stationGrid(spawn) {
     return code;
 }
 
-// Proximity planning uses the chosen side of the home village, even if the
-// platform lands in a second village. Check its actual snapped centre before
-// spacing and edge selection, including stations that never get a route.
 function checkNeighbours(method, placement, boxes) {
     var step = placement.getPrevious();
     var direction = step.getPrevious();
@@ -74,8 +69,6 @@ function checkNeighbours(method, placement, boxes) {
     method.instructions.insertBefore(first, code);
 }
 
-// Keep the saved bounds in upstream coordinates. This also works with the
-// unpadded entries already stored by 0.3.1 and cannot accumulate on reload.
 function offset(insns, call, padding) {
     var delta = new InsnList();
     var min = call.name.toLowerCase().indexOf('min') >= 0;
@@ -96,7 +89,6 @@ function protectVillages(node) {
         for (var call = insns.getFirst(); call !== null; call = call.getNext()) {
             if (method.name === 'getStationsNear' && call.getOpcode() === Opcodes.INVOKEVIRTUAL &&
                 call.owner === 'net/minecraft/server/level/ServerLevel' && call.name === 'getSeed') {
-                // Snapshot all confirmed boxes once, after the parallel predictions finish.
                 boxes = method.maxLocals++;
                 var snapshot = new InsnList();
                 snapshot.add(new InsnNode(Opcodes.DUP));
@@ -105,8 +97,6 @@ function protectVillages(node) {
                 insns.insertBefore(call, snapshot);
             }
             if (call.getOpcode() === Opcodes.INVOKEVIRTUAL && call.desc === '()I') {
-                // Half a 128-block station cell plus 32 blocks for layout drift.
-                // Tracks only need a chunk of clearance around actual buildings.
                 if (call.owner === entry && /^village(Min|Max)[XZ]$/.test(call.name)) {
                     offset(insns, call, routing ? 16 : 96);
                     cached++;
@@ -122,8 +112,6 @@ function protectVillages(node) {
                 neighbours++;
             }
             if (routing && call.owner === occupancy && call.name === 'registerVillageCell' && call.desc === '(II)V') {
-                // Only the assembled village (second loop) needs an impassable
-                // cell. Predictions and possible station exits stay traversable.
                 if (++cells === 2) call.name = 'registerStationCell';
             }
             if (method.name === 'getStationsNear' &&
@@ -194,8 +182,6 @@ function reopenSpawnRoutes(node) {
     return node;
 }
 
-// The normal ladder has exhausted both searches from the same platform end.
-// Reuse whole() with the ordinary proximity budget and the upstream exit rules.
 function retrySpawnExit(node) {
     var patched = 0;
     for (var i = 0; i < node.methods.size(); i++) {
@@ -217,7 +203,7 @@ function retrySpawnExit(node) {
         }
         loadEdge();
         code.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, edge, 'aSide', '()I', false));
-        code.add(new JumpInsnNode(Opcodes.IFGE, fail)); // The main-line planner owns its exit assignments.
+        code.add(new JumpInsnNode(Opcodes.IFGE, fail));
         ['a', 'b'].forEach(function(side) {
             var next = new LabelNode();
             loadEdge();
@@ -234,7 +220,6 @@ function retrySpawnExit(node) {
             code.add(new VarInsnNode(Opcodes.ALOAD, 0));
             loadEdge();
             code.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, edge, side, '()' + station, false));
-            // West (4) and north (6) need the positive exit. East (0) and south (2) need the negative one.
             code.add(new VarInsnNode(Opcodes.ILOAD, dir));
             code.add(new InsnNode(Opcodes.ICONST_2));
             code.add(new InsnNode(Opcodes.IUSHR));
@@ -244,7 +229,7 @@ function retrySpawnExit(node) {
             code.add(new FieldInsnNode(Opcodes.GETFIELD, attempt, side, 'L' + exit + ';'));
             code.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, exit, 'forcedDir', '()I', false));
             code.add(new VarInsnNode(Opcodes.ILOAD, dir));
-            code.add(new JumpInsnNode(Opcodes.IF_ICMPEQ, fail)); // Single-ended station.
+            code.add(new JumpInsnNode(Opcodes.IF_ICMPEQ, fail));
             code.add(new JumpInsnNode(Opcodes.GOTO, retry));
             code.add(next);
         });

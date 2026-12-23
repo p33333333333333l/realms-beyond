@@ -59,7 +59,6 @@ class ResourcePackDefaultsTests(unittest.TestCase):
         settings = properties(shader + '.txt')
         self.assertEqual(settings['RP_MODE'], '3')
         self.assertEqual(settings['NORMAL_MAP_STRENGTH'], '140')
-        # r5.10.1 defaults to high reflections and enables POM for RP_MODE >= 2.
         self.assertNotIn('BLOCK_REFLECT_QUALITY', settings)
         self.assertNotIn('POM', settings)
         self.assertEqual(settings['POM_DISTANCE'], '16')

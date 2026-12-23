@@ -1,4 +1,3 @@
-// Run with node tests/test_recipe_conflicts.js.
 const assert = require('node:assert/strict')
 let recipes
 global.ServerEvents = { recipes: callback => { recipes = callback } }
@@ -35,7 +34,6 @@ const { removed, conversions, paintings } = apply()
 assert.equal(paintings.size, 15)
 assert(paintings.has('kaleidoscope_tavern:mondrian_painting'))
 assert.equal(apply(id => !id.startsWith('kaleidoscope_')).paintings.size, 0)
-// Node permits block-scoped redeclarations that the pack's Rhino rejects on iteration two.
 assert.doesNotMatch(recipes.toString(), /\bfor\s*\([^)]*\)\s*\{[^{}]*\b(?:const|let)\b/)
 const quarkLectern = 'quark:building/crafting/bookshelves/lectern_with_variant_bookshelves'
 for (const alternative of ['nomansland:lectern', 'minecraft:lectern']) {
@@ -56,7 +54,7 @@ for (const [output, inputs] of conversions) {
     if (output.endsWith('_bookshelf') || output.endsWith('_bricks')) {
         assert.deepEqual(inputs, [output.replace('quark:', 'nomansland:')])
     } else if (output !== 'nomansland:thatch') {
-        assert.equal(inputs.length, 2, output) // Never shadow single-item unpacking.
+        assert.equal(inputs.length, 2, output)
         assert(inputs[0].startsWith('cratedelight:'))
         assert.equal(inputs[1], output.startsWith('quark:') ? 'minecraft:string' : 'minecraft:stick')
     }

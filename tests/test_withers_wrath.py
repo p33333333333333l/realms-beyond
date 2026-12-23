@@ -1,5 +1,3 @@
-"""Focused checks for the Wither's Wrath 1.17.1 build patch."""
-
 import os
 from pathlib import Path
 import re
@@ -61,7 +59,6 @@ class WitherRulesTest(unittest.TestCase):
     hook = Path(__file__).resolve().parents[1] / 'overrides/server/kubejs/startup_scripts/wither_drops.js'
 
     def test_rhino_loop_scope(self):
-        # Node accepts repeated block declarations that fail on the server's Rhino.
         source = self.hook.read_text(encoding='utf-8')
         self.assertNotRegex(source, r'\b(?:while|for)\s*\([^{}]*\)\s*\{[^}]*\b(?:const|let)\s+')
 

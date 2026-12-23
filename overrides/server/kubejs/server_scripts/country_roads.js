@@ -1,10 +1,8 @@
-// Country Roads beta.10 only sweeps chunks still in its deferred set.
 const RoadColumns = Java.loadClass('io.github.profetgit.countryroads.world.RoadColumns')
 const RoadGate = Java.loadClass('io.github.profetgit.countryroads.plan.RoadGate')
 const RoadRetrofit = Java.loadClass('io.github.profetgit.countryroads.retro.Retrofit')
 const RoadConfig = Java.loadClass('io.github.profetgit.countryroads.Config')
 
-// Check one row per pass, rotating between spawn and overworld players.
 let roadCenter = 0
 let roadRow = -4
 function advanceRoadRow() {
@@ -24,10 +22,8 @@ ServerEvents.tick(event => {
 
     const source = level.getChunkSource()
     for (let x = cx - 4; x <= cx + 4; x++) {
-        // Rhino keeps the first value of a loop-local const across iterations.
         let chunk = source.getChunkNow(x, cz)
         if (!chunk || RoadColumns.handled(chunk) || RoadGate.deferred(chunk.getPos())) continue
-        // The old-chunk path deduplicates pending work and retains build/inhabited checks.
         RoadRetrofit.onLoad(level, chunk, false)
     }
 })

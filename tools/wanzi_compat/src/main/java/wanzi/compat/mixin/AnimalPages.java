@@ -21,7 +21,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-// JEB is client-only. In multiplayer its REI plugin sees no animal data in the server recipe list.
 @Mixin(targets = "com.christofmeg.justenoughbreeding.rei.REIUtils", remap = false)
 class AnimalPages {
     @Redirect(method = "registerRecipes", require = 6, at = @At(value = "INVOKE",
@@ -33,7 +32,6 @@ class AnimalPages {
         if (!synced.isEmpty() || key == null || !mod.equals(key.getNamespace())
                 || manager.getRecipeIds().anyMatch(id -> mod.equals(id.getNamespace()))) return synced;
 
-        // Read only this category from the installed JAR. Never add recipes to the live manager.
         var mods = ModList.get();
         var root = mods.getModFileById(mod).getFile().findResource("data", mod, "recipe", key.getPath());
         var ops = new ConditionalOps<>(BasicDisplay.registryAccess().createSerializationContext(JsonOps.INSTANCE), ICondition.IContext.EMPTY);

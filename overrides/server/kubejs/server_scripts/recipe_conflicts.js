@@ -1,5 +1,4 @@
 ServerEvents.recipes(event => {
-    // Check both recipes after NeoForge conditions (including Quark's module flags).
     const active = id => event.containsRecipe({ id: id })
     function convert(id, base, output, inputs) {
         if (!active(id) || !active(base)) return
@@ -7,13 +6,11 @@ ServerEvents.recipes(event => {
         event.shapeless(output, inputs).id(id)
     }
 
-    // Single crates still unpack to nine items. The extra ingredient selects the skin.
     const crafting = 'quark:building/crafting/'
     function quarkStorage(name, crate) {
         convert(crafting + 'compressed/' + name, 'cratedelight:' + crate,
             'quark:' + name, ['cratedelight:' + crate, 'minecraft:string'])
     }
-    // Rhino reuses loop scopes. Give each iteration its own callback scope.
     const crops = ['apple', 'beetroot', 'carrot', 'potato', 'golden_apple', 'golden_carrot']
     crops.forEach(crop => quarkStorage(crop + '_crate', crop + '_crate'))
     quarkStorage('berry_sack', 'berry_crate')
@@ -43,10 +40,8 @@ ServerEvents.recipes(event => {
         convert(crafting + brick, 'nomansland:building/' + brick, 'quark:' + brick, ['nomansland:' + brick])
     })
 
-    // Only Quark's thatch unpacks to wheat. Keep dried grass out of that cycle.
     convert('nomansland:building/thatch', crafting + 'thatch', 'nomansland:thatch', ['quark:thatch', 'quark:thatch'])
 
-    // Leave item frames to dyeing. Preserve each painting's dyes, layout and result.
     function paintings(prefix, names) {
         names.forEach(name => {
             const id = prefix + name + '_painting'

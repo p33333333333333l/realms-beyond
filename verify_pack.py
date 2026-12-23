@@ -12,7 +12,6 @@ from pathlib import Path
 BASELINE = {"schema": 1, "minecraft": "1.21.1", "neoforge": "21.1.268", "java": 21}
 SIDES = ("client", "server")
 JAR_PATH = re.compile(r"mods/[^/\\:\x00-\x1f]+(?i:\.jar)")
-# Resource, shader and data packs are client-only; extra user packs in these folders are allowed.
 PACK_PATH = re.compile(r"(?:resourcepacks|shaderpacks|datapacks)/[^/\\:\x00-\x1f]+(?i:\.zip)")
 SHA256 = re.compile(r"[0-9a-fA-F]{64}")
 

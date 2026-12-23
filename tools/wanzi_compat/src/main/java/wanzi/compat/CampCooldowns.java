@@ -22,7 +22,6 @@ public final class CampCooldowns extends SavedData {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, "wanzi_camps");
     }
 
-    // Server thread only. Reserve before clearing, even if the build is interrupted later.
     public long tryStart(UUID owner, long now) {
         String key = owner.toString();
         long remaining = owners.getLong(key) - now;

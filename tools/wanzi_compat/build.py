@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.29.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.30.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
@@ -48,20 +48,19 @@ def main():
     version = subprocess.check_output([javac, "-version"], text=True).strip()
     if version.split()[1].split(".")[0] != "21":
         parser.error(f"JDK 21 is required, found {version}")
-    # Use the official REI API, never a previously built client patch.
     entries = load_lock(ROOT.parents[1] / "pack.lock.json")["server"].values()
     CACHE.mkdir(exist_ok=True)
     for project in (
-        "YDWv8k6N",  # Renourished Delight
-        "nfn13YXA", "9s6osm5g", "lhGA9TYQ",  # REI, Cloth Config, Architectury
-        "LNytGWDc", "qnQsVE2z", "kjZCvAn6",  # Create, Quark, No Man's Land
-        "1777943",  # Country Roads
-        "DebMSCVn",  # Create: FastSchematicCannon
-        "281993",  # SlimyBoyos
-        "R0bDWFAW",  # Touhou Little Maid
-        "J8yr3TFW", "1709833",  # Maid Useful Task, Profet’s Timber
-        "vxjWPILz", "R7r9n6Wu",  # Infinite Railways, Railways Untold
-        "ePVLCraM", "cuIIkdlx",  # World Liquor, Chinese Food
+        "YDWv8k6N",
+        "nfn13YXA", "9s6osm5g", "lhGA9TYQ",
+        "LNytGWDc", "qnQsVE2z", "kjZCvAn6",
+        "1777943",
+        "DebMSCVn",
+        "281993",
+        "R0bDWFAW",
+        "J8yr3TFW", "1709833",
+        "vxjWPILz", "R7r9n6Wu",
+        "ePVLCraM", "cuIIkdlx",
     ):
         entry, = (e for e in entries if str((e["source"] or {}).get("project_id")) == project)
         artifact = CACHE / entry["sha256"].lower()
@@ -73,7 +72,6 @@ def main():
     with tempfile.TemporaryDirectory(prefix="wanzi-compat-", dir=args.output.parent) as temporary:
         work = Path(temporary)
         classes = work / "classes"
-        # Server installs lack client GUI and texture APIs. Never package compile-only stubs.
         gui = ["-sourcepath", ROOT / "src/compileOnly", "-implicit:none"] if args.side == "server" else []
         subprocess.run([
             javac, *gui, "--release", "21", "-proc:none", "-g:none", "-encoding", "UTF-8",

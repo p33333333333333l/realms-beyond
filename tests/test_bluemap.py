@@ -62,7 +62,7 @@ class TileUpdatesTest(unittest.TestCase):
         state = self.state.read_bytes()
         tile = self.tile('world/tiles/1/x1/z0.png')
         partial = self.scan()
-        self.state.write_bytes(state)  # Simulate stopping between the two replacements.
+        self.state.write_bytes(state)
         tile.unlink()
         repaired = self.scan()
         self.assertNotIn(repaired['version'], (initial['version'], partial['version']))

@@ -13,7 +13,6 @@ import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
-/** Punchy retries the same directory listing for every missing alternate profile. */
 public final class CatalogResources implements ResourceManager {
     private record Query(String path, Predicate<ResourceLocation> filter) {}
 
@@ -24,7 +23,6 @@ public final class CatalogResources implements ResourceManager {
         this.source = source;
     }
 
-    // A new wrapper is local to one buildMixCatalog call, including on reload or failure.
     public static ResourceManager wrap(ResourceManager source) {
         return source == null ? null : new CatalogResources(source);
     }

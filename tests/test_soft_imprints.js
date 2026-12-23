@@ -1,5 +1,3 @@
-// A reload listener lives across world changes. Only the current world's
-// render data should be invalidated, including on repeated texture reloads.
 const assert = require('node:assert/strict')
 let current = null
 let listener
@@ -14,7 +12,7 @@ global.NativeEvents = { onEvent(name, register) {
   register({ registerReloadListener(value) { listener = value } })
 } }
 require('../overrides/client/kubejs/startup_scripts/soft_imprints.js')
-listener.onResourceManagerReload() // title screen
+listener.onResourceManagerReload()
 function world() {
   const sprites = new Set([0, 7, -1])
   return { sprites, getBlockRenderCache: () => ({ clearIf(test) {

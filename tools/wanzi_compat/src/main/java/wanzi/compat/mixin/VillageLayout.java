@@ -12,8 +12,6 @@ import wanzi.compat.VillageWork;
 
 @Mixin(value = VillageOracle.class, remap = false)
 abstract class VillageLayout {
-    // Mark only the layout pass. Keep the upstream palette lock and retry loop,
-    // and leave broad structure scans on the cheap height approximation.
     @ModifyArg(method = "lambda$footprint$14", at = @At(value = "INVOKE",
         target = "Lio/github/profetgit/countryroads/world/VillageOracle;jigsaw(Ljava/util/function/Supplier;)Ljava/lang/Object;"))
     private static Supplier<?> wanzi$layout(Supplier<?> work) {

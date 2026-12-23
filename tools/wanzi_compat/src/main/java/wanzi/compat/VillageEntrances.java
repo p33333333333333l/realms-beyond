@@ -15,7 +15,6 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 public final class VillageEntrances {
     private VillageEntrances() {}
 
-    // Run after decoration, before lighting. Only inspect new village sections with doors.
     public static void clear(WorldGenRegion region, ChunkAccess chunk) {
         if (!chunk.hasAnyStructureReferences()) return;
         var structures = region.registryAccess().registryOrThrow(Registries.STRUCTURE);
@@ -44,7 +43,6 @@ public final class VillageEntrances {
 
     private static void clearStep(WorldGenRegion region, BlockPos door, Direction side) {
         var pos = door.relative(side);
-        // A neighbouring chunk may already contain player builds.
         if (region.getChunk(pos).getPersistedStatus().isOrAfter(ChunkStatus.FEATURES)) return;
         if (!region.getBlockState(pos.below()).is(BlockTags.STAIRS)) return;
         for (int y = 0; y < 2; y++) {

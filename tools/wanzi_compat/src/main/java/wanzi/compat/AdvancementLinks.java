@@ -8,10 +8,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
-// Called only by the client script. Never run a command or parse player chat.
 public final class AdvancementLinks {
-    // The link lives exactly as long as the local chat line. A server-supplied
-    // hover event with identical text is not a link.
     private static final class Link extends HoverEvent {
         final String key;
         final Component tooltip;
@@ -51,8 +48,6 @@ public final class AdvancementLinks {
                 ? link.tooltip : null;
     }
 
-    // The announcement can arrive before the unlock packet. Resolve against the
-    // current player's tree at click time, not the sender's progress or a cached ID.
     public static AdvancementNode find(Style style, AdvancementTree tree) {
         if (!(style.getHoverEvent() instanceof Link target)) return null;
         String text = target.tooltip.getString();

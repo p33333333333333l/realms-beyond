@@ -1,5 +1,3 @@
-// The three-argument scene overload supplies ponderjs:basic (5 × 10 × 5).
-// Repaint its whole floor before revealing it. All coordinates are local.
 Ponder.registry(event => {
   const tap = 'nomansland:tap'
   const resin = 'nomansland:resin'
@@ -25,7 +23,6 @@ Ponder.registry(event => {
     world.showSection(select.layers(1, 3), 'down')
     scene.idle(8)
 
-    // A low skirt on the far side leaves the north face clear for the tap.
     const leaves = 'minecraft:spruce_leaves[persistent=false,distance=1]'
     const tips = 'minecraft:spruce_leaves[persistent=false,distance=2]'
     world.setBlock([1, 3, 2], leaves, false)
@@ -87,7 +84,6 @@ Ponder.registry(event => {
     world.setBlocks(select.fromTo(4, 0, 0, 4, 0, 4), 'minecraft:sand', false)
     scene.showBasePlate()
 
-    // Reveal a bend in the river one cross-section at a time.
     for (let z = 0; z < 5; z++) {
       world.setBlock([0, 1, z], 'minecraft:grass_block', false)
       world.setBlocks(select.fromTo(1, 1, z, 3, 1, z), 'minecraft:water', false)

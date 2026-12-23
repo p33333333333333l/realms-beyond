@@ -1,4 +1,3 @@
-// Simulate renderer registration and verify the opt-out and fallback paths.
 const assert = require('node:assert/strict')
 const registry = {}
 const world = {}

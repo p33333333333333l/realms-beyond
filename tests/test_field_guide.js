@@ -1,4 +1,3 @@
-// Run with node tests/test_field_guide.js.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -19,7 +18,6 @@ for (const group of ['discovery', 'hints']) {
 }
 assert.equal(advances.get('wanzi:discovery/root').display.show_toast, false)
 
-// Each stamp must come from the same player's travel record. Any one flight suffices.
 const ticket = advances.get('wanzi:discovery/ticket')
 assert.deepEqual(ticket.requirements, [['chest_boat'], ['train'], ['glide', 'dragonfly', 'wings']])
 for (const stamp of ticket.requirements.flat()) {
@@ -32,7 +30,6 @@ for (const stamp of ticket.requirements.flat()) {
     assert.deepEqual(check.predicate.type_specific, { type: 'minecraft:player', advancements: { [source]: true } })
 }
 
-// One guaranteed item per break; both crops are possible but neither must come from the drop.
 const data = path.join(overrides, 'server/kubejs/data/wanzi')
 const { pools } = JSON.parse(fs.readFileSync(path.join(data, 'loot_table/tumbleweed.json'), 'utf8'))
 assert.equal(pools.length, 1)
@@ -40,7 +37,7 @@ assert.equal(pools[0].rolls, 1)
 assert.ok(pools[0].entries.every(entry => entry.type === 'minecraft:item'))
 const melons = advances.get('wanzi:discovery/melons')
 assert.equal(melons.display.title, '风吹过瓜田')
-assert.equal(melons.requirements, undefined) // Default AND, not either seed.
+assert.equal(melons.requirements, undefined)
 for (const crop of ['melon', 'pumpkin']) {
     assert.ok(pools[0].entries.some(entry => entry.name === `minecraft:${crop}_seeds`))
     const criterion = melons.criteria[crop]
@@ -53,7 +50,6 @@ const camp = advances.get('wanzi:discovery/resin_camp').criteria.camp
 assert.equal(camp.trigger, 'minecraft:location')
 assert.equal(camp.conditions.player[0].predicate.location.structures, 'wanzi:resin_camp')
 
-// Picking up either tool or using it on another surface isn't building a boardwalk.
 const boardwalk = advances.get('wanzi:discovery/boardwalk')
 assert.equal(boardwalk.requirements, undefined)
 for (const [step, tool] of [['measure', 'quark:abacus'], ['pave', 'quark:trowel']]) {
@@ -65,7 +61,6 @@ for (const [step, tool] of [['measure', 'quark:abacus'], ['pave', 'quark:trowel'
     ])
 }
 
-// Offsets are relative to the block placed last, not the player or the clicked face.
 const oven = advances.get('wanzi:discovery/outbox').criteria.oven
 assert.equal(oven.trigger, 'minecraft:placed_block')
 const [top, middle, bottom] = oven.conditions.location
@@ -84,7 +79,6 @@ assert.deepEqual(lift.conditions.location, [
     }))
 ])
 
-// Flour and dough count across separate pickups, not just in the same inventory.
 const dough = advances.get('wanzi:discovery/dough')
 assert.equal(dough.display.icon.id, 'kaleidoscope_cookery:flour')
 assert.equal(dough.requirements, undefined)
@@ -98,14 +92,13 @@ assert.deepEqual(advances.get('wanzi:discovery/bread_bag').criteria.bread_bag, {
     trigger: 'minecraft:recipe_crafted', conditions: { recipe_id: 'cratedelight:bread_bag' }
 })
 const tasting = advances.get('wanzi:discovery/one_filling')
-assert.equal(tasting.requirements, undefined) // All three meals, not three bites of the same food.
+assert.equal(tasting.requirements, undefined)
 for (const food of ['baozi', 'dumpling', 'meat_pie']) {
     assert.deepEqual(tasting.criteria[food], {
         trigger: 'minecraft:consume_item', conditions: { item: { items: `kaleidoscope_cookery:${food}` } }
     })
 }
 
-// Keep key components intact until rendering, rather than substituting default keys.
 const Text = { keybind: key => ({ key }), join: (...parts) => parts, yellow: x => x, gray: x => x }
 function load(file, globals) {
     const filename = path.join(overrides, file)
@@ -131,7 +124,6 @@ for (const [item, key] of [
 
 assert.equal(tips.has('create:copper_nugget'), false, 'Copper nuggets no longer supply machine gun turrets')
 
-// REI keeps production recipes visible and hides only the compatibility inputs and conversions.
 const hiddenItems = [], hiddenRecipes = []
 load('client/kubejs/client_scripts/unified_materials.js', {
     RecipeViewerEvents: {
@@ -238,7 +230,6 @@ assert.ok(!diner.done.has('wanzi:discovery/dinner'))
 eat('dinnerware:oak_plate_block', 0)
 assert.ok(diner.done.has('wanzi:discovery/dinner'))
 
-// Riding a plain boat, falling off a ledge and trying to take off under cover don't count.
 const mount = p => native.VanillaGameEvent({ getVanillaEvent: () => classes.GameEvent.ENTITY_MOUNT, getCause: () => p })
 for (const props of [{ ride: {} }, { ride: new ChestBoat(), spectator: true }, { ride: null }]) {
     const rider = player('rider', props)
@@ -269,9 +260,8 @@ for (const p of [flier, observer, pilot]) assert.ok(!p.done.has('wanzi:discovery
 boost('flier')
 assert.ok(flier.done.has('wanzi:discovery/wings'))
 
-// The native tree now carries the gameplay descriptions. Every optional goal belongs to it.
 const discovery = [...advances].filter(([id]) => id.startsWith('wanzi:discovery/'))
-assert.equal(discovery.length, 22) // root and 21 goals
+assert.equal(discovery.length, 22)
 for (const [id, goal] of discovery) {
     assert.ok(goal.display.title && goal.display.description, id)
     const seen = new Set()
@@ -317,7 +307,6 @@ const guide = vm.createContext({
         static translatable(key) {
             if (!key.startsWith('guide.wanzi.')) return { getString: () => 'localized:' + key }
             for (const lang of languages) assert.ok(lang[key], key)
-            // Simulate Rhino exposing Java String methods on a translated value.
             return { getString: () => ({ toString: () => languages[0][key] }) }
         }
     } },
@@ -334,7 +323,6 @@ assert.equal(guide.guideAction('find.hint'), '对准目标按Z查')
 quickKey = 'F8'
 assert.equal(guide.guideAction('find.hint'), '对准目标按F8查')
 
-// An announcement may only focus a widget the player can already see.
 const hidden = done => ({ getDisplay: () => ({ isHidden: () => true }), getProgress: () => ({ isDone: () => done }) })
 for (const widget of [null, hidden(false)]) {
     assert.equal(guide.guideShow({ getAdvancementWidget: () => widget }, {}), false)
@@ -342,7 +330,6 @@ for (const widget of [null, hidden(false)]) {
 const revealed = hidden(true)
 assert.equal(guide.guideVisibleWidget({ getAdvancementWidget: () => revealed }, {}), revealed)
 
-// The click opening the tree can still dispatch a drag. A fresh press should pan normally.
 const guideScreen = vm.runInContext('new GuideScreen()', guide)
 function guideEvent(name, x = 160, y = 120, delta = -1) {
     let cancelled = false
@@ -366,7 +353,6 @@ assert.ok(guideEvent('MouseDragged'))
 assert.ok(guideEvent('KeyPressed'))
 assert.ok(!guideEvent('KeyPressed'))
 
-// Looking up a mob must not require a known item, a synced advancement or a unique display name.
 const shelf = vm.runInContext('guideShelf', guide)
 const species = vm.runInContext('guideSpecies', guide)
 const lookup = () => vm.runInContext('guideFind', guide)
@@ -422,7 +408,7 @@ for (const [id, icon] of cards) {
     const answer = aim(id)
     assert.equal(answer.icon, icon)
     assert.equal(quickLookup().name, answer.name)
-    quickPress() // Don't replace a screen that is already open.
+    quickPress()
     assert.equal(lookup().name, answer.name)
     assert.ok(answer.name && answer.action && !answer.action.includes('{'))
 }
@@ -449,7 +435,6 @@ assert.equal(lookup().state, 'own')
 assert.equal(aim('minecraft:cat', wolf).action, guide.guideAction('find.care.cat'))
 assert.match(aim('spawn:hamster', wolf).action, /key.sneak.*key.use/)
 assert.match(aim('touhou_little_maid:maid', wolf).action, /面板.*播种/)
-// Tamed critters should show their actual uses, not the generic sit/follow hint.
 for (const [id] of cards.filter(([id]) => id.startsWith('crittersandcompanions:'))) {
     if (shelf[species[id].group][0] === 'tame') {
         assert.equal(aim(id, wolf).action, guide.guideAction('find.care.' + id.split(':')[1]))
@@ -513,7 +498,6 @@ for (const [width, height] of guideSizes) {
     }
 }
 
-// Click the actual chat handler, including announcements from another player's tree.
 const chat = vm.runInContext('new GuideChat()', guide)
 const links = vm.runInContext('GuideLinks', guide)
 const screenType = vm.runInContext('GuideScreen', guide)

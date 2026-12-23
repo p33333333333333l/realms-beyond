@@ -6,8 +6,6 @@ function translate(name) {
     return new MethodInsnNode(Opcodes.INVOKESTATIC, 'wanzi/compat/MenuText', name, '(' + type + ')' + type, false);
 }
 
-// Menu factories push fixed English display strings. Do not translate IDs, paths,
-// option keys or fallback strings used by the other mods' own language lookups.
 function menu(names, blast) {
     return function (node) {
         for (var i = 0; i < node.methods.size(); i++) {
@@ -42,8 +40,6 @@ function result(method, helper) {
     };
 }
 
-// Only localize the display argument, including values selected by a switch.
-// Leave the CycleButton callbacks and YACL boolean bindings untouched.
 function optionLabels(node) {
     for (var i = 0; i < node.methods.size(); i++) {
         var code = node.methods.get(i).instructions;

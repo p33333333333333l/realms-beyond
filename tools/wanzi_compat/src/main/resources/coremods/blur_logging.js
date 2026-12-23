@@ -1,7 +1,5 @@
 var Op = Java.type('org.objectweb.asm.Opcodes');
 
-// Blur 6.3.1: match the argument setup too, so no screen name or Object[] is
-// built for these messages. Never scan across unrelated code to find debug().
 function skipFrameLogs(node) {
     var screen = [Op.INVOKESTATIC, Op.INVOKEVIRTUAL, Op.INVOKEVIRTUAL];
     var targets = [Op.ICONST_3, Op.ANEWARRAY,
@@ -23,7 +21,7 @@ function skipFrameLogs(node) {
             if (format.cst === m.name + ': {}') args = screen;
             else if (format.cst === m.name + ': null') args = [];
             else if (m.name === 'onRenderEnd' && format.cst === pass) args = targets;
-            else continue; // Keep diagnostics about repeated render calls.
+            else continue;
 
             var end = j + 2 + args.length;
             var call = ops[end];

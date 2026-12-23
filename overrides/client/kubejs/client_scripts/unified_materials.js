@@ -1,4 +1,3 @@
-// Keep one-way conversions usable without advertising their inputs as production routes.
 RecipeViewerEvents.removeEntries('item', event => {
     event.remove('create:wheat_flour')
     event.remove('create:dough')

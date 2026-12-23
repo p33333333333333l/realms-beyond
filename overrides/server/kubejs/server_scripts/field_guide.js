@@ -5,7 +5,6 @@ const Revive = Java.loadClass('team.creative.playerrevive.server.PlayerReviveSer
 const ReviveMod = Java.loadClass('team.creative.playerrevive.PlayerRevive')
 const FieldRules = Java.loadClass('net.minecraft.world.level.GameRules')
 
-// Hidden criteria keep one-time hints per player and world, even across death.
 function rescueHint(helper, down) {
     if (helper === down || helper.isSpectator() || !helper.isAlive() || helper.distanceToSqr(down) > 144) return
     if (helper.isAdvancementDone('wanzi:hints/rescue') || Revive.isBleeding(helper)) return
@@ -23,8 +22,6 @@ PlayerEvents.respawned(event => {
     player.unlockAdvancement('wanzi:hints/return')
 })
 
-// These mods expose state rather than an equip/glide/down event. Only look
-// for other players while someone is actually down, in that dimension.
 PlayerEvents.tick(event => {
     const player = event.player
     if (player.tickCount % 10 || player.isSpectator()) return
@@ -39,14 +36,12 @@ PlayerEvents.tick(event => {
         player.unlockAdvancement('wanzi:discovery/glide')
     }
     const ride = player.getVehicle()
-    // State 1 is flight mode. Walking off a ledge or pressing jump under a ceiling isn't a flight.
     if (ride instanceof Dragonfly && ride.getState() === 1 && !ride.onGround() &&
             !player.isAdvancementDone('wanzi:discovery/dragonfly')) {
         player.unlockAdvancement('wanzi:discovery/dragonfly')
     }
 })
 
-// Clockwork attaches the boost to the flier before spawning it, even in a crowd.
 EntityEvents.spawned('clockwork:clockwork_wings_boost_projectile', event => {
     const target = event.entity.getAttachedEntityUUID()
     if (target.isEmpty()) return

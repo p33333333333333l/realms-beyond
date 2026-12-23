@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(value = MinecraftServer.class, remap = false)
 abstract class VillageSpawn {
-    // Change only the starting chunk. Vanilla still checks the surface and places the bonus chest.
     @Redirect(method = "setInitialSpawn", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/biome/Climate$Sampler;findSpawnPosition()Lnet/minecraft/core/BlockPos;"))
     private static BlockPos wanzi$villageSpawn(Climate.Sampler sampler, ServerLevel level,
@@ -20,7 +19,6 @@ abstract class VillageSpawn {
         BlockPos origin = sampler.findSpawnPosition();
         if (!level.structureManager().shouldGenerateStructures()) return origin;
 
-        // Bound the search in placement rings, even for worlds with no village biomes.
         BlockPos village = level.findNearestMapStructure(StructureTags.VILLAGE, origin, 6, false);
         return village != null ? village : origin;
     }

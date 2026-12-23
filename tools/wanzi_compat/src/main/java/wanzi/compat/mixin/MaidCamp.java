@@ -32,7 +32,6 @@ abstract class MaidCamp {
                 player.displayClientMessage(Component.translatable("wanzi.camp.wait", minutes / 60, minutes % 60), true);
             }
         }
-        // End this assignment rather than retrying every tick or clearing land unattended later.
         built = true;
         callback.cancel();
     }

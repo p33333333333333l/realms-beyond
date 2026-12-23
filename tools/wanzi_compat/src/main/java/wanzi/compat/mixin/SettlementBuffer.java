@@ -31,7 +31,6 @@ abstract class SettlementBuffer {
     @Unique private static final TagKey<Structure> WANZI_RAIDERS = TagKey.create(Registries.STRUCTURE,
             ResourceLocation.fromNamespaceAndPath("wanzi_compat", "raider_sites"));
 
-    // All rolls for this chunk are final, but no references, terrain or blocks have been written yet.
     @Inject(method = "createStructures", at = @At("TAIL"))
     private void wanzi$separateSites(RegistryAccess access, ChunkGeneratorStructureState state,
                                      StructureManager manager, ChunkAccess chunk, StructureTemplateManager templates,
@@ -53,7 +52,6 @@ abstract class SettlementBuffer {
         if (kept != null) chunk.setAllStarts(kept);
     }
 
-    // Abridged uses a single structure ID for both ordinary bridges and occupied ones.
     @Unique
     private static boolean wanzi$raiderBridge(StructureStart start, StructureTemplateManager templates) {
         for (var piece : start.getPieces()) {
@@ -70,7 +68,6 @@ abstract class SettlementBuffer {
     private boolean wanzi$nearHome(RegistryAccess access, ChunkGeneratorStructureState state, ChunkAccess chunk,
                                    StructureTemplateManager templates, BoundingBox buffer) {
         var generator = (ChunkGenerator) (Object) this;
-        // Vanilla references a start up to eight chunks away. Search placement cells, not loaded chunks.
         int reach = ChunkStatus.MAX_STRUCTURE_DISTANCE;
         int minX = (buffer.minX() >> 4) - reach, maxX = (buffer.maxX() >> 4) + reach;
         int minZ = (buffer.minZ() >> 4) - reach, maxZ = (buffer.maxZ() >> 4) + reach;
@@ -85,8 +82,6 @@ abstract class SettlementBuffer {
                         ChunkPos pos = spread.getPotentialStructureChunk(seed, x, z);
                         if (pos.x < minX || pos.x > maxX || pos.z < minZ || pos.z > maxZ) continue;
                         if (!spread.isStructureChunk(state, pos.x, pos.z)) continue;
-                        // Use the actual winner in this chunk. Elsewhere reserve every viable residential
-                        // variant of a mixed set. Assemble pieces only; never request a neighbouring chunk.
                         var candidate = pos.equals(chunk.getPos()) ? chunk.getStartForStructure(structure)
                                 : structure.generate(access, generator, generator.getBiomeSource(), state.randomState(),
                                         templates, seed, pos, 0, chunk, structure.biomes()::contains);

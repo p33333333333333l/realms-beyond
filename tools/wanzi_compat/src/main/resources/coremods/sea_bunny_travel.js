@@ -42,8 +42,6 @@ function narrowCrittersRedirect(node) {
         throw new Error('Unexpected Critters travel redirect selector');
     }
 
-    // NeoForge travel has two water calls. Keep Critters on the second only;
-    // Prestige owns ordinal 0 and gains the same slime check there.
     at.values.add('ordinal');
     at.values.add(1);
     return node;
@@ -68,7 +66,6 @@ function extendPrestigeRedirect(node) {
         throw new Error('Unexpected water/lava predicate in ' + node.name);
     }
 
-    // Only substitute the false result. The two original true branches and frames stay intact.
     var fallback = new InsnList();
     fallback.add(new VarInsnNode(Opcodes.ALOAD, 1));
     fallback.add(new MethodInsnNode(Opcodes.INVOKESTATIC, 'wanzi/compat/SeaBunnyTravel',

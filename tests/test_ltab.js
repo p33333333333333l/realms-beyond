@@ -1,4 +1,3 @@
-// Run with node tests/test_ltab.js. Review the templates as well as the functions on update.
 const assert = require('node:assert/strict')
 const mod = require('../pack.lock.json').files.find(entry => entry.source?.project_id === 'fUa6OtBG')
 assert.equal(mod.side, 'both')

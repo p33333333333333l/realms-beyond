@@ -1,5 +1,3 @@
-// The same impulse/chain pair can still be waiting for power in old chunks.
-// Cancel only the first command. The unconditional chain still assembles the mill.
 const MillCommandBlock = Java.loadClass('net.minecraft.world.level.block.CommandBlock')
 const MillCommandEntity = Java.loadClass('net.minecraft.world.level.block.entity.CommandBlockEntity')
 const MillPos = Java.loadClass('net.minecraft.core.BlockPos')

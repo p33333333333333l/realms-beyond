@@ -37,7 +37,6 @@ def main():
     en = read_lang(sys.argv[1])
     zh_path = Path(sys.argv[2]) if len(sys.argv) > 2 else DEFAULT_JSON
     zh = json.loads(zh_path.read_text(encoding="utf-8"))
-    # The shared Minecraft language file also corrects Alterna's advancement text.
     zh.pop("advancements.adventure.very_very_frightening.description", None)
     missing = [k for k in en if k not in zh]
     extra = [k for k in zh if k not in en]

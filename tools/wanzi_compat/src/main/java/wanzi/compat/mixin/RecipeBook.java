@@ -6,7 +6,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// Keep the player's book settings, learned recipes and recipe manager intact. Only skip the UI work.
 @Mixin(targets = "net.minecraft.client.gui.screens.recipebook.RecipeBookComponent")
 class BookPanel {
     @Inject(method = "isVisibleAccordingToBookData", at = @At("HEAD"), cancellable = true)

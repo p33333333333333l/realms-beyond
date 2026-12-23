@@ -23,9 +23,6 @@ abstract class RailSites {
     @Shadow private static List<ChunkPos> candidates(ServerLevel level, RandomSpreadStructurePlacement placement,
                                                     double x, double z, int radius) { throw new AssertionError(); }
 
-    // Direct links have no main-line corridor. Upstream would assemble every candidate
-    // in the entire search disk. Charge for plausible sites without generating chunks
-    // or writing guesses to the persisted cache of confirmed structures.
     @Inject(method = "confirmNear(Lnet/minecraft/server/level/ServerLevel;Lcom/infiniterailways/terrain/TerrainSampler;Lcom/infiniterailways/graph/StructureSites$Maps;DDIZ)V",
             at = @At("HEAD"), cancellable = true)
     private static void predictSites(ServerLevel level, TerrainSampler sampler, StructureSites.Maps maps,
@@ -44,7 +41,6 @@ abstract class RailSites {
                 int cx = pos.getMiddleBlockX(), cz = pos.getMiddleBlockZ();
                 var biome = source.getNoiseBiome(QuartPos.fromBlock(cx), y, QuartPos.fromBlock(cz), climate);
                 if (set.structures().stream().noneMatch(e -> e.structure().value().biomes().contains(biome))) continue;
-                // Include adjacent cells when a house can project across a boundary.
                 for (int i = Math.floorDiv(cx - 16, step); i <= Math.floorDiv(cx + 16, step); i++) {
                     for (int j = Math.floorDiv(cz - 16, step); j <= Math.floorDiv(cz + 16, step); j++) {
                         OccupancyIndex.registerStructureCell(i, j);

@@ -1,4 +1,3 @@
-// Leave the advancement screen in control until the player opens Quick help.
 const GuideId = Java.loadClass('net.minecraft.resources.ResourceLocation')
 const GuideScreen = Java.loadClass('de.dafuqs.paginatedadvancements.client.PaginatedAdvancementScreen')
 const GuideTabs = Java.loadClass('de.dafuqs.paginatedadvancements.PaginatedAdvancementsClient')
@@ -17,7 +16,6 @@ const guideKeys = {
 }
 
 function guideLabel(key) {
-    // Rhino otherwise dispatches .replace() to java.lang.String.replace(char, char).
     return String(GuideText.translatable('guide.wanzi.' + key).getString())
 }
 
@@ -116,8 +114,6 @@ const guideShelf = [
     ]]
 ]
 
-// The crosshair can identify a species, not a translated name (two dragonflies,
-// snails and stick bugs). Work cards use block IDs; other # entries are manual.
 const GuideEntityType = Java.loadClass('net.minecraft.world.entity.EntityType')
 const GuidePet = Java.loadClass('net.minecraft.world.entity.TamableAnimal')
 const GuideHorse = Java.loadClass('net.minecraft.world.entity.animal.horse.AbstractHorse')
@@ -128,7 +124,7 @@ const guideCare = {
 }
 const guideSpecies = {}
 const guideBlocks = {}
-const guideTabStart = 21 // Three columns, up to seven rows of cards.
+const guideTabStart = 21
 guideShelf.forEach((section, group) => section[2].forEach((card, index) => {
     let point = { group: group, index: index }
     if (section[0] === 'work') guideBlocks[card[1]] = point
@@ -160,7 +156,6 @@ function guideFindSelect(group, index) {
     let item = Item.of(card[1])
     let name = guideLabel(key + '.name')
     let action = guideAction(key)
-    // Feeding or temporarily riding these animals does not give the player ownership.
     if (section[0] === 'breed' || section[0] === 'water') name += '  ·  ' + guideLabel('find.wild')
     if (state) {
         name += '  ·  ' + guideLabel('find.' + state)
@@ -176,7 +171,6 @@ function guideFindSelect(group, index) {
             name: guideLabel('find.' + row[0].replace('#', '').replace(':', '.') + '.name') })) }
 }
 
-// Only the dedicated lookup key bypasses the advancement tree.
 KeyBindEvents.pressed('wanzi.quick_help', event => {
     if (Client.screen || !Client.player) return
     let target = guideTarget()
@@ -188,7 +182,6 @@ KeyBindEvents.pressed('wanzi.quick_help', event => {
     }
 })
 
-// Show a small item/key pair only while a supported target is actually targeted.
 NativeEvents.onEvent('net.neoforged.neoforge.client.event.RenderGuiEvent$Post', event => {
     if (Client.screen || !Client.player || Client.options.hideGui) return
     let point = guideTarget()
@@ -204,7 +197,6 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.RenderGuiEvent$Post', 
 })
 
 function guideGrid(box) {
-    // Leave room for seven rows of icons even at the smallest GUI scale.
     let top = Math.min(box.height - 112, Math.max(50, Math.floor(box.row * 1.6)))
     let side = box.col < 139 ? 26 : 105
     let height = box.height - top
@@ -223,7 +215,6 @@ function guideLayout(screen) {
     return { x: x, y: y, w: 3 * col, row: row, col: col, scale: scale, height: height }
 }
 
-// -1 outside a control, -2 back to advancements, then cards and tabs.
 function guideHit(layout, mx, my) {
     let x = mx / layout.scale - layout.x, y = my / layout.scale - layout.y
     if (x < 0 || x >= layout.w) return -1
@@ -249,8 +240,6 @@ function guideTooltip(event, value) {
         Client.font, lines, event.getMouseX(), Math.floor(y))
 }
 
-// Minecraft prefers spaces around keys and numbers, even in Chinese sentences.
-// Prefer complete clauses when both fit. Keep vanilla wrapping for other text.
 function guideWrap(font, action, width) {
     let best = 0, score = Infinity
     for (let i = 1; i < action.length; ++i) {
@@ -341,7 +330,6 @@ function guideShow(screen, node) {
     if (!widget) return false
     let tab = widget.getTab()
     Client.getConnection().getAdvancements().setSelectedTab(node.root().holder(), true)
-    // Bounds inside Forged Paginated Advancements 0.0.2's frame, minus the pin column.
     let width = screen.width - 82 - (GuideTabs.hasPins() ? 32 : 0)
     tab.wanzi$focus(widget.getX(), widget.getY(), width, screen.height - 111)
     guideFocus = widget
@@ -379,7 +367,6 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Render$Pre
 NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Render$Post', event => {
     if (!(event.getScreen() instanceof GuideScreen) || guideFind) return
     let g = event.getGuiGraphics()
-    // Keep the button in the native title strip, clear of the tabs and pin.
     let title = GuideText.translatable('gui.advancements').getString()
     let hover = guideInsideButton(event)
     g.fill(39, 55, 41 + Client.font.width(title), 68, 0xffc6c6c6 | 0)
@@ -423,7 +410,6 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$MouseButto
         let handler = Client.getConnection().getAdvancements()
         let node = GuideLinks.find(style, handler.getTree())
         Client.setScreen(new GuideScreen(handler))
-        // Other players can announce nodes the server hasn't sent to this client.
         if (Client.screen instanceof GuideScreen && !guideShow(Client.screen, node)) guideMissing = details
         return
     }
@@ -442,7 +428,6 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$MouseButto
     event.setCanceled(true)
 })
 
-// Backspace retraces the view, while Escape and the advancement key keep their native behavior.
 NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$KeyPressed$Pre', event => {
     if (!(event.getScreen() instanceof GuideScreen) || !guideFind || event.getKeyCode() !== 259) return
     guideFind = null
@@ -458,8 +443,6 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$MouseScrol
     if (delta && next >= 0 && next < guideShelf.length) guideFindSelect(next, 0)
 })
 
-// A drag can follow the press that opened the tree in the same mouse poll.
-// The next press in the tree clears guideFocus before the user starts panning.
 NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$MouseDragged$Pre', event => {
     if (event.getScreen() instanceof GuideScreen && (guideFind || guideFocus)) event.setCanceled(true)
 })

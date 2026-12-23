@@ -4,12 +4,10 @@ EnableCannonTickProtection = true
 MaxCannonWorkMillisPerTick = 20
 lazyTick = 1
 blocks_unbreak = [
-    # Boiler heaters, including the stoves registered through Central Kitchen.
     "create:blaze_burner", "create:lit_blaze_burner",
     "minecraft:lava", "minecraft:magma_block", "minecraft:fire", "minecraft:soul_fire",
     "minecraft:campfire", "minecraft:soul_campfire",
     "kaleidoscope_cookery:stove", "kaleidoscope_end:end_stove", "kaleidoscope_sculk:deepslate_stove",
-    # Create multiblocks and their parts. Entries match existing blocks, not the schematic.
     "create:fluid_tank", "create:creative_fluid_tank", "create:item_vault",
     "create:steam_engine", "create:steam_whistle", "create:steam_whistle_extension",
     "create:large_water_wheel", "create:water_wheel_structure",
