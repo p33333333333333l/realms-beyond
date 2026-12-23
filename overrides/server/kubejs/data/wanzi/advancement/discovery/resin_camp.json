@@ -2,8 +2,8 @@
   "parent": "wanzi:discovery/dinner",
   "display": {
     "icon": {"id": "nomansland:tap"},
-    "title": "树下有人家",
-    "description": "走进针叶林里采脂人的营地。树下的锅里还有树脂吗？",
+    "title": "树下那口锅",
+    "description": "走进针叶林里的树脂采集点。铁龙头下的锅里还有树脂吗？",
     "announce_to_chat": true
   },
   "criteria": {

@@ -35,7 +35,7 @@ def template():
                 put(x, 1, z, 'coarse_dirt')
             if (x, z) not in ((2, 2), (2, 3), (4, 3)):
                 put(x, 3, z, 'air')
-                if x != 4:
+                if (x, z) != (4, 2):
                     put(x, 2, z, 'air')
 
     for y in range(2, 9):
@@ -60,7 +60,6 @@ def template():
             for slot in range(3)
         ]},
     }, facing='west', waterlogged='false')
-    put(4, 2, 4, 'spruce_stairs', facing='east', half='bottom', shape='straight', waterlogged='false')
 
     blocks = sorted(cells.values(), key=lambda b: (b['pos'][1], b['pos'][0], b['pos'][2]))
     return {'DataVersion': 3955, 'size': [5, 11, 5], 'palette': palette,

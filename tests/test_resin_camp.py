@@ -59,6 +59,8 @@ class ResinCampTest(unittest.TestCase):
             self.assertEqual(self.blocks[2, y, 4]['Name'], 'minecraft:air')
 
     def test_apple_plate(self):
+        for y in (2, 3):
+            self.assertEqual(self.blocks[4, y, 4]['Name'], 'minecraft:air')
         self.assertEqual(self.blocks[4, 2, 3]['Name'], 'minecraft:spruce_log')
         self.assertEqual(self.blocks[4, 3, 3]['Name'], 'dinnerware:birch_plate_block')
         entities = {tuple(b['pos']): b['nbt'] for b in self.root['blocks'] if 'nbt' in b}

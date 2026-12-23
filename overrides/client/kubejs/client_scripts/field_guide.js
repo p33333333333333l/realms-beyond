@@ -51,7 +51,7 @@ ItemEvents.modifyTooltips(event => {
     hint('cratedelight:bread_bag', '放进合成栏，拆回九个面包')
     hint('fishermens_trap:fishtrap', '放进河里，旁边留一格水。试试用面包作饵')
     hint('dinnerware:oak_plate', Text.join('先摆盘，再放上食物。空手按 ', use, ' 尝一口'))
-    hint('minecraft:smoker', '缺树脂？针叶林里偶尔能找到采脂人的营地')
+    hint('minecraft:smoker', '去针叶林的树脂采集点，看看树下的锅')
     hint('nomansland:tap', '装在云杉或松树的树干上，正下方放空炼药锅')
     hint('nomansland:resin', Text.join('空手对着树下的锅按 ', use, '，每层能取两份'))
 })

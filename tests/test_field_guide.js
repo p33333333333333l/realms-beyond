@@ -122,6 +122,12 @@ for (const [item, key] of [
     assert.ok(render('F12').includes('F12'), item)
 }
 
+const compass = require('../translations/zh_cn/assets/explorerscompass/lang/zh_cn.json')
+const resinSite = compass['structure.wanzi.resin_camp']
+assert.match(resinSite, /树脂/)
+assert.ok(advances.get('wanzi:discovery/resin_camp').display.description.includes(resinSite))
+assert.ok(tips.get('minecraft:smoker')[0].includes(resinSite))
+
 assert.equal(tips.has('create:copper_nugget'), false, 'Copper nuggets no longer supply machine gun turrets')
 
 const hiddenItems = [], hiddenRecipes = []
