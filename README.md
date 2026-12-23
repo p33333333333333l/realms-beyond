@@ -614,7 +614,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 
 **车站和轨道避让村庄。** 出生站原先用 64 格网格选址，落站却按 128 格网格对齐。站台移进村庄后，开挖和清树会连同房屋的原木一起清掉。[Wanzi Compat 1.4.0](tools/wanzi_compat/src/main/resources/coremods/village_stations.js) 统一了两处网格。按本包预设选址时，站点中心要离预测村界至少 96 格，落入邻村保护范围的候选站会被排除。规划线路时将村界向外扩 16 格，禁止穿过相应网格。存档仍保存原始村界。绕不开村庄时，部分车站可能无法接入路网。
 
-**车站、道岔和线路避让地表建筑。** Wanzi Compat 1.4.31 在[选站前试建地表结构](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/RailSites.java)，不向世界放置方块。出生站会在附近另找空地，村庄站会比较可用方向。站台和两端道岔都要避开建筑。线路按[建筑边界](tools/wanzi_compat/src/main/java/wanzi/compat/RailBounds.java)向外留 12 格，弯道连同转弯范围一起检查。建筑附近可用更小的步长绕行。找不到位置就跳过该站，绕不开就不接这条线。已保存的站位和线路不重排。
+**车站、道岔和线路避让地表建筑。** Wanzi Compat 在[选站前试建地表结构](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/RailSites.java)，不向世界放置方块。出生站会在附近另找空地，村庄站会比较可用方向。站台和两端道岔都要避开建筑。线路按[建筑边界](tools/wanzi_compat/src/main/java/wanzi/compat/RailBounds.java)向外留 12 格，弯道连同转弯范围一起检查。建筑附近可用更小的步长绕行。找不到位置就跳过该站，绕不开就不接这条线。已保存的站位和线路不重排。
 
 保护范围以铁路模组能试建出的地表结构为准。本包预设下，间距小于 8 个区块、非随机分布、试建失败的结构，以及玩家搭建的房屋不在这项预测内。村庄另按上面的规则避让。
 
@@ -867,7 +867,7 @@ Promenade、The Splash Milk 和沸鼎烟火已取消收藏，标准客户端和�
 - [Ixeris 4.7.1](https://modrinth.com/mod/p8RJPJIC/version/Nj3Fk2Ev) 把事件轮询与渲染分到不同线程。Windows 还支持批量读取鼠标输入，不替代 Mouse Tweaks 的物品搬运或 Controlling 的按键搜索。4.6.0 的 [LWJGL 3.3.3 启动错误](https://github.com/decce6/Ixeris/issues/132)在 4.6.1 修复。[缩放窗口崩溃](https://github.com/decce6/Ixeris/issues/161)的报告涉及 Veil 4.5.2，另有人反馈 4.5.3 也受影响。本包用 Sable 内嵌的 Veil 4.3.2。Linux 单人副本连续放大、缩小窗口，没有复现该崩溃。Windows 的原始输入路径未测。
 - [Substrate 4.2](https://modrinth.com/mod/zNuzb72d/version/PkyirE1X) 只剔除世界底层和下界顶层不可见的方块面，与 Liubai 的实体剔除不同。项目页要求 Sodium；JAR 将依赖表拼成了 `dependancies`，不能只看加载器是否报错。用现有 0.8.13 读档成功。4.2 修复了 [NeoForge 文件损坏](https://github.com/vesmaybevesper/substrate/issues/14)和[重进世界崩溃](https://github.com/vesmaybevesper/substrate/issues/15)。[从下界顶层进门时基岩缺面](https://github.com/vesmaybevesper/substrate/issues/10)仍待验证。
 - [Gnetum 3.3.7](https://modrinth.com/mod/7MoE34WK/version/3WifnKNy) 把 HUD 分成多帧绘制，不替代 FPS Reducer 的后台限帧，也不需要 ImmediatelyFast。3.3.7 修复了解析配置时可能崩溃的问题。有人报告 [No Man’s Land 的 Friend Moon 对话变慢](https://github.com/decce6/Gnetum/issues/124)，未注明版本，待实测。Substrate 和 Gnetum 的帧率收益均未测。
-- [Raise Sound Limit Simplified 1.1.18](https://modrinth.com/mod/SKW62Pht/version/GuMYbmfF) 提高可同时播放的声源数量上限，不模拟声音传播，不替代音乐切换键。1.1.17 修过声音重载的线程问题，1.1.18 改用弱引用，处理[切换世界后旧世界未释放](https://github.com/RelativityMC/raise-sound-limit-simplified/issues/38)的问题。NeoForge 1.21.1 有[关窗崩溃](https://github.com/RelativityMC/raise-sound-limit-simplified/issues/29)和[主菜单没有背景音乐](https://github.com/RelativityMC/raise-sound-limit-simplified/issues/33)的报告。虚拟声卡上，在单人世界里手动触发菜单音乐，切换资源包前后都检测到播放状态。未验证主菜单自动播放及实际听感。
+- [Raise Sound Limit Simplified 1.1.18](https://modrinth.com/mod/SKW62Pht/version/GuMYbmfF) 提高可同时播放的声源数量上限，不模拟声音传播，不替代音乐切换键。1.1.17 修过声音重载的线程问题，1.1.18 改用弱引用，处理[切换世界后旧世界未释放](https://github.com/RelativityMC/raise-sound-limit-simplified/issues/38)的问题。NeoForge 1.21.1 有[关窗崩溃](https://github.com/RelativityMC/raise-sound-limit-simplified/issues/29)和[主菜单没有背景音乐](https://github.com/RelativityMC/raise-sound-limit-simplified/issues/33)的报告。另有 [1.21.10 主菜单多曲叠播的报告](https://github.com/RelativityMC/raise-sound-limit-simplified/issues/20)。本包在 1.21.1 冷启动时也复现了[音乐叠播](#主菜单音乐)，保留声源上限和 `Y` 切歌，只修正音乐的启动和取消时机。
 
 **外置前置**：按端别递归核对 JAR 声明和实际加载版本。客户端检查 174 个不同的内嵌 JAR、769 条必需关系，专服 155 个、584 条。按声明方、依赖和版本范围去重，未发现需要补装的库。
 
@@ -1334,6 +1334,14 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
 
 退出时还有一处等待：未就绪的卸载任务会反复排回队列，耗尽主线程这一轮的时间，导致区块任务一直得不到执行。两次采样都看到 2,556 条待办，生成任务仍占用 552 个区块。现在[停服](tools/wanzi_compat/src/main/resources/coremods/shutdown_budget.js)时每轮按 [1 毫秒](tools/wanzi_compat/src/main/java/wanzi/compat/ShutdownBudget.java)检查是否继续卸载，随后主动轮询区块任务。没有总超时，不丢弃任务。双端整类比对确认正常游玩和最终保存逻辑未变。退出和重进见[构建核查](#模组更新核查)，建筑周围的树木分布待[联测](#首测清单)。
 
+### 主菜单音乐
+
+冷启动时，第一首曲子还没拿到声道就被判定为已结束，主菜单又安排了一首。实测两段 `Featherfall` 相隔约 3 秒开始，随后同时播放。快速切歌时，已取消的曲子也可能在解码完成后响起。
+
+[客户端补丁](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/MusicStart.java)让首曲等到声音引擎就绪，拿到声道前一直保留待播状态。曲目开始播放前再检查是否已取消。唱片和普通音效仍走原来的播放流程。
+
+隔离客户端冷启动两次，主菜单最多只有一条音乐声道。一次首曲等了 39 刻，另一次自动播放超过 600 刻，录音有声。人为延迟 185 毫秒、间隔两刻连切时，只有最后一首响起。重载声音后可再次切歌，停止后活动音乐声道归零，录音末尾静音。实体设备听感和多人场景见[首测清单](#首测清单)。
+
 ### 客户端显示和输入
 
 - **部分文字变成紫黑块**。在世界里按 `F3+T` 重载资源；如果已回到服务器列表，可直接重启客户端。出错时日志显示 `Failed to load texture: minecraft:default/1`。这是游戏运行时生成的一页字形，不是缺少汉化文件。隔离客户端人为移除这页的注册记录后出现同一报错和紫黑块。调用与 `F3+T` 相同的资源重载后，792 个汉字和测试文字的画面与丢页前逐像素一致。
@@ -1759,7 +1767,7 @@ Promaid 1.4.0 的「长矛战斗」只认长矛核心，持铁矛也无法启用
 - 进入新村庄和下界新区块，核对据点间距和宝箱。搜索要塞不应触发看门狗，围攻后袭击能结束，救出猪灵后应解锁对应进度。另测幼年骷髅贴图、成群蜘蛛爬墙时的帧时间，以及无人靠近但仍加载的水族箱内海豚是否会溺水。
 - 对小麦和骨头按 `U`，确认进服和重连后仍能查到牛的繁殖和狼的驯服。对照 REI 的提示实际喂食、繁殖。用数字地址和域名分别刷新服务器列表。在 Windows 上用高回报率鼠标切换全屏、调整窗口大小，再试滚轮搬物品和挎包侧键，确认不开错界面，光标不跳、物品不回弹。打开光影，在齿轮组和运行中的列车旁播放思索，切换材质后退出重进，核对模型、阴影和存档。检查所有维度保存完成且退出后游戏进程结束。
 - 从下界顶层进出传送门，检查附近基岩是否缺面。与 Friend Moon 交谈，对比开关 Gnetum 时字幕的速度和完整性，检查小地图、快捷栏和血量能否随操作刷新。
-- 实听主菜单音乐和车万女仆的自定义语音。多人同时运行机械和战斗时切换曲目和输出设备，检查是否掉音、叠播或卡住。连续重载资源并重进世界，检查中文聊天字形，正常退出不应崩溃。
+- 用耳机或音箱冷启动，在[主菜单](#主菜单音乐)等首曲响起后再听 30 秒，连按两次 `Y`，确认只听到一首。另听车万女仆的自定义语音。多人同时运行机械和战斗时切换曲目和输出设备，检查是否掉音、叠播或卡住。连续重载资源并重进世界，检查中文聊天字形，正常退出不应崩溃。
 
 **[新版测试包](#模组更新核查)待联测**。用同版客户端和专服，从旧区块走进新生成的群岛，检查海岸和河道有无突变。五项高塔进度已在单人和专服注册，实地到达对应塔时才应解锁，塔顶传送石应能使用。再到南侧有高楼或山坡的地方看地图，脚下区块应能正常显现。重连后复查地图标记、[手持动画](#客户端显示和输入)和蜂蜜苹果配方。
 

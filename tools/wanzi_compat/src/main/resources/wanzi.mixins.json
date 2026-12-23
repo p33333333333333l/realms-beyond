@@ -4,6 +4,6 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": ["CannonTargets", "VillageSpawn", "SettlementBuffer", "VillageLayout", "StreetView", "RoadApproach", "SlimeMerging", "RailSites", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"],
-  "client": ["BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"],
+  "client": ["BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures", "MusicStart"],
   "injectors": {"defaultRequire": 1}
 }

@@ -728,7 +728,7 @@ class InstallServerTests(unittest.TestCase):
                 bundled.append((entry["side"], entry["path"]))
         self.assertCountEqual(bundled, [
             ("client", "mods/RoughlyEnoughItems-16.0.799-neoforge.jar"),
-            ("both", "mods/wanzi-compat-1.4.31.jar"),
+            ("both", "mods/wanzi-compat-1.4.32.jar"),
         ])
         for repository in ("realms-beyond", "modpack-neoforge-1.21.1"):
             self.assertNotIn(f"https://github.com/p33333333333333l/{repository}/releases/download/", json.dumps(lock))

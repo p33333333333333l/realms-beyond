@@ -6,9 +6,11 @@
 python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries"
 ```
 
-测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Villages & Pillages、Punchy、Guardian、Satchels、Fishermen’s Trap、Explorer’s Compass、Blur、森罗厨房和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
+测试复用 `.release-cache/` 中已校验的 Critters and Companions、Prestige、Country Roads、Promaid、Dinnerware、Create、Extractrooms、PlayerRevive、Infinite Railways、Slopstrocity、Villages & Pillages、Punchy、Guardian、Satchels、Fishermen’s Trap、Explorer’s Compass、Raise Sound Limit Simplified、Blur、森罗厨房和双端 REI JAR，缺失时从锁定来源下载。它会在临时目录用专服官方版 REI [重建标签补丁](../PatchReiTags.java)，解压后逐项对比锁定的客户端 JAR，不改动已装实例。
 
 同时核对客户端时，在命令末尾加 `--client-libraries "$CLIENT_LIBRARIES"`，指向包含 `net/neoforged/neoforge/` 的客户端库目录。
+
+[音乐启动测试](src/test/java/MusicStartTest.java)核对声音引擎较晚就绪、声道登记前查询、重复请求、切歌取消和停止全部声音，确认不拦截唱片。更新 Raise Sound Limit Simplified 时，先检查它是否仍在登记声道前移出待播项；如已修复，复测[主菜单音乐](../../README.md#主菜单音乐)，确认能否移除补丁。带客户端库运行时还会检查流式音频接入声道和开始播放的顺序。
 
 [Blur 日志补丁](src/main/resources/coremods/blur_logging.js)只跳过客户端每帧都会写入的调试消息。测试用锁定的 Blur JAR 对比整个类，除 `onRender` 和 `onRenderEnd` 中的五处日志语句及其参数外，重复调用诊断、动画和渲染代码都要与上游一致。新版若已移除这些日志，先检查能否撤掉补丁。实际帧时间按[首测清单](../../README.md#首测清单)对照。
 

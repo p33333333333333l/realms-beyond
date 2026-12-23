@@ -22,6 +22,7 @@ from verify_pack import BASELINE, load_lock, sha256_of
 
 DEPENDENCIES = (
     "it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar",
+    "net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar",
     "net/neoforged/coremods/7.0.3/coremods-7.0.3.jar",
     "cpw/mods/modlauncher/11.0.5/modlauncher-11.0.5.jar",
     "cpw/mods/securejarhandler/3.0.8/securejarhandler-3.0.8.jar",
@@ -59,6 +60,11 @@ def main():
     if args.client_libraries is not None:
         anchors.append(patched_jar(args.client_libraries.resolve(), "client"))
         anchors.append(args.client_libraries.resolve() / "net/minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-srg.jar")
+        code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", os.pathsep.join(map(str, anchors[-2:])),
+                                        "net.minecraft.client.sounds.SoundEngine"], text=True)
+        stream = code.partition("void lambda$play$8(")[2].split("\n\n")[0]
+        if not 0 <= stream.find("Channel.attachBufferStream:") < stream.find("Channel.play:"):
+            parser.error("recheck MusicStart: expected an attached stream before playback")
 
     by_side = load_lock(ROOT / "pack.lock.json")
     locked = by_side["server"].values()
@@ -76,7 +82,7 @@ def main():
                              "punchy_catalog", "cookery", "menu_text", "guardian_slots", "meal_finish", "backrooms_death", "village_stations", "village_entrances", "field_guide")}
     with ZipFile(mod) as jar:
         mixins = json.loads(jar.read("wanzi.mixins.json"))
-        if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures"}
+        if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures", "MusicStart"}
                 or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SettlementBuffer", "VillageLayout", "StreetView", "RoadApproach", "SlimeMerging", "RailSites", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
                 or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
             parser.error("unexpected common or client mixin registration")
@@ -87,7 +93,7 @@ def main():
             if jar.read(name) != (TOOL / "src/main/resources" / name).read_bytes():
                 parser.error(f"outdated structure tag in {mod}: {tag}")
         jar.getinfo("wanzi/compat/RecipePages.class")
-        if any(name.startswith("net/minecraft/") for name in jar.namelist()):
+        if any(name.startswith(("net/minecraft/", "com/mojang/")) for name in jar.namelist()):
             parser.error("compile-only Minecraft interfaces leaked into Wanzi Compat")
         scripts = json.loads(jar.read("META-INF/coremods.json"))
         if scripts != expected:
@@ -140,7 +146,15 @@ def main():
     railways, = (e for e in locked if e["side"] == "both" and (e["source"] or {}).get("project_id") == "R7r9n6Wu")
     maidtask, = (e for e in locked if e["side"] == "both" and (e["source"] or {}).get("project_id") == 1618047)
     logging_mod, = (e for e in locked if e["side"] == "both" and (e["source"] or {}).get("project_id") == "J8yr3TFW")
-    fetch_mods([*inputs, original, breeding, emoji, railways, maidtask, logging_mod], cache_path, strict_cache=True)
+    rsls, = (e for e in by_side["client"].values() if e["side"] == "client" and (e["source"] or {}).get("project_id") == "SKW62Pht")
+    fetch_mods([*inputs, original, breeding, emoji, railways, maidtask, logging_mod, rsls], cache_path, strict_cache=True)
+    code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(rsls),
+                                    "com.ishland.fabric.rsls.mixin.MixinSoundSystem"], text=True)
+    task = code.partition("void lambda$rsls$schedulePlay$")[2].split("\n\n")[0]
+    if ("void rsls$schedulePlay(net.minecraft.client.resources.sounds.SoundInstance);" not in code
+            or not 0 <= task.find("Set.remove:") < task.find("rsls$playInternal0:")):
+        parser.error("recheck MusicStart: RSLS changed its pending sound handoff")
+
     code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(logging_mod),
                                     "studio.fantasyit.maid_useful_task.task.MaidTreeTask",
                                     "studio.fantasyit.maid_useful_task.util.MaidUtils"], text=True)
@@ -193,10 +207,14 @@ def main():
         work = Path(temporary).resolve()
         classes = work / "classes"
         sources = sorted((TOOL / "src/test/java").rglob("*.java"))
+        sources.extend((TOOL / "src/compileOnly/net/minecraft/client").glob("**/sounds/*.java"))
+        sources.append(TOOL / "src/compileOnly/com/mojang/blaze3d/audio/Channel.java")
+        dependencies.append(anchors[0])
         compile_path = os.pathsep.join(map(os.fspath, (mod, *dependencies)))
         runtime_path = os.pathsep.join(map(os.fspath, (classes, mod, *dependencies)))
         subprocess.run([javac, "--release", "21", "-proc:none", "-encoding", "UTF-8",
                         "-classpath", compile_path, "-d", classes, *sources], cwd=work, check=True)
+        subprocess.run([java, "-classpath", runtime_path, "wanzi.compat.mixin.MusicStartTest"], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "SeaBunnyCoremodTest",
                         mod, *map(cache_path, inputs), *anchors, *scripts.values()], cwd=work, check=True)
 

@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.31.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.32.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
@@ -83,7 +83,7 @@ def main():
             for entry in sorted(directory.rglob("*")):
                 if entry.is_file():
                     name = entry.relative_to(directory).as_posix()
-                    if name.startswith("net/minecraft/"):
+                    if name.startswith(("net/minecraft/", "com/mojang/")):
                         raise ValueError(f"unexpected game class: {name}")
                     if name in entries:
                         raise ValueError(f"duplicate jar entry: {name}")
