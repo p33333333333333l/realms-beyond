@@ -19,7 +19,7 @@ entityDistanceScaling:1.0
 entityShadows:false
 renderClouds:"true"
 mipmapLevels:4
-fov:0.75
+fov:0.5
 fovEffectScale:1.0
 screenEffectScale:1.0
 darknessEffectScale:1.0

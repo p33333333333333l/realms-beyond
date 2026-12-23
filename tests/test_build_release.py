@@ -676,7 +676,7 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertIn("joinedFirstServer:true", options)
                 for setting in ("fullscreen:true", "enableVsync:true", "maxFps:260", "gamma:0.5", "graphicsMode:1",
                                 "renderDistance:10", "simulationDistance:10", "particles:0", 'renderClouds:"true"',
-                                "guiScale:5", "forceUnicodeFont:true", "fov:0.75", "menuBackgroundBlurriness:5",
+                                "guiScale:5", "forceUnicodeFont:true", "fov:0.5", "menuBackgroundBlurriness:5",
                                 "advancedItemTooltips:false"):
                     self.assertIn(setting, options)
                 self.assertFalse(any(line.startswith(("fullscreenResolution:", "lastServer:", "soundDevice:"))

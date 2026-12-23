@@ -406,7 +406,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 <details>
 <summary>画面、地图和资源包的默认值及版本</summary>
 
-- 简体中文，使用 Unicode 字体。无边框全屏，开启自适应垂直同步，不限帧率。视场角 100，界面尺寸默认设为 5。若物品栏显示不全，可先调低界面尺寸。[1280×800 实测](#模组更新核查)。
+- 简体中文，使用 Unicode 字体。无边框全屏，开启自适应垂直同步，不限帧率。默认视场角 90°，界面尺寸 5。若物品栏显示不全，可先调低界面尺寸。[1280×800 实测](#模组更新核查)。
 - [原版画面](overrides/client/configureddefaults/options.txt)：渲染距离和模拟距离均为 10 区块，亮度 50%，粒子「全部」，云「高品质」，生物群系过渡 1，关闭实体阴影。[远景模组](overrides/client/configureddefaults/config/DistantHorizons.toml)不自动改写原版画面设置。
 - [Chloride](overrides/client/configureddefaults/config/chloride-client.toml)：关闭「显示帧率」，开启「清晰旁观」。「真实亮度」设为「更亮」，「真实黑暗」下的「黑暗等级」设为「微光」，「树叶剔除」设为「全部」。
 - [进度提示](overrides/client/configureddefaults/config/fancytoasts/general.json)默认在右下方，采用[「自然」材质和「怀旧风格」动画](overrides/client/configureddefaults/config/fancytoasts/toast.json)。提示框滑入后不再晃动，不主动隐藏方块信息或首领血条。普通进度、目标和挑战的提示音量分别设为 40%、55%、70%。
