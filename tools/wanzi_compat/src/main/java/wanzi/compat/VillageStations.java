@@ -8,7 +8,24 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class VillageStations {
     private static final Set<Long> seenSpawnEdges = ConcurrentHashMap.newKeySet();
 
+    private static volatile RailBounds buildings;
+
     private VillageStations() {}
+
+    public static void protect(RailBounds bounds) {
+        buildings = bounds;
+    }
+
+    public static boolean fineZone(boolean zoned, int scale, int x, int z, int step) {
+        var bounds = buildings;
+        return zoned || scale == 1 && bounds != null && bounds.near(x * (step / 2), z * (step / 2)) != null;
+    }
+
+    public static boolean blocked(int ax, int az, int cx, int cz, int bx, int bz, int step) {
+        var bounds = buildings;
+        int half = step / 2;
+        return bounds != null && bounds.crosses(ax * half, az * half, cx * half, cz * half, bx * half, bz * half);
+    }
 
     public static boolean alreadyPlanned(Set<Long> submitted, Long key, boolean spawn, Map<Long, Boolean> results) {
         boolean first = spawn && seenSpawnEdges.add(key);
@@ -16,6 +33,7 @@ public final class VillageStations {
     }
 
     public static void clearNetwork() {
+        buildings = null;
         seenSpawnEdges.clear();
     }
 

@@ -32,6 +32,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import wanzi.compat.BlueprintWarmup;
 import wanzi.compat.StreetAccess;
+import wanzi.compat.RailBounds;
 import wanzi.compat.VillageStations;
 
 public final class SeaBunnyCoremodTest {
@@ -60,7 +61,7 @@ public final class SeaBunnyCoremodTest {
                 loadScript(engine, mod, script);
             }
             var transforms = engine.initializeCoreMods();
-            check(transforms.size() == 36, "Expected 36 coremod targets");
+            check(transforms.size() == 37, "Expected 37 coremod targets");
             try (var roads = new JarFile(args[3])) {
                 checkRoads(transforms, roads);
                 checkApproaches(roads, mod);
@@ -77,6 +78,7 @@ public final class SeaBunnyCoremodTest {
             }
             try (var rail = new JarFile(args[9])) {
                 checkVillageStations(transforms, rail);
+                checkRailBounds(transforms, rail);
                 checkSpawnRoutes(transforms, rail);
                 var bed = read(rail, "com/infiniterailways/placement/TrackBed");
                 check(bed.methods.stream().filter(m -> m.name.equals("clearTrackVolume"))
@@ -329,6 +331,34 @@ public final class SeaBunnyCoremodTest {
         check(node.methods.stream().filter(m -> m.name.equals("getStationsNear"))
             .mapToLong(m -> calls(m, "com/infiniterailways/graph/LineTier", "spawnOnBranch", "()Z")).sum() == 1,
             "Spawn station grid selection missing");
+    }
+
+    private static void checkRailBounds(List<ITransformer<?>> transforms, JarFile rail) throws IOException {
+        var lattice = read(rail, "com/infiniterailways/terrain/LatticeExpansion");
+        apply(transforms, lattice);
+        var expand = lattice.methods.stream().filter(m -> m.name.equals("expandLattice")).findFirst().orElseThrow();
+        check(calls(expand, "wanzi/compat/VillageStations", "blocked", "(IIIIIII)Z") == 1,
+            "Reject crossings in both normal and fallback lattice searches");
+        check(calls(expand, "wanzi/compat/VillageStations", "fineZone", "(ZIIII)Z") == 1,
+            "Allow finer turns near protected sites");
+        var fountain = new RailBounds(List.of(new int[]{50, -136, 78, -108}), 128);
+        check(fountain.exits(64, -64, true) < 0 && fountain.exits(64, -64, false) >= 0,
+            "The platform clears the fountain but its north crossover does not");
+        check(fountain.exits(-64, -64, true) == 4, "Leave clear alternatives available");
+        VillageStations.protect(fountain);
+        check(VillageStations.fineZone(false, 1, 2, -4, 64) && !VillageStations.fineZone(false, 1, 30, 30, 64)
+            && VillageStations.fineZone(true, 2, 30, 30, 64), "Only extend fine search locally");
+        check(VillageStations.blocked(2, -2, 2, -2, 2, -4, 64) &&
+            VillageStations.blocked(2, -4, 2, -2, 2, -2, 64), "Check both ends even in station exit cells");
+        check(!VillageStations.blocked(-2, -2, -2, -4, -2, -6, 64), "Allow a parallel bypass");
+        VillageStations.clearNetwork();
+        check(!VillageStations.blocked(2, -2, 2, -2, 2, -4, 64), "Forget protected sites between worlds");
+        var bend = new RailBounds(List.of(new int[]{-5, 0, 5, 5}), 128);
+        check(bend.crosses(-64, 0, 0, 0, 64, 64) && bend.crosses(64, 64, 0, 0, -64, 0),
+            "A turn can reach a building even when the straight chord misses it");
+        check(bend.crosses(-64, -12, 0, -12, 64, -12) && !bend.crosses(-64, -13, 0, -13, 64, -13),
+            "Keep the cutting clear at a negative tile boundary");
+        check(!bend.crosses(-64, 0, 0, 64, 64, 128), "Do not block the empty corner of a diagonal");
     }
 
     private static void checkSpawnRoutes(List<ITransformer<?>> transforms, JarFile rail) throws IOException {

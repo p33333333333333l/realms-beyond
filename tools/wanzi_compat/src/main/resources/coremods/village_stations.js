@@ -250,8 +250,59 @@ function retrySpawnExit(node) {
     return node;
 }
 
+function avoidBuildings(node) {
+    var patched = 0;
+    for (var i = 0; i < node.methods.size(); i++) {
+        var method = node.methods.get(i);
+        if (method.name !== 'expandLattice') continue;
+        var locals = {};
+        for (var j = 0; j < method.localVariables.size(); j++) {
+            var local = method.localVariables.get(j);
+            locals[local.name] = local.index;
+        }
+        var insns = method.instructions;
+        for (var field = insns.getFirst(); field !== null; field = field.getNext()) {
+            if (field.getOpcode() === Opcodes.ISTORE && field.var === locals.zoned) {
+                var zone = new InsnList();
+                ['s', 'ecPx', 'ecPz', 'step'].forEach(function(name) {
+                    zone.add(new VarInsnNode(Opcodes.ILOAD, locals[name]));
+                });
+                zone.add(new MethodInsnNode(Opcodes.INVOKESTATIC, helper, 'fineZone', '(ZIIII)Z', false));
+                insns.insertBefore(field, zone);
+                patched++;
+            }
+            if (field.getOpcode() !== Opcodes.GETSTATIC || field.name !== 'BOUNDS') continue;
+            var branch = field.getPrevious().getPrevious();
+            while (branch.getOpcode() < 0) branch = branch.getPrevious();
+            if (branch.getOpcode() !== Opcodes.IF_ICMPLE) throw new Error('Recheck lattice bounds');
+            var check = new InsnList();
+            var reject = new LabelNode();
+            ['px', 'pz'].forEach(function(name) {
+                check.add(new VarInsnNode(Opcodes.ALOAD, locals.cur));
+                check.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, 'com/infiniterailways/terrain/RoutePathfinder$Node', name, '()I', false));
+            });
+            ['ecPx', 'ecPz', 'qPx', 'qPz', 'step'].forEach(function(name) {
+                if (locals[name] === undefined) throw new Error('Missing lattice coordinate ' + name);
+                check.add(new VarInsnNode(Opcodes.ILOAD, locals[name]));
+            });
+            check.add(new MethodInsnNode(Opcodes.INVOKESTATIC, helper, 'blocked', '(IIIIIII)Z', false));
+            check.add(new JumpInsnNode(Opcodes.IFEQ, branch.label));
+            check.add(reject);
+            branch.setOpcode(Opcodes.IF_ICMPGT);
+            branch.label = reject;
+            insns.insert(branch, check);
+            patched++;
+        }
+    }
+    if (patched !== 2) throw new Error('Recheck Infinite Railways lattice expansion');
+    return node;
+}
+
 function initializeCoreMod() {
-    return {villageStations: {
+    return {railBuildings: {
+        target: {type: 'CLASS', name: 'com.infiniterailways.terrain.LatticeExpansion'},
+        transformer: avoidBuildings
+    }, villageStations: {
         target: {type: 'CLASS', name: 'com.infiniterailways.graph.VillageNodeSource'},
         transformer: protectVillages
     }, spawnRoutes: {
