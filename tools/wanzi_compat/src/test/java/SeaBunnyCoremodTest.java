@@ -341,6 +341,21 @@ public final class SeaBunnyCoremodTest {
             "Reject crossings in both normal and fallback lattice searches");
         check(calls(expand, "wanzi/compat/VillageStations", "fineZone", "(ZIIII)Z") == 1,
             "Allow finer turns near protected sites");
+        var missing = new RailBounds(List.of(RailBounds.villageCandidate(44, -14)), 128);
+        check(missing.crosses(768, -256, 704, -320, 640, -320), "Protect a village while its layout is pending");
+        check(!missing.crosses(768, -352, 704, -352, 640, -352), "Allow a bypass outside the village envelope");
+        check(missing.station(704, -320, true) && !missing.station(576, -448, true),
+            "Check station grading against pending village sites without losing the alternative");
+        var well = new RailBounds(List.of(new int[]{574, -417, 576, -415}), 128);
+        check(well.station(576, -448, true) && well.station(576, -448, false),
+            "Reject the station over the saved well in either orientation");
+        var ruins = new RailBounds(List.of(new int[]{265, -800, 288, -778}, new int[]{157, -691, 171, -671}), 128);
+        check(ruins.crosses(256, -768, 288, -800, 320, -832) && ruins.crosses(128, -640, 160, -672, 192, -704),
+            "Protect the hillside bunker and the ruined portal above sloping tracks");
+        var road = new RailBounds(List.of(new int[]{732, -295, 734, -293}), 128);
+        check(road.crosses(704, -276, 736, -276, 768, -276), "A hillside cut can remove the ground under a village road");
+        var house = new RailBounds(List.of(new int[]{1904, -201, 1913, -192}), 128);
+        check(house.crosses(1920, -192, 1856, -192, 1792, -256), "Protect the desert house above a bend");
         var fountain = new RailBounds(List.of(new int[]{50, -136, 78, -108}), 128);
         check(fountain.exits(64, -64, true) < 0 && fountain.exits(64, -64, false) >= 0,
             "The platform clears the fountain but its north crossover does not");
@@ -356,7 +371,7 @@ public final class SeaBunnyCoremodTest {
         var bend = new RailBounds(List.of(new int[]{-5, 0, 5, 5}), 128);
         check(bend.crosses(-64, 0, 0, 0, 64, 64) && bend.crosses(64, 64, 0, 0, -64, 0),
             "A turn can reach a building even when the straight chord misses it");
-        check(bend.crosses(-64, -12, 0, -12, 64, -12) && !bend.crosses(-64, -13, 0, -13, 64, -13),
+        check(bend.crosses(-64, -20, 0, -20, 64, -20) && !bend.crosses(-64, -21, 0, -21, 64, -21),
             "Keep the cutting clear at a negative tile boundary");
         check(!bend.crosses(-64, 0, 0, 64, 64, 128), "Do not block the empty corner of a diagonal");
     }

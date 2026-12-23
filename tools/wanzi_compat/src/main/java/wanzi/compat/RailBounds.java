@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class RailBounds {
-    private static final int MARGIN = 12;
+    private static final int MARGIN = 20;
     private final Long2ObjectOpenHashMap<List<int[]>> tiles = new Long2ObjectOpenHashMap<>();
     private final int cell;
 
@@ -19,6 +19,11 @@ public final class RailBounds {
                 }
             }
         }
+    }
+
+    public static int[] villageCandidate(int chunkX, int chunkZ) {
+        int x = chunkX * 16, z = chunkZ * 16;
+        return new int[]{x - 80, z - 80, x + 95, z + 95};
     }
 
     private static long key(int x, int z) {
@@ -47,8 +52,8 @@ public final class RailBounds {
         var boxes = near(x, z);
         if (boxes == null) return false;
         int along = cell / 2 + MARGIN;
-        int rx = ns ? 28 : along;
-        int rz = ns ? along : 28;
+        int rx = ns ? 40 : along;
+        int rz = ns ? along : 40;
         for (int[] b : boxes) {
             if (x + rx >= b[0] && x - rx <= b[2] && z + rz >= b[1] && z - rz <= b[3]) return true;
         }

@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.32.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.33.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
@@ -36,6 +36,7 @@ def main():
         Path("it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar"),
         Path("com/google/code/gson/gson/2.10.1/gson-2.10.1.jar"),
         LOADER,
+        Path("net/neoforged/bus/8.0.5/bus-8.0.5.jar"),
         Path("net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar"),
         Path("com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar"),
         Path("net/neoforged/mergetool/2.0.0/mergetool-2.0.0-api.jar"),

@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import wanzi.compat.RailBounds;
+import wanzi.compat.RailStructures;
 import wanzi.compat.VillageStations;
 
 @Mixin(value = VillageNodeSource.class, remap = false)
@@ -51,10 +52,21 @@ abstract class RailSites {
         int cell = RailwayConfig.COMMON.step.get() * LineTier.MAIN.config().gridScale.get();
         StructureSites.confirmNear(level, sampler, x, z, radius + 4 * cell, report);
         if (RailwaySession.ended(generation)) return;
-        var bounds = new RailBounds(StructureSites.boxes(level), cell);
-        VillageStations.protect(bounds);
         var villages = VillageNodeSource.confirmedBoxes(level);
         var entries = data.dimensionMap(level.dimension().location().toString());
+        var sites = new ArrayList<>(StructureSites.boxes(level));
+        entries.forEach((key, entry) -> {
+            if (!entry.confirmed()) return;
+            if (!entry.assembled()) {
+                sites.add(RailBounds.villageCandidate(ChunkPos.getX(key), ChunkPos.getZ(key)));
+            } else {
+                sites.add(new int[]{entry.villageMinX(), entry.villageMinZ(), entry.villageMaxX(), entry.villageMaxZ()});
+            }
+        });
+        RailStructures.includeNearby(level, (int)Math.floor(x), (int)Math.floor(z), 5 * cell, sites);
+        if (RailwaySession.ended(generation)) return;
+        var bounds = new RailBounds(sites, cell);
+        VillageStations.protect(bounds);
         var safe = new ArrayList<StationNode>();
         var nodes = result.getReturnValue();
         for (var node : nodes) {
@@ -116,7 +128,7 @@ abstract class RailSites {
                 int ns = Math.abs(sampler.getSurfaceHeight(x, z + half) - sampler.getSurfaceHeight(x, z - half));
                 int exits = bounds.exits(x, z, ew > ns);
                 if (exits < 0) continue;
-                double d = Math.hypot(x - spawn.getX(), z - spawn.getZ()) - cell * exits;
+                double d = Math.hypot(x - spawn.getX(), z - spawn.getZ()) - cell * 0.5 * exits;
                 if (d >= score) continue;
                 best = new StationNode(x + 0.5, z + 0.5, node.cellX(), node.cellZ());
                 score = d;

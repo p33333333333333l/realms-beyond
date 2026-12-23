@@ -83,7 +83,7 @@ def main():
     with ZipFile(mod) as jar:
         mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures", "MusicStart"}
-                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SettlementBuffer", "VillageLayout", "StreetView", "RoadApproach", "SlimeMerging", "RailSites", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
+                or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SettlementBuffer", "VillageLayout", "StreetView", "RoadApproach", "SlimeMerging", "RailSites", "RailSegment", "RailStation", "BridgeVariants", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
                 or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
             parser.error("unexpected common or client mixin registration")
         for name in mixins["mixins"] + mixins["client"]:
@@ -183,6 +183,10 @@ def main():
     if ("boolean isHidden(" in code or "SpearCoreCompat.iconStack:" not in enabled
             or "ItemStack.isEmpty:" not in enabled or "aload_1" in enabled):
         parser.error("recheck MaidSpearVisibility: Promaid changed its visibility or equipment checks")
+    bridge = "com.vodmordia.railwaysuntold.worldgen.placement.support.BridgeSchematicPlacer"
+    code = subprocess.check_output([java_home / "bin/javap", "-p", "-classpath", cache_path(railways), bridge], text=True)
+    if "loadSchematicQuiet(net.minecraft.server.level.ServerLevel, net.minecraft.resources.ResourceLocation);" not in code:
+        parser.error("recheck BridgeVariants: optional bridge template lookup changed")
     access = "com.vodmordia.railwaysuntold.util.block.ChunkSafeBlockAccess"
     code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(railways), access], text=True)
     for method in ("setBlockStateNonBlocking", "setBlockStateWithChunk"):
