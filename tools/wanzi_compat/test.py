@@ -220,6 +220,7 @@ def main():
                         "-classpath", compile_path, "-d", classes, *sources], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "wanzi.compat.mixin.MusicStartTest"], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "wanzi.compat.FountainTimingTest"], cwd=work, check=True)
+        subprocess.run([java, "-classpath", runtime_path, "wanzi.compat.CarolScoreTest"], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "SeaBunnyCoremodTest",
                         mod, *map(cache_path, inputs), *anchors, *scripts.values()], cwd=work, check=True)
 
