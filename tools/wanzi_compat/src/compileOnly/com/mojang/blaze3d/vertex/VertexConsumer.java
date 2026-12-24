@@ -7,4 +7,5 @@ public interface VertexConsumer {
     VertexConsumer setLight(int light);
     VertexConsumer setOverlay(int overlay);
     VertexConsumer setNormal(PoseStack.Pose pose, float x, float y, float z);
+    VertexConsumer addVertex(float x, float y, float z);
 }

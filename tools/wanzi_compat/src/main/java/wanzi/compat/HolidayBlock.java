@@ -83,7 +83,7 @@ final class HolidayBlock extends Block implements EntityBlock {
     @Override
     protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int event, int variant) {
         if (event == 2 && this == WanziCompat.GLOBE.get()) {
-            if (level.isClientSide) CarolSolo.listen(level, pos);
+            if (level.isClientSide) CarolSolo.listen(pos);
             return true;
         }
         if (event != 1 || this != WanziCompat.FOUNTAIN.get()) return false;

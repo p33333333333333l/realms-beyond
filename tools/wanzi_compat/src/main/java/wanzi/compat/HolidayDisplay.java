@@ -27,6 +27,8 @@ public final class HolidayDisplay extends BlockEntity {
     public void onLoad() {
         if (level instanceof ServerLevel server) {
             server.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+        } else if (level != null && level.isClientSide && getBlockState().is(WanziCompat.GLOBE.get())) {
+            CarolSolo.listen(worldPosition);
         }
     }
 }

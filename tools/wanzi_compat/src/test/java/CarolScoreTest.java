@@ -34,15 +34,23 @@ public class CarolScoreTest {
             }
             var solo = new CarolScore.Solo();
             for (int tick = 0; tick < 1280; tick++) {
-                if (solo.next(true, false) != voice[tick % 640]) throw new AssertionError("Solo drifted at " + tick);
+                if (solo.next(true, -1) != voice[tick % 640]) throw new AssertionError("Solo drifted at " + tick);
             }
-            if (solo.next(true, true) != 0) throw new AssertionError("Solo overlapped the band");
-            for (int tick = 0; tick < 9; tick++) {
-                if (solo.next(true, false) != 0) throw new AssertionError("Solo started over the final band note");
+            for (int i = 0; i < 1280; i++) {
+                int tick = (i + 135) % 640;
+                if (solo.next(true, tick) != voice[tick]) throw new AssertionError("Music box muted or off beat at " + tick);
+                if (solo.next(true, tick) != 0) throw new AssertionError("Duplicate bell on the same beat");
             }
-            if (solo.next(true, false) != voice[0] || solo.next(false, false) != 0 || solo.next(true, false) != voice[0]) {
-                throw new AssertionError("Solo must restart after the band stops or the listener returns");
+            if (solo.next(true, -1) != voice[135]) throw new AssertionError("Solo restarted after leaving band");
+            if (solo.next(false, -1) != 0 || solo.next(true, -1) != voice[0]) {
+                throw new AssertionError("Solo must restart when the listener returns");
             }
+            solo.next(true, 498);
+            if (solo.next(true, 502) != voice[500] || solo.next(true, 500) != 0 || solo.next(true, 502) != 0) {
+                throw new AssertionError("Lost or repeated bell after a short clock correction");
+            }
+            solo.next(true, 638);
+            if (solo.next(true, 1) != voice[0]) throw new AssertionError("Lost downbeat at loop boundary");
             if (voice[635] != 0 || CarolScore.accent(0, 31750, .5f) != 0) throw new AssertionError("Missing rest");
         }
         System.out.println("Checked the duet, music box loop and both animation tracks");

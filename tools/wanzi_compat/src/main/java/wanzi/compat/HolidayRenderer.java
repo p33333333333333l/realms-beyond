@@ -43,7 +43,8 @@ public final class HolidayRenderer implements BlockEntityRenderer<HolidayDisplay
                     (float) eye.horizontalDistance() * 16, (float) eye.y * 16 - 1.45f);
         } else {
             int wait = FountainTiming.delay(tick, pos.getX() + pos.getZ());
-            scene.fountain(time, (wait == 0 ? FountainTiming.PERIOD : wait) - partialTick);
+            scene.fountain(time, FountainTiming.charge((wait == 0 ? FountainTiming.PERIOD : wait) - partialTick),
+                    StarShow.age(pos, partialTick));
         }
         pose.popPose();
     }
@@ -132,10 +133,11 @@ public final class HolidayRenderer implements BlockEntityRenderer<HolidayDisplay
             pose.popPose();
         }
 
-        private void fountain(float time, float wait) {
-            float lift = Math.max(0, 1 - wait / 24) + Math.max(0, 1 - (FountainTiming.PERIOD - wait) / 5);
+        private void fountain(float time, float charge, float age) {
+            float lift = 1.72f * (charge + FountainTiming.recoil(age));
+            float spin = age >= 0 && age < 15 ? 1 - (1 - age / 15) * (1 - age / 15) : charge * .5f;
             pose.pushPose();
-            pose.mulPose(new Quaternionf().rotationY(time * TURN / 240));
+            pose.mulPose(new Quaternionf().rotationY(time * TURN / 240 + spin * TURN / 4));
             for (int i = 0; i < 8; i++) {
                 box(0, 10.08f, 4.28f, .72f, .72f, .5f, GOLD);
                 box(0, 12.38f + lift, 3.78f, 3.16f, .75f, .7f, 14);
@@ -146,13 +148,15 @@ public final class HolidayRenderer implements BlockEntityRenderer<HolidayDisplay
             box(0, 12.6f + lift * .5f, 0, 4.35f, 1.25f + lift, 4.35f, 10);
             box(0, 13.36f + lift, 0, 4.92f, .42f, 4.92f, GOLD);
             box(0, 13.6f + lift, 0, 3.92f, .09f, 3.92f, 3);
-            spark(0, 14.7f + lift, 0, 2.5f + lift * 2 + .43f * sin(time * TURN / 20), STAR);
+            float glow = age < 0 ? 1 : 1 - FountainTiming.charge(age - 6);
+            spark(0, 14.7f + lift, 0, glow * (2.4f + charge * 2.8f + .38f * sin(time * TURN / 20)), STAR);
             if (!close) return;
             for (int i = 0; i < 8; i++) {
-                float a = time * TURN / 80 + i * TURN / 8;
+                float a = time * TURN / 80 + i * TURN / 8 + spin * TURN / 2;
                 float t = (time / 40 + i * .375f) % 1;
-                spark(2.66f * cos(a), 13.7f + lift + 3.4f * t, 2.66f * sin(a),
-                        sin(t * TURN / 2) * (1 + lift), i % 3 == 1 ? ICE : STAR);
+                float orbit = (3.35f - t) * (1 - .89f * charge);
+                spark(orbit * cos(a), 13.7f + lift + 3.4f * t, orbit * sin(a),
+                        glow * sin(t * TURN / 2) * (1 + charge), i % 3 == 1 ? ICE : STAR);
             }
         }
 

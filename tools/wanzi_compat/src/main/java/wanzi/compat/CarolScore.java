@@ -30,21 +30,22 @@ public final class CarolScore {
     }
 
     static final class Solo {
-        private int tick;
+        private int last = -1;
 
-        int next(boolean nearby, boolean band) {
-            if (band) tick = -10;
-            if (tick < 0) {
-                tick++;
-                return 0;
-            }
+        int next(boolean nearby, int bandTick) {
             if (!nearby) {
-                tick = 0;
+                last = -1;
                 return 0;
             }
-            int note = SOLO[tick];
-            tick = (tick + 1) % LOOP;
-            return note;
+            int tick = bandTick < 0 ? (last + 1) % LOOP : bandTick;
+            int gap = last < 0 ? 1 : Math.floorMod(tick - last, LOOP);
+            if (gap == 0 || gap >= LOOP - 3) return 0;
+            last = tick;
+            for (int i = 0; i < Math.min(gap, 4); i++) {
+                int note = SOLO[Math.floorMod(tick - i, LOOP)];
+                if (note != 0) return note;
+            }
+            return 0;
         }
     }
 
