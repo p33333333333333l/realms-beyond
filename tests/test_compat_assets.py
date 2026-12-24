@@ -105,6 +105,22 @@ class CompatAssetsTests(unittest.TestCase):
         self.assertEqual(generate([('mod_resources', result)]), {})
         self.assertEqual(generate([base, ('file/custom.zip', base[1])]), {})
 
+    def test_only_bumblebees_use_the_active_bee_textures(self):
+        bee = 'minecraft:textures/entity/bee/bee'
+        variant = 'nomansland:textures/entity/mob_variants/bee/'
+        states = ('', '_nectar', '_angry', '_angry_nectar', '_stinger')
+        vanilla = {f'{bee}{state}.png': [i] for i, state in enumerate(states)}
+        mod = {f'{variant}{name}{state}.png': [10] for name in ('bumblebee', 'carpenter_bee') for state in states}
+        expected = {k.replace(bee, variant + 'bumblebee'): v for k, v in vanilla.items()}
+        packs = [('vanilla', vanilla), ('mod_resources', mod)]
+        self.assertEqual(generate(packs), expected)
+        self.assertEqual(generate(packs[:1]), {})
+        self.assertEqual(generate(packs[1:]), {})
+        custom = {bee + '.png': [20], variant + 'bumblebee_angry.png': [30]}
+        expected[variant + 'bumblebee.png'] = [20]
+        del expected[variant + 'bumblebee_angry.png']
+        self.assertEqual(generate(packs + [('file/custom.zip', custom)]), expected)
+
     def test_only_alias_missing_sounds_from_original_packs(self):
         clock = 'clockwork:sounds/clockwork_crossbow_barrel_loading_'
         music = 'minecraft:sounds/music/game/'

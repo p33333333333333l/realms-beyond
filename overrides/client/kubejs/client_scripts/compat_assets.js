@@ -118,17 +118,30 @@
       event.add({ id: target, data: () => bytes })
     }
 
-    function patchMod(namespace, path, patch, modId) {
-      const location = ResourceLocation.fromNamespaceAndPath(namespace, path)
+    function selectedResource(location, modId) {
       for (let index = packs.length - 1; index >= 0; index--) {
         var pack = packs[index]
         var supplier = pack.resources.getResource(PackType.CLIENT_RESOURCES, location)
         if (supplier == null) continue
-        if (pack.id === 'mod_resources' || pack.id === 'mod/' + (modId || namespace)) {
-          emit(pack.resources, location, supplier, patch)
-        }
-        break
+        if (modId && pack.id !== 'mod_resources' && pack.id !== 'mod/' + modId) return null
+        return { resources: pack.resources, supplier: supplier }
       }
+      return null
+    }
+
+    function patchMod(namespace, path, patch, modId) {
+      const location = ResourceLocation.fromNamespaceAndPath(namespace, path)
+      const source = selectedResource(location, modId || namespace)
+      if (source) emit(source.resources, location, source.supplier, patch)
+    }
+
+    function useBeeTexture(suffix) {
+      const target = ResourceLocation.fromNamespaceAndPath('nomansland', 'textures/entity/mob_variants/bee/bumblebee' + suffix + '.png')
+      if (event.getGenerated(target) != null || !selectedResource(target, 'nomansland')) return
+      const bee = selectedResource(ResourceLocation.fromNamespaceAndPath('minecraft', 'textures/entity/bee/bee' + suffix + '.png'))
+      if (!bee) return
+      const bytes = readBytes(bee.resources, bee.supplier)
+      event.add({ id: target, data: () => bytes })
     }
 
     function patchedModel(index, location, supplier, rotateY) {
@@ -169,6 +182,7 @@
         }
       }
 
+      for (var suffix of ['', '_nectar', '_angry', '_angry_nectar', '_stinger']) useBeeTexture(suffix)
       patchMod('maid_smart', 'animation/bullet_angel.animation.json', patchAngel, 'promaid')
       patchMod('crittersandcompanions', 'animations/entity/baby_snail.animation.json', patchSnail)
       patchMod('create_things_and_misc', 'models/custom/blazeblock.json', text => patchModel(text, true))
