@@ -6,7 +6,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ## 当前状态
 
-**《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 [`20261224-48d2df9`](#模组更新核查)。单人和联机都能合成[星夜花筒、松雪水晶球和平安夜八音盒](#圣诞摆件)。单独摆放的八音盒会独奏《铃儿响叮当》。雪人乐队开演时，独奏暂停。丸子星[内测服](#服务器维护)已与官网测试包同步。出生村的两位雪人会跟着各自的声部摆动。新版客户端已更新[方块材质、状态图标和指南针汉化](#资源包更新核查)，保留结构短名。道路保留 beta.22，原因见[暂缓更新](#暂缓更新)。走进针叶林里的[树脂采集点](#采集树脂)就能完成「树下那口锅」，不必取走树脂。按住 `W` 看[采树脂思索](#采集树脂)时，云杉树叶不再透出背景。新客户端的[视场角](#按键和画面)默认为 90°，已有设置保持不变。已修复冷启动和快速切歌时的[主菜单音乐叠播](#主菜单音乐)。新客户端的[进度提示](#按键和画面)从右侧滑入，木纹藤叶框内直接显示进度名和说明。点击聊天公告里的[进度名](#探索引导)会打开进度目录，即使暂时无法定位也不再弹出详情页。[铁路](#infinite-railways)选址会参考已生成的建筑，开工前再检查站场和每股轨道的开挖范围。遇到结构冲突就跳过该站或该段，已有线路不自动改道。[单人开图](#单人开图)启用随包的 3 个数据包后，新世界有更大的山岛和更宽的主河道，仍优先在村庄出生。[铁砧和命名牌改名](#客户端显示和输入)时，点问号左边的 `§` 按钮就能插入格式符。新客户端按 `左 Shift+K` [抚摸实体](#按键和画面)，潜行右键仍用于抱幼崽。新客户端的[真实黑暗](#按键和画面)默认设为「微光」，熊蜂和普通蜜蜂[外观相同](#按键和画面)，彩条蜜蜂彩蛋默认关闭，已修复[烈焰气球、玩偶缺图和部分音效](#客户端显示和输入)。
+**《未至之境》尚未发布，丸子星尚未对玩家开放。** 官网[测试包](https://mc.p3l.me/downloads/latest.mrpack)为 [`20261224-487a5e4`](#模组更新核查)。单人和联机都能合成[星夜花筒、松雪水晶球和平安夜八音盒](#圣诞摆件)。单独摆放的八音盒会独奏《铃儿响叮当》。雪人乐队开演时，独奏暂停。创造模式下，三件摆件都在水晶球图标的「未至之境」分类里。丸子星[内测服](#服务器维护)仍在运行 `20261224-48d2df9`，待空服后更新。出生村的两位雪人会跟着各自的声部摆动。新版客户端已更新[方块材质、状态图标和指南针汉化](#资源包更新核查)，保留结构短名。道路保留 beta.22，原因见[暂缓更新](#暂缓更新)。走进针叶林里的[树脂采集点](#采集树脂)就能完成「树下那口锅」，不必取走树脂。按住 `W` 看[采树脂思索](#采集树脂)时，云杉树叶不再透出背景。新客户端的[视场角](#按键和画面)默认为 90°，已有设置保持不变。已修复冷启动和快速切歌时的[主菜单音乐叠播](#主菜单音乐)。新客户端的[进度提示](#按键和画面)从右侧滑入，木纹藤叶框内直接显示进度名和说明。点击聊天公告里的[进度名](#探索引导)会打开进度目录，即使暂时无法定位也不再弹出详情页。[铁路](#infinite-railways)选址会参考已生成的建筑，开工前再检查站场和每股轨道的开挖范围。遇到结构冲突就跳过该站或该段，已有线路不自动改道。[单人开图](#单人开图)启用随包的 3 个数据包后，新世界有更大的山岛和更宽的主河道，仍优先在村庄出生。[铁砧和命名牌改名](#客户端显示和输入)时，点问号左边的 `§` 按钮就能插入格式符。新客户端按 `左 Shift+K` [抚摸实体](#按键和画面)，潜行右键仍用于抱幼崽。新客户端的[真实黑暗](#按键和画面)默认设为「微光」，熊蜂和普通蜜蜂[外观相同](#按键和画面)，彩条蜜蜂彩蛋默认关闭，已修复[烈焰气球、玩偶缺图和部分音效](#客户端显示和输入)。
 
 - **[居民点避让](#居民点避让)**。官网测试包和丸子星都已更新。在新区块生成掠夺者营寨等据点时，会避开村庄、独立农庄等居民点。已生成的建筑保持原样。
 - **[女仆任务](#首测清单)**。官网测试包和丸子星都已移除「建造简易木屋」，隐藏缺少适用武器的「长矛战斗」。初始魂符照常发放，女仆拿铁矛时仍能选「攻击」。
@@ -79,7 +79,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 内测服的[地形与交通](https://mc.p3l.me/#world)可在[实时地图](https://map.p3l.me/)上查看。铁路随探索[分批规划](#infinite-railways)，新路和地图可能晚于地形出现。
 
-[备用下载页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)提供客户端 `.mrpack` 和服务端 ZIP。客户端内置 REI 补丁和 Wanzi Compat。其余模组由启动器下载，若下载中断，先检查启动器是否限制 CurseForge 下载。
+[备用下载页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)提供客户端 `.mrpack` 和服务端 ZIP。客户端内置 REI 补丁和模组「未至之境」（`wanzi-compat-*.jar`）。其余模组由启动器下载，若下载中断，先检查启动器是否限制 CurseForge 下载。
 
 ### 探索引导
 
@@ -159,7 +159,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **装过 Promenade 的世界不要直接用新版打开。** 旧档副本重存的 49 个区块里，47,147 格石材、树干和树叶变成了空气。要保留地形和建筑，请保留原实例和原档，另建实例测试新包。自建服同样适用。
 
-**手动合并[随手查](#探索引导)**。从同一份客户端测试包取出 `overrides/kubejs/startup_scripts/quick_help.js`、`overrides/kubejs/client_scripts/advancement_guide.js`、`overrides/kubejs/client_scripts/field_guide.js`、`overrides/kubejs/assets/wanzi/`（含图集和语言文件）和 `overrides/mods/wanzi-compat-1.4.29.jar`（需同版清单的车万女仆、Maid Useful Task、Profet’s Timber、Fast Schematic Cannon、Slime Merger、SlimyBoyos、Country Roads、Infinite Railways 和 Railways Untold），按对应路径放进实例，移出旧版 Wanzi Compat。保留自己的按键和固定分页。想用默认键位，在「按键控制」里把「使用望远镜」和「随手查」都设为 `Z`。
+**手动合并[随手查](#探索引导)**。从同一份客户端测试包取出 `overrides/kubejs/startup_scripts/quick_help.js`、`overrides/kubejs/client_scripts/advancement_guide.js`、`overrides/kubejs/client_scripts/field_guide.js`、`overrides/kubejs/assets/wanzi/`（含图集和语言文件）和 `overrides/mods/wanzi-compat-1.4.29.jar`（需同版清单的车万女仆、Maid Useful Task、Profet’s Timber、Fast Schematic Cannon、Slime Merger、SlimyBoyos、Country Roads、Infinite Railways 和 Railways Untold），按对应路径放进实例，移出旧版 `wanzi-compat-*.jar`。保留自己的按键和固定分页。想用默认键位，在「按键控制」里把「使用望远镜」和「随手查」都设为 `Z`。
 
 **进度提示**。`config/fancytoasts/` 下已有的文件不会被覆盖。想用随包样式，可在 `F6` 里选「自然」材质和「怀旧风格」动画。要同时套用位置和音量，退出游戏后备份 `general.json` 和 `toast.json`，再用[随包预设](overrides/client/configureddefaults/config/fancytoasts)中的同名文件替换。
 
@@ -183,7 +183,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **从 `20261217-b80e8e4` 升级时，先放下背着的玩家，结束预制房屋施工。** 双端已移除 [6 个模组](#收藏候选)，相关物品、方块和生物会丢失。要保留它们，请保留旧版和原档。升级副本时移出对应 JAR，更新后室抽屉的物品标签。客户端另需清理对应的 `kubejs/assets/` 子目录和 `options.txt` 中 `key_key.rpgprefabhouses.` 开头的两行。
 
-**试用森罗厨房和新版战利品**时，建议将新包导入独立实例，只复制存档副本。新作物、方块和物品写入存档后，回退请同时恢复旧版和原档。客户端和自建服要用同一构建，两端都只保留随包提供的一份 Wanzi Compat。
+**试用森罗厨房和新版战利品**时，建议将新包导入独立实例，只复制存档副本。新作物、方块和物品写入存档后，回退请同时恢复旧版和原档。客户端和自建服要用同一构建，两端都只保留随包提供的一份 `wanzi-compat-*.jar`。
 
 - 原地升级副本时，合并包内 `kubejs/data/` 和 `kubejs/server_scripts/`。保留个人设置和世界预设。将旧的 `kubejs/data/wanzi_sickle.zip` 移到实例外。只复制模组会漏掉配方和女仆战利品修复。
 - 客户端还要更新 `kubejs/assets/`、离线汉化和资源包。将 `configureddefaults/config/packed_packs/profiles/resourcepacks/` 里的整合包预设复制到实例的 `config/packed_packs/profiles/resourcepacks/`，保留自建预设。在「按键绑定」里按[新默认值](#按键和画面)调整幽匿和移动厨房的三个键，不要覆盖整个 `options.txt`。
@@ -196,7 +196,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **从 `20261217-1f9b704` 升级前请备份原实例。** Hexalia 的方块和物品会丢失，已有村庄也不会随模组更换。单人和自建服请用副本试升，移出 Hexalia、Epic Structures: Villages 独立版及 `kubejs/server_scripts/epic_villages.js`，按[当前配装](#收藏候选)换装模组，替换村庄标签和后室战利品标签。客户端移出 Sodium Extra 和 `kubejs/assets/hexalia/`，同步新版补译。保留个人设置、原地形预设和 Epic Structures: Igloo。回退时同时恢复旧实例和旧档。
 
-**装过 Subterranean Wilderness Revival 的世界请保留原实例和存档。** 卸载后，该模组的矿石、地形方块和物品会消失。想继续玩原世界就留在旧版。单人和自建服试升时，只在副本中移出 `mods/subwild-1.0.5-1.21.1.jar`、`kubejs/data/subwild/` 和 `config/subwild-common.toml`，按新版清单替换 Wanzi Compat。需要回退时，旧配装和原存档一起恢复。
+**装过 Subterranean Wilderness Revival 的世界请保留原实例和存档。** 卸载后，该模组的矿石、地形方块和物品会消失。想继续玩原世界就留在旧版。单人和自建服试升时，只在副本中移出 `mods/subwild-1.0.5-1.21.1.jar`、`kubejs/data/subwild/` 和 `config/subwild-common.toml`，按新版清单替换 `wanzi-compat-*.jar`。需要回退时，旧配装和原存档一起恢复。
 
 **移除 Relics 前，先用旧版取出 Astral Satchel 里的物品。** 升级后，Relics 饰品、研究进度和挎包都会消失。请保留原档，只在副本中检查背包、饰品栏和容器。回退时一并恢复旧版和原档。
 
@@ -215,7 +215,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - 仅客户端移出 `visual_keybinder-1.21.1-0.1.13-neoforge.jar`，先另存按键预设。保留 Controlling 和进度分页。装好 Keybind Atlas 后解除键盘图的 `K`，把切歌改到 `Y`，其他个人按键不用改。
 - 在资源包列表里启用 `Effect-Icons-Recrafted-1.3.zip`，优先级高于 Fresh Waystones、低于 I18n。不要用默认设置覆盖个人 `options.txt`。
 
-**升级到含[餐盘和食物槽](#选装取舍)的版本时**，客户端和自建服按同版清单加入四个模组，替换旧版 Wanzi Compat。先用存档副本试开。回退时恢复备份，避免丢失餐具、盘内物品和饮食状态。
+**升级到含[餐盘和食物槽](#选装取舍)的版本时**，客户端和自建服按同版清单加入四个模组，替换旧版 `wanzi-compat-*.jar`。先用存档副本试开。回退时恢复备份，避免丢失餐具、盘内物品和饮食状态。
 
 **移除苹果皮（AppleSkin）**。客户端和自建服都移出 `mods/appleskin-neoforge-mc1.21-3.0.9.jar`。客户端若有 `kubejs/client_scripts/food_preview.js`，务必一起移出，否则启动时脚本会找不到苹果皮的类。可以一并清理 `configureddefaults/config/appleskin-client.toml`、`config/appleskin-client.toml` 和 `kubejs/assets/appleskin/`。按住左 Shift 仍可查看食物加成和持续时间。
 
@@ -333,7 +333,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 新服与[单人世界](#单人开图)使用相同的出生规则，已有世界保留原出生点。
 
-请完整解压服务端 ZIP，保留 `bundled/mods/`。安装器从这里校验并安装 Wanzi Compat，其余模组仍从上游下载。
+请完整解压服务端 ZIP，保留 `bundled/mods/`。安装器从这里校验并安装内置模组「未至之境」，其余模组仍从上游下载。
 
 在解压目录用 Python 3.8+ 运行 `python3 -B install_server.py /path/to/server`。接受 Minecraft EULA 后可加 `--accept-eula`。自定义世界目录须在安装前用 `server.properties` 的 `level-name` 指定。安装器把地形包放在该世界的 `datapacks/`，仅为新世界补齐缺少的 `difficulty=normal` 和 `allow-flight=true`。即使用 `--force`，也不会改写这两项的已有设置，或为已建档世界补上这两项。
 
@@ -422,7 +422,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - **太阳外观与光影**。默认日月风格 Reimagined（`SUN_MOON_STYLE_DEFINE=1`）沿用游戏的太阳贴图，当前 18 个锁定资源包都没有替换它。检查 `logs/latest.log` 中 Iris 最后一次加载的结果。`Using shaderpack: ComplementaryUnbound_r5.10.1.zip` 表示已加载，`Falling back to normal rendering without shaders` 表示加载失败。若 `shaderpacks/` 里只有 `.zip.txt` 预设，需补齐同名的 `.zip` 光影包。
 - **[官网首屏](https://mc.p3l.me/)「圣诞集市」**拍自丸子星当前世界副本的出生村北坡。横竖屏分别取景，叠加集市实拍的烟花。点右下角的礼盒，听「可可绅士」和「薄荷小子」合奏，或保存两位的合影。暂停时飘雪和烟花也会停，关闭明信片后再打开会从头播放。拍摄时原版视距 16 区块，关闭 Distant Horizons 远景渲染。日志确认默认预设的 26 项资源按顺序加载，进入主世界后使用 Complementary Unbound r5.10.1 的最高预设 `COMPLEMENTARY` 和 LabPBR 材质。首图做了调色和局部虚化，未改整合包默认设置。
 - **出生村圣诞集市**。沿糖果杖路灯走到北坡，找挂着红绿旗的条纹摊位。棚顶两座星夜花筒轮流放烟花，台阶左边摆着水晶球，右边是八音盒。门口的「可可绅士」抱着鲁特琴，「薄荷小子」拿着长笛。两侧的发光铭牌上写着他们的名字。柜台的两块吊牌上写着：「星星在帽檐上打了个盹，雪花在围巾里做了个梦。」礼箱里备了六份夜灯、巧克力和点心，送完不补。树下的礼盒只是装饰。已核对实服存档和[网页地图](#网页地图)上的摆件。
-- <a id="圣诞摆件"></a>**圣诞摆件**。在配方查看器里搜物品名就能看合成方法。放下就亮，空手右键开关，拆下可回收。
+- <a id="圣诞摆件"></a>**圣诞摆件**。在配方查看器里搜物品名就能看合成方法。放下就亮，空手右键切换开关，拆下可回收。开启时，侧面能看到星光、雪花或音符；关闭时，图案换成一条横纹。
   - **星夜花筒**放在露天，48 格内有人就每 6 秒放一发，红金星、六角雪花、红绿金彩球和丸子星光环轮换。合成时用一支烟花火箭，之后不用装填。正上方不能有遮挡，玻璃也算。紧挨着并排放两筒，两筒会错开 3 秒。烟花只在客户端显示，不伤人、不点火。
   - **松雪水晶球**里有一棵挂雪的小松树和两个小礼盒，点亮时飘雪。**平安夜八音盒**点亮时飘出音符。走到离它 16 格以内，就能听到它用铃音独奏《铃儿响叮当》的主旋律。附近有好几只时，只听最近的一只。听不到时，检查「音乐和声音」里的「唱片机/音符盒」音量。
   - **听雪人合奏**。靠近集市台阶右侧亮着的八音盒，「薄荷小子」吹长笛，「可可绅士」弹鲁特琴。只要 24 格内有人，两位就会循环演奏《铃儿响叮当》，每轮 32 秒。空手右键关盒或所有人离开后停奏。听不到时，检查「音乐和声音」里的「友好生物」音量。普通雪傀儡不会加入合奏。乐队演奏时，旁边的八音盒暂停独奏。
@@ -520,7 +520,7 @@ python3 -B verify_pack.py pack.lock.json server "$SERVER_INSTANCE"
 
 构建时把[海岸铁路和随手查图标](tools/guide_atlas.txt)转成一张 224×48 的 PNG，只装客户端。
 
-CI 校验文件摘要，运行 Python 测试和所有匹配 `tests/test_*.js` 的脚本，包括[网页地图刷新](tests/test_bluemap.js)、[配方转换](tests/test_recipe_conflicts.js)、道路、[探索引导](tests/test_field_guide.js)、REI、[滑翔视角](tests/test_glider_perspective.js)、[手持动画](tests/test_hand_animations.js)、箭模型、[脚印贴图重载](tests/test_soft_imprints.js)、[酒馆龙头液流](tests/test_tavern_tap.js)、[物品回收](tests/test_item_returns.js)、[结构命令反馈](tests/test_ltab.js)等。构建后，[Java 21 兼容测试](tools/wanzi_compat/test.py)会[比对整个 Blur 类](tools/wanzi_compat/README.md)，确认只有五处逐帧日志及其参数计算被移除。另用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存，让 ZIP 中的安装器从包内安装 Wanzi Compat、从上游下载一个最小的第三方 JAR，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
+CI 校验文件摘要，运行 Python 测试和所有匹配 `tests/test_*.js` 的脚本，包括[网页地图刷新](tests/test_bluemap.js)、[配方转换](tests/test_recipe_conflicts.js)、道路、[探索引导](tests/test_field_guide.js)、REI、[滑翔视角](tests/test_glider_perspective.js)、[手持动画](tests/test_hand_animations.js)、箭模型、[脚印贴图重载](tests/test_soft_imprints.js)、[酒馆龙头液流](tests/test_tavern_tap.js)、[物品回收](tests/test_item_returns.js)、[结构命令反馈](tests/test_ltab.js)等。构建后，[Java 21 兼容测试](tools/wanzi_compat/test.py)会[比对整个 Blur 类](tools/wanzi_compat/README.md)，确认只有五处逐帧日志及其参数计算被移除。另用专服的官方 REI 重建客户端标签补丁，逐项比对锁定 JAR 解压后的文件名和内容。临时安装专服时复用已校验的构建缓存，让 ZIP 中的安装器从包内安装内置模组「未至之境」、从上游下载一个最小的第三方 JAR，再核对全部服务端文件。[当前发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)
 
 离线测试缺少原包时，会跳过对应的上游比对。发布工作流在构建后核对[原版和 Moog’s Missing Villages 的村庄标签](tests/test_villages.py)及[凋零规则](tests/test_withers_wrath.py)。本地复测时，把 `MMV_JAR` 和 `WITHERS_WRATH_JAR` 分别指向 Moog’s Missing Villages 和 Wither’s Wrath 原包，把 `MINECRAFT_UNPACKED_JAR` 指向 NeoForge 安装目录下的 `libraries/net/minecraft/server/*/*-unpacked.jar`。导出这三个变量后运行 `python3 -B -m unittest discover -s tests -v`。
 
@@ -539,8 +539,8 @@ CI 校验文件摘要，运行 Python 测试和所有匹配 `tests/test_*.js` �
 用本地构建的双端包模拟 `latest` 切换。缓存到期时，服务端下载中断，两个旧包都保留了。下载恢复后重试，工作流复核新包后清理了旧包，没有重复上传。
 
 - 本地首次构建或更新补丁时，使用 JDK 21 和 NeoForge 21.1.268。将 `JAVA_HOME` 指向 JDK，把 `$JAVA_HOME/bin` 放在 `PATH` 最前面，`SERVER_INSTANCE` 指向专服实例。依次执行 `python3 -B tools/wanzi_compat/build.py --java-home "$JAVA_HOME" --libraries "$SERVER_INSTANCE/libraries" --side server` 和 `python3 -B tools/build_release.py --libraries "$SERVER_INSTANCE/libraries"`。前一条命令使用锁定的 Create、Fast Schematic Cannon、Renourished Delight、官方 REI 和各工序对应的模组 API，`.release-cache/` 缺少对应 JAR 时会联网下载并校验。专服库不含 REI 控件继承的两个界面接口，[编译时](tools/wanzi_compat/build.py)只补接口名，不打入补丁。用客户端库另编一次，JAR 应逐字节相同。后一条命令从锁定的专服原包重建 [REI](tools/PatchReiTags.java) 客户端补丁。补丁 JAR 内部不压缩，由 `.mrpack` 统一压缩，避免不同系统的压缩库改变锁定摘要。
-- 已有匹配的补丁缓存和 `dist/` 下的 Wanzi Compat 时，可直接运行 `python3 -B tools/build_release.py`。产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。构建在下载前检查 FTA 地形包。预置或汉化目录不可读、包内目标路径重复（包括仅大小写不同）时，构建会报错，不会替换已有产物。双端共享文件只放在 `overrides/server/`，不要在客户端再放一份。
-- 构建按端核对安装路径和文件摘要。REI 客户端补丁与服务端官方包同名，分别校验各自的 SHA-256 和 SHA-512。Wanzi Compat 双端使用同一份 JAR。摘要与锁定清单不符、同一端的安装路径重复或同一路径既用作文件又用作目录时，构建会停止。模拟写入发行说明失败时，构建脚本恢复了 `dist/` 中的旧客户端，并撤回了本次新增的服务端 ZIP。
+- 已有匹配的补丁缓存和 `dist/` 下的 `wanzi-compat-*.jar` 时，可直接运行 `python3 -B tools/build_release.py`。产物在 `dist/`。预置文件按实例路径放入 `overrides/client/` 或 `overrides/server/`，使用普通文件。构建在下载前检查 FTA 地形包。预置或汉化目录不可读、包内目标路径重复（包括仅大小写不同）时，构建会报错，不会替换已有产物。双端共享文件只放在 `overrides/server/`，不要在客户端再放一份。
+- 构建按端核对安装路径和文件摘要。REI 客户端补丁与服务端官方包同名，分别校验各自的 SHA-256 和 SHA-512。内置模组「未至之境」双端使用同一份 JAR。摘要与锁定清单不符、同一端的安装路径重复或同一路径既用作文件又用作目录时，构建会停止。模拟写入发行说明失败时，构建脚本恢复了 `dist/` 中的旧客户端，并撤回了本次新增的服务端 ZIP。
 - 补充汉化及署名只随客户端发布。主汉化和备用汉化共用[资源路径校验](tools/i18n_fallback.py)，命名空间含大写字母或空格时构建会停止。
 - 含 CurseForge 下载链接的包无法上传到 Modrinth 网站。CurseForge 优先用 `edge.forgecdn.net`，Spice of Life: Carrot Edition 的路径用 `/files/7374/98/`。
 
@@ -760,7 +760,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 
 ### 选装取舍
 
-**[专服查熊](#专服查熊)** 选 Guardian 0.4.3。它不要求客户端安装。搭配 Satchels 1.2.0 时，普通单箱菜单从 63 槽变成 69 槽，上游遇到无法识别的挎包槽位就放弃整次快照。隔离服复现了方块有记录、箱子取物无记录。[Wanzi Compat](tools/wanzi_compat/src/main/java/wanzi/compat/GuardianSlots.java) 只在快照中跳过挎包附加槽，不改真实菜单，也不跳过其他未知容器。
+**[专服查熊](#专服查熊)** 选 Guardian 0.4.3。它不要求客户端安装。搭配 Satchels 1.2.0 时，普通单箱菜单从 63 槽变成 69 槽，上游遇到无法识别的挎包槽位就放弃整次快照。隔离服复现了方块有记录、箱子取物无记录。[内置模组「未至之境」](tools/wanzi_compat/src/main/java/wanzi/compat/GuardianSlots.java) 只在快照中跳过挎包附加槽，不改真实菜单，也不跳过其他未知容器。
 
 - Guardian 要求 NeoForge ≥ 21.1.256、Fzzy Config ≥ 0.7.6、Kotlin for Forge ≥ 5.12。合并切歌和配置库的要求后，两端复用 Fzzy Config 0.7.7+fix1、Kotlin for Forge 5.13.0。Guardian 自带 [SQLite JDBC 3.53.4.0](https://github.com/xerial/sqlite-jdbc/releases/tag/3.53.4.0)，无需新增外置库。上游的[外部数据库请求](https://github.com/BareMinimumStudios/guardian/issues/1)不影响本地 SQLite。
 - NeoProtect 1.0.6 在无 Vouch 的副本能查到取物，但与 Vouch 0.4.1 同启时都导出 `org.h2`，实测专服启动失败。GriefLogger 9.1.0 配 Knot 9.2.0、YAML Config 9.1.0 能查箱子，但会记录聊天和完整命令，配置里没有关闭开关，不适合登录服。[SQLite 打包冲突](https://github.com/DAQEM/GriefLogger/issues/181)在这套组合中未复现。CervLogger 1.1.0 默认允许普通玩家点查，也不采用。
@@ -813,7 +813,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 
 <a id="收藏候选"></a>**[蓝图加农炮保护](#蓝图炮保护)和蓝图上传检查均装双端**，让单人世界和专服执行相同的规则。
 
-Axolotl 共 330 项收藏，326 项已分组：标准配装对应 325 项，BlueMap 只装在丸子星。跨平台同一项目只计一次。[锁定清单](pack.lock.json)按文件计 327 项：REI 的客户端补丁版和专服官方版分开计，自制的 Wanzi Compat 没有对应收藏。
+Axolotl 共 330 项收藏，326 项已分组：标准配装对应 325 项，BlueMap 只装在丸子星。跨平台同一项目只计一次。[锁定清单](pack.lock.json)按文件计 327 项：REI 的客户端补丁版和专服官方版分开计，自制模组「未至之境」没有对应收藏。
 
 **本轮新增三项双端模组和一项客户端模组。** 六个候选项目都核对了 CurseForge 和 Modrinth 的同版文件，逐对一致。递归检查外置与内嵌 JAR，没有缺失的硬前置。
 
@@ -835,7 +835,7 @@ Promenade、The Splash Milk 和沸鼎烟火已取消收藏，标准客户端和�
 - [PBOSB 1.2 测试版](https://github.com/CAS-ual-TY/ProjectilesBounceOffSlimeBlocks) 让弹射物撞上黏液块时反弹。隔离服同速射出的箭，撞黏液块后反向，撞石头没有。作者说明同一刻内多次反弹不一定生效。[旧下载问题](https://github.com/CAS-ual-TY/ProjectilesBounceOffSlimeBlocks/issues/1)未阻碍本次取包。
 - [Slime Minibiome 1.1.0](https://modrinth.com/mod/ttdzhXgG/version/pzIZEMvW) 在主世界新区块的 Y −20 至 40 尝试生成黏液洞穴。它不注册群系或结构，不能用 `/locate` 查找。隔离服用命令在地下空腔生成成功，自然生成和扩散仍待[联测](#首测清单)。
 
-[村庄出生](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/VillageSpawn.java)由双端 Wanzi Compat 实现，不安装 Village Spawn Point 和 Collective。只在首次建档时，从原版候选位置向外搜索最多 6 圈结构分布区域，按[村庄标签](overrides/server/kubejs/data/minecraft/tags/worldgen/structure/village.json)查找原版和新增村庄。找到后从村庄所在区块开始，由原版寻找落脚点。玩家实际落点仍受出生半径影响。
+[村庄出生](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/VillageSpawn.java)由双端模组「未至之境」实现，不安装 Village Spawn Point 和 Collective。只在首次建档时，从原版候选位置向外搜索最多 6 圈结构分布区域，按[村庄标签](overrides/server/kubejs/data/minecraft/tags/worldgen/structure/village.json)查找原版和新增村庄。找到后从村庄所在区块开始，由原版寻找落脚点。玩家实际落点仍受出生半径影响。
 
 - [Fast Schematic Cannon 2.6.3](https://modrinth.com/mod/DebMSCVn/version/tzDRdHwO) 检查世界里已有的方块，只影响 Create 蓝图加农炮，不影响女仆建造。上游的[扫描不结束](https://github.com/duckgun13476/Create-FastCannon/issues/2)报告涉及 Forge 1.20.1、2.6.1 和 Schematic Energistics，未复现即关闭。本包未装该附属。
 - [SchematicChecker 3.34.78](https://modrinth.com/mod/ULzrAD1U/version/65U6agwm) 在上传时检查蓝图数据，不能保护目标位置已有的锅炉。保留默认模组白名单，部分方块的附加数据可能被清理。[配置反复归档](https://github.com/duckgun13476/Create-SchematicChecker/issues/10)在 1.21.24 修复；2.27.37 修正了[跨 Sable 子空间抽水](https://github.com/duckgun13476/Create-SchematicChecker/issues/12)，3.30.63 修正储罐和传送带处理。实际船上抽水和跨模组蓝图仍待[联测](#首测清单)。
@@ -1349,7 +1349,7 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
 - **「滑翔视角」和「挎包位置」错行**。Gliders 1.1.8 按屏幕高度单独定位按钮，退出游戏也不会保存开关。[客户端脚本](overrides/client/kubejs/client_scripts/glider_perspective.js)把按钮放进「挎包位置」右侧的空位，跟随原版列表排版。没有个人设置时默认开启，改动后保存在客户端 `config/wanzi-glider.json`。
 - **加载积雪中的覆雪草时崩溃**。[Interactive Foliage 2.3.1](https://github.com/Kart0/mc2-interactivefoliage/issues/47) 在计算环境光遮蔽时传入了空的 `renderType`，[No Man’s Land 1.6.5](https://github.com/Monad-Modding/No-Mans-Land/issues/355) 的 `FrostedGrassModel.useAmbientOcclusion` 因此抛出空指针异常。客户端只把 `snowlogged=true` 的覆雪草交回普通区块渲染，保留其他植被的摆动和交互。
   - 隔离单人世界开启默认光影和环境光遮蔽，放置 9 株带积雪和 6 株不带积雪的覆雪草。原配置复现了进服时的同一异常。新预设下，两种状态在重载区块前后都能显示，客户端正常退出。无积雪的覆雪草和原版矮草仍由 Interactive Foliage 渲染。
-- **鼠标调整和灾厄围城**。Mouse Tweaks 2.26.1 的设置和选项、灾厄围城 1.0.13 的「是／否」直接写在代码里。Wanzi Compat 只在客户端[创建显示文本](tools/wanzi_compat/src/main/resources/coremods/menu_text.js)时按当前语言查译文，缺译就显示原文，不改按键逻辑、布尔值或配置文件。
+- **鼠标调整和灾厄围城**。Mouse Tweaks 2.26.1 的设置和选项、灾厄围城 1.0.13 的「是／否」直接写在代码里。内置模组「未至之境」只在客户端[创建显示文本](tools/wanzi_compat/src/main/resources/coremods/menu_text.js)时按当前语言查译文，缺译就显示原文，不改按键逻辑、布尔值或配置文件。
 - **Profet Mods 设置页**。Profet Settings 1.0.38 的四个侧栏名称、Having a Blast 的设置和预览提示，以及伐木次数和单位写在模组代码里。只补语言文件不会生效。[兼容组件](tools/wanzi_compat/src/main/resources/coremods/menu_text.js)在客户端排版前按当前语言查找译文，找不到就用原文。爆炸样式只翻译显示用的副本，不改选项值。伐木说明另按模组读取的 `vanilla_timber.config.<选项>.desc` 补入[语言表](translations/zh_cn/assets/vanilla_timber/lang/zh_cn.json)。
 - **设置页字体**。标题和按钮的内置字体缺少汉字。[三套字体配置](overrides/client/kubejs/assets/profet_settings/font/)保留原有字形，缺字时使用原版 Unifont，覆盖[简中译文](translations/zh_cn/assets/profet_settings/lang/zh_cn.json)中的汉字。侧栏字号小，直接缩放会丢笔画，构建客户端时为「已安装」[单独生成点阵字形](tools/build_release.py)。
 - <a id="酒馆龙头"></a>**森罗酒馆的液流被风吹偏，瓶子却照常装满**。森罗酒馆 1.2.0 在龙头口生成液滴，再用原版滴水石粒子表现下落的水和熔岩。Living Wind 1.5.1 会吹动这两段液流。[客户端脚本](overrides/client/kubejs/startup_scripts/tavern_tap.js)只让龙头口的液滴和在龙头方块内生成的下落粒子免受风力影响，不改装瓶判定。
@@ -1396,7 +1396,7 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
 
 看不到合成格时先看上方的工序标签。例如波奇布丁要用冰柜，放葡萄汁和黏液球，冷冻 60 秒后用碗取出。三样冰柜点心的做法见[探索引导](#探索引导)。
 
-[Wanzi Compat 的 REI 插件](tools/wanzi_compat/src/main/java/wanzi/compat/RecipePages.java)按同步到客户端的配方生成 16 类、208 条展示记录。只补查询页面，不增加合成途径，也不替专用机器自动投料。
+[「未至之境」的 REI 插件](tools/wanzi_compat/src/main/java/wanzi/compat/RecipePages.java)按同步到客户端的配方生成 16 类、208 条展示记录。只补查询页面，不增加合成途径，也不替专用机器自动投料。
 
 | 工序 | 能查到什么 |
 | --- | --- |
@@ -1535,7 +1535,7 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
 
 ### 道路补绘
 
-- **山村断头路**。实测一条小径停在 Y=99 的岩壁下，正南 20 格外的村道在 Y=133。两侧区块已有道路记录，等补绘不会接通。Wanzi Compat 从 1.4.29 起在单人和专服规划新路时优先改接能进村的街道，找不到合适入口就放弃这条路线。不清空旧路标记，不改动村庄选址和建筑保护范围。
+- **山村断头路**。实测一条小径停在 Y=99 的岩壁下，正南 20 格外的村道在 Y=133。两侧区块已有道路记录，等补绘不会接通。内置模组「未至之境」从 1.4.29 起在单人和专服规划新路时优先改接能进村的街道，找不到合适入口就放弃这条路线。不清空旧路标记，不改动村庄选址和建筑保护范围。
   - **村道位置**。Country Roads 1.0.0-beta.22 用近似高度预测村庄拼装。同种子隔离服中，预测和实际都是 174 个部件，北侧却预测出 19 段街道，包围盒与存档的 12 段都对不上。改用[结构生成时的高度](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/VillageLayout.java)重算村庄布局后，12 段全部吻合。大范围选址仍用快速取样。原截图世界的村庄布局不同，这项对照验证的是同类问题。
   - **村口高差**。[选路](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/RoadApproach.java)时从村中心附近沿街道向外找[连通路面](tools/wanzi_compat/src/main/java/wanzi/compat/StreetAccess.java)，相邻高差不超过一格。村庄整地会移动陡坎，所以接头还要避开落差超过 4 格的断层及其前后 4 格。改道后再核对两端，不把无街道的建筑当成村道处理。这里只检查规划高度，不保证村内每一级台阶都能免跳通行。
   - **隔离服对照**。补丁启用前，小径接到山脚，沿相邻高差至多一格的预测村道只能到达 7 格。修正后改接西侧，接头与实存村道相差 1 格。抽查 29 条规划路线，52 个普通接头都能沿预测村道连到村中心附近，另有 6 个共享或无街道接头未计入。
@@ -1545,7 +1545,7 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
   - **按原坐标清树**。清掉存档中同样的 215 格覆霜树叶，旧版留下 59 个浮空冰锥和 177 格悬空积雪，新版两项均为 0。有支撑的 377 个冰锥和 2,353 格积雪全部保留。
   - **已有路段**。丸子星单独清理了截图路段。对照铺路前后的存档，只移除方块状态没变、仍然缺少支撑的 59 个冰锥和 177 格积雪。复查 138,240 格方块和 15 个区块的道路标记，其余方块和道路标记均与清理前一致。
 - **道路延后绘制**。已保存到洞穴雕刻阶段的区块可能绕过[延后登记](https://github.com/ProfetGit/country-roads/blob/b90b3c767315b1109c6ba9803825902991b9a9a2/src/main/java/io/github/profetgit/countryroads/mixin/ChunkGateMixin.java#L38-L44)，`ChunkMap.saveAllChunks` 又绕过 `ServerChunkCache` 的[两秒等待保护](https://github.com/ProfetGit/country-roads/blob/b90b3c767315b1109c6ba9803825902991b9a9a2/src/main/java/io/github/profetgit/countryroads/mixin/ChunkWaitMixin.java#L31-L65)。[兼容补丁](tools/wanzi_compat/src/main/resources/coremods/road_gate.js)在启用 `deferAll` 时于 `GenContext.begin` 补登记区块，避免同步等待规划。道路由模组后台补绘，远处新区块和桥头仍待实测。
-  - **默认值**。从 1.2.0 起，Wanzi Compat 仅在 `RoadGate` 读取 `countryroads.deferAll` 时将缺省值改为 `true`，不写入系统属性。Java 21 双端检查覆盖脚本注册、道路补登记和实际转换后的参数读取，确认省略参数时开启，显式值仍按 Java 布尔规则解析。单人新图的轨道和桥头待[实测](#首测清单)。
+  - **默认值**。从 1.2.0 起，内置模组「未至之境」仅在 `RoadGate` 读取 `countryroads.deferAll` 时将缺省值改为 `true`，不写入系统属性。Java 21 双端检查覆盖脚本注册、道路补登记和实际转换后的参数读取，确认省略参数时开启，显式值仍按 Java 布尔规则解析。单人新图的轨道和桥头待[实测](#首测清单)。
 - **Country Roads 断路风险**：专服开启 `deferAll` 后，地形可能先于道路生成。模组只会[定期重查仍在延后列表里的区块](https://github.com/ProfetGit/country-roads/blob/b90b3c767315b1109c6ba9803825902991b9a9a2/src/main/java/io/github/profetgit/countryroads/retro/Retrofit.java#L110-L124)。如果区块已经加载，既没有处理记录也不在列表里，路面就可能一直缺一整段。
   - **整合包**：专服和单人世界共用[自动补绘脚本](overrides/server/kubejs/server_scripts/country_roads.js)。每 5 刻检查一行，轮流检查主世界出生点和玩家周围各 9×9 个区块，只把已加载且漏掉的区块交回模组。玩家无需执行命令或重进。保留 `roadsInOldChunks` 开关和模组对建筑、居住时间的检查，不强制加载区块。已有处理记录（含空记录）的地方不重画，也不延长原版村道。地形规划尚未完成时仍需等待。
   - **隔离服**：模拟丢失待办记录后，脚本自动补齐 16 行路面，两处高差 1 格，仍需跳跃。旧图副本两次补桥均有错位，北端约差 5 格、南端至少差 1.5 格，另一路段偏西 14 格。原因未确认，升级前请备份并在副本实看接头，不要只查标记。
@@ -1575,9 +1575,11 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
 
 ### 模组更新核查
 
-**[官网测试构建 `20261224-48d2df9`](https://github.com/p33333333333333l/realms-beyond/actions/runs/51588949832)** 使用双端补丁 Wanzi Compat 1.6.0。已按[锁定清单](pack.lock.json)核验客户端 302 个 JAR 和 21 个外置包、标准专服 235 个 JAR。
+**[官网测试构建 `20261224-487a5e4`](https://github.com/p33333333333333l/realms-beyond/actions/runs/51607788662)** 内置双端模组「未至之境」1.6.2。已按[锁定清单](pack.lock.json)核验客户端 302 个 JAR 和 21 个外置包、标准专服 235 个 JAR。
 
-- **[官网下载](https://mc.p3l.me/downloads/latest.mrpack)**。双端构建号 `51588949832.1`。客户端 2,274,621 字节，SHA-256 为 `769d1ca318350533bdf92a1107dc2d98a154c88c5ab6e0a3502afcbfdfede7a8`；服务端 ZIP 377,519 字节，SHA-256 为 `20861ceb841edc1aa73aaf6d6431f212d4aa9594b607cc9269c8c9a945e0cb22`。两者均与[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)一致。官网客户端与发行附件逐字节一致。客户端 567 项、服务端 282 项与本地成品逐项核对通过，双端内置 JAR 摘要与锁定清单一致。双端补丁逐字节一致，[山村选路](#道路补绘)和[居民点避让](#居民点避让)在两端生效，[表情纹理修复](#客户端显示和输入)和[音乐补丁](#主菜单音乐)只在客户端加载。
+- **[官网下载](https://mc.p3l.me/downloads/latest.mrpack)**。双端构建号 `51607788662.1`。客户端 2,281,420 字节，SHA-256 为 `a5993b2f53a78a8170d1ba9053a2359e3764924f2c6b1cab2603a3e832a1ff76`；服务端 ZIP 384,321 字节，SHA-256 为 `72720802d6c75a9d29dba0bd7446504ef9dcd46ce4a5a6c9bbe3410b11d0f0c1`。两者均与[发行页](https://github.com/p33333333333333l/realms-beyond/releases/tag/latest)一致。官网客户端与发行附件逐字节一致。客户端 567 项、服务端 282 项与本地成品逐项核对通过，双端内置 JAR 摘要与锁定清单一致。双端补丁逐字节一致，[山村选路](#道路补绘)和[居民点避让](#居民点避让)在两端生效，[表情纹理修复](#客户端显示和输入)和[音乐补丁](#主菜单音乐)只在客户端加载。
+- **[创造分类](tools/wanzi_compat/src/main/java/wanzi/compat/WanziCompat.java)**。模组显示名为「未至之境」，原有 ID 不变。分类以松雪水晶球为图标，收录该模组注册的所有物品。本次实测在第 6 页下排第 3 个。星夜花筒、松雪水晶球、平安夜八音盒各出现一次，全局搜索也各有一条。切到英文显示「Realms Beyond」，切回中文后恢复「未至之境」。界面缩放 2、3 时标题和图标均完整。
+- **[摆件开关](tools/wanzi_compat/src/main/java/wanzi/compat/HolidayBlock.java)**。单人客户端每件连续切换 6 次，客户端和内置服务端的开关状态一致，模型只有两种，亮度在 10 和 0 之间交替。隔离专服每件切换 10 次，八音盒 5 次重开均在下一刻发出播放信号。
 - **[圣诞摆件](#圣诞摆件)**。三张配方各只匹配一个产物，开关和掉落正常。完整客户端看到了四种烟花、飘雪和音符。隔离专服用非 OP 模拟玩家测试，遮顶、关停或无人时花筒停止发射。重新开启或重启读档后，两筒仍每隔 60 刻交替发射。四只礼箱都能取物，右键雪傀儡不会取走乐器。
   - **[雪人合奏](tools/wanzi_compat/src/main/java/wanzi/compat/CarolPlayers.java)**。[双轨曲谱](tools/wanzi_compat/src/main/resources/data/wanzi_compat/melody/carol.mid)转录自 J. Pierpont 的公版[《The One Horse Open Sleigh》初版](https://levysheetmusic.mse.jhu.edu/sites/default/files/collection-pdfs/levy-062-044.pdf)（波士顿，Oliver Ditson，1857，版号 18200，第 3–5 页）。选一段主歌和完整副歌，长笛演奏主唱及合唱最高声部，鲁特琴演奏钢琴左手声部。
   - **[独奏](tools/wanzi_compat/src/main/java/wanzi/compat/CarolSolo.java)与[演奏动作](tools/wanzi_compat/src/main/java/wanzi/compat/mixin/CarolPerformance.java)实测**。单人副本放两只八音盒，只有近处一只发声。关掉它，另一只接奏；拆掉后停奏。三次关停乐队，独奏首音与乐队末音的触发时间相隔 412–514 毫秒。两位雪人按各自声部起音摆动，重进后乐器仍可见。合奏的 418 组进度采样同步，两个完整循环各有长笛 96 个、鲁特琴 185 个发声事件。隔离专服用非 OP 模拟玩家验证退服停奏、换人重进从头合奏。客户端用虚拟音频设备，实际听感待[联测](#首测清单)。
@@ -1640,7 +1642,7 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
   - 面粉和生面团分别能跨来源堆叠。工作台每次用 1～8 份面粉和一桶水，都只匹配一条配方、返还一个空桶。生面团能拉面条、包馅和做黏液球，三种烤面包方式各匹配一条配方。四项解锁和「从麦田到案板」触发正常。
   - 直接调用机器加工逻辑，石磨磨出的面粉能水洗，也能在工作盆里消耗 1,000 mB 水做成一份生面团。再加糖、鸡蛋和 250 mB 奶，冷盆不匹配，加热后原料耗尽，得到两份蛋糕糊。用酒桶装料，獺祭和飞天茅台各只匹配一条配方，均接受空酒瓶。连续供料和成品装瓶待[联测](#首测清单)。
 
-**丸子星内测服与[官网测试包](#模组更新核查)同为 `20261224-48d2df9`。** 已核对 235 个标准服务端 JAR 和另装的 BlueMap。山岛和主河道沿用原预设。[铁路](#infinite-railways)的 80 条线路记录与升级前一致，其中 37 条已接通，存档记有 4 座已建车站和 402 个已建轨段。道岔、林地弯道和隧道仍待[联机试车](#首测清单)。
+**丸子星内测服仍为 `20261224-48d2df9`。** [官网测试包](#模组更新核查)的创造分类和摆件开关改动待空服保档更新。 已核对 235 个标准服务端 JAR 和另装的 BlueMap。山岛和主河道沿用原预设。[铁路](#infinite-railways)的 80 条线路记录与升级前一致，其中 37 条已接通，存档记有 4 座已建车站和 402 个已建轨段。道岔、林地弯道和隧道仍待[联机试车](#首测清单)。
 
 - **铁路核验**。80 条候选线路中有 37 条找到路径。核对 64 处站位和 1,184 段已接通路径的节点连线，没有侵入预测保护范围。实服存档副本重扫后，80 条线路的路径和接通状态都没变。实铺出生站和附近 8 段后，1,252 格轨道和弯轨占位上方 5 格均为空气。对照 888 个区块内的结构部件和下方两层地基，只有地下 1 个普通箱转为战利品箱，没有结构被挖空或被轨道占用。
 - **开图核验**。出生点在草原上的平原村庄。脚下是草方块，脚边有草芽，头顶通畅。以出生点为中心预生成 49 × 49 个区块，全部保存为 `full`。待真人登录、重连，核对女仆任务菜单、营地冷却提示和倒树动画。
@@ -1752,7 +1754,7 @@ Country Roads 仍用 beta.22。下载来源及摘要见[锁定清单](pack.lock.
 
 ## 首测清单
 
-**[圣诞集市](#圣诞摆件)待联测**。用同版客户端从村口走向集市，看棚顶两座花筒是否轮流放出四种烟花。离开后重连，检查乐器是否仍在两位雪人手中、两侧摆件是否挡住礼箱。站在两位雪人之间听两轮，确认长笛和鲁特琴都能听清、换轮时不抢拍。空手关掉台阶右侧的八音盒，两边都应停奏。再点亮，两位应从头合奏，乐器跟着各自的节拍动。另在集市外点亮一只，走进 16 格听独奏，靠近乐队时检查两边不会同时奏响。
+**[圣诞集市](#圣诞摆件)待联测**。两人分别开关三件摆件，确认双方都只能看到开启图案或关闭横纹，重连后保持一致。用同版客户端从村口走向集市，看棚顶两座花筒是否轮流放出四种烟花。离开后重连，检查乐器是否仍在两位雪人手中、两侧摆件是否挡住礼箱。站在两位雪人之间听两轮，确认长笛和鲁特琴都能听清、换轮时不抢拍。空手关掉台阶右侧的八音盒，两边都应停奏。再点亮，两位应从头合奏，乐器跟着各自的节拍动。另在集市外点亮一只，走进 16 格听独奏，靠近乐队时检查两边不会同时奏响。
 
 先用副本检查新旧地形交界和[雪林长帧](#卡顿)，再按 **2、9** 检查铁路和村庄。开关光影走近再离开齿轮和传动杆，检查提灯亮度恢复、玻璃无白边和储罐破坏动画。待联测蓝图台上传中断时物品退回、微醺装饰配方、酒桶装瓶和女仆伐木。用可丢弃的物品测试。以下除注明已验证的部分外，均待实机确认。专服启停另按[服务器维护](#服务器维护)验收。
 
@@ -1873,7 +1875,7 @@ Promaid 1.4.0 的「长矛战斗」只认长矛核心，持铁矛也无法启用
 10. **兼容性**：连续进出两个单人世界再重连专服。检查群系和区块交界、提灯、按钮音效、超大堆叠和多附魔书丢出捡起后的提示、Jade 和 Ponderer 界面。逐项复核[功能重叠](#功能与资源重叠)和[已装风险](#已装但有风险)。
     - 在存档副本里检查旧皮甲属性，记录已移除的延长版停滞药水如何处理，确认存档能正常加载。两人分别装备鞘翅和不死图腾饰品，检查物品栏里没有遗物的光圈和放大镜动画。重连后核对物品数量和饰品槽位，不能闪退、断连或重复物品。
     - 开关动态视距后重启，确认设置和自定义按键保留。在甘蔗旁放置、破坏方块，检查 SWAY、Sodium 和 Snappy Blocks 的动画与帧率。两人按同一个按钮，检查音效和画面同步。在副本中用砍伐模式砍树，检查树干外观、掉落数量和工具耐久。
-    - 在隔离新世界验证普通水中、干燥海兔黏液块上和「岩浆爱好者」生效时的移动与跳跃。对照组移除至臻时也要移除依赖它的 Wanzi Compat。用机械动力装配带 Quark 座椅的结构，移动时乘客不脱座，拆卸后座椅仍能坐。
+    - 在隔离新世界验证普通水中、干燥海兔黏液块上和「岩浆爱好者」生效时的移动与跳跃。对照组移除至臻时也要移除依赖它的内置模组「未至之境」。用机械动力装配带 Quark 座椅的结构，移动时乘客不脱座，拆卸后座椅仍能坐。
 11. **女仆与交互**测试中，女仆应能跟随玩家登离 Sable 飞行器，无闪退。凿子制作放大雕像不报 `invalid dist`。Liubai 在 Create 机器和烟花附近不缺块，Stronger Farmland 耕地踩踏不退化。验证 MoreMaidTask。测试 Maid Function Extension 时，选用支持工具调用的模型，在手动聊天中让女仆交出一件普通物品，核对 `give_owner_item` 调用、双方物品数量和重连后的结果。
     - 两人不组队，各带一名女仆打怪。让一方经过另一方的近战和射箭路线，交换方向、离队重连后再试。双方女仆应不受彼此伤害，都能对怪物造成伤害，也会被怪物打伤。
     - **移除徒手搬运后**：在与水同层、侧面紧挨水的沙子上种甘蔗，在原版草方块上种金合欢树苗，等 3 秒都应仍在原地。再对准甲板放栅栏，分别站在船上和岸边空手轻点左键，新栅栏应与甲板保持相对位置，另查旧栅栏是否独立滑动。
