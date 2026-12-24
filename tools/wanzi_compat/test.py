@@ -89,14 +89,22 @@ def main():
             lang = json.loads(jar.read(f"assets/wanzi_compat/lang/{locale}.json"))
             if lang.get("itemGroup.wanzi_compat") != title:
                 parser.error(f"unexpected creative tab title for {locale}")
-        for name in ("starlight_fountain", "winter_globe", "carol_box"):
-            assets = "assets/wanzi_compat"
+        assets = "assets/wanzi_compat"
+        for name in ("starlight_fountain", "winter_globe"):
             variants = json.loads(jar.read(f"{assets}/blockstates/{name}.json"))["variants"]
-            if set(variants) != {"lit=true", "lit=false"} or variants["lit=true"] == variants["lit=false"]:
-                parser.error(f"{name} needs distinct on and off models")
-            for variant in variants.values():
-                model = variant["model"].removeprefix("wanzi_compat:")
-                jar.getinfo(f"{assets}/models/{model}.json")
+            if variants != {"": {"model": f"wanzi_compat:block/{name}"}}:
+                parser.error(f"{name} should have only one always-on model")
+            for kind in ("block", "item"):
+                jar.getinfo(f"{assets}/models/{kind}/{name}.json")
+            recipe = json.loads(jar.read(f"data/wanzi_compat/recipe/{name}.json"))
+            if recipe["result"]["id"] != f"wanzi_compat:{name}":
+                parser.error(f"unexpected recipe output for {name}")
+        if any(path.endswith(("/carol_box.json", "_off.json")) for path in jar.namelist()):
+            parser.error("obsolete separate music box or off state")
+        guard = jar.read("wanzi/compat/CarolPlayers.class")
+        for event in ("PlayerInteractEvent$EntityInteract;", "PlayerInteractEvent$EntityInteractSpecific;", "AttackEntityEvent;"):
+            if event.encode() not in guard:
+                parser.error(f"missing snowman protection for {event}")
         mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures", "MusicStart", "CarolPerformance"}
                 or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SettlementBuffer", "VillageLayout", "StreetView", "RoadApproach", "SlimeMerging", "RailSites", "RailSegment", "RailStation", "BridgeVariants", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")

@@ -1,10 +1,7 @@
 {
   "itemGroup.wanzi_compat": "Realms Beyond",
-  "block.wanzi_compat.holiday.toggle": "Use with an empty hand to toggle",
   "block.wanzi_compat.starlight_fountain": "Starlight Fountain",
   "block.wanzi_compat.starlight_fountain.hint": "Repeats under open sky near players. No refills needed.",
-  "block.wanzi_compat.winter_globe": "Snowpine Globe",
-  "block.wanzi_compat.winter_globe.hint": "Snow falls over a tiny pine while lit.",
-  "block.wanzi_compat.carol_box": "Christmas Eve Music Box",
-  "block.wanzi_compat.carol_box.hint": "Plays Jingle Bells when you come close. Falls silent while the snowmen perform."
+  "block.wanzi_compat.winter_globe": "Starlit Music Globe",
+  "block.wanzi_compat.winter_globe.hint": "Snow falls around a turning cabin. Come closer to hear Jingle Bells."
 }

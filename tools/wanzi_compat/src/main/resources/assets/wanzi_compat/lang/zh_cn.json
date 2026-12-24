@@ -1,10 +1,7 @@
 {
   "itemGroup.wanzi_compat": "未至之境",
-  "block.wanzi_compat.holiday.toggle": "空手右键开关",
   "block.wanzi_compat.starlight_fountain": "星夜花筒",
   "block.wanzi_compat.starlight_fountain.hint": "露天摆放，附近有人便会循环绽放，无需装填。",
-  "block.wanzi_compat.winter_globe": "松雪水晶球",
-  "block.wanzi_compat.winter_globe.hint": "点亮时，小松树旁会飘起雪花。",
-  "block.wanzi_compat.carol_box": "平安夜八音盒",
-  "block.wanzi_compat.carol_box.hint": "靠近时奏响《铃儿响叮当》。雪人乐队开演时，八音盒会静下来。"
+  "block.wanzi_compat.winter_globe": "星雪八音球",
+  "block.wanzi_compat.winter_globe.hint": "雪落在旋转的小木屋上。靠近听《铃儿响叮当》。"
 }

@@ -9,7 +9,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.FireworkExplosion.Shape;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -49,7 +48,7 @@ public final class StarShow {
         BlockPos pos = flight.pos();
         if (!level.hasChunkAt(pos)) return true;
         var state = level.getBlockState(pos);
-        if (!state.is(WanziCompat.FOUNTAIN.get()) || !state.getValue(BlockStateProperties.LIT)) return true;
+        if (!state.is(WanziCompat.FOUNTAIN.get())) return true;
         int age = (int) (level.getGameTime() - flight.start());
         int pattern = flight.variant();
         Vec3 origin = pos.getCenter();

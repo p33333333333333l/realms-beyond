@@ -1,22 +1,6 @@
 {
-  "parent": "wanzi_compat:block/winter_globe",
-  "display": {
-    "gui": {
-      "rotation": [
-        25,
-        225,
-        0
-      ],
-      "translation": [
-        0,
-        0,
-        0
-      ],
-      "scale": [
-        0.83,
-        0.83,
-        0.83
-      ]
-    }
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wanzi_compat:item/winter_globe"
   }
 }

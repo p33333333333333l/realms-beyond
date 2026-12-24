@@ -11,13 +11,13 @@
       "item": "minecraft:glass"
     },
     "S": {
-      "item": "minecraft:spruce_sapling"
+      "item": "minecraft:snow_block"
     },
     "A": {
       "item": "minecraft:amethyst_shard"
     },
     "N": {
-      "item": "minecraft:snow_block"
+      "item": "minecraft:note_block"
     }
   },
   "result": {

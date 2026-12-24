@@ -1,10 +1,7 @@
 {
   "variants": {
-    "lit=true": {
+    "": {
       "model": "wanzi_compat:block/starlight_fountain"
-    },
-    "lit=false": {
-      "model": "wanzi_compat:block/starlight_fountain_off"
     }
   }
 }

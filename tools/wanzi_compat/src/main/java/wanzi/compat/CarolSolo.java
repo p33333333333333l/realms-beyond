@@ -12,7 +12,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.animal.SnowGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -58,7 +57,7 @@ public final class CarolSolo {
             BlockPos pos = entry.getKey();
             if (level.getGameTime() > entry.getValue() || !level.hasChunkAt(pos)) return true;
             var state = level.getBlockState(pos);
-            return !state.is(WanziCompat.MUSIC_BOX.get()) || !state.getValue(BlockStateProperties.LIT);
+            return !state.is(WanziCompat.GLOBE.get());
         });
         var nearest = boxes.keySet().stream().filter(pos -> player.distanceToSqr(pos.getCenter()) <= 16 * 16)
                 .min(Comparator.comparingDouble((BlockPos pos) -> player.distanceToSqr(pos.getCenter())).thenComparing(BlockPos::compareTo))
