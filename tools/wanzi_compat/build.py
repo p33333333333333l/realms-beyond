@@ -21,11 +21,11 @@ LOADER = Path("net/neoforged/fancymodloader/loader/4.0.45/loader-4.0.45.jar")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build Wanzi Compat with JDK 21 and the locked mod APIs.")
+    parser = argparse.ArgumentParser(description="Build wanzi_compat with JDK 21 and the locked mod APIs.")
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.6.0.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.6.1.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (

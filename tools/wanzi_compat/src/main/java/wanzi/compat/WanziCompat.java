@@ -1,6 +1,8 @@
 package wanzi.compat;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -8,7 +10,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -31,12 +32,13 @@ public final class WanziCompat {
     public WanziCompat(IEventBus bus) {
         BLOCKS.register(bus);
         ITEMS.register(bus);
-        bus.addListener(WanziCompat::addDecorations);
-    }
 
-    private static void addDecorations(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey().location().equals(ResourceLocation.withDefaultNamespace("functional_blocks"))) {
-            for (var item : ITEMS.getEntries()) event.accept(item.get());
-        }
+        var tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "wanzi_compat");
+        tabs.register("main", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.wanzi_compat"))
+                .icon(() -> GLOBE.toStack())
+                .displayItems(ITEMS.getEntries())
+                .build());
+        tabs.register(bus);
     }
 }

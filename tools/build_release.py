@@ -471,7 +471,7 @@ def bundled_jar(entry, server, artifact, libraries):
 
     def checked(jar):
         if not jar.is_file() or jar.is_symlink():
-            hint = ("Build Wanzi Compat with tools/wanzi_compat/build.py." if entry["side"] == "both"
+            hint = ("Build wanzi_compat with tools/wanzi_compat/build.py." if entry["side"] == "both"
                     else "Pass --libraries to rebuild the REI client patch.")
             raise ValueError(f"Missing or invalid {path}. {hint}")
         content = jar.read_bytes()
@@ -537,7 +537,7 @@ def release_notes(entries, baseline, version, client_asset, server_asset):
         for entry in included:
             asset = Path(entry["path"]).name
             if entry["source"].get("build_tool"):
-                lines.append(f"- `{asset}`（{SIDE_NAMES[entry['side']]}）：整合包自有兼容模组，"
+                lines.append(f"- `{asset}`（{SIDE_NAMES[entry['side']]}）：整合包内置模组「未至之境」，"
                              f"由 `{entry['source']['build_tool']}` 构建。")
                 continue
             upstream = entry["source"].get("upstream", {})

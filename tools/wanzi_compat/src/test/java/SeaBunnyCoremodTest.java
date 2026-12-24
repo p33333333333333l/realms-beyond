@@ -52,7 +52,7 @@ public final class SeaBunnyCoremodTest {
 
     public static void main(String[] inputs) throws Exception {
         check(inputs.length == 48 || inputs.length == 50,
-            "Expected Wanzi Compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, Blur, Cookery, Villages & Pillages, Mouse Tweaks, It Takes a Pillage, Slime Jump, Slime Merger, server and optional client JARs and eighteen scripts");
+            "Expected wanzi_compat, Critters, Prestige, Country Roads, Promaid, Dinnerware, Create, Extractrooms, PlayerRevive, Infinite Railways, Slopstrocity, Touhou Little Maid, Punchy, four Profet menus, Guardian, Satchels, Fishermen’s Trap, Explorers Compass, Blur, Cookery, Villages & Pillages, Mouse Tweaks, It Takes a Pillage, Slime Jump, Slime Merger, server and optional client JARs and eighteen scripts");
         var args = Arrays.copyOf(inputs, inputs.length - 18);
         try (var mod = new JarFile(args[0]); var critters = new JarFile(args[1]); var prestige = new JarFile(args[2])) {
             checkSlimeHelper(mod);

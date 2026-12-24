@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Wanzi Compat and the REI patch against the locked release artifacts."""
+"""Check wanzi_compat and the REI patch against the locked release artifacts."""
 
 import argparse
 import json
@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tomllib
 from zipfile import ZipFile
 
 
@@ -70,7 +71,7 @@ def main():
     locked = by_side["server"].values()
     patch = [entry for entry in locked if (entry["source"] or {}).get("build_tool") == "tools/wanzi_compat/build.py"]
     if len(patch) != 1:
-        parser.error("expected one locked Wanzi Compat artifact")
+        parser.error("expected one locked wanzi_compat artifact")
     mod = DIST / Path(patch[0]["path"]).name
     for path in (javac, java, mod, *dependencies, *anchors):
         if not path.is_file():
@@ -81,6 +82,13 @@ def main():
                 for name in ("shutdown_budget", "arena_trees", "sea_bunny_travel", "road_gate", "blueprint_warmup", "blur_logging", "slime_jump", "font_reload", "locate",
                              "punchy_catalog", "cookery", "menu_text", "guardian_slots", "meal_finish", "backrooms_death", "village_stations", "village_entrances", "field_guide")}
     with ZipFile(mod) as jar:
+        metadata, = tomllib.loads(jar.read("META-INF/neoforge.mods.toml").decode())["mods"]
+        if metadata["modId"] != "wanzi_compat" or metadata["displayName"] != "未至之境":
+            parser.error("unexpected bundled mod ID or display name")
+        for locale, title in (("zh_cn", metadata["displayName"]), ("en_us", "Realms Beyond")):
+            lang = json.loads(jar.read(f"assets/wanzi_compat/lang/{locale}.json"))
+            if lang.get("itemGroup.wanzi_compat") != title:
+                parser.error(f"unexpected creative tab title for {locale}")
         mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures", "MusicStart", "CarolPerformance"}
                 or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SettlementBuffer", "VillageLayout", "StreetView", "RoadApproach", "SlimeMerging", "RailSites", "RailSegment", "RailStation", "BridgeVariants", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
@@ -94,7 +102,7 @@ def main():
                 parser.error(f"outdated structure tag in {mod}: {tag}")
         jar.getinfo("wanzi/compat/RecipePages.class")
         if any(name.startswith(("net/minecraft/", "com/mojang/")) for name in jar.namelist()):
-            parser.error("compile-only Minecraft interfaces leaked into Wanzi Compat")
+            parser.error("compile-only Minecraft interfaces leaked into wanzi_compat")
         scripts = json.loads(jar.read("META-INF/coremods.json"))
         if scripts != expected:
             parser.error(f"unexpected META-INF/coremods.json in {mod}: {scripts}")
