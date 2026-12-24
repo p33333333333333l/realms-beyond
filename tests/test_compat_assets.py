@@ -11,7 +11,7 @@ class CompatAssetsTests(unittest.TestCase):
         source = 'minecraft:textures/block/candle_s.png'
         target = 'minecraft:textures/block/light_gray_candle_s.png'
         pixels = [137, 80, 78, 71, 0, 255]
-        ultra = ('file/Vanilla_Ultra_0.9.zip', {source: pixels})
+        ultra = ('file/Vanilla_Ultra_1.0.1.zip', {source: pixels})
         self.assertEqual(generate([ultra]), {target: pixels})
         self.assertEqual(generate([ultra, ('file/custom.zip', {target: [1]})]), {})
         self.assertEqual(generate([('file/custom.zip', {source: pixels})]), {})

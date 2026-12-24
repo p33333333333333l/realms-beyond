@@ -147,7 +147,7 @@
 
       for (let index = 0; index < packs.length; index++) {
         var source = packs[index]
-        if (source.id === 'file/Vanilla_Ultra_0.9.zip') {
+        if (source.id === 'file/Vanilla_Ultra_1.0.1.zip') {
           aliasMissing(source.resources, 'minecraft', 'textures/block/candle_s.png', 'textures/block/light_gray_candle_s.png')
         } else if (source.id === 'mod_resources' || source.id === 'mod/clockwork') {
           for (let i = 1; i <= 4; i++) {

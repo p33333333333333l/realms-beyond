@@ -108,7 +108,7 @@ def invalid_rotations(model):
 
 
 def verify_original(client, log=None):
-    ultra = 'Vanilla_Ultra_0.9.zip'
+    ultra = 'Vanilla_Ultra_1.0.1.zip'
     with ZipFile(client / 'resourcepacks' / ultra) as archive:
         source = archive.read('assets/minecraft/textures/block/candle_s.png')
         expected_map = archive.read('assets/minecraft/textures/block/Light_gray_candle_s.png')

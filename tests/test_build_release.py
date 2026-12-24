@@ -659,10 +659,10 @@ class BuildReleaseTests(unittest.TestCase):
                     self.assertTrue(profile['locked'])
                     expected = packs.copy()
                     if name == 'light':
-                        expected.remove('file/Vanilla_Ultra_0.9.zip')
+                        expected.remove('file/Vanilla_Ultra_1.0.1.zip')
                         expected.remove('file/Create_Ultra_2.8.zip')
                     elif name == 'spbr':
-                        expected.remove('file/Vanilla_Ultra_0.9.zip')
+                        expected.remove('file/Vanilla_Ultra_1.0.1.zip')
                         index = expected.index('file/Create_Ultra_2.8.zip')
                         expected[index:index] = ['file/SPBR_Legacy-261218.zip', 'file/SPBR-GlowingOre.zip',
                                                  'file/SPBR-Kaleidoscope Cookery1.1.0.zip']

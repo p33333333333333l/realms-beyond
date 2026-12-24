@@ -153,6 +153,8 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 ### 升级旧客户端
 
+**手动替换三个资源包**。退出游戏，在副本中按[锁定清单](pack.lock.json)替换 Vanilla Ultra、Effect Icons Recrafted 和探险者指南针结构汉化，移走旧版 ZIP。同步新版 `overrides/` 中的 `configureddefaults/options.txt`、三套资源包预设、`kubejs/client_scripts/compat_assets.js` 和 `kubejs/assets/explorerscompass/lang/zh_cn.json`。旧包的 `kubejs/assets/illagerstructures/lang/zh_cn.json` 只含已迁移的短名，若无自定义内容，将它移到实例外。将三套随包预设从 `configureddefaults/config/packed_packs/profiles/resourcepacks/` 复制到 `config/packed_packs/profiles/resourcepacks/`，保留个人预设和根目录的 `options.txt`。进游戏后重新应用[所用预设](#按键和画面)。
+
 旧测试实例请先退出游戏，备份存档和配置。含[星野牧歌](#选装取舍)的单人存档保留在原实例，只用副本试开。原地升级时按[锁定清单](pack.lock.json)替换模组，不要混用新旧 JAR。新建实例可跳过下面的清理步骤。
 
 **装过 Promenade 的世界不要直接用新版打开。** 旧档副本重存的 49 个区块里，47,147 格石材、树干和树叶变成了空气。要保留地形和建筑，请保留原实例和原档，另建实例测试新包。自建服同样适用。
@@ -209,7 +211,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 **[风滚草](#选装取舍)**。单人实例和自建服要一起更新 `kubejs/data/tumbleweed/` 和 `kubejs/data/wanzi/`，包括隐藏目录 `.tumbleweed/.tick/`。击破掉落由随包函数处理，不用打开上游定时掉落开关。
 
 - 仅客户端移出 `visual_keybinder-1.21.1-0.1.13-neoforge.jar`，先另存按键预设。保留 Controlling 和进度分页。装好 Keybind Atlas 后解除键盘图的 `K`，把切歌改到 `Y`，其他个人按键不用改。
-- 在资源包列表里启用 `Effect-Icons-Recrafted-1.2.zip`，优先级高于 Fresh Waystones、低于 I18n。不要用默认设置覆盖个人 `options.txt`。
+- 在资源包列表里启用 `Effect-Icons-Recrafted-1.3.zip`，优先级高于 Fresh Waystones、低于 I18n。不要用默认设置覆盖个人 `options.txt`。
 
 **升级到含[餐盘和食物槽](#选装取舍)的版本时**，客户端和自建服按同版清单加入四个模组，替换旧版 Wanzi Compat。先用存档副本试开。回退时恢复备份，避免丢失餐具、盘内物品和饮食状态。
 
@@ -240,7 +242,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 **单人世界更新烟熏炉配方**。把[两份烟熏炉规则](overrides/server/kubejs/data/quark/recipe/building/crafting/furnaces/)放入实例的 `kubejs/data/quark/recipe/building/crafting/furnaces/` 后重启。如果改过 `config/nomansland-common.toml`，请确认 `[recipe_tweaks]` 下的 `smoker = true`。联机配方由服务端同步。
 
-**从 `20261215-bfa3ab6` 升级**。按[现行清单](pack.lock.json)更新模组和汉化包，把资源包列表中的 `探险者指南针结构汉化 v3.3.zip` 换成 `探险者指南针结构汉化 v3.4.zip`，保留原来的加载顺序。
+**从 `20261215-bfa3ab6` 升级**。按[现行清单](pack.lock.json)更新模组和汉化包，把资源包列表中的 `探险者指南针结构汉化 v3.3.zip` 换成 `探险者指南针结构汉化 v3.5.zip`，保留原来的加载顺序。
 
 **单人实例只想加滚轮搬运时**，把 [Mouse Tweaks 2.26.1 的 NeoForge 版](https://modrinth.com/mod/aC3cM3Vq/version/9I21YYxf)放入客户端 `mods/`，重启游戏。无需改服务端或存档。联机时若快速右键拖放后物品跳回原位，可退出游戏，把 `config/MouseTweaks.cfg` 中的 `RMBTweak` 改为 `0`，保留滚轮功能。
 
@@ -421,10 +423,10 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 
 | 包 | 版本 | 用途 |
 |---|---|---|
-| [Vanilla Ultra](https://modrinth.com/resourcepack/vanilla-ultra-pbr/version/khI6BGOg) | 0.9 | 原版方块的 LabPBR 材质 |
+| [Vanilla Ultra](https://modrinth.com/resourcepack/ZIrjFidN/version/J6XysUMt) | 1.0.1 | 原版方块的 LabPBR 材质 |
 | [Itemed arrows](https://modrinth.com/resourcepack/7ZutAWfU/version/vz0L4dTc) | 2 | 射出的箭显示成物品图标的样子 |
 | [Fresh Waystones](https://modrinth.com/resourcepack/BcyGAwlg/version/p9SyNNXU) | 3.4 | Waystones 外观 |
-| [Effect Icons Recrafted](https://modrinth.com/resourcepack/HOL4k8xg/version/JOiXulBp) | 1.2 | 37 个原版状态效果图标 |
+| [Effect Icons Recrafted](https://modrinth.com/resourcepack/HOL4k8xg/version/OHdsV0CL) | 1.3 | 37 个原版状态效果图标 |
 | [Modded Swords x Punchy!](https://modrinth.com/resourcepack/dJ0eaUH6/version/uAIEPgpB) | 1.5.2 | 模组剑的 Punchy 握持动作 |
 | [Hyper Punchy](https://modrinth.com/resourcepack/NVBMhec4/version/kZtBCHN5) | 2.8 | Punchy 的整套手部动作 |
 | [Punchy Swimming Fix](https://modrinth.com/resourcepack/3gVQbJ6U/version/MPapteuB) | 0.1 | 修正 Punchy 的游泳动作 |
@@ -433,7 +435,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 | [Animated 3D Wind Charge](https://modrinth.com/resourcepack/EHP4vB6U/version/1E4Djhpf) | v1.0 | 风弹 3D 动画 |
 | [Fresh End Crystal x Punchy](https://modrinth.com/resourcepack/rDe65SM5/version/4UR0FQTn) | 1.0 | 手持末影水晶的 3D 模型和动作 |
 | [Translations for Sodium](https://modrinth.com/resourcepack/yfDziwn1/version/4FTfregF) | v9.5.0 | Sodium 设置汉化 |
-| [Explorer's Compass 结构汉化](https://modrinth.com/resourcepack/nphazg3u/version/qwByQ0ye) | v3.4 | 探险家指南针的结构名汉化 |
+| [Explorer's Compass 结构汉化](https://modrinth.com/resourcepack/nphazg3u/version/IoU4ofTp) | v3.5 | 探险家指南针的结构名汉化 |
 | [机械动力附属汉化包](https://modrinth.com/resourcepack/b1AN6IrD/version/ELKQ2bes) | 2.1.0 | 补充 Sable 等模组的缺失译名 |
 | [Complementary Unbound](https://modrinth.com/shader/R6NEzAwj/version/6R8q1g3h)（光影） | r5.10.1 | 需要 Iris |
 | [Create Ultra](https://modrinth.com/resourcepack/create-ultra-pbr/version/JYLtWbwN) | 2.8 | 机械动力及部分附属的 LabPBR 材质 |
@@ -780,7 +782,7 @@ Create: Infinite Railways 0.3.1 和前置 Railways Untold 1.2.2 装在两端，�
 | 取舍 | 项目 | 替换代价和实测结果 |
 | --- | --- | --- |
 | 已装 | [Soft Imprints 2.8.0](https://modrinth.com/mod/UhxJgB1o/version/cOfawGEr) | 在沙地、红沙和雪上留脚印，保留 Presence Footsteps 的脚步声。隔离联机时沙地生成了脚印记录。Sodium 提示模型接触采样没有走优化路径，待测多人跑动和 Sable 甲板附近的帧时间。 |
-| 已装 | [Effect Icons Recrafted 1.2](https://modrinth.com/resourcepack/HOL4k8xg/version/JOiXulBp) | 实测替换 39 个原版状态图标中的 37 个，瞬间治疗、瞬间伤害沿用原图。不覆盖 Just 3D Potions 的物品模型。 |
+| 已装 | [Effect Icons Recrafted 1.3](https://modrinth.com/resourcepack/HOL4k8xg/version/OHdsV0CL) | 实测替换 39 个原版状态图标中的 37 个，瞬间治疗、瞬间伤害沿用原图。不覆盖 Just 3D Potions 的物品模型。 |
 | 已移除 | [Particular Reforged 1.6.2](https://modrinth.com/mod/pYFUU6cq/version/cmqHOCrO) | 已取消收藏，其余模组和内嵌库均不依赖它。客户端移除了它的船体水花、萤火虫等粒子及对应预设和 218 条补译。Living Wind 自带的落叶仍开启，可碰撞的风滚草仍由 Tumbleweeds 生成。 |
 | 不装 | [Wakes Reforged 1.4.1](https://modrinth.com/mod/E0SdeAoH/version/Z3Ic8n5N) | 增加水面涟漪和尾迹。平台标双端，1.21.1 的 JAR 只注册客户端入口。1.4.1 修复了[专服误装崩溃](https://github.com/Leclowndu93150/Wakes/issues/37)，支持默认光影的波高。上游有 [Sable 入水崩溃报告](https://github.com/Leclowndu93150/Wakes/issues/42)和[大船性能反馈](https://github.com/Leclowndu93150/Wakes/issues/43)。 |
 | 已装 | [Tumbleweeds 1.1.0](https://modrinth.com/mod/XDyDSNLP/version/HRwr7zWu)（双端） | 上游按时掉落，原表含绿宝石和空项。随包[判定](overrides/server/kubejs/data/tumbleweed/function/.tumbleweed/.tick/_main_.mcfunction)改为左键击破，按[独立掉落表](overrides/server/kubejs/data/wanzi/loot_table/tumbleweed.json)抽一次。保留可调的[生成预设](overrides/server/kubejs/data/tumbleweed/function/_init_/config.mcfunction)：上限 20、玩家冷却 600 刻、寿命 2,400 刻。上游问题页未能读取。 |
@@ -1209,7 +1211,7 @@ Promenade、The Splash Milk 和沸鼎烟火已取消收藏，标准客户端和�
 | 项目 | 决定 | 依据 |
 |---|---|---|
 | Create Ultra 2.8 | 客户端默认启用 | 发行支持 1.21.1，已有的 Create、Iris 与 Colorwheel 满足渲染要求。2.8 修正工业铁窗和飞行器贴图错位。采用 LabPBR，飞行器和机械材质待实测。[发行说明](https://modrinth.com/resourcepack/create-ultra-pbr/version/JYLtWbwN) |
-| [Vanilla Ultra 0.9](https://modrinth.com/resourcepack/vanilla-ultra-pbr/version/khI6BGOg) | 客户端默认启用 | Vanilla Ultra 支持 1.21.1，主要沿用原版底图，针对 Complementary 的 LabPBR 制作，可关闭 POM。方块法线和高光贴图中 2,211 张为 32×32。与 Create Ultra 2.8 有 10 张同名但内容不同的铜块和红石火把贴图，由上方的 Create Ultra 覆盖。项目页未列公开问题追踪器。 |
+| [Vanilla Ultra 1.0.1](https://modrinth.com/resourcepack/ZIrjFidN/version/J6XysUMt) | 客户端默认启用 | Vanilla Ultra 支持 1.21.1，主要沿用原版底图，针对 Complementary 的 LabPBR 制作，可关闭 POM。方块法线和高光贴图中 2,263 张为 32×32。与 Create Ultra 2.8 有 10 张同名但内容不同的铜块和红石火把贴图，由上方的 Create Ultra 覆盖。项目页未列公开问题追踪器。 |
 | [SPBR Legacy 261218](https://modrinth.com/resourcepack/aNcOVoD7/version/GiSHxgyO)、[发光矿石](https://modrinth.com/resourcepack/7rohkYfM/version/xDXvA1Hv)、[森罗厨房材质](https://modrinth.com/resourcepack/aKe2KpIs/version/MF5vKRyL) | 可选 SPBR 预设 | 低分辨率 LabPBR 材质。实测橡木木板法线和海草高光来自 Legacy，钻石矿石和红烧鱼的高光分别来自另两个包。灯笼和药水模型有重叠。社区曾在 1.21.1、Iris 1.8.1 下报告[下界岩视差异常](https://github.com/ShulkerSakura/SPBR/issues/15)，该问题已关闭，仍需实地对照。 |
 | UltimaCraft PBR 1.9 | 暂不装 | 贴图按 UltimaCraft 主包绘制。和 Vanilla Ultra 叠加时，多处法线或高光会套在不同的底图上。1.9 支持 1.21.1，附带的 OptiFine 专用材质不会由 Iris 加载。[项目说明](https://modrinth.com/resourcepack/ultimacraft-pbr) |
 | Mandala's GUI - Dark mode 2.1 | 12-09 不装 | 用户决定，已移出收藏。格式号 64 没写兼容范围，游戏标为不兼容；只改原版界面，模组界面仍是浅色。 |
@@ -1234,7 +1236,7 @@ Promenade、The Splash Milk 和沸鼎烟火已取消收藏，标准客户端和�
 
 | 项目 | 决定 | 依据 |
 |---|---|---|
-| Explorer's Compass 结构汉化 v3.4（仅客户端） | 启用 | 开启 `translateStructureNames`。简中译名从 2,817 条增至 2,882 条，与本包为指南针补译的 122 条结构名无重叠。大小雪屋和丛林竞技场的译名待在游戏内核对。 |
+| Explorer's Compass 结构汉化 v3.5（仅客户端） | 启用 | 开启 `translateStructureNames`。新增 76 个简中键，其中 45 个对应已装结构。将 37 个灾厄结构短名放在[指南针语言文件](translations/zh_cn/assets/explorerscompass/lang/zh_cn.json)中，优先于上游长名显示，例如「修道院」。另 8 个沿用生机遍布的补译。 |
 | Translations for Sodium v9.5.0（仅客户端） | 已启用 | 提供 Sodium 设置汉化，保留 Sodium 0.8.13。 |
 | 机械动力附属汉化包 2.1.0（仅客户端） | 低优先级启用 | 统一机械手、齿轮箱等术语，和模组自带译名重叠的部分已精简。 |
 | YuelingsPack 1.1（汉化资源包） | 不装 | 59 MB 中大部分是所属整合包的菜单背景图，对本包有用的只有 Create: Things and Misc 的译文。这部分改为合并 Miracles-Journey-I18N 的译文并自行补译，放进补充汉化包。 |
@@ -1363,7 +1365,7 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
 - **音效和音乐**。Clockwork 的 4 段弩装填音效写反了文件名中的两个词，Spawn 的海岛音乐还在用 3 个旧曲名。客户端只为缺失路径补上同一份原声。另将[鮟鱇鱼撕咬](overrides/client/kubejs/assets/spawn/sounds.json)和[烂泥巨怪旋转命中](overrides/client/kubejs/assets/slopstrocity/sounds.json)接回模组已有的声音事件。9 份音频都能解码，两个战斗事件均能读到对应文件和中文字幕。
   - **仍缺原声**。Dinnerware 1.1.1 的金属托盘存取和 Slopstrocity 1.0.0 的 10 条待机音效共缺 12 个音频文件。没有用静音或无关声音代替，待上游补齐后复测。
 - **药水和风弹**：[客户端脚本](overrides/client/kubejs/client_scripts/compat_assets.js)只在启用对应资源包时修正 50 个饮用模型和 `wind_charge.json` 的非法角度，保留风弹纹理动画和更高优先级的用户覆盖。隔离启动不再出现这些模型的 `Invalid rotation`，手持和使用动作待实测。
-- **浅灰色蜡烛**。Vanilla Ultra 0.9 把未点燃时的高光贴图命名为 `Light_gray_candle_s.png`，游戏跳过了大写路径。客户端脚本仅在该包启用且缺少小写路径时，复用同包中内容相同的 `candle_s.png`。实测游戏读取的文件与原图逐字节一致。上游的路径警告仍会出现。
+- **浅灰色蜡烛**。Vanilla Ultra 1.0.1 把未点燃时的高光贴图命名为 `Light_gray_candle_s.png`，游戏跳过了大写路径。客户端脚本仅在该包启用且缺少小写路径时，复用同包中内容相同的 `candle_s.png`。实测游戏读取的文件与原图逐字节一致。上游的路径警告仍会出现。
 
 - **客户端早期窗口卡住**：把 `earlyWindowControl` 设为 `false`，`.mrpack` 已预置。
 - **IMBlocker 5.6.3**：5.6.2 在 NeoForge 1.21.1 上启动崩溃，5.6.3 已修（[#164](https://github.com/reserveword/IMBlocker/issues/164)）。Linux 下切换输入法的效果待确认。
@@ -1576,7 +1578,16 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
 - **[专服安装器](#安装服务端)**。在临时目录实测：空续行和注释后的 `level-name` 生效，`--force` 保留已有世界的设置，未向先前指定的目录写入地形包。`motd` 含无效 Unicode 转义时，安装器在写入前停止。
 - **[村庄出生](#收藏候选)**。单人新档的玩家满血落在雪原村庄的草地上，启用的奖励箱也已生成。两个新服的出生点分别在雪原村庄和平原村庄的结构范围内。关闭「生成结构」仍能正常开图。开启结构但搜索范围内没有村庄的情况尚未实测，预期回到原版选址。
 
-**模组筛查（2026-12-24）**。304 个第三方模组均对应已分组收藏，另装的 BlueMap 不计入。按 Minecraft 1.21.1 和 NeoForge 核对 Modrinth 244 项、CurseForge 59 项（CFWidget 文件索引），19 项有新版。更新双端 12 项和仅客户端的 Snappy Blocks 1.0.1，[暂缓 6 项](#暂缓更新)。Tempestra REFORGED 的项目和版本接口返回 404，锁定的 2.0.0 仍能下载且 SHA-256 一致，未能确认新版。
+#### 资源包更新核查
+
+18 个资源包均对应已分组收藏。默认启用其中 15 个，另 3 个供 SPBR 预设使用。此次仅更新客户端的 [Vanilla Ultra 1.0.1](https://modrinth.com/resourcepack/ZIrjFidN/version/J6XysUMt)、[Effect Icons Recrafted 1.3](https://modrinth.com/resourcepack/HOL4k8xg/version/OHdsV0CL) 和[探险者指南针结构汉化 3.5](https://modrinth.com/resourcepack/nphazg3u/version/IoU4ofTp)。光影和数据包不变。
+
+- **预设切换**。在单人副本按默认、轻材质、SPBR、默认的顺序重载，四次都保留 45 个简中短名，力量图标来自 1.3。默认预设下浅灰色蜡烛、竹栅栏门、灰色羊毛和紫珀柱的抽查贴图与 Vanilla Ultra 原图一致，铜块法线仍来自 Create Ultra。轻材质不加载两套 Ultra，SPBR 的蜡烛贴图来自 SPBR Legacy。另开默认光影进入单人世界，抽查贴图来源与默认预设一致。仍待在独立显卡上检查高光和视差效果。
+- **游戏内检查**。探险者指南针提示、饮品进度和兔子画配方解锁通过。每轮 59 个酒馆物品均有模型。蒸汽引擎的思索演示能打开。测试工具直接请求蓝图炮场景时，旧版和新版都返回 `NoSuchElementException`，不能据此判断游戏内操作会崩溃。
+
+#### 模组筛查
+
+304 个第三方模组均对应已分组收藏，另装的 BlueMap 不计入。按 Minecraft 1.21.1 和 NeoForge 核对 Modrinth 244 项、CurseForge 59 项（CFWidget 文件索引），19 项有新版。更新双端 12 项和仅客户端的 Snappy Blocks 1.0.1，[暂缓 6 项](#暂缓更新)。Tempestra REFORGED 的项目和版本接口返回 404，锁定的 2.0.0 仍能下载且 SHA-256 一致，未能确认新版。
 
 - **地形和远景**。[FTA 0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-1.21.1) 沿用群岛预设。同一存档副本生成 25 个新区块，群系与旧包相同。按 6,400 列比较地表高度，158 列不同，主要涉及雪和植被。只把 FTA 换回 0.0.40 再与旧包比较，也有 149 列不同，不能把差异归因于 FTA。另在旧包生成的 25 个区块旁续开 25 个新区块，原有地表高度图不变。沿 80 格交界检查，4 处超过 1 格的高差均为云杉树干，树下地面与相邻地面相差不超过 1 格。[Distant Horizons 3.5.0](https://modrinth.com/mod/uCdwusMi/version/tEprc6zx) 修复高速飞行时任务积压。双端实测保留两个后台线程，只处理已有区块。上游说明，搭配 Iris 时显存降幅可能不及单独使用。
 - **机械和光照**。SchematicChecker 3.34.78 沿用 Create 6.0.10 和内嵌 TorqueAPI 1.3.3。两端启动后白名单均有 14 项，样本上报、自动更新和更新提示均关闭。家具座椅 6.0 增加家具支持。Traveler’s Lantern 0.4.34、Having a Blast 1.0.0 和 Snappy Blocks 1.0.1 内嵌的 Profet Settings 1.0.38 一致，满足 Timber 2.4.40 的 ≥ 1.0.37。Java 测试通过四个设置页的补丁检查。
@@ -1584,7 +1595,6 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
 - **存档副本**。单人和隔离专服均保存五个维度后退出。58 条游戏规则和世界生成设置未变。
 
 - **双端[森罗物语：幽匿 1.5.1](https://modrinth.com/mod/ymmPNml2/version/Dnj9R7JA)** 修正了回响作物的掉落。单人副本直接调用上半段的掉落判定：下半段分别为空、5 级、7 级，上半段分别为 6 级、7 级。1.5.0 只要上半段为 7 级就掉 1 个幽匿苞果，1.5.1 只有上下均为 7 级才掉 1 个。新版要求 NeoForge ≥ 21.1.265、厨房 ≥ 1.5.0、酒馆 ≥ 1.2.0。合并其他附属的约束后沿用厨房 1.7.0 和酒馆 1.2.0，不用加库。
-- **探险者指南针结构汉化保留 3.4**。[3.5](https://modrinth.com/resourcepack/nphazg3u/version/IoU4ofTp) 新增的 76 个简中键中，45 个匹配包内结构，这 45 个名称已有补译。用相同的简中缓存对照游戏内语言表，生机遍布的 8 个名称不变，灾厄结构的 37 个短名改成带模组名和英文的长名，例如「修道院」变为 `[灾厄结构]大修道院(Monastery)`。
 - **[精简测试](#功能与资源重叠)**。成品客户端去掉烹饪镜头，双端移除 Faewulf’s Lib。单人新档和标准专服均保存了五个维度并正常退出。单人和专服关闭世界时均有道路规划任务被取消（`CancellationException: world closed`），旧版也有同类记录。查熊测试服重启后能查到原来的放拆和存取记录。开关光影翻炒和多人收割待[联测](#首测清单)。
 
 **[进度和随手查](#探索引导)**。单人副本对准猫按 `L`，打开的是「未至之境」进度树。点左上角的「随手查」打开猫的条目，可以切到「机器与农场」。左箭头和退格键均能返回进度。物品栏里有望远镜时，对准猫和鼓风机按 `Z`，分别打开「猫」和「水洗太慢」，视野不放大。移开准星后按住 `Z` 能放大，松开恢复。按钮悬停提示为「对准目标按Z查」，改绑后显示「对准目标按F8查」，能用 `F8` 查猫，`Z` 仍能使用望远镜。
@@ -1707,7 +1717,7 @@ Country Roads 仍用 beta.22。下载来源及摘要见[锁定清单](pack.lock.
 
 - **双端玩法**。No Man’s Land 1.6.5 修正梦境结束后 Iris 下调试文字变暗的问题。S&C Leather Armors 5.1.0 的 22 条配方均已注册，旧装备属性待测。
 - **双端环境**。Having a Blast 1.0.0 扩展爆炸效果修复，[Profet’s Timber 2.4.40](https://github.com/ProfetGit/timber/blob/main/CHANGELOG.md) 修复重生后砍伐计数失效的问题。1.21.1 的玩家曾报告[砍伐时树干外观不变](https://github.com/ProfetGit/timber/issues/45)，未注明模组版本，本包待复测。TxniLib 2.1.0 有网络通信改动，已同步两端。
-- **仅客户端**。[Snappy Blocks 1.0.1](https://github.com/ProfetGit/snappy-blocks/blob/main/CHANGELOG.md) 修正光影下透明方块的白边，补上机械方块破坏动画，内嵌 Profet Settings 1.0.38。SWAY 2.5.0 和 Dynamic Render Distance 1.4.0 随完整客户端启动、进入旧存档副本并正常退出。探险者指南针结构汉化 v3.4 已加载。
+- **仅客户端**。[Snappy Blocks 1.0.1](https://github.com/ProfetGit/snappy-blocks/blob/main/CHANGELOG.md) 修正光影下透明方块的白边，补上机械方块破坏动画，内嵌 Profet Settings 1.0.38。SWAY 2.5.0 和 Dynamic Render Distance 1.4.0 随完整客户端启动、进入旧存档副本并正常退出。
 
 其余需要留意的组合：
 
@@ -1726,7 +1736,6 @@ Country Roads 仍用 beta.22。下载来源及摘要见[锁定清单](pack.lock.
 - **Railways Untold 保留 1.2.2**。[1.2.4.2](https://modrinth.com/mod/R7r9n6Wu/version/h5GMTaNh) 修正了[手动连接弹性节点时崩溃](https://github.com/Creators-of-Create/Create/issues/10947)的问题。虽在 Infinite Railways 0.3.1 声明的 `[1.2.2,1.3)` 内，JAR 仍缺附属调用的 `VillageTargetingSavedData` 和必需注入点 `SchematicPlacer.clearAreaAboveStation`。[1.2.3](https://modrinth.com/mod/R7r9n6Wu/version/cCzZuB4t) 起新世界默认改用 PLAN 路网并禁用原版村庄。等附属适配后再测[村庄和铁路](#infinite-railways)。
 - **Lootr 保留 1.21.1-1.11.38.127**。[Jade Lootr 1.0.0](https://www.curseforge.com/minecraft/mc-mods/jade-lootr/files/9936125) 只接受这个版本。隔离专服单换 [Lootr .128](https://modrinth.com/mod/lootr/version/ptToQiRD) 后，NeoForge 在加载前就拒绝启动。等附属放宽版本限制，再测两人开同一箱子、Jade 提示和重连后的各自库存。
 - **Country Roads 保留 beta.22**。隔离专服试用 [beta.26](https://github.com/ProfetGit/country-roads/blob/main/CHANGELOG.md) 时，强制加载 5×5 个新区块后，主线程在 `Retrofit.sweep` 补绘道路时等候 `CountryRoads-gate-2` 持有的锁，触发 60 秒看门狗。仅退回 beta.22 和配套补丁后，同一副本同一区域仍有 10 秒慢刻告警，但 25 个区块全部生成、保存成功。等规划锁问题解决后再按同样条件复测，检查补绘和铁路交叉口。
-- **Vanilla Ultra 先保留 0.9**。[1.0.1](https://modrinth.com/resourcepack/ZIrjFidN/version/J6XysUMt) 仍有大写的 `Light_gray_candle_s.png`。[贴图补丁](overrides/client/kubejs/client_scripts/compat_assets.js)和[构建脚本](tools/build_release.py)按 0.9 的文件名匹配。换版时同步调整，切换三套预设检查加载顺序和浅灰色蜡烛显示。
 
 ## 首测清单
 

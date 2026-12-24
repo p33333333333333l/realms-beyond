@@ -251,7 +251,7 @@ def add_pack_profiles(archive):
     packs = json.loads(next(line.split(':', 1)[1] for line in options if line.startswith('resourcePacks:')))
     light = [p for p in packs if not p.startswith(('file/Vanilla_Ultra_', 'file/Create_Ultra_'))]
     spbr = packs.copy()
-    index = spbr.index('file/Vanilla_Ultra_0.9.zip')
+    index = spbr.index('file/Vanilla_Ultra_1.0.1.zip')
     spbr[index:index + 1] = ['file/SPBR_Legacy-261218.zip', 'file/SPBR-GlowingOre.zip',
                              'file/SPBR-Kaleidoscope Cookery1.1.0.zip']
     base = 'overrides/configureddefaults/config/packed_packs/profiles/resourcepacks/'

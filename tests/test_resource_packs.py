@@ -35,15 +35,24 @@ class ResourcePackDefaultsTests(unittest.TestCase):
             'builtin/spawn/respawned', 'builtin/spawn/respawned_eggs',
         })
         self.assertEqual(selected[0], fallback)
-        self.assertCountEqual(incompatible, ['file/Punchy Fix Swimming.zip', 'file/探险者指南针结构汉化 v3.4.zip'])
+        self.assertCountEqual(incompatible, ['file/Punchy Fix Swimming.zip', 'file/探险者指南针结构汉化 v3.5.zip'])
         self.assertTrue(set(incompatible) <= locked)
         self.assertLess(selected.index('mod_resources'), selected.index('mod/crittersandcompanions:resourcepacks/friendlyart'))
         self.assertLess(selected.index('mod_resources'), min(selected.index(p) for p in locked - optional))
-        self.assertLess(selected.index('file/Vanilla_Ultra_0.9.zip'), selected.index('file/Create_Ultra_2.8.zip'))
+        self.assertLess(selected.index('file/Vanilla_Ultra_1.0.1.zip'), selected.index('file/Create_Ultra_2.8.zip'))
         self.assertLess(selected.index('mod/punchy:resourcepacks/punchy'), selected.index('file/Punchy Fix Swimming.zip'))
         self.assertLess(selected.index('file/waystones_update_7.zip'), selected.index(online))
         self.assertLess(selected.index(online), selected.index('file/SodiumTranslations.zip'))
-        self.assertLess(selected.index(online), selected.index('file/探险者指南针结构汉化 v3.4.zip'))
+        self.assertLess(selected.index(online), selected.index('file/探险者指南针结构汉化 v3.5.zip'))
+
+    def test_compass_short_names_override_the_translation_pack(self):
+        path = ROOT / 'translations/zh_cn/assets/explorerscompass/lang/zh_cn.json'
+        names = json.loads(path.read_text(encoding='utf-8'))
+        short = {k: v for k, v in names.items() if k.startswith('structure.illagerstructures.')}
+        self.assertEqual(len(short), 37)
+        self.assertEqual(short['structure.illagerstructures.monastery'], '修道院')
+        for name in short.values():
+            self.assertNotIn('[灾厄结构]', name)
 
     def test_labpbr_uses_locked_shader_defaults_for_reflections_and_parallax(self):
         defaults = ROOT / 'overrides/client/configureddefaults'
