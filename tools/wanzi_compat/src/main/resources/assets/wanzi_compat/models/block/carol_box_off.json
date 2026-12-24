@@ -1,0 +1,6 @@
+{
+  "parent": "wanzi_compat:block/carol_box",
+  "textures": {
+    "paint": "wanzi_compat:block/advent_off"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "wanzi_compat:block/starlight_fountain",
+  "textures": {
+    "paint": "wanzi_compat:block/advent_off"
+  }
+}

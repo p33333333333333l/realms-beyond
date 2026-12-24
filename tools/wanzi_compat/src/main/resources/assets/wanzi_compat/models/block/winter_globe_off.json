@@ -1,0 +1,6 @@
+{
+  "parent": "wanzi_compat:block/winter_globe",
+  "textures": {
+    "paint": "wanzi_compat:block/advent_off"
+  }
+}

@@ -58,8 +58,11 @@ final class HolidayBlock extends Block {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!player.getMainHandItem().isEmpty() || !player.mayBuild()) return InteractionResult.PASS;
         if (level instanceof ServerLevel server) {
-            level.setBlockAndUpdate(pos, state.cycle(LIT));
-            if (!state.getValue(LIT)) scheduleStart(server, pos);
+            BlockState next = state.cycle(LIT);
+            if (server.setBlockAndUpdate(pos, next) && next.getValue(LIT)) {
+                if (this == WanziCompat.MUSIC_BOX.get()) playMusic(server, pos);
+                else scheduleStart(server, pos);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -83,13 +86,17 @@ final class HolidayBlock extends Block {
         }
     }
 
+    private void playMusic(ServerLevel level, BlockPos pos) {
+        boolean nearby = level.hasNearbyAlivePlayer(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 24);
+        if (!CarolPlayers.conduct(level, pos, nearby) && nearby) level.blockEvent(pos, this, 2, 0);
+        level.scheduleTick(pos, this, 40);
+    }
+
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.getValue(LIT)) return;
         if (this == WanziCompat.MUSIC_BOX.get()) {
-            boolean nearby = level.hasNearbyAlivePlayer(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 24);
-            if (!CarolPlayers.conduct(level, pos, nearby) && nearby) level.blockEvent(pos, this, 2, 0);
-            level.scheduleTick(pos, this, 40);
+            playMusic(level, pos);
         } else if (this == WanziCompat.FOUNTAIN.get()) {
             int lane = pos.getX() + pos.getZ();
             int delay = FountainTiming.delay(level.getGameTime(), lane);

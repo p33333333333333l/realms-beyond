@@ -4,7 +4,7 @@
       "model": "wanzi_compat:block/carol_box"
     },
     "lit=false": {
-      "model": "wanzi_compat:block/carol_box"
+      "model": "wanzi_compat:block/carol_box_off"
     }
   }
 }

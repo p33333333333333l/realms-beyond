@@ -89,6 +89,14 @@ def main():
             lang = json.loads(jar.read(f"assets/wanzi_compat/lang/{locale}.json"))
             if lang.get("itemGroup.wanzi_compat") != title:
                 parser.error(f"unexpected creative tab title for {locale}")
+        for name in ("starlight_fountain", "winter_globe", "carol_box"):
+            assets = "assets/wanzi_compat"
+            variants = json.loads(jar.read(f"{assets}/blockstates/{name}.json"))["variants"]
+            if set(variants) != {"lit=true", "lit=false"} or variants["lit=true"] == variants["lit=false"]:
+                parser.error(f"{name} needs distinct on and off models")
+            for variant in variants.values():
+                model = variant["model"].removeprefix("wanzi_compat:")
+                jar.getinfo(f"{assets}/models/{model}.json")
         mixins = json.loads(jar.read("wanzi.mixins.json"))
         if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures", "MusicStart", "CarolPerformance"}
                 or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SettlementBuffer", "VillageLayout", "StreetView", "RoadApproach", "SlimeMerging", "RailSites", "RailSegment", "RailStation", "BridgeVariants", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
