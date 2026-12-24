@@ -421,7 +421,7 @@ Minecraft **1.21.1** · NeoForge **21.1.268** · Java **21**
 - **蜜蜂外观**。No Man’s Land 的熊蜂（`bumblebee`）和普通蜜蜂共用贴图，已经生成的熊蜂也一样。木蜂仍保留自己的外观。Quark 的彩条蜜蜂彩蛋默认关闭，用命名牌取名 `beequeer` 也不会换上彩条。
 - **太阳外观与光影**。默认日月风格 Reimagined（`SUN_MOON_STYLE_DEFINE=1`）沿用游戏的太阳贴图，当前 18 个锁定资源包都没有替换它。检查 `logs/latest.log` 中 Iris 最后一次加载的结果。`Using shaderpack: ComplementaryUnbound_r5.10.1.zip` 表示已加载，`Falling back to normal rendering without shaders` 表示加载失败。若 `shaderpacks/` 里只有 `.zip.txt` 预设，需补齐同名的 `.zip` 光影包。
 - **[官网首屏](https://mc.p3l.me/)「雪村平安夜」**拍自丸子星主世界副本。画面中的雪村只在副本里布置。横竖屏分别取景，原版视距 17 区块，关闭 Distant Horizons 远景渲染。机位周围半径 17 区块内的 901 个区块均已生成，远处山脊连续。日志确认默认预设中的 26 项资源按顺序加载，进入主世界后仍使用 Complementary Unbound r5.10.1。拍摄未改变整合包默认设置。
-- **出生村圣诞集市**。沿糖果杖路灯到北坡的条纹摊位领礼物，树下的礼盒只是装饰。两侧小箱合选一列夜灯和巧克力，中间大箱再选一列点心。共备了六份，大家自取，不会自动补货。已在同版专服副本用无管理权限的模拟玩家验证取物，并核对实服存档和[网页地图](#网页地图)。
+- **出生村圣诞集市**。沿糖果杖路灯到北坡，找雪傀儡「可可绅士」和「薄荷糖霜」迎客的条纹摊位。按发光吊牌提示，从两侧小箱合选一列夜灯和巧克力，再从中间大箱选一列点心。共备了六份，不会自动补货。树下的礼盒只是装饰。同版专服副本重启后，两位雪傀儡仍在原位，装扮保留，无管理权限的模拟玩家能取物。已核对实服存档和[网页地图](#网页地图)。
 - [资源包顺序](overrides/client/configureddefaults/options.txt)从下到上为离线汉化、Extract Rooms 的 Lootr 模型、Punchy 底包、原版、模组资源、Friendly Art、Vanilla Ultra、Create Ultra、机械动力附属汉化、模组剑、Hyper Punchy、游泳修复、灯笼、药水、风弹、末影水晶、箭、Waystones、Effect Icons Recrafted、I18n、钠汉化、结构汉化、Alterna 鲑鱼、Alterna 三叉戟、Respawned、Respawned Eggs。游泳修复和结构汉化均预设为「不兼容仍启用」。游泳修复标注 1.21.9 以上格式，1.21.1 实测读到了其中的玩家动作文件。
 
 | 包 | 版本 | 用途 |
