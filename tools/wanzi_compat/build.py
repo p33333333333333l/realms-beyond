@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.4.33.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.5.0.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
@@ -52,7 +52,7 @@ def main():
     entries = load_lock(ROOT.parents[1] / "pack.lock.json")["server"].values()
     CACHE.mkdir(exist_ok=True)
     for project in (
-        "YDWv8k6N",
+        "YDWv8k6N", "TaSmHw8V",
         "nfn13YXA", "9s6osm5g", "lhGA9TYQ",
         "LNytGWDc", "qnQsVE2z", "kjZCvAn6",
         "1777943",

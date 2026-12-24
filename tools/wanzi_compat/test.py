@@ -219,6 +219,7 @@ def main():
         subprocess.run([javac, "--release", "21", "-proc:none", "-encoding", "UTF-8",
                         "-classpath", compile_path, "-d", classes, *sources], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "wanzi.compat.mixin.MusicStartTest"], cwd=work, check=True)
+        subprocess.run([java, "-classpath", runtime_path, "wanzi.compat.FountainTimingTest"], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "SeaBunnyCoremodTest",
                         mod, *map(cache_path, inputs), *anchors, *scripts.values()], cwd=work, check=True)
 

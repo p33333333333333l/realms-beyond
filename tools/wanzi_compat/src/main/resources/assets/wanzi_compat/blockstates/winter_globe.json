@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "wanzi_compat:block/winter_globe"
+    },
+    "lit=false": {
+      "model": "wanzi_compat:block/winter_globe"
+    }
+  }
+}

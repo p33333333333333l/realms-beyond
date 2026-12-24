@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "wanzi_compat:block/carol_box"
+    },
+    "lit=false": {
+      "model": "wanzi_compat:block/carol_box"
+    }
+  }
+}

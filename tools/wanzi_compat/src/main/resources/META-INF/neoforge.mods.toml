@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "wanzi_compat"
-version = "1.4.33"
+version = "1.5.0"
 displayName = "Wanzi Compat"
 description = "Compatibility fixes for the Wanzi modpack."
 
@@ -66,6 +66,12 @@ side = "BOTH"
 modId = "countryroads"
 type = "required"
 versionRange = "[1.0.0-beta.22+1.21.1-neoforge]"
+side = "BOTH"
+
+[[dependencies.wanzi_compat]]
+modId = "immersive_melodies"
+type = "required"
+versionRange = "[0.8.6+1.21.1]"
 side = "BOTH"
 
 [[mixins]]

@@ -1,0 +1,9 @@
+{
+  "block.wanzi_compat.holiday.toggle": "Use with an empty hand to toggle",
+  "block.wanzi_compat.starlight_fountain": "Starlight Fountain",
+  "block.wanzi_compat.starlight_fountain.hint": "Repeats under open sky near players. No refills needed.",
+  "block.wanzi_compat.winter_globe": "Snowpine Globe",
+  "block.wanzi_compat.winter_globe.hint": "Snow falls over a tiny pine while lit.",
+  "block.wanzi_compat.carol_box": "Christmas Eve Music Box",
+  "block.wanzi_compat.carol_box.hint": "Releases notes when lit. The snowmen stay quiet without a carol score."
+}
