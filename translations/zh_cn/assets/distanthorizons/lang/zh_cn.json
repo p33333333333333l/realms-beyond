@@ -1,4 +1,5 @@
 {
+  "distanthorizons.config.client.advanced.debugging.f3Screen.showRendererInfo": "显示渲染器信息",
   "distanthorizons.config.client.advanced.graphics.model": "LOD 模型",
   "distanthorizons.config.client.advanced.graphics.model.blocksDontRenderModelCsv": "不渲染模型的方块",
   "distanthorizons.config.client.advanced.graphics.model.blocksDontRenderModelCsv.@tooltip": "用逗号分隔的方块资源 ID 列表。 \nDH 不会渲染这些方块的模型。 \n部分匹配或不完整的资源 ID 也会生效。 \n\n示例：“minecraft:oak_fence,stairs” \n\n更改后需要重启。",

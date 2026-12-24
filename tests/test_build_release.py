@@ -317,8 +317,8 @@ class BuildReleaseTests(unittest.TestCase):
                 self.assertEqual(weapon['predicates']['minecraft:enchantments'],
                                  pools[index]['conditions'][1]['predicate']['enchantments'])
 
-    def test_sickle_filter_only_matches_the_two_empty_compat_tags(self):
-        entry = {'side': 'both', 'source': {'project_id': 'Xm1eP54z', 'version_id': 'K9qzZOOA'}}
+    def test_compat_requires_valid_empty_sickle_tags(self):
+        entry = {'side': 'both', 'source': {'project_id': 'Xm1eP54z', 'version_id': 'wZmJLRBT'}}
         paths = ['tags/block/sickle_breakable_no_drops.json', 'tags/block/sickle_breakable_with_drops.json']
 
         def generate(content):
@@ -326,16 +326,12 @@ class BuildReleaseTests(unittest.TestCase):
             with ZipFile(jar, 'w') as archive:
                 for path in paths:
                     archive.writestr('data/kaleidoscope_cookery/' + path, content)
-            return build_release.sickle_overrides([entry], lambda _: jar)['data/wanzi_sickle.zip']
+            build_release.check_kaleidoscope_compat([entry], lambda _: jar)
 
-        with ZipFile(BytesIO(generate(b''))) as pack:
-            rule, = json.loads(pack.read('pack.mcmeta'))['filter']['block']
-        self.assertRegex('kaleidoscope_cookery', rule['namespace'])
-        self.assertNotRegex('other_kaleidoscope_cookery', rule['namespace'])
-        for path in paths:
-            self.assertRegex(path, rule['path'])
-            self.assertNotRegex(path + '.bak', rule['path'])
-        with self.assertRaisesRegex(ValueError, 'nonempty'):
+        generate(b'{"values": []}')
+        with self.assertRaises(json.JSONDecodeError):
+            generate(b'')
+        with self.assertRaisesRegex(ValueError, 'Unexpected sickle tag'):
             generate(b'{"values": ["minecraft:wheat"]}')
         entry['source']['version_id'] = 'new'
         with self.assertRaisesRegex(ValueError, 'Review'):
@@ -520,7 +516,7 @@ class BuildReleaseTests(unittest.TestCase):
                     "create:water_wheel_structure", "create:crushing_wheel", "create:crushing_wheel_controller",
                 ])
                 checker = tomllib.loads(configs["CSC/config.toml"].decode())
-                self.assertEqual(checker["ConfigVersion"], "3.30.63")
+                self.assertEqual(checker["ConfigVersion"], "3.34.78")
                 self.assertEqual(checker["online"], {"enableAutoUpdate": False, "UpdateInfo": False, "report": False})
                 self.assertEqual(json.loads(configs["millager.json"])["patrol"]["command_post_scan_radius"], 2)
                 items = json.loads(configs["itemphysic.json"])["general"]

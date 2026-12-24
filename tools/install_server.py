@@ -380,6 +380,7 @@ def apply_overrides(instance, files, force, *, replace=None):
 
 VILLAGE_TAG = Path("kubejs/data/minecraft/tags/worldgen/structure/village.json")
 EPIC_SCRIPT = Path("kubejs/server_scripts/epic_villages.js")
+OLD_SICKLE_FILTER = Path("kubejs/data/wanzi_sickle.zip")
 OLD_STARTER_HOUSE = Path("kubejs/server_scripts/starter_house.js")
 OLD_COPPER_FILES = tuple(Path("kubejs/data") / name for name in (
     "wanzi/recipe/unify/copper_nugget_manual_only.json", "c/tags/item/nuggets.json", "c/tags/item/nuggets/copper.json",
@@ -402,10 +403,13 @@ OLD_TOWERS = "Towers_Of_The_Wild_Reworked-v4.4.4+1.21-26.2-Regular.zip"
 
 def warn_upgrade_files(instance, kept):
     issues = []
-    for relative in (VILLAGE_TAG, *BACKROOMS_TAGS, EPIC_SCRIPT, OLD_QUEST_HINT, OLD_STARTER_HOUSE, *OLD_COPPER_FILES):
+    for relative in (VILLAGE_TAG, *BACKROOMS_TAGS, EPIC_SCRIPT, OLD_QUEST_HINT, OLD_STARTER_HOUSE, OLD_SICKLE_FILTER, *OLD_COPPER_FILES):
         try:
             target = instance_path(instance, relative)
             if regular_file_mode(target) is None:
+                continue
+            if relative == OLD_SICKLE_FILTER:
+                issues.append(f"{relative}: move the obsolete sickle tag filter outside kubejs/")
                 continue
             text = target.read_text(encoding="utf-8-sig")
             if relative in OLD_COPPER_FILES:

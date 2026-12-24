@@ -330,6 +330,8 @@ class InstallServerTests(unittest.TestCase):
         originals = {path: json.dumps({'values': ids + ['custom:extra']}).encode() for path, ids in tags.items()}
         hint = Path('kubejs/server_scripts/quest_hint.js')
         originals[hint] = "PlayerEvents.loggedIn(e => e.player.tell('默认按 H 查看任务。'))".encode()
+        sickle = Path('kubejs/data/wanzi_sickle.zip')
+        originals[sickle] = b'PK\x80'
         starter = Path('kubejs/server_scripts/starter_house.js')
         originals[starter] = b"PlayerEvents.loggedIn(e => e.player.persistentData.getBoolean('wanziStarterHouse'))"
         script = 'kubejs/server_scripts/epic_villages.js'
@@ -362,8 +364,11 @@ class InstallServerTests(unittest.TestCase):
             self.assertNotIn(str(Path(relative)), stderr.getvalue())
             self.assertEqual((self.instance / relative).read_bytes(), current)
 
+        self.assertIn('move the obsolete sickle tag filter', stderr.getvalue())
         self.assertIn('move the old starter gift script', stderr.getvalue())
         self.assertEqual((self.instance / starter).read_bytes(), originals[starter])
+        self.assertEqual((self.instance / sickle).read_bytes(), originals[sickle])
+        (self.instance / sickle).unlink()
         (self.instance / starter).unlink()
         (self.instance / hint).unlink()
         (self.instance / script).unlink()

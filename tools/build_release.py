@@ -413,28 +413,17 @@ def maid_loot_overrides(entries, artifact):
     return changes
 
 
-def sickle_overrides(entries, artifact):
-    names = {f'data/kaleidoscope_cookery/tags/block/sickle_breakable_{kind}_drops.json'
-             for kind in ('no', 'with')}
+def check_kaleidoscope_compat(entries, artifact):
     for entry in entries:
-        source = entry['source'] or {}
-        if source.get('project_id') != 'Xm1eP54z':
+        if (entry['source'] or {}).get('project_id') != 'Xm1eP54z':
             continue
-        if source.get('version_id') != 'K9qzZOOA' or entry['side'] != 'both':
-            raise ValueError('Review Kaleidoscope Compat sickle tags for the new version')
+        if entry['source']['version_id'] != 'wZmJLRBT' or entry['side'] != 'both':
+            raise ValueError('Review Kaleidoscope Compat recipes and sickle tags for the new version')
         with ZipFile(artifact(entry)) as jar:
-            if any(jar.read(name) for name in names):
-                raise ValueError('Refusing to filter nonempty sickle tags')
-        metadata = {
-            'pack': {'pack_format': 48, 'description': '未至之境 · 森罗镰刀标签修复'},
-            'filter': {'block': [{'namespace': '^kaleidoscope_cookery$',
-                                  'path': r'^tags/block/sickle_breakable_(no|with)_drops\.json$'}]},
-        }
-        buffer = BytesIO()
-        with ZipFile(buffer, 'w') as pack:
-            write_resource_entry(pack, 'pack.mcmeta', resource_json(metadata))
-        return {'data/wanzi_sickle.zip': buffer.getvalue()}
-    return {}
+            for kind in ('no', 'with'):
+                path = f'data/kaleidoscope_cookery/tags/block/sickle_breakable_{kind}_drops.json'
+                if json.loads(jar.read(path)) != {'values': []}:
+                    raise ValueError(f'Unexpected sickle tag: {path}')
 
 
 def add_data_overrides(archive, prefix, changes):
@@ -626,7 +615,7 @@ def build(libraries=None):
     changes.update(tower_overrides(entries, artifact))
     changes.update(nether_loot_overrides(entries, artifact))
     changes.update(maid_loot_overrides(entries, artifact))
-    changes.update(sickle_overrides(entries, artifact))
+    check_kaleidoscope_compat(entries, artifact)
     computed = sum(entry["source"] is not None and "sha512" not in entry["source"] for entry in external)
     print(f"Verified {len(downloads)} downloadable file(s) against SHA-256, "
           f"including {len(downloads) - computed} against a locked SHA-512.")

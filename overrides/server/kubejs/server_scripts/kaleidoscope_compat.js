@@ -1,6 +1,6 @@
 ServerEvents.generateData('last', event => {
     if (!Platform.isLoaded('kaleidoscope_compat') ||
-        String(Platform.getInfo('kaleidoscope_compat').getVersion()) !== '2.9.7-neoforge+mc1.21.1') return
+        String(Platform.getInfo('kaleidoscope_compat').getVersion()) !== '2.10.0-neoforge+mc1.21.1') return
 
     function skip(namespace, folder, names) {
         for (const name of names.split(' ')) {

@@ -290,16 +290,16 @@
   },
   {
    "side": "both",
-   "path": "mods/cats-love-tropical-fish-too-1.0-26.3.jar",
-   "sha256": "cd4fb82f9352bc19c45a269d2cd99933662da4efd71390721c5aec7b3ecdad38",
-   "version": "1.0-26.3+mod",
+   "path": "mods/cats-love-tropical-fish-too-1.0+26.4.jar",
+   "sha256": "8ed2f86146cf954f65438bed0f9d4d4da04c65c26e4d9d3a0b41b0a31a79f473",
+   "version": "1.0+26.4+mod",
    "source": {
     "provider": "modrinth",
     "project_id": "CCxEANnR",
-    "version_id": "AQ8oTZWh",
-    "url": "https://cdn.modrinth.com/data/CCxEANnR/versions/AQ8oTZWh/cats-love-tropical-fish-too-1.0-26.3.jar",
-    "release_url": "https://modrinth.com/mod/CCxEANnR/version/AQ8oTZWh",
-    "sha512": "b0f266943cd578c0565ed284341f3713678aa4d21b98a15a81f46d08f988e2ccb06cd471bdbf476df0f89213d04bc88796ac34396fdfa59197da4b915e77b5dc",
+    "version_id": "bICXnqdA",
+    "url": "https://cdn.modrinth.com/data/CCxEANnR/versions/bICXnqdA/cats-love-tropical-fish-too-1.0%2B26.4.jar",
+    "release_url": "https://modrinth.com/mod/CCxEANnR/version/bICXnqdA",
+    "sha512": "5cd06e5887639f98cf88635634fca2637897bd9245626d7b58fa977440843ac07138e72fe443f7df916fc2b7d4f5578642485e118fb26ee2c4b9b25ce29979ea",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -850,16 +850,16 @@
   },
   {
    "side": "both",
-   "path": "mods/createfurnitureseats-5.0.jar",
-   "sha256": "cae0cbda3d5e190fab5b06136e2b59620757d2c0d670aa091873ad203fe54524",
-   "version": "5.0",
+   "path": "mods/createfurnitureseats-6.0.jar",
+   "sha256": "d775b3d3f27dbca897c751d04854d9073295134ee7ef931102509939597a1781",
+   "version": "6.0",
    "source": {
     "provider": "modrinth",
     "project_id": "W2K5jx3j",
-    "version_id": "nCfG3qog",
-    "url": "https://cdn.modrinth.com/data/W2K5jx3j/versions/nCfG3qog/createfurnitureseats-5.0.jar",
-    "release_url": "https://modrinth.com/mod/W2K5jx3j/version/nCfG3qog",
-    "sha512": "5edde6a6ed78856a299f65f67adc558559a6cf36db9911d544e1a1da1fa6d79e308f63c32e30ef55999085a17eaf7e4b9592d4945c595bbf79808e723a406609",
+    "version_id": "rI49HsJO",
+    "url": "https://cdn.modrinth.com/data/W2K5jx3j/versions/rI49HsJO/createfurnitureseats-6.0.jar",
+    "release_url": "https://modrinth.com/mod/W2K5jx3j/version/rI49HsJO",
+    "sha512": "0a4b2c2e41e91f70aaee82449de60545bfbd10b2de6f8d36e185d6b8d4c71b417bc0f52b2da0d7672ee77ae2ea73e66bf3b13ab2e5b400880b44d8a6efa32f06",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -1434,18 +1434,18 @@
   },
   {
    "side": "both",
-   "path": "mods/havingablast-0.2.18-1.21.1-neoforge.jar",
-   "sha256": "523492735a3c37d140ad2348d4c61680976f3f4f4b06ba89a0c72621742e93f1",
-   "version": "0.2.18",
+   "path": "mods/havingablast-1.0.0-1.21.1-neoforge.jar",
+   "sha256": "eaf6a7f68c32e9a0b85997b7b4a4630328b2518dff68841f65b044cb45eb2dfb",
+   "version": "1.0.0",
    "source": {
     "provider": "curseforge",
     "project_id": 1715908,
-    "file_id": 10300814,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/having-a-blast/files/10300814",
-    "filename": "havingablast-0.2.18-1.21.1-neoforge.jar",
-    "download_url": "https://edge.forgecdn.net/files/10300/814/havingablast-0.2.18-1.21.1-neoforge.jar",
-    "sha512": "34f95afcafce551c0fefff81fc96ca80758c04af8c116982797ec57ff18a839d1a7c7d3a458a4f007de0f41262c7f6018684ce03c2ea638209ad0f988669383c",
-    "sha1": "b294c0ce93024f1c2ec733cd54449b2f3888a208"
+    "file_id": 10527264,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/having-a-blast/files/10527264",
+    "filename": "havingablast-1.0.0-1.21.1-neoforge.jar",
+    "download_url": "https://edge.forgecdn.net/files/10527/264/havingablast-1.0.0-1.21.1-neoforge.jar",
+    "sha512": "2b0b0ea96eb63fb97d55ca7c8ad58ee4b0081c4b57f0b2354653493a2f55e59be653babf3fe3df683f7c68456a6f725321df9d3431c13f05916a8b2eaa16634a",
+    "sha1": "7bd21627fe65a3bbde8d7a6f97ddd90b6acfe5ae"
    }
   },
   {
@@ -1915,18 +1915,18 @@
   },
   {
    "side": "both",
-   "path": "mods/kaleidoscope_mellow-1.1.0-neoforge-mc1.21.1.jar",
-   "sha256": "d67d956a0a2d56e21e9641318efa029fa46bc4505a108b7854ff04d018008747",
-   "version": "1.1.0+mc1.21.1",
+   "path": "mods/kaleidoscope_mellow-1.1.1-neoforge-mc1.21.1.jar",
+   "sha256": "c9c9333b31a0a9991a2dc0778ab9a16434a27b867deaa922ae6fee457ff0a3a9",
+   "version": "1.1.1+mc1.21.1",
    "source": {
     "provider": "curseforge",
     "project_id": 1781744,
-    "file_id": 10238284,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-mellow/files/10238284",
-    "filename": "kaleidoscope_mellow-1.1.0-neoforge-mc1.21.1.jar",
-    "download_url": "https://edge.forgecdn.net/files/10238/284/kaleidoscope_mellow-1.1.0-neoforge-mc1.21.1.jar",
-    "sha512": "96e4f740800722ea7fc06b8eb082a42a1ce7b4da7e1d324d2cf1cf1c5ab55f46f98a20e595716bfee6fe881cb4d769d9f4d4962c166c14ab01b9049fc8f4317b",
-    "sha1": "49e909e365759450d3fc298b8d9b48609c3b9638",
+    "file_id": 10549189,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-mellow/files/10549189",
+    "filename": "kaleidoscope_mellow-1.1.1-neoforge-mc1.21.1.jar",
+    "download_url": "https://edge.forgecdn.net/files/10549/189/kaleidoscope_mellow-1.1.1-neoforge-mc1.21.1.jar",
+    "sha512": "f6a26821fe4329f1de0269b84797e1c16cf47284f3ad2b7970546f985d9b97a66ce0be0304301b2671b8c81a44de429c359bb43fe88342c7c2df11f4ef8cae08",
+    "sha1": "3f95bf15fe93ce7386440609bfd21764fcce3222",
     "modrinth_cross_check": null
    }
   },
@@ -2206,16 +2206,16 @@
   },
   {
    "side": "both",
-   "path": "mods/MoogsNetherStructures-universal-1.21-3.2.1.jar",
-   "sha256": "1b6c8dc565cec64517fd4178295cf8b1dce23dbd1a3be95a8e008b4617c9ba4e",
-   "version": "3.2.1",
+   "path": "mods/MoogsNetherStructures-universal-1.21-3.2.2.jar",
+   "sha256": "95be1a083cfddd093fb928013b6f2484d08d369b3f9504ebbff4015f707efad0",
+   "version": "3.2.2",
    "source": {
     "provider": "modrinth",
     "project_id": "nGUXvjTa",
-    "version_id": "heY9ASA2",
-    "url": "https://cdn.modrinth.com/data/nGUXvjTa/versions/heY9ASA2/MoogsNetherStructures-universal-1.21-3.2.1.jar",
-    "release_url": "https://modrinth.com/mod/nGUXvjTa/version/heY9ASA2",
-    "sha512": "9038eb96ac39de28afa8db712c0aab6cd39179307a3fe166aa86808a7948da1530483ae41207486a3d6d0a2b09283ae5bf38baa02706ff4e01ce8a01ec7b1d63",
+    "version_id": "5J0Tdae7",
+    "url": "https://cdn.modrinth.com/data/nGUXvjTa/versions/5J0Tdae7/MoogsNetherStructures-universal-1.21-3.2.2.jar",
+    "release_url": "https://modrinth.com/mod/nGUXvjTa/version/5J0Tdae7",
+    "sha512": "7c8c7beab425d283cd38c79810360bec8e70541ca8f89aab658e9ccbba4759520229a21e1da0aa384561ad150200c3863bd5d9c8c40ba00afb11e8fc7873001d",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -2883,18 +2883,18 @@
   },
   {
    "side": "client",
-   "path": "mods/snappy_blocks-0.0.96-1.21.1-neoforge.jar",
-   "sha256": "ade078fd02a770fe11f940281806b7170b0923c1009a2f2def042aa8b97c279c",
-   "version": "0.0.96+1.21.1-neoforge",
+   "path": "mods/snappy_blocks-1.0.1-1.21.1-neoforge.jar",
+   "sha256": "01641dd1e1fd5c6f8651349a98daf662d8dc395417ff0ee7d4d11b848d2c3834",
+   "version": "1.0.1+1.21.1-neoforge",
    "source": {
     "provider": "curseforge",
     "project_id": 1779874,
-    "file_id": 10413144,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/snappy-blocks/files/10413144",
-    "filename": "snappy_blocks-0.0.96-1.21.1-neoforge.jar",
-    "download_url": "https://edge.forgecdn.net/files/10413/144/snappy_blocks-0.0.96-1.21.1-neoforge.jar",
-    "sha512": "c149652f5cc40531a3bca9652692eac2e015d2b4b5f6eaed0c9be6c8f912a162c89677a5ff0bdae413bc50e7439d140b965930863e94b0384f7d933651c1cfb9",
-    "sha1": "69b130cffb088715c374d69cbebab4188a68d3dc"
+    "file_id": 10524052,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/snappy-blocks/files/10524052",
+    "filename": "snappy_blocks-1.0.1-1.21.1-neoforge.jar",
+    "download_url": "https://edge.forgecdn.net/files/10524/52/snappy_blocks-1.0.1-1.21.1-neoforge.jar",
+    "sha512": "bae3990f15b330931103e72d98f9a3e061d84b67253b38a2a29ed1babbf3d8cbd087e24e38dd56f59f131891e812677b97164c2953d6097b6957672081b6b312",
+    "sha1": "7ecf555730ab6c04668906f7d0be8d21d083e2ec"
    }
   },
   {
@@ -3153,18 +3153,18 @@
   },
   {
    "side": "both",
-   "path": "mods/travelers_lantern-0.4.30-1.21.1-neoforge.jar",
-   "sha256": "b41d1118a08f21622128201e8f74b158646557e331462838859a5445ff06dd9b",
-   "version": "0.4.30",
+   "path": "mods/travelers_lantern-0.4.34-1.21.1-neoforge.jar",
+   "sha256": "f1f5ad4de56d97fcc43f111c1ca54cc576a383552be126e48e05cf471070c79b",
+   "version": "0.4.34",
    "source": {
     "provider": "curseforge",
     "project_id": 1717907,
-    "file_id": 10271814,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/travelers-lantern/files/10271814",
-    "filename": "travelers_lantern-0.4.30-1.21.1-neoforge.jar",
-    "download_url": "https://edge.forgecdn.net/files/10271/814/travelers_lantern-0.4.30-1.21.1-neoforge.jar",
-    "sha512": "205effb4c6f5b5423c06df28bcc4ad5c9e24a390b81b5e96100729991c454256924b0dc6b20f1460e7f2ee115a11ce23c0f2ce567a9ccfbc8366008867c0e0ff",
-    "sha1": "3fcab8739a89211b997a415e38315fa93a8d202c",
+    "file_id": 10545301,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/travelers-lantern/files/10545301",
+    "filename": "travelers_lantern-0.4.34-1.21.1-neoforge.jar",
+    "download_url": "https://edge.forgecdn.net/files/10545/301/travelers_lantern-0.4.34-1.21.1-neoforge.jar",
+    "sha512": "7754c7b4c504bb15611516e2c50f9e713a229877a46baa52ed6003f97baeb8071e7f6a46e7f6dcc9b9056a0618c88996afdc2f169fa141a9f7cf1a37d71eb838",
+    "sha1": "6120b40013ebb8006a8a7ead4e9ca5bac36935c0",
     "modrinth_cross_check": null
    }
   },
@@ -3188,32 +3188,32 @@
   },
   {
    "side": "both",
-   "path": "mods/vanilla_timber-2.4.38-1.21.1-neoforge.jar",
-   "sha256": "940e60140a84d6e7c2d0efab39d0727706927f314f21d8055da5fa09dee548ab",
-   "version": "2.4.38",
+   "path": "mods/vanilla_timber-2.4.40-1.21.1-neoforge.jar",
+   "sha256": "a70c2f044d77a8d8d74d83274847fe065b091dd1d3b522127e79f20290dcbf5c",
+   "version": "2.4.40",
    "source": {
     "provider": "curseforge",
     "project_id": 1709833,
-    "file_id": 10298986,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/profets-timber/files/10298986",
-    "filename": "vanilla_timber-2.4.38-1.21.1-neoforge.jar",
-    "download_url": "https://edge.forgecdn.net/files/10298/986/vanilla_timber-2.4.38-1.21.1-neoforge.jar",
-    "sha512": "b65178a6567a7a95b6c48fe7a45e67362a17a6662d87e96dcaf756cafb62296dbe65f16679292022a387a42a081aa93206aa4b3ef11129359c411b00f0838279",
-    "sha1": "4bfc53976954692d30eb927ae36acfdb5cd6ad19"
+    "file_id": 10497033,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/profets-timber/files/10497033",
+    "filename": "vanilla_timber-2.4.40-1.21.1-neoforge.jar",
+    "download_url": "https://edge.forgecdn.net/files/10497/33/vanilla_timber-2.4.40-1.21.1-neoforge.jar",
+    "sha512": "94b94f551eca58a20974941d993b53758523955439f0c0007baba5c869b473d7f5e3022df1c937356e11adbf488429fa6846d0873c4147b4ec08f4ca4fb350d6",
+    "sha1": "408bbfaed3c44646636ce067b3a335018a31f4a2"
    }
   },
   {
    "side": "both",
-   "path": "mods/villagesandpillages-neoforge-2.0.0+mc1.21.1.jar",
-   "sha256": "61cbcd1cf57cdb38eba89393c8f18ce9839d17d6e1cf5f7aa2616a82a2268e98",
-   "version": "neoforge-2.0.0+mc1.21.1",
+   "path": "mods/villagesandpillages-neoforge-2.0.1+mc1.21.1.jar",
+   "sha256": "6caeb01736783771ed2c71683f17ed1314e8820142ef46cf8b9f59301a35a77f",
+   "version": "neoforge-2.0.1+mc1.21.1",
    "source": {
     "provider": "modrinth",
     "project_id": "klXONLDA",
-    "version_id": "4wFzeVeV",
-    "url": "https://cdn.modrinth.com/data/klXONLDA/versions/4wFzeVeV/villagesandpillages-neoforge-2.0.0%2Bmc1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/klXONLDA/version/4wFzeVeV",
-    "sha512": "5454fa7d35cc24cd45dd149cd9ea3667bdeef7c0b44bf0bbd0686c97aa514be7c9aa89e63ea6727f64357eba7d2eff6340f481e87843089228a3fb329cfb6f6a",
+    "version_id": "GfHsyvpo",
+    "url": "https://cdn.modrinth.com/data/klXONLDA/versions/GfHsyvpo/villagesandpillages-neoforge-2.0.1%2Bmc1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/klXONLDA/version/GfHsyvpo",
+    "sha512": "bed86828f08e9b53bfccbec489e3979a64951196e8dd6dd64c0376e5eceaf4733afe5ca0b9d2401a3db01fa04bbc712bd2a390a50cb9390dadaff11717ed84e2",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -3544,18 +3544,18 @@
   },
   {
    "side": "both",
-   "path": "mods/reterraforged-0.0.40-neoforge-1.21.1.jar",
-   "sha256": "0177b55f51434210c916851aaf19f7873d9e84bf6aba05251c1e10d0196d52f3",
-   "version": "0.0.40",
+   "path": "mods/reterraforged-0.0.42-neoforge-1.21.1.jar",
+   "sha256": "320e35eb15fb6bcba45d19a87173acc05579c0c2ffc8d724b4a313e2381bc2ae",
+   "version": "0.0.42",
    "source": {
     "provider": "curseforge",
     "project_id": 1749029,
-    "file_id": 10376931,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/reterraforged-from-the-ashes/files/10376931",
-    "filename": "reterraforged-0.0.40-neoforge-1.21.1.jar",
-    "download_url": "https://edge.forgecdn.net/files/10376/931/reterraforged-0.0.40-neoforge-1.21.1.jar",
-    "sha512": "c907875e18908508348217f77169534814c29fcfeba39db29c3433ef56ee35b02a97a2eff2618f29e4860f5f62eff4a05caa7e94431674ec973f18c0d75586ad",
-    "sha1": "a46e551e267669b278884e919a4ad842abbf2c81"
+    "file_id": 10496624,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/reterraforged-from-the-ashes/files/10496624",
+    "filename": "reterraforged-0.0.42-neoforge-1.21.1.jar",
+    "download_url": "https://edge.forgecdn.net/files/10496/624/reterraforged-0.0.42-neoforge-1.21.1.jar",
+    "sha512": "cb173d0425610249257747fef463e46513bf425e89ac7c532af25633ac429a60b3df713acb9c89cf97581ef1788d0096f7bd1115960b77b2bfbf8b5f59877929",
+    "sha1": "96b01d0d87d486843748f8049b49ab0eb7f1d4a9"
    }
   },
   {
@@ -3809,16 +3809,16 @@
   },
   {
    "side": "both",
-   "path": "mods/DistantHorizons-3.4.1-1.21.1-fabric-neoforge.jar",
-   "sha256": "8aa2776478dbd6b1a7c549efb09f2ced757dc22acdbc11a3893e7a402b2860d3",
-   "version": "3.4.1-1.21.1",
+   "path": "mods/DistantHorizons-3.5.0-1.21.1-fabric-neoforge.jar",
+   "sha256": "527a083f9b5e4a1c80409321ac05274fff4c47a0cd30e33ffb9172d9481e0a81",
+   "version": "3.5.0-1.21.1",
    "source": {
     "provider": "modrinth",
     "project_id": "uCdwusMi",
-    "version_id": "BoqqUsRP",
-    "url": "https://cdn.modrinth.com/data/uCdwusMi/versions/BoqqUsRP/DistantHorizons-3.4.1-1.21.1-fabric-neoforge.jar",
-    "release_url": "https://modrinth.com/mod/uCdwusMi/version/BoqqUsRP",
-    "sha512": "42c3f6ccb2b29f32e6c11d148dc5c2dae1e88df5571968807d089187ba765eee01b20d201bb0771054a731011c680820b29865ad38a7a57c77c0a04fcc236935",
+    "version_id": "tEprc6zx",
+    "url": "https://cdn.modrinth.com/data/uCdwusMi/versions/tEprc6zx/DistantHorizons-3.5.0-1.21.1-fabric-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/uCdwusMi/version/tEprc6zx",
+    "sha512": "0d939a77f8431c2c609617633b13c7fd9bc407c2a1c5fd73b8362e55c64705544e7bd2d0944f5c2069fce7cd081f7334f4e5a231cdc5cdaf156b7420e83e130b",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -4709,16 +4709,16 @@
   },
   {
    "side": "both",
-   "path": "mods/kaleidoscope_compat-2.9.7-neoforge+mc1.21.1-Patch.2.jar",
-   "sha256": "9876abc5bba1eaa06ea0c4ef140d1eb3b5a8fe9fa17150392a63e0449bc9eb34",
-   "version": "2.9.7-neoforge+mc1.21.1-Patch.2",
+   "path": "mods/kaleidoscope_compat-2.10.0-neoforge+mc1.21.1.jar",
+   "sha256": "dc774ecd4d6ecdd36e9a0b179eaecd5258e1cb8fe6d096e9d19526c0f235edec",
+   "version": "2.10.0-neoforge+mc1.21.1",
    "source": {
     "provider": "modrinth",
     "project_id": "Xm1eP54z",
-    "version_id": "K9qzZOOA",
-    "url": "https://cdn.modrinth.com/data/Xm1eP54z/versions/K9qzZOOA/kaleidoscope_compat-2.9.7-neoforge%2Bmc1.21.1-Patch.2.jar",
-    "release_url": "https://modrinth.com/mod/Xm1eP54z/version/K9qzZOOA",
-    "sha512": "c7aeb8c26cf8d27dafd7dc418a84818d90c369d89924a59657cb09a5b054db563b9b0dbc2443ed528aef5187023499901ec0a61939df36a90e27aa09cff9a660",
+    "version_id": "wZmJLRBT",
+    "url": "https://cdn.modrinth.com/data/Xm1eP54z/versions/wZmJLRBT/kaleidoscope_compat-2.10.0-neoforge%2Bmc1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/Xm1eP54z/version/wZmJLRBT",
+    "sha512": "0d72d70d04675b767ea99d5b8247d6e7fb0ce1dae02df3e2bb29f1a5b994eb80de3f48d6ff88719da2c1a22638398f753e8c8d3953576e9542ca23ad4c8bb61e",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -5352,16 +5352,16 @@
   },
   {
    "side": "both",
-   "path": "mods/createschematicchecker-3.30.63-6.0-neoforge-1.21.1.jar",
-   "sha256": "280eca5630749f00d9c35a1c3ae4634127e9f5c8641f3ebef4378f61dc22ebd9",
-   "version": "1.21.1-3.30.63-6.0-neoforge",
+   "path": "mods/createschematicchecker-3.34.78-6.0-neoforge-1.21.1.jar",
+   "sha256": "96a28f01ffb304e32413056e5ceda04130dd1b8be2f04916a70423f3fcd10753",
+   "version": "1.21.1-3.34.78-6.0-neoforge",
    "source": {
     "provider": "modrinth",
     "project_id": "ULzrAD1U",
-    "version_id": "qVZjOC4V",
-    "url": "https://cdn.modrinth.com/data/ULzrAD1U/versions/qVZjOC4V/createschematicchecker-3.30.63-6.0-neoforge-1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/ULzrAD1U/version/qVZjOC4V",
-    "sha512": "d86a12580907b87c8ebe0b1570d8211f660754e4bca114268453b4f714cef8bd268e040bdbb18a9fd840b6d96f5cf5197aabafdcd621b6032beca395c9315fdc",
+    "version_id": "65U6agwm",
+    "url": "https://cdn.modrinth.com/data/ULzrAD1U/versions/65U6agwm/createschematicchecker-3.34.78-6.0-neoforge-1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/ULzrAD1U/version/65U6agwm",
+    "sha512": "b34848bd531b4fdbbfead57af93c359742be8298c4deca5bdb18ec31027ae3277bbb1be23df5a5c10676c5eb155dc89f68e3381564ca2d86bbb4ddc7514b8b40",
     "official_hashes_verified": [
      "sha1",
      "sha512"
