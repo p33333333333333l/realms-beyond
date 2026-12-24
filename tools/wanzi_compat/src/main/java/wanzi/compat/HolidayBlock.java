@@ -87,7 +87,8 @@ final class HolidayBlock extends Block {
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.getValue(LIT)) return;
         if (this == WanziCompat.MUSIC_BOX.get()) {
-            CarolPlayers.conduct(level, pos, level.hasNearbyAlivePlayer(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 24));
+            boolean nearby = level.hasNearbyAlivePlayer(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 24);
+            if (!CarolPlayers.conduct(level, pos, nearby) && nearby) level.blockEvent(pos, this, 2, 0);
             level.scheduleTick(pos, this, 40);
         } else if (this == WanziCompat.FOUNTAIN.get()) {
             int lane = pos.getX() + pos.getZ();
@@ -104,7 +105,12 @@ final class HolidayBlock extends Block {
 
     @Override
     protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int event, int variant) {
-        if (event != 1 || this != WanziCompat.FOUNTAIN.get() || !state.getValue(LIT)) return false;
+        if (!state.getValue(LIT)) return false;
+        if (event == 2 && this == WanziCompat.MUSIC_BOX.get()) {
+            if (level.isClientSide) CarolSolo.listen(level, pos);
+            return true;
+        }
+        if (event != 1 || this != WanziCompat.FOUNTAIN.get()) return false;
         if (level.isClientSide) StarShow.launch(level, pos, variant);
         return true;
     }

@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 @EventBusSubscriber(modid = "wanzi_compat")
 public final class CarolPlayers {
-    private static final ResourceLocation CAROL = ResourceLocation.fromNamespaceAndPath("wanzi_compat", "melody/carol.mid");
+    public static final ResourceLocation CAROL = ResourceLocation.fromNamespaceAndPath("wanzi_compat", "melody/carol.mid");
 
     private static boolean musician(SnowGolem golem) {
         return golem.getTags().contains("wanzi_noel_cocoa") || golem.getTags().contains("wanzi_noel_mint");
@@ -31,9 +31,10 @@ public final class CarolPlayers {
         }
     }
 
-    static void conduct(ServerLevel level, BlockPos pos, boolean active) {
+    static boolean conduct(ServerLevel level, BlockPos pos, boolean active) {
         var score = ServerMelodyManager.getDatapackMelodies().get(CAROL);
         var band = level.getEntitiesOfClass(SnowGolem.class, new AABB(pos).inflate(8), CarolPlayers::musician);
+        if (band.isEmpty()) return false;
         for (var golem : band) {
             var stack = golem.getMainHandItem();
             if (!(stack.getItem() instanceof InstrumentItem instrument)) continue;
@@ -48,5 +49,6 @@ public final class CarolPlayers {
             if (count > 1) stack.set(InstrumentItem.TRACKS,
                     IntStream.range(0, count).filter(i -> i % 2 == part).boxed().toList());
         }
+        return true;
     }
 }
