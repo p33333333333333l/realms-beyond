@@ -1561,9 +1561,10 @@ Fast Schematic Cannon 默认只保护烈焰人燃烧室，而且在扣料后才�
   - 内测服将 [wanzi-map-fixes](bluemap/wanzi-map-fixes) 整个目录放在 `config/bluemap/packs/` 下，重启加载后重绘主世界。补丁只影响网页地图，副本对照确认车站屋顶的几何形状未变。
   - 重绘时检查了主世界全部 496 块高清瓦片，缺失贴图的三角面从 7,512 个降至 0。公网复查原先出错的 6 块瓦片，均已更新。浏览器刷新后车站屋顶显示正常。
 - **航空结构贴图**。丸子星为 BlueMap 单独加载航空学与 Simulated 内嵌的方块模型、状态和贴图。此前在旧世界核对主世界 484 块高清瓦片，未发现缺失贴图的三角面。浏览器按地图页面的版本参数加载，贴图表和抽查的两块瓦片与重绘结果一致。[官网](https://mc.p3l.me/#world)已更新桌面和手机实景图。
-- **重启和保存**。BlueMap 启动时同步存档。曾有隔离服在 `Done` 后约 60 秒触发看门狗，生成线程停在 `RoadNetwork.plansNear`。本版带地图启动后完成全部 5 个维度的保存。
-- **BluemapCreateEntityAddon 1.3.0-5.7** 把整段弯轨或坡轨画在起点高清瓦片，起点离开加载范围后整段消失，调高 `hires-slider-default` 无效。内测服用 `createentityaddon-1.3.0-5.7-tileclip2.jar` 按瓦片分画。本地 225 块瓦片渲染耗时 25.8 秒（原版 25.7 秒），近景和斜视角均能看到完整双线。换 JAR 后重启专服，再用 `bluemap force-update <地图 ID>` 重画瓦片。修复已提交上游 [PR #16](https://github.com/BeneHenke/BluemapCreateEntityAddon/pull/16)（基于 1.4.0 分支重写，尚未合并），上游发布后换回官方版。[#15](https://github.com/BeneHenke/BluemapCreateEntityAddon/issues/15)
-  - [上游作者反馈](https://github.com/BeneHenke/BluemapCreateEntityAddon/pull/16#issuecomment-7674264889)应用 PR 后一处钢轨和枕木出现缺口。用 BlueMap CLI 5.7 和 Create 6.0.10 在测试地图复现了同类缺口。跨瓦片补画时，邻域缓存会混淆三轴坐标低 3 位都相同的轨道起点。改用完整坐标后，缺失的 104 个三角面全部恢复，单线程和 4 线程渲染的 26,480 个三角面均与上游原版逐一匹配，128 格坡轨仍分布在 5 块瓦片上。作者原场景及内测服 `tileclip2` 是否受同一问题影响待核实。
+- **铁路跨图块显示**。丸子星使用 BlueMap 5.7 和[官方 CreateEntityAddon 1.4.0 的 5.7 构建](https://github.com/BeneHenke/BluemapCreateEntityAddon/releases/tag/v1.4.0)。主世界、下界和末地均启用轨道分块绘制。拉近地图查看长弯轨和坡轨时，[轨道起点移出画面](https://github.com/BeneHenke/BluemapCreateEntityAddon/issues/15)不应导致整段轨道消失。上游已合并[分块和坐标修复](https://github.com/BeneHenke/BluemapCreateEntityAddon/pull/16)，不要同时加载旧版 `tileclip2`。客户端无需安装。
+  - **副本对照**。同一存档用旧补丁和官方新版分别重绘主世界。将标准轨道三角面的顶点换算到世界坐标，超出图块边界 2 格以上的三角面从 18,720 个降至 0。两版均识别到 11 个子世界。官方版带三份外置数据包启动后，隔离专服正常保存五个维度并退出。
+  - **实服重绘**。核对全部 2,000 块高清瓦片，13 块的标准轨道几何有变化，新版轨道分布在 345 块瓦片上，逐块与新版副本一致。另有 3 块瓦片共 22 个三角面使用缺失材质，涉及的瓦片和每块数量均未变。实服 80 条铁路记录与冷备一致，游戏内轨道未改动。
+  - **公网核验**。重绘时，已打开的网页自动请求新版轨道瓦片，近景抽查可见完整双线和枕木，镜头与标记未重置。抽查 3 块轨道变化处、出生区瓦片和贴图表，公网内容与源站一致。地图菜单不含客户端资源包预设，切换方法见[官网](https://mc.p3l.me/#resource-packs)。
 
 ### 模组更新核查
 
