@@ -1,0 +1,23 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "wanzi_rail"
+version = "1.0.0"
+displayName = "丸子星铁路调度"
+
+[[dependencies.wanzi_rail]]
+modId = "infiniterailways"
+type = "required"
+versionRange = "[0.3.1]"
+side = "SERVER"
+
+[[dependencies.wanzi_rail]]
+modId = "wanzi_compat"
+type = "required"
+versionRange = "[1.7.3,)"
+side = "SERVER"
+
+[[mixins]]
+config = "wanzi_rail.mixins.json"

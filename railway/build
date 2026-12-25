@@ -1,0 +1,6 @@
+set -eu
+out=$1
+build=$(mktemp -d)
+trap 'rm -rf "$build"' EXIT
+javac --release 21 -proc:none -cp "$2" -d "$build" src/*.java src/mixin/*.java
+jar cf "$out" META-INF wanzi_rail.mixins.json -C "$build" wanzi
