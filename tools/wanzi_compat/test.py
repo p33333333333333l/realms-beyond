@@ -101,6 +101,9 @@ def main():
                 parser.error(f"unexpected recipe output for {name}")
         if any(path.endswith(("/carol_box.json", "_off.json")) for path in jar.namelist()):
             parser.error("obsolete separate music box or off state")
+        flight = jar.read("wanzi/compat/StarShow$Flight.class")
+        if b"getMainCamera" in flight or b"net/minecraft/client/Camera" in jar.read("wanzi/compat/Bloom.class"):
+            parser.error("firework trajectories must not follow the viewer")
         guard = jar.read("wanzi/compat/CarolPlayers.class")
         for event in ("PlayerInteractEvent$EntityInteract;", "PlayerInteractEvent$EntityInteractSpecific;", "AttackEntityEvent;"):
             if event.encode() not in guard:

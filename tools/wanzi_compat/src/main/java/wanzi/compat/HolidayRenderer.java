@@ -94,11 +94,8 @@ public final class HolidayRenderer implements BlockEntityRenderer<HolidayDisplay
             pose.pushPose();
             pose.translate(5.75, 2.23, 0);
             pose.mulPose(new Quaternionf().rotationX(turn * 2));
-            box(0, 0, 0, 1.65f, .44f, .44f, GOLD);
-            for (int i = -1; i <= 1; i += 2) {
-                box(1.05f, .6f * i, 0, 1.12f, .33f, .3f, GOLD);
-                box(1.05f + .47f * i, 0, 0, .31f, 1.25f, .3f, GOLD);
-            }
+            box(-.125f, 0, 0, 1.375f, .44f, .44f, GOLD);
+            for (var bar : KeyBar.FRAME) box(bar.x(), bar.y(), 0, bar.width(), bar.height(), .3f, GOLD);
             pose.popPose();
         }
 

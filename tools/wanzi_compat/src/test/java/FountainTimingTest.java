@@ -33,17 +33,33 @@ public class FountainTimingTest {
                 || FountainTiming.recoil(3) >= 0 || FountainTiming.recoil(16) != 0) {
             throw new AssertionError("Discontinuous launch or missing recoil");
         }
+        var frame = KeyBar.FRAME;
+        for (var a : frame) {
+            for (var b : frame) {
+                if (a != b && 2 * Math.abs(a.x() - b.x()) < a.width() + b.width()
+                        && 2 * Math.abs(a.y() - b.y()) < a.height() + b.height()) {
+                    throw new AssertionError("Overlapping winding key faces: " + a + " / " + b);
+                }
+            }
+        }
         for (int variant = 0; variant < 4; variant++) {
             boolean outer = false;
             int quads = 0;
-            for (var ray : Bloom.pattern(variant)) {
-                double radius = Math.hypot(ray.x(), ray.y());
+            var rays = Bloom.pattern(variant);
+            var body = rays.stream().filter(r -> r.delay() < 5).toList();
+            for (int axis = 0; axis < 3; axis++) {
+                int index = axis;
+                var span = body.stream().mapToDouble(r -> index == 0 ? r.x() : index == 1 ? r.y() : r.z()).summaryStatistics();
+                if (span.getMin() > -5 || span.getMax() < 5) throw new AssertionError("Flat firework " + variant + " axis " + axis);
+            }
+            for (var ray : rays) {
+                double radius = Math.hypot(Math.hypot(ray.x(), ray.y()), ray.z());
                 if (radius > 12 && ray.delay() >= 5) outer = true;
                 if (radius > 15 || ray.delay() + ray.life() > 50) throw new AssertionError("Firework clipped");
-                quads += 3 + ray.trail();
+                quads += 1 + ray.trail();
             }
             if (!outer || quads > 2400) throw new AssertionError("Wrong spread or draw budget: " + variant);
         }
-        System.out.println("Checked fountain stagger, reload alignment and all four patterns");
+        System.out.println("Checked winding key faces, fountain timing and all four spatial patterns");
     }
 }

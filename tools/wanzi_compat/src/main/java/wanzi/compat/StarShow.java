@@ -24,10 +24,15 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 
 @EventBusSubscriber(modid = "wanzi_compat", value = Dist.CLIENT)
 public final class StarShow {
-    private static final ResourceLocation DUST = ResourceLocation.fromNamespaceAndPath("wanzi_compat", "stardust");
+    private static final ResourceLocation FLASH = ResourceLocation.withDefaultNamespace("flash");
+    private static final ResourceLocation[] SPARKS = new ResourceLocation[8];
     private static final List<List<Bloom.Ray>> SHELLS = List.of(
             Bloom.pattern(0), Bloom.pattern(1), Bloom.pattern(2), Bloom.pattern(3));
     private static final List<Flight> flights = new ArrayList<>();
+
+    static {
+        for (int i = 0; i < SPARKS.length; i++) SPARKS[i] = ResourceLocation.withDefaultNamespace("spark_" + (7 - i));
+    }
 
     static void launch(Level level, BlockPos pos, int variant) {
         if (!(level instanceof ClientLevel client) || variant < 0 || variant >= SHELLS.size()) return;
@@ -56,7 +61,6 @@ public final class StarShow {
         private final Vec3 origin, apex;
         private final double drift, phase;
         private final AABB bounds;
-        private Vec3 right, up, normal;
 
         Flight(ClientLevel level, BlockPos pos, int variant) {
             super(level, pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5);
@@ -65,7 +69,7 @@ public final class StarShow {
             start = level.getGameTime();
             origin = pos.getCenter().add(0, .52, 0);
             bounds = new AABB(pos).expandTowards(0, 42, 0).inflate(19, 1, 19);
-            phase = Math.floorMod(pos.asLong() + start, 97) * .17;
+            phase = Math.floorMod(pos.asLong() + variant * 23L, 97) * .17;
             drift = ((pos.getX() + pos.getZ()) & 1) == 0 ? 1.55 : -1.55;
             apex = path(FountainTiming.RISE);
         }
@@ -88,12 +92,6 @@ public final class StarShow {
                     || !level.getBlockState(pos).is(WanziCompat.FOUNTAIN.get())) {
                 remove();
             } else if (age == FountainTiming.RISE) {
-                Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-                normal = eye.subtract(apex).normalize();
-                if (normal.lengthSqr() < .5) normal = new Vec3(0, 0, 1);
-                right = new Vec3(normal.z, 0, -normal.x).normalize();
-                if (right.lengthSqr() < .5) right = new Vec3(1, 0, 0);
-                up = normal.cross(right);
                 level.playLocalSound(apex.x, apex.y, apex.z, variant == 2 ? SoundEvents.FIREWORK_ROCKET_LARGE_BLAST
                         : SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.AMBIENT, 2.8f, .92f + variant * .04f, true);
             } else if (age == FountainTiming.RISE + 13 && variant != 2) {
@@ -115,7 +113,7 @@ public final class StarShow {
         @Override
         public void render(VertexConsumer mesh, Camera camera, float partialTick) {
             var atlas = (TextureAtlas) Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES);
-            var sky = new Sky(mesh, camera, atlas.getSprite(DUST));
+            var sky = new Sky(mesh, camera, atlas);
             double t = elapsed(partialTick);
             if (t < 16) {
                 for (int j = 0; j < 24; j++) {
@@ -124,10 +122,10 @@ public final class StarShow {
                     if (h > 0) sky.dot(origin.add(r * Math.cos(a), h, r * Math.sin(a)),
                             .064, j % 3 == 0 ? Bloom.WHITE : Bloom.GOLD, 1 - t / 16);
                 }
-                sky.dot(origin, .8, Bloom.GOLD, 1 - t / 4);
+                sky.flash(origin, .8, Bloom.GOLD, 1 - t / 4);
             }
             if (t < FountainTiming.RISE + 13) comet(sky, t);
-            if (normal != null) bloom(sky, t - FountainTiming.RISE);
+            if (t >= FountainTiming.RISE) bloom(sky, t - FountainTiming.RISE);
         }
 
         private void comet(Sky sky, double t) {
@@ -142,43 +140,56 @@ public final class StarShow {
             }
             if (t <= FountainTiming.RISE) {
                 Vec3 head = path(t);
-                sky.dot(head, 1.16, Bloom.GOLD, .67);
-                sky.dot(head, .48, Bloom.WHITE, 1);
+                sky.flash(head, .77, Bloom.GOLD, .67);
+                sky.dot(head, .3, Bloom.WHITE, 1);
             }
         }
 
         private void bloom(Sky sky, double time) {
             if (time < 6) {
-                sky.dot(apex, 1.6 + .52 * time, variant == 1 ? Bloom.ICE : Bloom.GOLD, .78 - time * .13);
-                sky.dot(apex, 1.12, Bloom.WHITE, 1 - time / 5);
+                sky.flash(apex, 1.6 + .52 * time, variant == 1 ? Bloom.ICE : Bloom.GOLD, .78 - time * .13);
+                sky.flash(apex, 1.12, Bloom.WHITE, 1 - time / 5);
             }
             for (Bloom.Ray ray : SHELLS.get(variant)) {
                 double t = time - ray.delay();
                 if (t < 0 || t >= ray.life()) continue;
-                Vec3 direction = right.scale(ray.x()).add(up.scale(ray.y())).add(normal.scale(ray.z()));
                 double fade = Math.min(1, (ray.life() - t) / 15);
                 double flicker = .8 + .2 * Math.cos(phase + t * .87 + ray.life() * 3);
+                double age = t / ray.life();
+                double spacing = .52 + Math.min(t, 24) * .025;
+                double gravity = .0023 * (1 + .42 * Math.sin(ray.life()));
                 for (int j = ray.trail(); j >= 0; j--) {
-                    double u = t - j * (.52 + Math.min(t, 24) * .025);
+                    double u = t - j * spacing;
                     if (u < 0) continue;
-                    double scale = 1 - Math.exp(-u * .124);
-                    double drop = .0023 * u * u * (1 + .42 * Math.sin(ray.life()));
-                    Vec3 point = apex.add(direction.scale(scale)).add(.011 * u, -drop, 0);
-                    double tail = 1 - j / (ray.trail() + 1.0);
+                    double scale = 1 - Math.pow(.91, u);
+                    double drop = gravity * u * u;
+                    Vec3 point = apex.add(ray.x() * scale, ray.y() * scale - drop, ray.z() * scale);
                     if (j == 0) {
-                        sky.dot(point, ray.size() * (2.4 + flicker), ray.color(), .54 * fade);
-                        sky.dot(point, ray.size() * (1 + .45 * flicker), ray.color(), fade);
-                        sky.dot(point, ray.size() * .69, Bloom.WHITE, fade * flicker);
+                        sky.spark(point, ray.size() * 1.18, ray.color(), fade * flicker, age);
                     } else {
-                        sky.dot(point, ray.size() * (tail + .32), ray.color(), tail * fade * .92);
+                        double tail = 1 - j / (ray.trail() + 1.0);
+                        sky.spark(point, ray.size() * (.45 + .44 * tail), ray.color(), tail * fade, .45 + .55 * age);
                     }
                 }
             }
         }
     }
 
-    private record Sky(VertexConsumer mesh, Camera camera, TextureAtlasSprite sprite) {
+    private record Sky(VertexConsumer mesh, Camera camera, TextureAtlas atlas) {
         private void dot(Vec3 point, double radius, int rgb, double alpha) {
+            spark(point, radius, rgb, alpha, 1 - alpha);
+        }
+
+        private void spark(Vec3 point, double radius, int rgb, double alpha, double age) {
+            int frame = Math.clamp((int) (age * SPARKS.length), 0, SPARKS.length - 1);
+            draw(point, radius, rgb, alpha, atlas.getSprite(SPARKS[frame]));
+        }
+
+        private void flash(Vec3 point, double radius, int rgb, double alpha) {
+            draw(point, radius, rgb, alpha, atlas.getSprite(FLASH));
+        }
+
+        private void draw(Vec3 point, double radius, int rgb, double alpha, TextureAtlasSprite sprite) {
             if (alpha < .06) return;
             Vec3 p = point.subtract(camera.getPosition());
             float x = (float) p.x, y = (float) p.y, z = (float) p.z, r = (float) radius;
