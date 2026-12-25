@@ -30,7 +30,7 @@ python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SER
 
 [中文站名测试](src/test/java/StationTitleTest.java)在六类群系反复使用同一个随机输入，核对重名和词库耗尽后的编号。升级铁路模组后，另查新站的四个站台是否同名，保存重开后是否仍能从地图选站。
 
-[圣诞列车过道](src/main/java/wanzi/compat/Gangway.java)按三节车厢、相邻锚点相距 11 格的布局处理。更新机械动力时，先核对车厢同步计数和客户端碰撞时机，再用世界副本从起步走到下一站。在两处接缝折返，经过弯道和坡道，逐刻检查脚下地板。停稳后从侧门上下车；坐下、飞行或旁观时不应受到过道限制。
+[圣诞列车过道](src/main/java/wanzi/compat/Gangway.java)按三节车厢、相邻锚点相距 11 格的布局处理。更新机械动力时，核对车厢同步计数、客户端碰撞时机和 `canCollideWith` 过滤。只在过道地板支撑本地玩家时跳过同车重复碰撞，车外仍按原规则处理。用独立客户端连专服副本，从起步走到下一站，核对客户端位置和服务端生命值。在两处接缝折返，经过弯道和坡道，逐刻检查脚下地板。停稳后从侧门上下车；坐下、飞行或旁观时不应受到过道限制。
 
 [村庄选址测试](src/test/java/SeaBunnyCoremodTest.java)检查出生站的网格、车站和线路各自的避让距离，以及写回缓存的原始村界。升级 Infinite Railways 时，确认 `getStationsNear` 按站台对齐后的中心检查邻村，再核对 `registerVillageCells` 中四处登记的顺序。只有已推算出布局的村庄用禁止穿越的网格。双端还要确认门口检查在地形装饰后执行，保留原版边界更新。实际铺轨前后的房屋对照和行车检查见[铁路](../../README.md#infinite-railways)。
 

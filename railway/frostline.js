@@ -81,7 +81,7 @@ NativeEvents.onEvent('net.neoforged.neoforge.event.tick.ServerTickEvent$Post', e
     if (frostTransfer && event.getServer().getTickCount() % 10 === 0) frostContinue(event.getServer())
 })
 function frostStations(train) {
-    let groups = []
+    let groups = [], platforms = []
     let journeys = new FrostJourneys(train)
     let networks = FrostCreate.RAILWAYS.trackNetworks.values().iterator()
     while (networks.hasNext()) {
@@ -92,22 +92,36 @@ function frostStations(train) {
             if (String(point.getBlockEntityDimension().location()) !== 'minecraft:overworld') continue
             let pos = point.getBlockEntityPos()
             let x = pos.getX(), y = pos.getY(), z = pos.getZ(), name = String(point.name)
-            let hub = groups.find(h => h.name === name && Math.abs(y - h.y) < 6 && (x-h.x)*(x-h.x)+(z-h.z)*(z-h.z) <= 96*96)
-            if (!hub) {
-                hub = { x:x, y:y, z:z, name:name, count:0, id:'', distance:0, here:false }
-                groups.push(hub)
-            }
-            hub.count++
-            hub.x += (x-hub.x)/hub.count
-            hub.z += (z-hub.z)/hub.count
-            if (String(point.getId()) === String(train.currentStation)) hub.here = true
-            if (String(graph.id) !== String(train.graph.id)) continue
-            let trip = journeys.route(point)
-            if (!trip) continue
-            if (!hub.id || trip.length() < hub.distance) {
-                hub.id = String(point.getId())
-                hub.distance = trip.length()
-            }
+            platforms.push({graph:graph, point:point, x:x, y:y, z:z, name:name})
+        }
+    }
+    for (let stop of platforms) {
+        let x = stop.x, y = stop.y, z = stop.z, point = stop.point, name = stop.name
+        if (name === 'Track Station') {
+            let named = platforms.find(other => {
+                if (other.y !== y || other.name === 'Track Station') return false
+                let dx = Math.abs(other.x-x), dz = Math.abs(other.z-z)
+                return (dx === 81 && (dz === 0 || dz === 6)) || (dz === 81 && (dx === 0 || dx === 6))
+                    || (dx === 6 && dz === 0) || (dz === 6 && dx === 0)
+            })
+            name = named ? named.name : '未命名站'
+        }
+        let hub = groups.find(h => h.name === name && Math.abs(y - h.y) < 6 && (x-h.x)*(x-h.x)+(z-h.z)*(z-h.z) <= 96*96)
+        if (!hub) {
+            hub = { x:x, y:y, z:z, name:name, count:0, id:'', distance:0, here:false }
+            groups.push(hub)
+        }
+        hub.count++
+        hub.x += (x-hub.x)/hub.count
+        hub.z += (z-hub.z)/hub.count
+        if (String(point.getId()) === String(train.currentStation)) hub.here = true
+        if (String(stop.graph.id) !== String(train.graph.id)) continue
+        let trip = journeys.route(point)
+        if (!trip) continue
+        if (!hub.id || trip.length() < hub.distance) {
+            hub.id = String(point.getId())
+            hub.platformName = stop.name
+            hub.distance = trip.length()
         }
     }
     return groups
@@ -188,7 +202,7 @@ NativeEvents.onEvent('net.neoforged.neoforge.event.entity.player.PlayerInteractE
         let points = train.graph.getPoints(FrostPoint.STATION).iterator()
         while (points.hasNext()) {
             let point = points.next()
-            if (String(point.getId()) !== id || String(point.name) !== target.name) continue
+            if (String(point.getId()) !== id || String(point.name) !== target.platformName) continue
             let trip = new FrostJourneys(train).route(point)
             if (!trip) break
             if (!frostSeat(player, car)) return player.tell(frostText('full', '这节车厢没有空座，请稍等。'))

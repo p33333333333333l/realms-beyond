@@ -13,7 +13,6 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -62,10 +61,10 @@ public final class Link {
         if (train == null) return;
         if (train.carriageWaitingForChunks == WAIT_FOR_CABS) train.carriageWaitingForChunks = -1;
         if (train.derailed || train.invalid || train.carriages.size()!=3 || train.navigation.destination==null) return;
-        boolean occupied = train.carriages.stream().map(c -> c.anyAvailableEntity()).filter(Objects::nonNull)
-            .anyMatch(car -> car.getPassengers().stream().anyMatch(Player.class::isInstance));
-        if (!occupied) return;
-        for (var cab : List.of(train.carriages.getFirst(),train.carriages.getLast())) {
+        boolean nearby = train.carriages.stream().map(c -> c.anyAvailableEntity()).filter(Objects::nonNull)
+            .anyMatch(car -> world.players().stream().anyMatch(player -> !player.isSpectator() && player.distanceToSqr(car) < 16 * 16));
+        if (!nearby) return;
+        for (var cab : train.carriages) {
             var p = cab.getPositionInDimension(world.dimension()).orElse(null);
             if (p == null) continue;
             var pos = new ChunkPos(p);

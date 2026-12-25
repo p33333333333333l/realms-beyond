@@ -2,8 +2,11 @@ package wanzi.compat;
 
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Carriage;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -17,7 +20,8 @@ public final class Gangway {
     private static Player walker;
     private static CarriageContraptionEntity floor;
     private static Vec3 lastLocal;
-    private static int stationary;
+    private static final BlockPos LEFT = new BlockPos(-1, 1, -1);
+    private static final BlockPos RIGHT = new BlockPos(1, 1, 4);
     private static Vec3 target;
     private static Vec3 velocity;
 
@@ -43,12 +47,31 @@ public final class Gangway {
         return true;
     }
 
+    public static boolean supports(Entity player, Entity car) {
+        return target != null && player == walker && car instanceof CarriageContraptionEntity section
+            && floor.trainId.equals(section.trainId);
+    }
+
+    private static boolean closed(CarriageContraptionEntity car) {
+        var body = car.getContraption();
+        if (body == null) return false;
+        var left = body.getBlocks().get(LEFT);
+        var right = body.getBlocks().get(RIGHT);
+        return left != null && right != null
+            && !left.state().getOptionalValue(BlockStateProperties.OPEN).orElse(true)
+            && !right.state().getOptionalValue(BlockStateProperties.OPEN).orElse(true);
+    }
+
     private static boolean moving(CarriageContraptionEntity car) {
         return car.position().distanceToSqr(car.getPrevPositionVec()) > 1e-8;
     }
 
-    private static boolean joint(int index, double z) {
-        return (index > 0 && z < -1.5) || (index < 2 && z > 6);
+    private static boolean onDeck(CarriageContraptionEntity car, Vec3 local) {
+        if (moving(car) || closed(car)) return true;
+        if (local.x < -.1 || local.x > 1.1) return false;
+        if (local.x < .31 && Math.abs(local.z + .5) < .24) return false;
+        if (local.x > .69 && Math.abs(local.z - 4.5) < .24) return false;
+        return true;
     }
 
     private static boolean step() {
@@ -57,8 +80,7 @@ public final class Gangway {
             var delta = floor.reverseRotation(walker.position().subtract(target), 0);
             var local = lastLocal.add(delta);
             var part = floor.getCarriage();
-            stationary = moving(floor) ? 0 : Math.min(stationary + 1, 12);
-            if (matches(part) && (stationary < 12 || joint(floor.carriageIndex, local.z))) {
+            if (matches(part) && onDeck(floor, local)) {
                 int direction = local.z < -3 ? -1 : local.z >= 8 ? 1 : 0;
                 int next = floor.carriageIndex + direction;
                 if (direction != 0 && next >= 0 && next < 3) {
@@ -72,8 +94,7 @@ public final class Gangway {
             if (!matches(car.getCarriage())) continue;
             var local = car.toLocalVector(walker.position(), 0, true);
             if (local.x < -.98 || local.x > 1.98 || local.y < .6 || local.y > 1.65 || local.z < -3 || local.z >= 8) continue;
-            stationary = moving(car) ? 0 : 12;
-            if (stationary == 0 || joint(car.carriageIndex, local.z)) return follow(car, local);
+            if (onDeck(car, local)) return follow(car, local);
         }
         return false;
     }
@@ -92,6 +113,7 @@ public final class Gangway {
             walker.setPos(target);
             walker.setDeltaMovement(velocity.x, 0, velocity.z);
             walker.setOnGround(true);
+            walker.resetFallDistance();
         }
         walker = null;
     }

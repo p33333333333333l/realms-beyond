@@ -109,7 +109,7 @@ def main():
             if event.encode() not in guard:
                 parser.error(f"missing snowman protection for {event}")
         mixins = json.loads(jar.read("wanzi.mixins.json"))
-        if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures", "MusicStart", "CarriageSync", "CarolPerformance"}
+        if (set(mixins["client"]) != {"BookPanel", "BookCollections", "BookSearch", "AnimalPages", "GuideTab", "EmojiTextures", "MusicStart", "CarriageSync", "CarriageFloor", "CarolPerformance"}
                 or mixins.get("mixins") != ["CannonTargets", "VillageSpawn", "SettlementBuffer", "VillageLayout", "StreetView", "RoadApproach", "SlimeMerging", "RailSites", "RailSegment", "RailStation", "StationNames", "BridgeVariants", "RailClearing", "RailClearance", "MaidTasks", "MaidSpearVisibility", "MaidGatheringVisibility", "MaidCamp", "MaidTimber"] or mixins.get("server")
                 or b'config = "wanzi.mixins.json"' not in jar.read("META-INF/neoforge.mods.toml")):
             parser.error("unexpected common or client mixin registration")
@@ -221,6 +221,10 @@ def main():
     if ("Field ticksSince:I" not in read or "Field ticksSince:I" not in step or "EntityType.updateInterval:" not in step
             or "Method onTick:(Z)V" not in post or tick.count("ContraptionHandler.tick:") != 1):
         parser.error("recheck the carriage sync interval and gangway collision order")
+    collider = subprocess.check_output([java_home / "bin/javap", "-p", "-v", "-classpath", cache_path(create),
+                                        "com.simibubi.create.content.contraptions.ContraptionCollider"], text=True)
+    if "AbstractContraptionEntity.canCollideWith:(Lnet/minecraft/world/entity/Entity;)Z" not in collider:
+        parser.error("recheck the carriage floor collision filter")
     bridge = "com.vodmordia.railwaysuntold.worldgen.placement.support.BridgeSchematicPlacer"
     code = subprocess.check_output([java_home / "bin/javap", "-p", "-classpath", cache_path(railways), bridge], text=True)
     if "loadSchematicQuiet(net.minecraft.server.level.ServerLevel, net.minecraft.resources.ResourceLocation);" not in code:

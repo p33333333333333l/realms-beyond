@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "wanzi_compat"
-version = "1.7.3"
+version = "1.7.4"
 displayName = "未至之境"
 description = "《未至之境》的原创物品、玩法与模组兼容修复。"
 
