@@ -82,3 +82,23 @@ listeners.Closing(event())
 const count = sent.length
 click(240, 160)
 assert.equal(sent.length, count)
+const boxes = []
+graphics.fill = (left, top, right, bottom) => {
+    if (bottom - top === 14) boxes.push({left, top, right, bottom})
+}
+open('crowded', [
+    {name: 'Tundra', x: 22, y: 90, z: 0, id: 'north', distance: 2158},
+    {name: 'Track Station', x: 0, y: 90, z: 4, id: ''}
+])
+render(229, 162)
+assert.equal(boxes.length, 6)
+for (let i = 0; i < boxes.length; i++) {
+    const a = boxes[i]
+    for (const b of boxes.slice(i + 1)) {
+        assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, 'station cards overlap')
+    }
+}
+click(200, 162)
+assert.ok(screen)
+click(251, 158)
+assert.deepEqual(sent.pop(), ['wanzi_rail_select', {token: 'crowded', station: 'north'}])

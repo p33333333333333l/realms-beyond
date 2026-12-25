@@ -64,9 +64,19 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Render$Pos
         let y = Math.round(view.screenY(RailProjection.v(stop.x, stop.y, stop.z)))
         if (x < 12 || x > width - 12 || y < 20 || y > height - 20) return
         let label = String(Client.font.plainSubstrByWidth(stop.name, Math.floor(width / 3)))
-        let size = Client.font.width(label)
-        let tx = x + 15 + size < width ? x + 10 : x - size - 10
-        pins.push({stop: stop, x: x, y: y, tx: tx, label: label, left: Math.min(x - 7, tx - 3), right: Math.max(x + 7, tx + size + 3)})
+        pins.push({stop: stop, x: x, y: y, label: label, left: x - 7, right: x + 7})
+    })
+    pins.forEach(pin => {
+        let size = Client.font.width(pin.label)
+        for (let tx of [pin.x + 10, pin.x - size - 10]) {
+            let left = tx - 3, right = tx + size + 3
+            if (left < 2 || right > width - 2) continue
+            if (pins.some(other => other !== pin && Math.abs(pin.y - other.y) < 16 && left < other.right + 2 && right > other.left - 2)) continue
+            pin.tx = tx
+            pin.left = Math.min(pin.left, left)
+            pin.right = Math.max(pin.right, right)
+            break
+        }
     })
     const hover = railHit(event.getMouseX(), event.getMouseY())
     g.pose().pushPose()
@@ -78,9 +88,9 @@ NativeEvents.onEvent('net.neoforged.neoforge.client.event.ScreenEvent$Render$Pos
         g.fill(x - 7, y - 7, x + 7, y + 7, 0xff132029 | 0)
         g.fill(x - 6, y - 6, x + 6, y + 6, (pin === hover ? 0xffffffff : 0xff000000 | ink) | 0)
         g['drawCenteredString(net.minecraft.client.gui.Font,java.lang.String,int,int,int)'](Client.font, mark, x, y - 4, 0x142630)
-        railCard(g, pin.tx, y, pin.label, ink)
+        if (pin.tx !== undefined) railCard(g, pin.tx, y, pin.label, ink)
     })
-    const title = railText('title')
+    const title = hover && hover.tx === undefined ? hover.label : railText('title')
     railCard(g, Math.floor((width - Client.font.width(title)) / 2), 26, title, 0xffe5b2)
     if (hover) {
         let target = hover.stop
