@@ -173,5 +173,9 @@
   "guide.wanzi.find.care.stick_bug": "用树叶驯服竹节虫。带它去前哨站，灾厄村民会躲开它",
   "guide.wanzi.find.care.stag_beetle": "锹甲用甜浆果驯服，擅长近战。你打苦力怕或恶魂时，它不会跟着出手",
   "guide.wanzi.find.care.weevil": "橡树树叶偶尔会掉橡实。拿它驯服橡实象鼻虫，它会从远处扔泥球帮你打怪",
-  "key.kubejs.wanzi.quick_help": "随手查"
+  "key.kubejs.wanzi.quick_help": "随手查",
+  "wanzi.rail.title": "点选车站 · 选好后自动入座",
+  "wanzi.rail.here": "本站",
+  "wanzi.rail.ride": "点击发车",
+  "wanzi.rail.offline": "当前无可行驶线路"
 }

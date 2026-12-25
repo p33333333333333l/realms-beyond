@@ -173,5 +173,9 @@
   "guide.wanzi.find.care.stick_bug": "Tame a stick bug with leaves. Take it to an outpost to repel illagers",
   "guide.wanzi.find.care.stag_beetle": "Tame a stag beetle with sweet berries for close combat. It won't join attacks on creepers or ghasts",
   "guide.wanzi.find.care.weevil": "Tame an acorn weevil with acorns from oak leaves. It pelts enemies with mud balls from afar",
-  "key.kubejs.wanzi.quick_help": "Quick help"
+  "key.kubejs.wanzi.quick_help": "Quick help",
+  "wanzi.rail.title": "Select a station to board",
+  "wanzi.rail.here": "You are here",
+  "wanzi.rail.ride": "Click to depart",
+  "wanzi.rail.offline": "No route from here"
 }
