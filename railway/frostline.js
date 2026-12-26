@@ -30,6 +30,21 @@ function frostContinue(server) {
         frostTransfer = null
         return
     }
+    let passenger = server.getPlayerList()["getPlayer(java.util.UUID)"](job.passenger)
+    let vehicle = passenger && passenger.getVehicle()
+    if (!(vehicle instanceof FrostCar) || String(vehicle.trainId) !== String(job.train)) {
+        frostTransfer = null
+        return
+    }
+    let missingCar = false
+    for (let i = 0; i < 3; i++) {
+        let car = train.carriages.get(i).anyAvailableEntity()
+        if (!car) missingCar = true
+        else if (car.getControllingPlayer().isPresent()) {
+            frostTransfer = null
+            return
+        }
+    }
     if (train.navigation.destination) {
         if (String(train.navigation.destination.id) !== job.via) frostTransfer = null
         return
@@ -38,21 +53,14 @@ function frostContinue(server) {
         frostTransfer = null
         return
     }
-    if (++job.wait < 5) return
-    let passenger = server.getPlayerList()["getPlayer(java.util.UUID)"](job.passenger)
-    let vehicle = passenger && passenger.getVehicle()
-    if (!(vehicle instanceof FrostCar) || String(vehicle.trainId) !== String(job.train)) {
-        frostTransfer = null
+    if (server.getTickCount() % 10 !== 0 || ++job.wait < 5) return
+    if (missingCar) {
+        if (job.wait >= 20) frostTransfer = null
         return
     }
     let snow = null
     for (let i = 0; i < 3; i++) {
         let car = train.carriages.get(i).anyAvailableEntity()
-        if (!car) { if (job.wait >= 20) frostTransfer = null; return }
-        if (car.getControllingPlayer().isPresent()) {
-            frostTransfer = null
-            return
-        }
         let riders = car.getPassengers()
         for (let j = 0; j < riders.size(); j++) {
             if (String(riders.get(j).uuid) === job.driver) snow = riders.get(j)
@@ -78,7 +86,7 @@ function frostContinue(server) {
     passenger.tell(frostText('lost', '线路有变，请重新选站。'))
 }
 NativeEvents.onEvent('net.neoforged.neoforge.event.tick.ServerTickEvent$Post', event => {
-    if (frostTransfer && event.getServer().getTickCount() % 10 === 0) frostContinue(event.getServer())
+    if (frostTransfer) frostContinue(event.getServer())
 })
 function frostStations(train) {
     let groups = [], platforms = []
@@ -118,7 +126,9 @@ function frostStations(train) {
         if (String(stop.graph.id) !== String(train.graph.id)) continue
         let trip = journeys.route(point)
         if (!trip) continue
-        if (!hub.id || trip.length() < hub.distance) {
+        let changes = trip.changes()
+        if (!hub.id || changes < hub.changes || (changes === hub.changes && trip.length() < hub.distance)) {
+            hub.changes = changes
             hub.id = String(point.getId())
             hub.platformName = stop.name
             hub.distance = trip.length()
@@ -129,8 +139,11 @@ function frostStations(train) {
 global.frostSelect = (player, data) => {
     let key = String(player.uuid)
     let request = frostRequests[key]
-    if (!request || request.player !== player || request.token !== data.getString('token')) return
     let id = data.getString('station')
+    if (!request || request.player !== player || request.token !== data.getString('token')) {
+        if (id) player.tell(frostText('expired', '选站已超时，请重新右键雪人。'))
+        return
+    }
     if (!id) {
         request.open = true
         return
@@ -222,6 +235,8 @@ NativeEvents.onEvent('net.neoforged.neoforge.event.entity.player.PlayerInteractE
         if (frostRequests[key] === request && !request.open) player.tell(frostText('update', '请更新测试包后再右键雪人，在大地图点选车站。'))
     })
     player.server.scheduleInTicks(2400, () => {
-        if (frostRequests[key] === request) delete frostRequests[key]
+        if (frostRequests[key] !== request) return
+        delete frostRequests[key]
+        if (request.open) player.sendData('wanzi_rail_expired', {token:token})
     })
 })

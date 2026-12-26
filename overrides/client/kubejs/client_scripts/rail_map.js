@@ -32,6 +32,15 @@ NetworkEvents.dataReceived('wanzi_rail_map', event => {
     Client.player.sendData('wanzi_rail_select', {token: token})
 })
 
+NetworkEvents.dataReceived('wanzi_rail_expired', event => {
+    if (!railJourney || railJourney.token !== event.data.getString('token')) return
+    const active = Client.screen === railJourney.screen
+    railJourney = null
+    if (!active) return
+    Client.setScreen(null)
+    Client.gui.getChat().addMessage(RailLabel.translatable('wanzi.frostline.expired'))
+})
+
 function railHit(x, y) {
     let nearest = null, distance = Infinity
     railJourney.pins.forEach(pin => {

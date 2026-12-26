@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const path = require('node:path')
 const root = path.resolve(__dirname, '../overrides/client/kubejs')
 const sent = [], labels = [], listeners = {}
-let receive, screen, offset = 0, dimension = 'minecraft:overworld'
+let receive, expire, screen, offset = 0, dimension = 'minecraft:overworld'
 class MapScreen {
     constructor() { this.width = 480; this.height = 320 }
     lookAt(u, v, zoom, layer) {
@@ -22,10 +22,12 @@ const classes = {
 global.Java = {loadClass: name => classes[name.split('.').pop()]}
 global.Client = {
     font: {width: s => s.length * 5, plainSubstrByWidth: (s, w) => s.slice(0, w / 5)},
+    get screen() { return screen },
     setScreen: value => { screen = value },
     player: {sendData: (channel, data) => sent.push([channel, data])}
 }
 global.NetworkEvents = {dataReceived: (channel, fn) => {
+    if (channel === 'wanzi_rail_expired') { expire = fn; return }
     assert.equal(channel, 'wanzi_rail_map')
     receive = fn
 }}
@@ -102,3 +104,19 @@ click(200, 162)
 assert.ok(screen)
 click(251, 158)
 assert.deepEqual(sent.pop(), ['wanzi_rail_select', {token: 'crowded', station: 'north'}])
+const messages = []
+Client.gui = {getChat: () => ({addMessage: message => messages.push(message.getString())})}
+open('old', stops)
+open('fresh', stops)
+const timeout = token => expire({data: {getString: () => token}})
+timeout('old')
+assert.ok(screen)
+timeout('fresh')
+assert.equal(screen, null)
+assert.deepEqual(messages, ['wanzi.frostline.expired'])
+open('closed', stops)
+listeners.Closing(event())
+const menu = screen = {}
+timeout('closed')
+assert.equal(screen, menu)
+assert.equal(messages.length, 1)

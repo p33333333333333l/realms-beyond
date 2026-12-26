@@ -136,6 +136,15 @@ class BuildReleaseTests(unittest.TestCase):
     CLIENT_RAILWAY = "overrides/client/configureddefaults/config/infiniterailways-common.toml"
     SERVER_RAILWAY = "overrides/server/config/infiniterailways-common.toml"
 
+    def test_documented_client_jars_match_bundle(self):
+        root = build_release.ROOT
+        readme = (root / "README.md").read_text(encoding="utf-8")
+        jars = [path for path, entry in load_lock(root / "pack.lock.json")["client"].items()
+                if build_release.bundled(entry)]
+        for pattern in re.findall(r"`overrides/(mods/[^`]+\.jar)`", readme):
+            with self.subTest(pattern=pattern):
+                self.assertEqual(sum(Path(jar).match(pattern) for jar in jars), 1)
+
     def create_required_overrides(self, root, *, omit):
         for side, paths in build_release.REQUIRED_OVERRIDES.items():
             for relative in paths:

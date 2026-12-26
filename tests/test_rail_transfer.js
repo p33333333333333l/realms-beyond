@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const script = fs.readFileSync(require.resolve('../railway/frostline.js'), 'utf8')
 
-function transfer({aboard = true, controlled = false, via = 'middle', changes = 0, missing = false} = {}) {
+function transfer({aboard = true, controlled = false, via = 'middle', changes = 0, missing = false, interrupt, at = 1} = {}) {
     const stop = {id: 'end', name: '终点'}
     let seat, driverCar, starts = 0
     const driver = {
@@ -49,13 +49,24 @@ function transfer({aboard = true, controlled = false, via = 'middle', changes = 
             }
         }
     }
-    const context = vm.createContext({server, global: {}, NativeEvents: {onEvent() {}},
+    let tick, time = 0
+    server.getTickCount = () => time
+    const context = vm.createContext({server, global: {}, NativeEvents: {onEvent(name, fn) {
+        if (name.endsWith('ServerTickEvent$Post')) tick = fn
+    }},
         Java: {loadClass: name => classes[name.split('.').pop()]}})
     vm.runInContext(script, context)
     vm.runInContext(`frostTransfer = {train:'express', via:'middle', id:'end', driver:'driver', changes:1, wait:0}`, context)
-    for (let i = 0; i < 4; i++) context.frostContinue(server)
-    assert.equal(starts, 0)
-    for (let i = 0; i < 20; i++) context.frostContinue(server)
+    train.navigation.destination = {id: 'middle'}
+    for (time = 1; time <= 240; time++) {
+        if (time === 11) train.navigation.destination = null
+        if (time === at && interrupt === 'leave') aboard = false
+        if (time === at && interrupt === 'drive') controlled = true
+        tick({getServer: () => server})
+        if (time === at && interrupt === 'leave') aboard = true
+        if (time === at && interrupt === 'drive') controlled = false
+        if (time < 60) assert.equal(starts, 0)
+    }
     assert.equal(vm.runInContext('frostTransfer', context), null)
     if (starts) {
         assert.equal(driverCar, cars[2])
@@ -68,4 +79,7 @@ function transfer({aboard = true, controlled = false, via = 'middle', changes = 
 assert.equal(transfer(), 1)
 for (const reason of [{aboard:false}, {controlled:true}, {via:'wrong'}, {changes:1}, {missing:true}]) {
     assert.equal(transfer(reason), 0)
+}
+for (const interrupt of ['leave', 'drive']) {
+    for (const at of [3, 23]) assert.equal(transfer({interrupt, at}), 0, `${interrupt} at tick ${at}`)
 }

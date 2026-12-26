@@ -1,0 +1,29 @@
+name: Test railway and pack scripts
+
+'on':
+  push:
+    paths:
+      - 'railway/**'
+      - 'tests/**'
+      - '.github/workflows/check-railway.yml'
+  pull_request:
+    paths:
+      - 'railway/**'
+      - 'tests/**'
+      - '.github/workflows/check-railway.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B -m unittest discover -s tests
+          for test in tests/test_*.js; do
+            node "$test"
+          done
