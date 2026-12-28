@@ -38,3 +38,28 @@ assert.equal(doors(), 6)
 assert.equal(doors({atStation: true}), 0)
 assert.equal(doors({open: false}), 0)
 assert.equal(doors({accepted: false}), 0)
+
+function recover(driverEnd, occupied, seated = false) {
+    let tick
+    const restored = []
+    const driver = {uuid: '@DRIVER@', isPassenger: () => seated, isAlive: () => true, distanceToSqr: () => 1}
+    const list = items => ({size: () => items.length, get: i => items[i]})
+    const cars = [0, 1, 2].map(index => ({
+        getPassengers: () => list(occupied.includes(index) ? [{uuid: 'rider'}] : []),
+        getContraption: () => ({getSeats: () => ({size: () => 9, get: i => ({equals: pos => pos === i})}),
+            getSeatOf: () => 8}),
+        getBoundingBox: () => ({inflate() {}}),
+        addSittingPassenger(person, seat) { restored.push([index, person.uuid, seat]) }
+    }))
+    const train = {carriages: {size: () => 3, get: i => ({anyAvailableEntity: () => cars[i]})}}
+    vm.runInNewContext(code, {Java: {loadClass: () => ({fromString: s => s, RAILWAYS: {trains: {get: () => train}}})},
+        ServerEvents: {tick: fn => tick = fn}, NetworkEvents: {dataReceived() {}}})
+    tick({server: {getTickCount: () => 20,
+        overworld: () => ({getEntities: car => list(car === cars[driverEnd] ? [driver] : [])})}})
+    return restored
+}
+for (const end of [0, 2]) {
+    assert.deepEqual(recover(end, [2-end]), [[end, '@DRIVER@', 8]])
+    assert.deepEqual(recover(end, [end]), [])
+    assert.deepEqual(recover(end, [], true), [])
+}

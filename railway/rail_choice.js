@@ -51,9 +51,14 @@ ServerEvents.tick(event => {
         if (!body || body.getSeats().size() !== 9) continue
         let seat = body.getSeats().get(8)
         let riders = car.getPassengers()
+        let occupied = false
         for (let i = 0; i < riders.size(); i++) {
-            if (seat.equals(body.getSeatOf(riders.get(i).uuid))) return
+            if (seat.equals(body.getSeatOf(riders.get(i).uuid))) {
+                occupied = true
+                break
+            }
         }
+        if (occupied) continue
         let nearby = event.server.overworld().getEntities(car, car.getBoundingBox().inflate(1))
         let driver = null
         for (let j = 0; j < nearby.size(); j++) {

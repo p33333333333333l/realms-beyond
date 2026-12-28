@@ -11,6 +11,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ChunkResult;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -33,6 +34,9 @@ public final class Survey {
     private final Map<ChunkPos, List<Sample>> areas = new LinkedHashMap<>();
     private final Map<Request, CompletableFuture<ChunkResult<ChunkAccess>>> reading = new HashMap<>();
     private final Queue<Request> pending = new ArrayDeque<>();
+    private final Map<ChunkPos,List<BlockPos>> clearance = new HashMap<>();
+    private final ReadTimeout readTimeout = new ReadTimeout();
+    private boolean occupied;
     private final int width;
     private record Request(ChunkPos pos, ChunkStatus status) {}
     private record Site(BoundingBox box, boolean column) {}
@@ -96,6 +100,8 @@ public final class Survey {
     }
 
     void begin(ServerLevel world, List<Waypoint> path) {
+        occupied=false;
+        clearance.clear();
         areas.clear();
         var saved = RouteSavedData.get(world);
         for (int i=1; i<path.size(); i++) {
@@ -119,6 +125,27 @@ public final class Survey {
         }
     }
 
+    void checkInterior(List<Waypoint> path, boolean complete) {
+        for (var point:path.subList(1,path.size()-1)) {
+            var centre=BlockPos.containing(point.wx(),point.wy(),point.wz());
+            for (var p:BlockPos.betweenClosed(centre.offset(-10,-2,-10),centre.offset(10,2,10))) {
+                var pos=new ChunkPos(p);
+                if (!clearance.containsKey(pos)) pending.add(new Request(pos,complete ? ChunkStatus.FEATURES : ChunkStatus.EMPTY));
+                clearance.computeIfAbsent(pos,k -> new ArrayList<>()).add(p.immutable());
+            }
+        }
+    }
+
+    public static boolean railway(net.minecraft.world.level.block.state.BlockState state) {
+        var id=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return state.getBlock() instanceof com.simibubi.create.content.trains.track.TrackBlock ||
+            id.getNamespace().equals("create") && (id.getPath().equals("metal_girder") || id.getPath().equals("industrial_iron_block") || id.getPath().equals("track_signal") || id.getPath().equals("track_station"));
+    }
+
+    boolean timedOut() {
+        return readTimeout.expired(reading.values());
+    }
+
     boolean ready(ServerLevel world) {
         var iterator = reading.entrySet().iterator();
         while (iterator.hasNext()) {
@@ -126,7 +153,9 @@ public final class Survey {
             if (!entry.getValue().isDone()) continue;
             var chunk = entry.getValue().join().orElse(null);
             if (chunk == null) throw new IllegalStateException("Missing survey chunk " + entry.getKey());
-            if (entry.getKey().status == ChunkStatus.STRUCTURE_REFERENCES) {
+            if (entry.getKey().status == ChunkStatus.FEATURES || entry.getKey().status == ChunkStatus.EMPTY) {
+                if (!chunk.getPersistedStatus().isOrAfter(entry.getKey().status == ChunkStatus.EMPTY ? ChunkStatus.FULL : ChunkStatus.FEATURES) || clearance.remove(entry.getKey().pos).stream().anyMatch(p -> railway(chunk.getBlockState(p)))) occupied=true;
+            } else if (entry.getKey().status == ChunkStatus.STRUCTURE_REFERENCES) {
                 for (var refs : chunk.getAllReferences().values()) {
                     for (long ref : refs) {
                         var pos = new ChunkPos(ref);
@@ -177,7 +206,23 @@ public final class Survey {
         }
     }
 
+    void protectSignals() {
+        for (var p:Refresh.signals().keySet()) add(new Site(new BoundingBox(p),true));
+    }
+
+    boolean intersects(BlockPos p, int below, int above) {
+        var local = sites.get(new ChunkPos(p));
+        if (local == null) return false;
+        for (var site : local) {
+            var box = site.box;
+            if (box.intersects(p.getX(),p.getZ(),p.getX(),p.getZ()) &&
+                    box.minY()<=p.getY()+above && box.maxY()>=p.getY()-below) return true;
+        }
+        return false;
+    }
+
     int conflicts() {
+        if (occupied) { Link.log("incomplete or occupied bend"); return -1; }
         checked.clear();
         var hits = new LongOpenHashSet();
         boolean changed = false;
@@ -192,6 +237,7 @@ public final class Survey {
                     var box = site.box;
                     if ((!site.column && box.maxY() < p.y-12) || !box.intersects(x-width,z-width,x+width,z+width)) continue;
                     if (excluded.contains(sample.edge)) changed |= closedPortals.add(sample.portal);
+                    if (!clearance.isEmpty() || areas.size()<200) Link.log("clearance conflict at "+x+","+z+" with "+box);
                     hits.add(sample.edge);
                     for (int i=(x>>6)-5; i<=(x>>6)+5; i++) {
                         for (int j=(z>>6)-5; j<=(z>>6)+5; j++) fine.add((long)i<<32 | j&0xffffffffL);

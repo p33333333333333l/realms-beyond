@@ -21,7 +21,7 @@ final class Stations {
             return x==pt.wx() && z==pt.wz() && y==pt.wy();
         }
     }
-    record Stop(StationNode node, StationExitInfo info, String name, boolean connected, boolean complete) {
+    record Stop(StationNode node, StationExitInfo info, String name, boolean connected) {
         End end(boolean high) {
             int at = high ? info.highEnd() : info.lowEnd();
             int dir = (high ? 0 : 4) + (info.isNS() ? 2 : 0);
@@ -49,11 +49,39 @@ final class Stations {
         for (long k : save.getDoneStations()) {
             int x = (int)(k>>32), z = (int)k;
             var node = new StationNode(spawn.getX()+.5,spawn.getZ()+.5,x,z);
-            if (!NodeGraph.isSpawnNode(node)) node = VillageNodeSource.resolveStation(w,x,z,64);
+            if (NodeGraph.isSpawnNode(node)) node = savedSpawn(node,save);
+            else node = VillageNodeSource.resolveStation(w,x,z,64);
             if (node == null || NodeGraph.identity(node) != k) continue;
             StationPlacer.precomputeExitOrientation(node,w,sampler,64);
             NodeChunkIndex.addNode(node);
         }
+    }
+
+    private static StationNode savedSpawn(StationNode spawn, RouteSavedData saved) {
+        var ends=new HashSet<RoutePathfinder.Waypoint>();
+        for (long id:saved.getDoneStations()) {
+            var other=new StationNode(0,0,(int)(id>>32),(int)id);
+            var entry=saved.getAllRoutes().get(NodeGraph.hopKey(spawn,other));
+            if (entry==null || !entry.result().reached() || entry.result().path().size()<2) continue;
+            var path=entry.result().path();
+            ends.add(path.getFirst());
+            ends.add(path.getLast());
+        }
+        StationNode found=null;
+        for (var a:ends) for (var b:ends) {
+            if (a==b || a.wy()!=b.wy() || (a.wx()==b.wx())==(a.wz()==b.wz())) continue;
+            double length=Math.hypot(a.wx()-b.wx(),a.wz()-b.wz());
+            if (length<32 || length>192) continue;
+            var platforms=Create.RAILWAYS.trackNetworks.values().stream().flatMap(g->g.getPoints(EdgePointType.STATION).stream())
+                .filter(st->st.getBlockEntityDimension()==Level.OVERWORLD).toList();
+            if (List.of(a,b).stream().allMatch(pt->platforms.stream().anyMatch(st->st.getBlockEntityPos().distSqr(
+                    net.minecraft.core.BlockPos.containing(pt.wx(),pt.wy(),pt.wz()))<=144))) {
+                var centre=new StationNode((a.wx()+b.wx())/2,(a.wz()+b.wz())/2,spawn.cellX(),spawn.cellZ());
+                if (found!=null && !found.equals(centre)) return null;
+                found=centre;
+            }
+        }
+        return found!=null ? found : spawn;
     }
 
     static boolean matches(StationExitInfo info, GlobalStation station) {
@@ -64,32 +92,56 @@ final class Stations {
         return Math.abs(across)<=12 && along>=info.lowEnd() && along<=info.highEnd() && Math.abs(p.getY()-info.meanY()-1)<=3;
     }
 
-    static boolean reachable(Train train, Journeys journeys, StationExitInfo info) {
-        for (var station : train.graph.getPoints(EdgePointType.STATION)) {
-            if (matches(info,station) && (station.id.equals(train.currentStation) || journeys.route(station) != null)) return true;
-        }
-        return false;
+    static boolean roundTrip(Train train, Journeys journeys, StationExitInfo destination, StationExitInfo home) {
+        var platforms = train.graph.getPoints(EdgePointType.STATION).stream().filter(s -> matches(destination,s)).toList();
+        if (platforms.size()<2*destination.layout().tracks().size()) return false;
+        if (platforms.stream().anyMatch(s -> s.id.equals(train.currentStation))) return true;
+        var target = platforms.stream().filter(s -> journeys.route(s)!=null)
+            .min(Comparator.comparing(journeys::route, Journeys.ORDER)).orElse(null);
+        return target!=null && Journeys.returnsTo(train.graph,target,s -> home==null ? s.id.equals(train.currentStation) : matches(home,s));
     }
 
-    static List<Pair> candidates(RouteSavedData saved, Train train) {
+    static StationExitInfo home(Train train) {
+        var here = train.getCurrentStation();
+        if (here==null) return null;
+        for (var node:NodeChunkIndex.allNodes()) {
+            var info=StationPlacer.getExitInfo(node);
+            if (info!=null && info.layout()!=null && matches(info,here)) return info;
+        }
+        return null;
+    }
+
+    static List<Stop> stops(RouteSavedData saved, Train train) {
         var ids = saved.getDoneStations();
         var journeys = new Journeys(train);
         var stops = new ArrayList<Stop>();
+        var home=home(train);
         for (var node : NodeChunkIndex.allNodes()) {
             if (!ids.contains(NodeGraph.identity(node))) continue;
             var info = StationPlacer.getExitInfo(node);
             if (info == null || info.portal() || info.layout() == null) continue;
             var platforms = Create.RAILWAYS.trackNetworks.values().stream().flatMap(g -> g.getPoints(EdgePointType.STATION).stream())
                 .filter(s -> matches(info,s)).toList();
-            if (platforms.isEmpty()) continue;
-            stops.add(new Stop(node,info,platforms.getFirst().name,reachable(train,journeys,info),train.graph.getPoints(EdgePointType.STATION).stream().filter(s -> matches(info,s)).count()>=2*info.layout().tracks().size()));
+            var name=platforms.stream().map(p -> p.name).filter(n -> !n.equals("Track Station")).findFirst()
+                .orElse(info.cx()+","+info.cz());
+            stops.add(new Stop(node,info,name,roundTrip(train,journeys,info,home)));
         }
+        return stops;
+    }
+
+    static int registered(StationExitInfo info) {
+        return (int)Create.RAILWAYS.trackNetworks.values().stream().flatMap(g -> g.getPoints(EdgePointType.STATION).stream())
+            .filter(s -> matches(info,s)).count();
+    }
+
+    static List<Pair> candidates(RouteSavedData saved, List<Stop> stops) {
         var options = new ArrayList<Pair>();
         for (var a : stops) for (var b : stops) {
-            if (a==b || (a.connected && a.complete) || !b.connected) continue;
+            if (a==b || !b.connected) continue;
             var prior = saved.getAllRoutes().get(NodeGraph.hopKey(a.node,b.node));
             boolean existing = prior != null && prior.result().reached();
-            if (a.connected && !existing) continue;
+            if (a.connected && (!existing || !Bend.interrupted(saved,prior.result()))) continue;
+            if (!existing && registered(a.info)==0) continue;
             if (existing && prior.tier()!=LineTier.MAIN) continue;
             for (int i=0; i<2; i++) for (int j=0; j<2; j++) {
                 if (a.info.openSide()==1-i || b.info.openSide()==1-j) continue;

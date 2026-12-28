@@ -27,7 +27,7 @@ PACK_SLUG = rf"(?:{re.escape(SLUG)}|{re.escape(LEGACY_SLUG)})"
 RUN = r"[0-9]+\.[0-9]+"
 PACK_NAME = re.compile(
     rf"(?P<slug>{PACK_SLUG})-(?P<server>server-)?(?P<day>[0-9]{{8}})-(?P<commit>[0-9a-f]{{7,40}})"
-    rf"(?:-{RUN})?(?(server)\.zip|\.mrpack)"
+    rf"(?:-(?P<run>{RUN}))?(?(server)\.zip|\.mrpack)"
 )
 
 
@@ -271,9 +271,10 @@ def publish(github, tag, commit, run, directory=Path("dist")):
         public = release is not None and not release["draft"]
         previous, selected = current_selection(release) if public else (None, None)
         if previous == commit:
-            legacy = rf"{re.escape(LEGACY_SLUG)}-{version[:8]}-([0-9a-f]{{7,40}})-{RUN}\.mrpack"
-            old = re.fullmatch(legacy, selected)
-            matches = (old and commit.startswith(old[1])) or re.fullmatch(rf"{SLUG}-{version}-{RUN}\.mrpack", selected)
+            pack = PACK_NAME.fullmatch(selected)
+            legacy = (pack and pack["slug"] == LEGACY_SLUG and pack["run"]
+                      and pack["day"] == version[:8] and commit.startswith(pack["commit"]))
+            matches = legacy or re.fullmatch(rf"{SLUG}-{version}-{RUN}\.mrpack", selected)
             existing = github.assets(release)
             verified = matches and verified_selection(github, release, tag, existing, selected)
             if verified:

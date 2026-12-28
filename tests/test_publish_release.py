@@ -11,7 +11,7 @@ OLD, BUILD, DOCS, NEWER = (digit * 40 for digit in "1234")
 LEGACY = "modpack-neoforge-1.21.1.mrpack"
 OLD_PACK = "realms-beyond-20261213-0832868-49117250272.1.mrpack"
 OLD_SERVER = "realms-beyond-server-20261213-0832868-49117250272.1.zip"
-VERSION = "20261211-2222222"
+VERSION = f"20261223-{BUILD[:7]}"
 CLIENT = f"realms-beyond-{VERSION}"
 SERVER = f"realms-beyond-server-{VERSION}"
 
@@ -86,10 +86,7 @@ class FakeGitHub(GitHub):
             raise ValueError("public download failed")
 
 
-class ReleaseCase(unittest.TestCase):
-    client = CLIENT
-    server = SERVER
-
+class ReleaseFixture(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch.dict("os.environ", RB_KEEP_OLD_PACKS="0"))
         temporary = TemporaryDirectory()
@@ -102,10 +99,12 @@ class ReleaseCase(unittest.TestCase):
         self.github = FakeGitHub()
 
 
-class PublishTest(ReleaseCase):
+class PublishTest(ReleaseFixture):
+    client, server = CLIENT, SERVER
+
     def setUp(self):
         super().setUp()
-        self.enterContext(patch("tools.build_release.git", side_effect=lambda *args: "20261211-" + args[-1]))
+        self.enterContext(patch("tools.build_release.git", side_effect=lambda *args: f"20261223-{args[-1]}"))
 
     def publish(self, commit=BUILD, attempt="1.1"):
         publish(self.github, "latest", commit, attempt, self.dist)
@@ -197,8 +196,8 @@ class PublishTest(ReleaseCase):
     def test_legacy_pointer_verifies_same_commit_then_advances_and_prunes_old_pair(self):
         self.github = FakeGitHub("p33333333333333l/realms-beyond")
         legacy = GitHub("p33333333333333l/modpack-neoforge-1.21.1")
-        client = "modpack-neoforge-1.21.1-20261211-111111111-9.1.mrpack"
-        server = "modpack-neoforge-1.21.1-server-20261211-111111111-9.1.zip"
+        client = "modpack-neoforge-1.21.1-20261223-111111111-9.1.mrpack"
+        server = "modpack-neoforge-1.21.1-server-20261223-111111111-9.1.zip"
         heading = download_heading(legacy, "latest", client, server)
         body = f"<!-- wanzi-pack-release: {OLD} {client} -->\n\n{heading}"
         self.github.current["body"] = body
@@ -217,8 +216,8 @@ class PublishTest(ReleaseCase):
             self.assertNotIn(name, self.github.files)
 
     def test_legacy_links_for_a_different_commit_do_not_block_repair(self):
-        client = "modpack-neoforge-1.21.1-20261211-1111111-9.1.mrpack"
-        server = "modpack-neoforge-1.21.1-server-20261211-1111111-9.1.zip"
+        client = "modpack-neoforge-1.21.1-20261223-1111111-9.1.mrpack"
+        server = "modpack-neoforge-1.21.1-server-20261223-1111111-9.1.zip"
         heading = download_heading(self.github, "latest", client, server)
         self.github.current["body"] = f"<!-- wanzi-pack-release: {BUILD} {client} -->\n\n{heading}"
         for name in (client, server):
@@ -382,33 +381,39 @@ class PublishTest(ReleaseCase):
         self.assertFalse(self.github.current["draft"])
         self.assertEqual(self.github.current["target_commitish"], BUILD)
 
-    def test_stale_pair_or_bad_run_cannot_create_a_release(self):
+    def test_invalid_run_is_rejected_before_creating_a_draft(self):
         self.github.current = None
-        current = VERSION
-        for version, run in (("20261211-1111111", "1.1"), ("20261210-2222222", "1.1"), (VERSION, "test")):
-            with self.subTest(version=version, run=run):
-                for archive in self.dist.glob("realms-beyond-*"):
-                    archive.rename(archive.with_name(archive.name.replace(current, version)))
-                with self.assertRaises(ValueError):
-                    self.publish(attempt=run)
-                self.assertEqual([], self.github.events)
-                current = version
+        with self.assertRaisesRegex(ValueError, "run"):
+            publish(self.github, "latest", BUILD, "local", self.dist)
+        self.assertEqual(self.github.events, [])
 
-    def test_bad_legacy_date_or_missing_run_does_not_suppress_repair(self):
-        for suffix in ("20261210-2222222-1.1", VERSION):
+    def test_latest_rejects_stale_local_pair_before_writes(self):
+        self.github.current = None
+        for wrong in ("20261223-1111111", "20261222-2222222", "20261305-2222222", "v1"):
+            with self.subTest(wrong=wrong):
+                for path in self.dist.glob("realms-beyond-*"):
+                    path.unlink()
+                (self.dist / f"realms-beyond-{wrong}.mrpack").write_bytes(b"client")
+                (self.dist / f"realms-beyond-server-{wrong}.zip").write_bytes(b"server")
+                with self.assertRaisesRegex(ValueError, "version"):
+                    self.publish()
+                self.assertEqual(self.github.events, [])
+
+    def test_legacy_pointer_requires_commit_date_and_run(self):
+        for suffix in ("20261222-2222222-9.1", "20261223-2222222"):
             with self.subTest(suffix=suffix):
                 self.github = FakeGitHub()
-                name = f"modpack-neoforge-1.21.1-{suffix}.mrpack"
+                client = f"modpack-neoforge-1.21.1-{suffix}.mrpack"
                 server = f"modpack-neoforge-1.21.1-server-{suffix}.zip"
-                heading = download_heading(self.github, "latest", name, server)
-                self.github.current["body"] = f"<!-- wanzi-pack-release: {BUILD} {name} -->\n\n{heading}"
-                for asset in (name, server):
-                    self.github.files[asset] = {"state": "uploaded", "size": 42}
+                heading = download_heading(self.github, "latest", client, server)
+                self.github.current["body"] = f"<!-- wanzi-pack-release: {BUILD} {client} -->\n\n{heading}"
+                for name in (client, server):
+                    self.github.files[name] = {"state": "uploaded", "size": 42}
                 self.publish()
-                self.assertIn("pointer", self.github.events)
+                self.assertIn(f"{CLIENT}-1.1.mrpack", self.github.current["body"])
 
 
-class TaggedReleaseTest(ReleaseCase):
+class VersionTest(ReleaseFixture):
     client = "realms-beyond-v1"
     server = "realms-beyond-server-v1"
 
@@ -443,7 +448,7 @@ class TaggedReleaseTest(ReleaseCase):
             self.assertIn(name, str(error.exception))
             self.assertTrue(self.github.current["draft"])
             self.assertEqual(self.github.events, [])
-            del self.github.files[name]
+            del self.github.files[name]  # Maintainer removes only the failed attempt.
 
         publish(self.github, "v1", BUILD, "1.3", self.dist)
         self.assertFalse(self.github.current["draft"])

@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "compatibilityLevel": "JAVA_21",
   "package": "wanzi.rail.mixin",
-  "server": ["Detour", "Fine", "SignalMount"],
+  "server": ["RoadSlope", "RoadPaint", "Detour", "Fine", "SignalMount", "BridgeSignals", "RouteIndex", "BranchIndex", "SegmentHistory", "SegmentQueue", "ManualSave", "DataWait", "ChunkWait", "EntityWait"],
   "injectors": {"defaultRequire": 1}
 }

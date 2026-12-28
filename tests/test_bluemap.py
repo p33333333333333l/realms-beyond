@@ -7,6 +7,19 @@ from unittest.mock import patch
 from bluemap.tile_updates import publish
 
 
+class MapFixesTest(unittest.TestCase):
+    def test_easyanvils_models_and_facings(self):
+        root = Path(__file__).resolve().parents[1] / 'bluemap/wanzi-map-fixes/assets/easyanvils/blockstates/minecraft'
+        rotations = {'south': 0, 'west': 90, 'north': 180, 'east': 270}
+        for block in ('anvil', 'chipped_anvil', 'damaged_anvil'):
+            with self.subTest(block=block):
+                variants = json.loads((root / f'{block}.json').read_text())['variants']
+                for facing, angle in rotations.items():
+                    variant = variants[f'facing={facing}']
+                    self.assertEqual(variant['model'], f'minecraft:block/{block}')
+                    self.assertEqual(variant.get('y', 0), angle)
+
+
 class TileUpdatesTest(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
@@ -62,7 +75,7 @@ class TileUpdatesTest(unittest.TestCase):
         state = self.state.read_bytes()
         tile = self.tile('world/tiles/1/x1/z0.png')
         partial = self.scan()
-        self.state.write_bytes(state)
+        self.state.write_bytes(state)  # Simulate stopping between the two replacements.
         tile.unlink()
         repaired = self.scan()
         self.assertNotIn(repaired['version'], (initial['version'], partial['version']))

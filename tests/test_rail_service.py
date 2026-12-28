@@ -192,3 +192,34 @@ class RailServiceTest(unittest.TestCase):
         self.points['create:station'][-1]['BlockEntityPos'] = [2536,75,1350]
         with self.assertRaisesRegex(ValueError, '平野站'):
             verify(self.before, self.after, destination='同名站', via='平野站')
+
+
+class XintianTest(unittest.TestCase):
+    def setUp(self):
+        from railway.xintian import OLD, packed
+        self.points = [(0,)*6]*3 + list(map(packed, OLD)) + [(1,)*6]
+        self.route = {'edgeKey': 1872576469373289850, 'tier': 0, 'reached': True,
+                      'wp': sum(self.points, ())}
+        self.data = {'step': 64, 'routes': [self.route], 'foreignRoutes': [],
+                     'doneSegments': [], 'stationExitRepairs': []}
+
+    def test_only_replace_the_unbuilt_bend(self):
+        from railway.xintian import plan
+        route, points = plan(self.data)
+        self.assertIs(route, self.route)
+        self.assertEqual(points[:4], self.points[:4])
+        self.assertEqual(points[4:6], [(4416, 2944, 156, 49, 69, 46), (4352, 3008, 156, 81, 68, 47)])
+        self.assertEqual(points[6:], self.points[5:])
+        route['wp'] = sum(points, ())
+        with self.assertRaisesRegex(ValueError, '已绕行'):
+            plan(self.data)
+
+    def test_reject_shared_or_finished_rail(self):
+        from railway.xintian import plan
+        self.data['doneSegments'] = [68, 46, 78, 70, 45, 78]
+        with self.assertRaisesRegex(ValueError, '施工记录'):
+            plan(self.data)
+        self.data['doneSegments'] = []
+        self.data['routes'].append({'edgeKey': 0, 'wp': [4352, 3008, 156, 81, 68, 47]})
+        with self.assertRaisesRegex(ValueError, '共用'):
+            plan(self.data)

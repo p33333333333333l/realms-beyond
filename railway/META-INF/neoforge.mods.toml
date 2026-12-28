@@ -19,5 +19,11 @@ type = "required"
 versionRange = "[1.7.3,)"
 side = "SERVER"
 
+[[dependencies.wanzi_rail]]
+modId = "countryroads"
+type = "required"
+versionRange = "[1.0.0-beta.22+1.21.1-neoforge]"
+side = "SERVER"
+
 [[mixins]]
 config = "wanzi_rail.mixins.json"

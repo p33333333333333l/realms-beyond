@@ -93,6 +93,17 @@ class TranslationPackTests(unittest.TestCase):
                 with self.assertRaisesRegex(PermissionError, "hidden"):
                     package(archive, self.source)
 
+    def test_both_packagers_reject_invalid_translation_namespaces(self):
+        self.lang.write_text('{"hello":"你好"}', encoding="utf-8")
+        namespace = self.lang.parents[1]
+        for name in ("Example", "bad name"):
+            namespace = namespace.rename(namespace.with_name(name))
+            for package in (build_release.add_client_translations, build_release.add_client_i18n_fallback):
+                with self.subTest(name=name, package=package.__name__), ZipFile(self.client, "w") as archive:
+                    with self.assertRaisesRegex(ValueError, "resource path"):
+                        package(archive, self.source)
+                    self.assertFalse(archive.namelist())
+
     def test_invalid_language_json(self):
         for content in ('{"invalid": 123}', '["string"]'):
             with self.subTest(content=content):
