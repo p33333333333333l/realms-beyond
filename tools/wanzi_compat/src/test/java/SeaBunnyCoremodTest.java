@@ -536,6 +536,11 @@ public final class SeaBunnyCoremodTest {
     }
 
     private static void checkCookery(List<ITransformer<?>> transforms, JarFile cookery, JarFile mod) throws IOException {
+        var quality = read(cookery, "com/github/ysbbbbbb/kaleidoscopecookery/item/quality/QualityUtils");
+        int required = Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC;
+        check(quality.methods.stream().anyMatch(m -> m.name.equals("hasQuality")
+            && m.desc.equals("(Lnet/minecraft/world/item/ItemStack;)Z") && (m.access & required) == required),
+            "Kaleidoscope Nether and Contraption require QualityUtils.hasQuality(ItemStack)");
         var dish = read(cookery, "com/github/ysbbbbbb/kaleidoscopecookery/block/food/FoodBiteBlock");
         apply(transforms, dish);
         var eat = dish.methods.stream().filter(m -> m.name.equals("eat")).findFirst().orElseThrow();

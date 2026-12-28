@@ -326,16 +326,16 @@
   },
   {
    "side": "client",
-   "path": "mods/chat_heads-0.15.7-neoforge-1.21.jar",
-   "sha256": "02e10437ceeed34e14e0efe206204658e4b8aa8ee7df10f2a9e28ac20f1b0391",
-   "version": "0.15.7",
+   "path": "mods/chat_heads-0.15.9-neoforge-1.21.jar",
+   "sha256": "097f635a05e049c2e7b5636d2f171a48ac5973a424fd1ec56dd97df931b9984f",
+   "version": "0.15.9",
    "source": {
     "provider": "modrinth",
     "project_id": "Wb5oqrBJ",
-    "version_id": "ZPylso9i",
-    "url": "https://cdn.modrinth.com/data/Wb5oqrBJ/versions/ZPylso9i/chat_heads-0.15.7-neoforge-1.21.jar",
-    "release_url": "https://modrinth.com/mod/Wb5oqrBJ/version/ZPylso9i",
-    "sha512": "97ec4a08ffe54917591e7e05ba5ed9359e591719e4f3246745de36923a8080e68332aff28be437997c40a215b7aebc3537df892c99db4de6a5348ac7b4995144"
+    "version_id": "xfM5BDSy",
+    "url": "https://cdn.modrinth.com/data/Wb5oqrBJ/versions/xfM5BDSy/chat_heads-0.15.9-neoforge-1.21.jar",
+    "release_url": "https://modrinth.com/mod/Wb5oqrBJ/version/xfM5BDSy",
+    "sha512": "4e3b3f80d2ffd752d4798bfc2ef96c3d34c1cbeaf5ea23d5d92cb39508c905d6823000134de21099cac639266056232bf9305f30ce4e8120cac65d6e439160ca"
    }
   },
   {
@@ -832,16 +832,16 @@
   },
   {
    "side": "both",
-   "path": "mods/CreateDragonsPlus-1.11.9.jar",
-   "sha256": "37f05a6775bbe811fe8c2833fa6289a1c704d0b25bdd5f239d343a5c6f62ed8a",
-   "version": "1.11.9",
+   "path": "mods/CreateDragonsPlus-1.11.10.jar",
+   "sha256": "93bc920894d300cd7a5c27adb864737f06caf8e6c3546527274371c3fd46afae",
+   "version": "1.11.10",
    "source": {
     "provider": "modrinth",
     "project_id": "dzb1a5WV",
-    "version_id": "b0u9vk8C",
-    "url": "https://cdn.modrinth.com/data/dzb1a5WV/versions/b0u9vk8C/CreateDragonsPlus-1.11.9.jar",
-    "release_url": "https://modrinth.com/mod/dzb1a5WV/version/b0u9vk8C",
-    "sha512": "43299e49afe7132515aa8ad545b8c9566d90f12cfb39456b3d6e1ebc8e03f05787fbc420e7cc9495df4d6b585d13e7a4c4c7385f82f20aeb829c9491b725af53",
+    "version_id": "U3tvQkHl",
+    "url": "https://cdn.modrinth.com/data/dzb1a5WV/versions/U3tvQkHl/CreateDragonsPlus-1.11.10.jar",
+    "release_url": "https://modrinth.com/mod/dzb1a5WV/version/U3tvQkHl",
+    "sha512": "a45688d4b94800c0627bcc895ec61f7eef9cdb1e78c6b946d703ed8d50164742ac9e06de4d05e51c8ce61c0b0ab20bb3205dc8230f27993335e6cde212000ab2",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -1012,16 +1012,16 @@
   },
   {
    "side": "client",
-   "path": "mods/diorama-0.15.1+neoforge-1.21.1.jar",
-   "sha256": "a12da97fb6587f73e69a18509237e5bd10a65ce5e0866e83001ee4d7057d03a5",
-   "version": "0.15.1+neoforge-1.21.1",
+   "path": "mods/diorama-0.16.0+neoforge-1.21.1.jar",
+   "sha256": "abca28f6a01593cc796200dc3db5cf1f6963db422b491c5a5e2addb7c22d0b95",
+   "version": "0.16.0+neoforge-1.21.1",
    "source": {
     "provider": "modrinth",
     "project_id": "kwpTgbCk",
-    "version_id": "SsfWJEVF",
-    "url": "https://cdn.modrinth.com/data/kwpTgbCk/versions/SsfWJEVF/diorama-0.15.1%2Bneoforge-1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/kwpTgbCk/version/SsfWJEVF",
-    "sha512": "9bf379b525ba713366e6467e7205531a89843ef5b97e4e1bcc06c2180ba51f6dda2c80e660013b91c442fbc21eee29df893c0891a791da92639a4533e6f628cc",
+    "version_id": "L56dlAam",
+    "url": "https://cdn.modrinth.com/data/kwpTgbCk/versions/L56dlAam/diorama-0.16.0%2Bneoforge-1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/kwpTgbCk/version/L56dlAam",
+    "sha512": "4ece29995f0f7617cd62c2ad82c65f49cee4e4d94206d49cb11104600b54b5561812dcb25c7a6ff94e225166d286194e25f2fcdf5e5ea96ec4df786683a6dc8f",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -1946,16 +1946,16 @@
   },
   {
    "side": "both",
-   "path": "mods/kaleidoscope_world_liquor-1.2.1-neoforge+1.21.1.jar",
-   "sha256": "7bc1ec821b3c29cf6b2173eb58ca3c531a57a0c91efedf112c638b7524f3af67",
-   "version": "1.2.1-neoforge+1.21.1",
+   "path": "mods/kaleidoscope_world_liquor-1.2.2-neoforge+1.21.1.jar",
+   "sha256": "4853dad10e9c000bc8a44eedb03eadc1750606a85c4064b237cf8c1cd3e9c219",
+   "version": "1.2.2-neoforge+1.21.1",
    "source": {
     "provider": "modrinth",
     "project_id": "ePVLCraM",
-    "version_id": "viaz1oGJ",
-    "url": "https://cdn.modrinth.com/data/ePVLCraM/versions/viaz1oGJ/kaleidoscope_world_liquor-1.2.1-neoforge%2B1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/ePVLCraM/version/viaz1oGJ",
-    "sha512": "4897bbd753ad3a9b5e62d83e9cd604cf54dacd262c8fe1701bff89d43ac051c30c810548dd5ec05cdfae0baff0f183e0dd595ea47cec258c0d66cdfeec2d5816",
+    "version_id": "9qfV27OV",
+    "url": "https://cdn.modrinth.com/data/ePVLCraM/versions/9qfV27OV/kaleidoscope_world_liquor-1.2.2-neoforge%2B1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/ePVLCraM/version/9qfV27OV",
+    "sha512": "8da4b4d8e17124c6ad101682abb6d9624fcbec32fba6da8047f46c0796bf5d5dfc39f81bcc23eacefca550c3a3ab66a8d6d35a633ba84ac2968f3da0b840a5e9",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -1992,16 +1992,16 @@
   },
   {
    "side": "both",
-   "path": "mods/kotlinforforge-5.13.0-all.jar",
-   "sha256": "1aa52c3e992d8ee4d1b9e9bdb0c62bf7ad03845195136d63f312ade6f30809de",
-   "version": "5.13.0",
+   "path": "mods/kotlinforforge-5.14.0-all.jar",
+   "sha256": "129427a4edd2e9863b501ca71b0ced8b3234df3259db97650b17e00e4da04c88",
+   "version": "5.14.0",
    "source": {
     "provider": "modrinth",
     "project_id": "ordsPcFz",
-    "version_id": "9ZlVvei8",
-    "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/9ZlVvei8/kotlinforforge-5.13.0-all.jar",
-    "release_url": "https://modrinth.com/mod/ordsPcFz/version/9ZlVvei8",
-    "sha512": "64a26f73e3299ad09b350d3421e3f97a5ccd158d1936fb50fc57f3c88bf6fd33814568bf43a0886f79ada4be65d65d232d9e20a901833150ec5b89a01c46d459",
+    "version_id": "v0NdfFtE",
+    "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/v0NdfFtE/kotlinforforge-5.14.0-all.jar",
+    "release_url": "https://modrinth.com/mod/ordsPcFz/version/v0NdfFtE",
+    "sha512": "d57d343ec737e4f2eef21a5e06a946b68c5694db4bc379f39e241a153ef134bb1d40c5871a0ba5e6379cde9dc8b5993945092807503fd22a21c9c3036c47f913",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -2625,16 +2625,16 @@
   },
   {
    "side": "both",
-   "path": "mods/Quark-4.1-490.jar",
-   "sha256": "adb7445c1a7a0fdf27b5d5ab36e5b691303cbb477de274211935ab6cca912a29",
-   "version": "4.1-490",
+   "path": "mods/Quark-4.1-491.jar",
+   "sha256": "ba06f7ade4dfc39157f3a27d6ca2df9b233267a8a622f96e61934e4e2f02d573",
+   "version": "4.1-491",
    "source": {
     "provider": "modrinth",
     "project_id": "qnQsVE2z",
-    "version_id": "EAcIW3dC",
-    "url": "https://cdn.modrinth.com/data/qnQsVE2z/versions/EAcIW3dC/Quark-4.1-490.jar",
-    "release_url": "https://modrinth.com/mod/qnQsVE2z/version/EAcIW3dC",
-    "sha512": "21ca6eb4a94ec62bb58e4d67d685e9c50564692159744c8a69f52650691c75b0f0b7040a39383f7299cae3c180e02097cd6db68a6957ab9b21a46549235438a2",
+    "version_id": "ZVTWK6HS",
+    "url": "https://cdn.modrinth.com/data/qnQsVE2z/versions/ZVTWK6HS/Quark-4.1-491.jar",
+    "release_url": "https://modrinth.com/mod/qnQsVE2z/version/ZVTWK6HS",
+    "sha512": "50492f102c6e90e96cff0c6a4d8eab76db6ae76ad589bf4b21b14f6fe9fcb83d9228ab7960c817aaf85fd52e41a6a17061794c8cdfa715b9d7cc539647f14e39",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -2679,16 +2679,16 @@
   },
   {
    "side": "both",
-   "path": "mods/rejei-1.2.0.jar",
-   "sha256": "aecd46f577356eab2693f187181cb7cb2a75a37c6e23dcfc8e3e134b7c8566e3",
-   "version": "1.2.0",
+   "path": "mods/rejei-1.2.1.jar",
+   "sha256": "651b7cd7b83a8b573c7a01e34ee38f83c1d13ee735f4059710c4c3a405b6153d",
+   "version": "1.2.1",
    "source": {
     "provider": "modrinth",
     "project_id": "7wEDGkiK",
-    "version_id": "dJvweSUq",
-    "url": "https://cdn.modrinth.com/data/7wEDGkiK/versions/dJvweSUq/rejei-1.2.0.jar",
-    "release_url": "https://modrinth.com/mod/7wEDGkiK/version/dJvweSUq",
-    "sha512": "9a62f178d793064fa36966bd9254bd4349e7e3a20613c6dc059fc452d7ced98d74ecc249d111f19696b85d96a388dfed64ace71f060320d164990e8155bef0eb",
+    "version_id": "MiD2p4FP",
+    "url": "https://cdn.modrinth.com/data/7wEDGkiK/versions/MiD2p4FP/rejei-1.2.1.jar",
+    "release_url": "https://modrinth.com/mod/7wEDGkiK/version/MiD2p4FP",
+    "sha512": "0e796f825f9cb9176d21b4ac94d71d4a3a80210ef04f72b0344e9206c87d998bc489b9b70dfdb11bbc9857c40e0e6f389bef78f80fbc68a5d90133274f7dce7c",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -2883,18 +2883,18 @@
   },
   {
    "side": "client",
-   "path": "mods/snappy_blocks-1.0.1-1.21.1-neoforge.jar",
-   "sha256": "01641dd1e1fd5c6f8651349a98daf662d8dc395417ff0ee7d4d11b848d2c3834",
-   "version": "1.0.1+1.21.1-neoforge",
+   "path": "mods/snappy_blocks-1.1.1-1.21.1-neoforge.jar",
+   "sha256": "ed636f0c7d4f41810faf226e4153e122e496c156fbe60f0353a47b4b5c947945",
+   "version": "1.1.1+1.21.1-neoforge",
    "source": {
     "provider": "curseforge",
     "project_id": 1779874,
-    "file_id": 10524052,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/snappy-blocks/files/10524052",
-    "filename": "snappy_blocks-1.0.1-1.21.1-neoforge.jar",
-    "download_url": "https://edge.forgecdn.net/files/10524/52/snappy_blocks-1.0.1-1.21.1-neoforge.jar",
-    "sha512": "bae3990f15b330931103e72d98f9a3e061d84b67253b38a2a29ed1babbf3d8cbd087e24e38dd56f59f131891e812677b97164c2953d6097b6957672081b6b312",
-    "sha1": "7ecf555730ab6c04668906f7d0be8d21d083e2ec"
+    "file_id": 10582513,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/snappy-blocks/files/10582513",
+    "filename": "snappy_blocks-1.1.1-1.21.1-neoforge.jar",
+    "download_url": "https://edge.forgecdn.net/files/10582/513/snappy_blocks-1.1.1-1.21.1-neoforge.jar",
+    "sha512": "4243d384f24a1549f15ee41a1cd6d9f1b43541def8958be8768b73eccd364909ff99a3088bdbf3d84a4d9398af2ce2e75716f9e2419efb4731a6763d7032eb01",
+    "sha1": "f7a114175b7e61aec3af6ac6cc5991141f9ab919"
    }
   },
   {
@@ -2999,16 +2999,16 @@
   },
   {
    "side": "both",
-   "path": "mods/SSRD-2.1.1-beta-1.21.1.jar",
-   "sha256": "18fb76315fa068075086ff529ca59a20fba5ef7d4c151ad724e7c8c0c6b4cdef",
-   "version": "2.1.1",
+   "path": "mods/SSRD-2.1.2-1.21.1.jar",
+   "sha256": "dbc9378db683c4852bb4fcd365cbba340223c5465b133840b10fb13104ff9e7f",
+   "version": "2.1.2",
    "source": {
     "provider": "modrinth",
     "project_id": "fJ183v3D",
-    "version_id": "1yrCelAs",
-    "url": "https://cdn.modrinth.com/data/fJ183v3D/versions/1yrCelAs/SSRD-2.1.1-beta-1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/fJ183v3D/version/1yrCelAs",
-    "sha512": "0858d3c59ab45c3ae388b0c9be4de38558f0541553d1c0bd7df2686eec4bf7d7f8b77bc20e38dce567c1c3ea25602ca78d0719c500606762adb1a39c6c088450",
+    "version_id": "4xMI2jhY",
+    "url": "https://cdn.modrinth.com/data/fJ183v3D/versions/4xMI2jhY/SSRD-2.1.2-1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/fJ183v3D/version/4xMI2jhY",
+    "sha512": "e42897bedfd43d7c3545aeda1b69da3ebdc11aa33d28415400506c38016b170acaac546f063297a64c3ccf1fe0cd22bc22c9f06fe9fb0de163a6a188611ca252",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -3529,33 +3529,34 @@
   },
   {
    "side": "both",
-   "path": "mods/smsn-neoforge-1.4.5-1.21.1.jar",
-   "sha256": "7e8b550baafe3546390b83a251ff777451f9a28678e2e9bbb6ca2bcb594a9200",
-   "version": "1.4.5-1.21.1",
+   "path": "mods/smsn-neoforge-2.1.0-1.21.1.jar",
+   "sha256": "e3d4043bd5e9478662d35ff52ba844143b7ae28e29077edffbce69543491b131",
+   "version": "2.1.0-1.21.1",
    "source": {
     "provider": "curseforge",
     "project_id": 1129397,
-    "file_id": 8862254,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/smsn/files/8862254",
-    "filename": "smsn-neoforge-1.4.5-1.21.1.jar",
-    "download_url": "https://edge.forgecdn.net/files/8862/254/smsn-neoforge-1.4.5-1.21.1.jar",
-    "sha512": "8d58f0cfbf7b2e068298094187b65376c4ab3b3bd07f139b101f25bcce4d6d8123be17727f34c188ae3a691bce45dd22a1598118f3336419a3ad6035dbd33c98"
+    "file_id": 10669831,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/smsn/files/10669831",
+    "filename": "smsn-neoforge-2.1.0-1.21.1.jar",
+    "download_url": "https://edge.forgecdn.net/files/10669/831/smsn-neoforge-2.1.0-1.21.1.jar",
+    "sha512": "9aeafb2345e089e513c98da6ae2b8c87105d548eabbe44a3ed51385615624c5e890f717be360093d5ea2eb131bcbe74f0dda36bbab97521a37578428a0116c90",
+    "sha1": "0115df985e73ea0e48e33a5d98a424311709ccc3"
    }
   },
   {
    "side": "both",
-   "path": "mods/reterraforged-0.0.42-neoforge-1.21.1.jar",
-   "sha256": "320e35eb15fb6bcba45d19a87173acc05579c0c2ffc8d724b4a313e2381bc2ae",
-   "version": "0.0.42",
+   "path": "mods/reterraforged-0.0.45-neoforge-1.21.1.jar",
+   "sha256": "d058cd78e3237f36398e001838155ca01a11b1ae0f9cb86ea30246caa28d74cc",
+   "version": "0.0.45",
    "source": {
     "provider": "curseforge",
     "project_id": 1749029,
-    "file_id": 10496624,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/reterraforged-from-the-ashes/files/10496624",
-    "filename": "reterraforged-0.0.42-neoforge-1.21.1.jar",
-    "download_url": "https://edge.forgecdn.net/files/10496/624/reterraforged-0.0.42-neoforge-1.21.1.jar",
-    "sha512": "cb173d0425610249257747fef463e46513bf425e89ac7c532af25633ac429a60b3df713acb9c89cf97581ef1788d0096f7bd1115960b77b2bfbf8b5f59877929",
-    "sha1": "96b01d0d87d486843748f8049b49ab0eb7f1d4a9"
+    "file_id": 10621491,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/reterraforged-from-the-ashes/files/10621491",
+    "filename": "reterraforged-0.0.45-neoforge-1.21.1.jar",
+    "download_url": "https://edge.forgecdn.net/files/10621/491/reterraforged-0.0.45-neoforge-1.21.1.jar",
+    "sha512": "af9f74283cf170a2312edf8f1c8eb426b09f30d2e368da2f5f211589c9865124329653b3d865c8bf78ea1839c1562c92ed2f911fdbbf414eac0aba482a615c6c",
+    "sha1": "e8d8236ad40077317b4cebfbc70cf394cf18d9d8"
    }
   },
   {
@@ -4641,16 +4642,16 @@
   },
   {
    "side": "both",
-   "path": "mods/better_loot_zibura-2.2.3-1.21.1-neoforge.jar",
-   "sha256": "685ae1052e8aa123cb78c61b5eeb12bccc690c249342ea6fc7501d6d647c48aa",
-   "version": "2.2.3",
+   "path": "mods/better_loot_zibura-2.2.4-1.21.1-neoforge.jar",
+   "sha256": "65b54337a0a2228b4337f9115de317c8e2227234ebf14609b4c98df022eb03c4",
+   "version": "2.2.4-1.21.1-neoforge",
    "source": {
     "provider": "modrinth",
     "project_id": "XdmLK51k",
-    "version_id": "YeJuQGcu",
-    "url": "https://cdn.modrinth.com/data/XdmLK51k/versions/YeJuQGcu/better_loot_zibura-2.2.3-1.21.1-neoforge.jar",
-    "release_url": "https://modrinth.com/mod/XdmLK51k/version/YeJuQGcu",
-    "sha512": "b9b5b40ee00d30631a56862393eb759e16ed4d3f9c4f8d9374535331370e00f5c85ca7bc219084a4fa96ea97a934ec938c4508e8cff8c8ceebab81eacd5e807f",
+    "version_id": "9tenXnid",
+    "url": "https://cdn.modrinth.com/data/XdmLK51k/versions/9tenXnid/better_loot_zibura-2.2.4-1.21.1-neoforge.jar",
+    "release_url": "https://modrinth.com/mod/XdmLK51k/version/9tenXnid",
+    "sha512": "64c3bb39f4cf73e71ab9150fec84480160f56b8986e0870e3dc41e0332f943f6fa86427cfb64e38c11c24f702a1613e1dd17e6956cc35f6cc17a9aa56d2ca766",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -4691,16 +4692,16 @@
   },
   {
    "side": "both",
-   "path": "mods/kaleidoscope_chinesefood-1.2.1-neoforge+1.21.1.jar",
-   "sha256": "77b84d42680d0c35f04543ddaa09e13be61cbc0b86f9e9190c291c70201a490e",
-   "version": "1.2.1-neoforge+1.21.1",
+   "path": "mods/kaleidoscope_chinesefood-1.2.2-neoforge+1.21.1.jar",
+   "sha256": "5277bbae2d503d924bc6252f04c0271d4047559d75edb62891ff6e4ad59950b5",
+   "version": "1.2.2-neoforge+1.21.1",
    "source": {
     "provider": "modrinth",
     "project_id": "cuIIkdlx",
-    "version_id": "KLD8lOTr",
-    "url": "https://cdn.modrinth.com/data/cuIIkdlx/versions/KLD8lOTr/kaleidoscope_chinesefood-1.2.1-neoforge%2B1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/cuIIkdlx/version/KLD8lOTr",
-    "sha512": "3bb608a42b255c29efb2742c7eb889dfd880aa3e5f19813871a2257963ba1d9483b3edd68cb7fded0ee38a3511f1562034d6685051e5bdb6bdb76061900806db",
+    "version_id": "eqC0fLw1",
+    "url": "https://cdn.modrinth.com/data/cuIIkdlx/versions/eqC0fLw1/kaleidoscope_chinesefood-1.2.2-neoforge%2B1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/cuIIkdlx/version/eqC0fLw1",
+    "sha512": "c491943e82c8937e8dd380b74d7eb201025eaa9d0b434fe80363a561540edf4f24ae14152b2c0f574eccdbc1e613f5e9ebd2c88c04e8440bf3dd613402724ebf",
     "official_hashes_verified": [
      "sha1",
      "sha512"

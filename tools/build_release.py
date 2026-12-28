@@ -385,7 +385,7 @@ def maid_loot_overrides(entries, artifact):
     mods = {(entry['source'] or {}).get('project_id'): entry for entry in entries}
     if 'XdmLK51k' not in mods:
         return {}
-    for project, version in (('XdmLK51k', 'YeJuQGcu'), ('R0bDWFAW', 'OWz8ZVwo')):
+    for project, version in (('XdmLK51k', '9tenXnid'), ('R0bDWFAW', 'OWz8ZVwo')):
         entry = mods.get(project)
         if not entry or entry['side'] != 'both' or entry['source'].get('version_id') != version:
             raise ValueError('Review Better Loot and Touhou Little Maid chest rewards')

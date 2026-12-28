@@ -283,7 +283,7 @@ class BuildReleaseTests(unittest.TestCase):
 
     def test_maid_rewards_restore_only_empty_stubs_and_avoid_second_rolls(self):
         entries = [{'side': 'both', 'source': {'project_id': project, 'version_id': version}}
-                   for project, version in [('XdmLK51k', 'YeJuQGcu'), ('R0bDWFAW', 'OWz8ZVwo')]]
+                   for project, version in [('XdmLK51k', '9tenXnid'), ('R0bDWFAW', 'OWz8ZVwo')]]
         names = ['loot_modifiers/pillager_outpost_gift.json', 'loot_modifiers/woodland_mansion_bauble.json',
                  'loot_table/chest/structure_spawn_maid_gift.json', 'loot_modifiers/simple_dungeon.json',
                  *(f'loot_modifiers/test_{i}.json' for i in range(10))]
