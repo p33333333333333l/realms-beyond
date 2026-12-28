@@ -52,10 +52,10 @@ def publish(root):
     public = root / 'web' / 'assets' / 'tile-updates.json'
     tiles = snapshot(root / 'web')
     prior = read_record(state)
-    old = prior.get('tiles')
+    old = prior.pop('tiles', None)
     previous = prior.get('version')
     delta = None
-    if previous and isinstance(old, dict) and previous == read_record(public).get('version'):
+    if isinstance(previous, str) and previous and isinstance(old, dict) and prior == read_record(public):
         if old == tiles:
             return
         changed = [k for k in old.keys() | tiles.keys() if old.get(k) != tiles.get(k)]
@@ -65,8 +65,9 @@ def publish(root):
         previous = None
 
     version = 'tiles-' + uuid4().hex
-    write_json(public, {'version': version, 'previous': previous, 'changed': delta})
-    write_json(state, {'version': version, 'tiles': tiles})
+    update = {'version': version, 'previous': previous, 'changed': delta}
+    write_json(public, update)
+    write_json(state, {**update, 'tiles': tiles})
 
 
 if __name__ == '__main__':

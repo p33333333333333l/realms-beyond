@@ -56,9 +56,10 @@ function transfer({aboard = true, controlled = false, via = 'middle', changes = 
     }},
         Java: {loadClass: name => classes[name.split('.').pop()]}})
     vm.runInContext(script, context)
-    vm.runInContext(`frostTransfer = {train:'express', via:'middle', id:'end', driver:'driver', changes:1, wait:0}`, context)
+    vm.runInContext(`frostTransfer = {train:'express', via:'middle', id:'end', platformName:'终点', driver:'driver', changes:1, wait:0}`, context)
     train.navigation.destination = {id: 'middle'}
     for (time = 1; time <= 240; time++) {
+        if (time === at && interrupt === 'rename') stop.name = '新站名'
         if (time === 11) train.navigation.destination = null
         if (time === at && interrupt === 'leave') aboard = false
         if (time === at && interrupt === 'drive') controlled = true
@@ -80,6 +81,6 @@ assert.equal(transfer(), 1)
 for (const reason of [{aboard:false}, {controlled:true}, {via:'wrong'}, {changes:1}, {missing:true}]) {
     assert.equal(transfer(reason), 0)
 }
-for (const interrupt of ['leave', 'drive']) {
+for (const interrupt of ['leave', 'drive', 'rename']) {
     for (const at of [3, 23]) assert.equal(transfer({interrupt, at}), 0, `${interrupt} at tick ${at}`)
 }

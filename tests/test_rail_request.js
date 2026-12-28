@@ -60,3 +60,10 @@ select(next, 'stop')
 assert.equal(messages.at(-1), 'wanzi.frostline.moving')
 advance(1)
 assert.equal(sent.length, 4)
+
+train.speed = 0
+const first = open(), second = open()
+train.speed = 1
+select(first, 'stop')
+select(second, 'stop')
+assert.deepEqual(messages.slice(-2), ['wanzi.frostline.expired', 'wanzi.frostline.moving'])

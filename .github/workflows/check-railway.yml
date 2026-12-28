@@ -3,11 +3,13 @@ name: Test railway and pack scripts
 'on':
   push:
     paths:
+      - 'bluemap/**'
       - 'railway/**'
       - 'tests/**'
       - '.github/workflows/check-railway.yml'
   pull_request:
     paths:
+      - 'bluemap/**'
       - 'railway/**'
       - 'tests/**'
       - '.github/workflows/check-railway.yml'

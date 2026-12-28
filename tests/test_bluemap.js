@@ -68,6 +68,17 @@ async function test() {
     assert.equal(viewer.updates, 3)
     assert.equal(viewer.tileCacheHash, 'e')
     assert.equal(low.tiles.size, 1)
+    data = { previous: 'e', version: 3, changed: null }
+    await check()
+    assert.equal(viewer.tileCacheHash, 'e')
+    low.tiles.clear()
+    for (const changed of ['world:0:x0z10', {tile: key}, [123], ['bad'], []]) {
+        high.tiles.set(key, { unload() {} })
+        data = { previous: viewer.tileCacheHash, version: `v${viewer.updates}`, changed }
+        await check()
+        assert.equal(high.tiles.size, 0)
+        assert.equal(viewer.tileCacheHash, data.version)
+    }
     assert.deepEqual(warnings, ['unload', 'refresh'])
 }
 

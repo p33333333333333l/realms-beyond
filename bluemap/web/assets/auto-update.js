@@ -14,9 +14,11 @@
             if (!response.ok) throw new Error(`HTTP ${response.status}`)
             const { version, previous, changed } = await response.json()
             const map = viewer.map
-            if (document.hidden || !map?.isLoaded || !version) return
+            if (document.hidden || !map?.isLoaded || typeof version !== 'string' || !version) return
             if (version !== viewer.tileCacheHash) {
-                const delta = previous === viewer.tileCacheHash && changed ? new Set(changed) : null
+                const incremental = previous === viewer.tileCacheHash && Array.isArray(changed) && changed.length > 0
+                    && changed.every(key => typeof key === 'string' && /^.+:\d+:x-?\d+z-?\d+$/.test(key))
+                const delta = incremental ? new Set(changed) : null
                 const layers = [map.hiresTileManager, ...map.lowresTileManager]
                 for (const [level, manager] of layers.entries()) {
                     for (const [key, tile] of manager.tiles) {

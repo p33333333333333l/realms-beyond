@@ -80,3 +80,18 @@ class TileUpdatesTest(unittest.TestCase):
                 self.assertIsNone(repaired['changed'])
                 self.assertEqual(repaired['version'], json.loads(self.state.read_text())['version'])
                 self.assertEqual(self.scan(), repaired)
+
+    def test_malformed_delta_with_matching_version_is_replaced(self):
+        self.scan()
+        tile = self.tile('world/tiles/1/x1/z0.png')
+        for i, changed in enumerate(('world:0:x1z0', {'tile': 0}, [123], ['bad'], [], ['world:1:x2z0'])):
+            with self.subTest(changed=changed):
+                tile.write_bytes(b'x' * (i + 1))
+                delta = self.scan()
+                self.assertEqual(delta['changed'], ['world:1:x1z0'])
+                self.public.write_text(json.dumps(dict(delta, changed=changed)))
+                repaired = self.scan()
+                self.assertNotEqual(repaired['version'], delta['version'])
+                self.assertIsNone(repaired['previous'])
+                self.assertIsNone(repaired['changed'])
+                self.assertEqual(self.scan(), repaired)

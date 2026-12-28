@@ -4,6 +4,7 @@ const FrostResult = Java.loadClass('net.minecraft.world.InteractionResult')
 const FrostText = Java.loadClass('net.minecraft.network.chat.Component')
 const FrostCreate = Java.loadClass('com.simibubi.create.Create')
 const frostRequests = {}
+let frostRequestId = 0
 const FrostJourneys = Java.loadClass('wanzi.rail.Journeys')
 let frostTransfer = null
 function frostDepart(train, snow, path) {
@@ -71,7 +72,7 @@ function frostContinue(server) {
     let points = train.graph.getPoints(FrostPoint.STATION).iterator()
     while (snow && points.hasNext()) {
         let stop = points.next()
-        if (String(stop.id) !== job.id) continue
+        if (String(stop.id) !== job.id || String(stop.name) !== job.platformName) continue
         let trip = new FrostJourneys(train).route(stop)
         if (!trip || trip.changes() >= job.changes || !frostDepart(train, snow, trip.first())) break
         if (trip.changes()) {
@@ -207,7 +208,7 @@ NativeEvents.onEvent('net.neoforged.neoforge.event.entity.player.PlayerInteractE
     if (!ready()) return
     let groups = frostStations(train)
     let key = String(player.uuid)
-    let token = key + '/' + player.tickCount
+    let token = key + '/' + (++frostRequestId)
     let choose = id => {
         if (!ready()) return
         let target = groups.find(h => h.id === id && !h.here)
@@ -221,7 +222,8 @@ NativeEvents.onEvent('net.neoforged.neoforge.event.entity.player.PlayerInteractE
             if (!frostSeat(player, car)) return player.tell(frostText('full', '这节车厢没有空座，请稍等。'))
             if (!frostDepart(train, snow, trip.first())) break
             if (trip.changes()) {
-                frostTransfer = {train:car.trainId, passenger:player.uuid, driver:String(snow.uuid), id:id, via:String(trip.first().destination.id), changes:trip.changes(), wait:0}
+                frostTransfer = {train:car.trainId, passenger:player.uuid, driver:String(snow.uuid),
+                    id:id, platformName:target.platformName, via:String(trip.first().destination.id), changes:trip.changes(), wait:0}
                 player.tell(frostText('via', '途中自动换向，请保持就座。下一站：').append(String(trip.first().destination.name)))
             } else player.tell(frostText('bound', '下一站：').append(target.name))
             return
