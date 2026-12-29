@@ -1,7 +1,7 @@
 disableConfigWatcher = false
 earlyWindowControl = false
 maxThreads = -1
-versionCheck = true
+versionCheck = false
 defaultConfigPath = "defaultconfigs"
 disableOptimizedDFU = true
 earlyWindowProvider = "fmlearlywindow"
