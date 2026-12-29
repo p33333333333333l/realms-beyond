@@ -297,24 +297,21 @@ def wither_overrides(entries, artifact):
     return {}
 
 
-def tower_overrides(entries, artifact):
-    changes = {}
+def check_tower_advancements(entries, artifact):
     for entry in entries:
         source = entry['source'] or {}
         if source.get('project_id') != '54eqfZSC':
             continue
-        if source.get('version_id') != 'gmNDu7iI' or entry['side'] != 'both':
+        if entry['side'] != 'both':
             raise ValueError('Review Towers of the Wild Modded advancement conditions')
         with ZipFile(artifact(entry)) as jar:
             for kind in ('regular', 'jungle', 'ice', 'derelict', 'derelict_grass'):
                 name = f'data/totw_modded/advancement/{kind}_tower.json'
                 advancement = json.loads(jar.read(name))
-                location = advancement['criteria'][kind]['conditions']['player']['location']
-                if location != {'structure': f'totw_modded:{kind}'}:
+                location = {'structures': f'totw_modded:{kind}'}
+                criterion = {'trigger': 'minecraft:location', 'conditions': {'player': {'location': location}}}
+                if advancement['criteria'] != {kind: criterion}:
                     raise ValueError(f'Unexpected structure condition in {name}')
-                location['structures'] = location.pop('structure')
-                changes[name] = resource_json(advancement)
-    return changes
 
 
 def nether_loot_overrides(entries, artifact):
@@ -612,7 +609,7 @@ def build(libraries=None):
     jars = {entry["path"]: bundled_jar(entry, by_side["server"], artifact, libraries)
             for entry in entries if bundled(entry)}
     changes = wither_overrides(entries, artifact)
-    changes.update(tower_overrides(entries, artifact))
+    check_tower_advancements(entries, artifact)
     changes.update(nether_loot_overrides(entries, artifact))
     changes.update(maid_loot_overrides(entries, artifact))
     check_kaleidoscope_compat(entries, artifact)

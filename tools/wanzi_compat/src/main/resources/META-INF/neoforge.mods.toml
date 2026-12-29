@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "wanzi_compat"
-version = "1.7.4"
+version = "1.7.5"
 displayName = "未至之境"
 description = "《未至之境》的原创物品、玩法与模组兼容修复。"
 
@@ -35,7 +35,7 @@ side = "BOTH"
 [[dependencies.wanzi_compat]]
 modId = "createfastschematiccannon"
 type = "required"
-versionRange = "[2.6.3-neoforge]"
+versionRange = "[2.6.5-neoforge]"
 side = "BOTH"
 
 [[dependencies.wanzi_compat]]

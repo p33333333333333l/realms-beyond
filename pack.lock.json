@@ -2574,16 +2574,16 @@
   },
   {
    "side": "both",
-   "path": "mods/totw_modded-neoforge-1.21-1.1.5.jar",
-   "sha256": "5023a81eb9adffb43f599e8432443e12c711ce2f8e2f4d1e036f33f59aab7ec7",
-   "version": "1.1.5+1.21-neoforge",
+   "path": "mods/totw_modded-neoforge-1.21-1.1.6.jar",
+   "sha256": "d496b2ff7ccd517fa51008abc4917ec13b759f95d3d0a0ddba484d00a323d3c9",
+   "version": "1.1.6+1.21-neoforge",
    "source": {
     "provider": "modrinth",
     "project_id": "54eqfZSC",
-    "version_id": "gmNDu7iI",
-    "url": "https://cdn.modrinth.com/data/54eqfZSC/versions/gmNDu7iI/totw_modded-neoforge-1.21-1.1.5.jar",
-    "release_url": "https://modrinth.com/mod/54eqfZSC/version/gmNDu7iI",
-    "sha512": "12be208dbf5598f545399b1da3fd65204de3febbf2ad7f567039f7fcee48f80766cf865f431f40fb383a707a74742712779b5b321225d6abc0a05f32565ec712",
+    "version_id": "ptcTaPb3",
+    "url": "https://cdn.modrinth.com/data/54eqfZSC/versions/ptcTaPb3/totw_modded-neoforge-1.21-1.1.6.jar",
+    "release_url": "https://modrinth.com/mod/54eqfZSC/version/ptcTaPb3",
+    "sha512": "027dd97a10f231e1e1c1ec575b7710880cea03f63480eef053b26d2fee78cc877587ff42f0db6adc05d9efb33055931616869be165761e00e60d4e23592f3f65",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -3250,13 +3250,13 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.7.4.jar",
-   "sha256": "3bc26bf7bc1c695063a32ae2186bd401730c6581aec998be2431f5f8cd8eef5d",
-   "version": "1.7.4",
+   "path": "mods/wanzi-compat-1.7.5.jar",
+   "sha256": "f0255865524c04239b760cbfbf7c0afedac03b3e6b99e970bbf0cca53c18fc17",
+   "version": "1.7.5",
    "source": {
     "provider": "bundled",
     "build_tool": "tools/wanzi_compat/build.py",
-    "sha512": "fcbbf9b8dca9554d787563d98c2041af054d8c355d6a42e82c6a0a31f482a600f20d504102c4eeca63e48b1bf58f7a05e2eb95a89d5ae511795406e45467b2fc"
+    "sha512": "e17ca6d320024bd8e062bd5724bc8cb2ac467ce77cd6483117a037a391235cd88f2ad1c179127614322074c1ec6a265eb8672312db26a188d14423932dead7f2"
    }
   },
   {
@@ -3545,18 +3545,18 @@
   },
   {
    "side": "both",
-   "path": "mods/reterraforged-0.0.45-neoforge-1.21.1.jar",
-   "sha256": "d058cd78e3237f36398e001838155ca01a11b1ae0f9cb86ea30246caa28d74cc",
-   "version": "0.0.45",
+   "path": "mods/reterraforged-0.0.46-neoforge-1.21.1.jar",
+   "sha256": "38f2d30e841135b5e0685eb33230c579d3cb396c5f81ebd3d9f4b0a16f241bc3",
+   "version": "0.0.46",
    "source": {
     "provider": "curseforge",
     "project_id": 1749029,
-    "file_id": 10621491,
-    "release_url": "https://www.curseforge.com/minecraft/mc-mods/reterraforged-from-the-ashes/files/10621491",
-    "filename": "reterraforged-0.0.45-neoforge-1.21.1.jar",
-    "download_url": "https://edge.forgecdn.net/files/10621/491/reterraforged-0.0.45-neoforge-1.21.1.jar",
-    "sha512": "af9f74283cf170a2312edf8f1c8eb426b09f30d2e368da2f5f211589c9865124329653b3d865c8bf78ea1839c1562c92ed2f911fdbbf414eac0aba482a615c6c",
-    "sha1": "e8d8236ad40077317b4cebfbc70cf394cf18d9d8"
+    "file_id": 10681052,
+    "release_url": "https://www.curseforge.com/minecraft/mc-mods/reterraforged-from-the-ashes/files/10681052",
+    "filename": "reterraforged-0.0.46-neoforge-1.21.1.jar",
+    "download_url": "https://edge.forgecdn.net/files/10681/52/reterraforged-0.0.46-neoforge-1.21.1.jar",
+    "sha512": "ba61638e15604c246d2f1f2cc715a9f163d9748cfeaee050663e6b97deebedc5804496a64fbb0e076d48bf863cf70941de9db3062dbf96ac9d4010b2d8e2dc42",
+    "sha1": "012aebc9c9f8ee726064dbf810eb78fd3971d848"
    }
   },
   {
@@ -3688,15 +3688,15 @@
   {
    "side": "client",
    "path": "resourcepacks/SodiumTranslations.zip",
-   "sha256": "f4fdda74bee5a61720945da4806b050203341becca7790d3746e6e8971fb6206",
-   "version": "v9.5.0",
+   "sha256": "e305ad739ab8d44950f19aa059bc9ebb4c533231e5448e2f385ebbaa76e6f540",
+   "version": "v9.6.0",
    "source": {
     "provider": "modrinth",
     "project_id": "yfDziwn1",
-    "version_id": "4FTfregF",
-    "url": "https://cdn.modrinth.com/data/yfDziwn1/versions/4FTfregF/SodiumTranslations.zip",
-    "release_url": "https://modrinth.com/project/yfDziwn1/version/4FTfregF",
-    "sha512": "ec9b11fa545930ecd968af8cae037fd2caaeeacc0d0523ed7b879906efd902c3a642c350b5a8bdc50f798bf907c2653500d7b0fb2a6bf8869020fae35483c1d8",
+    "version_id": "Lb91v9dc",
+    "url": "https://cdn.modrinth.com/data/yfDziwn1/versions/Lb91v9dc/SodiumTranslations.zip",
+    "release_url": "https://modrinth.com/project/yfDziwn1/version/Lb91v9dc",
+    "sha512": "3ef6363ed68cb297a811f4f936d8ba7316e34c248f40fdda208b581a76e790ca5f91abaaf21f0fb3be750f09157809bc8720b8cc3b04266e79848e22ede6c96d",
     "official_hashes_verified": [
      "sha1",
      "sha512"
@@ -5335,16 +5335,16 @@
   },
   {
    "side": "both",
-   "path": "mods/CreateFastSchematicCannon-2.6.3-neoforge-1.21.1.jar",
-   "sha256": "062a395d87f8526bb441d03f47570c72852260e8eff7b7d1c7943d9bf165f267",
-   "version": "1.21.1-2.6.3-neoforge",
+   "path": "mods/CreateFastSchematicCannon-2.6.5-neoforge-1.21.1.jar",
+   "sha256": "c03fd251c7394c36174dae4cb89c676ab9d877abb8d306ba834ee43851b16a2d",
+   "version": "1.21.1-2.6.5-neoforge",
    "source": {
     "provider": "modrinth",
     "project_id": "DebMSCVn",
-    "version_id": "tzDRdHwO",
-    "url": "https://cdn.modrinth.com/data/DebMSCVn/versions/tzDRdHwO/CreateFastSchematicCannon-2.6.3-neoforge-1.21.1.jar",
-    "release_url": "https://modrinth.com/mod/DebMSCVn/version/tzDRdHwO",
-    "sha512": "29ec5ac1ff930dc1a90822668baf13a0afdfbad569e76f3df32138d64297da918663c1f6e0d6d3abd4a6eeebc5178b1c7f1c39b0c80d3a1c942e84d27a6ee0b2",
+    "version_id": "ijjPHGdo",
+    "url": "https://cdn.modrinth.com/data/DebMSCVn/versions/ijjPHGdo/CreateFastSchematicCannon-2.6.5-neoforge-1.21.1.jar",
+    "release_url": "https://modrinth.com/mod/DebMSCVn/version/ijjPHGdo",
+    "sha512": "32be00acaa90e1dba19ad3c8098d0ccaba7e6ac8ba5cfc4b5494aecf4eafa429894414625819d98403c5b1a152a0a6862f9cc03b48db63aab04f7979170e6b6f",
     "official_hashes_verified": [
      "sha1",
      "sha512"

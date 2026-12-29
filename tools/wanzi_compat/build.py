@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tomllib
 from zipfile import ZipFile, ZipInfo
 
 
@@ -25,7 +26,7 @@ def main():
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--libraries", type=Path, required=True, help="Installed NeoForge 21.1.268 libraries root")
     parser.add_argument("--side", choices=("client", "server"), required=True)
-    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.7.4.jar")
+    parser.add_argument("--output", type=Path, default=ROOT.parent.parent / "dist/wanzi-compat-1.7.5.jar")
     args = parser.parse_args()
 
     classpath = [args.libraries / rel for rel in (
@@ -67,6 +68,14 @@ def main():
         entry, = (e for e in entries if str((e["source"] or {}).get("project_id")) == project)
         artifact = CACHE / entry["sha256"].lower()
         fetch_mod(entry, artifact, strict_cache=True)
+        if project == "DebMSCVn":
+            manifest = "META-INF/neoforge.mods.toml"
+            with ZipFile(artifact) as jar:
+                cannon, = tomllib.loads(jar.read(manifest).decode())["mods"]
+            patch = tomllib.loads((ROOT / "src/main/resources" / manifest).read_text(encoding="utf-8"))
+            dependency, = (d for d in patch["dependencies"]["wanzi_compat"] if d["modId"] == cannon["modId"])
+            if dependency["versionRange"] != f"[{cannon['version']}]":
+                parser.error(f"recheck CannonTargets with Fast Schematic Cannon {cannon['version']}")
         classpath.append(artifact)
     sources = sorted((ROOT / "src/main/java").rglob("*.java"))
     resources = ROOT / "src/main/resources"

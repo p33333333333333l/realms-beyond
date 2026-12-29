@@ -357,32 +357,34 @@ class BuildReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Review'):
             generate(b'')
 
-    def test_tower_advancements_require_their_own_structure_on_both_sides(self):
+    def test_tower_advancements_require_their_own_structure_without_overrides(self):
         with self.offline_build() as (root, dist):
             jar = root / 'towers.jar'
-            expected = {}
             with ZipFile(jar, 'w') as archive:
                 for kind in ('regular', 'jungle', 'ice', 'derelict', 'derelict_grass'):
                     path = f'data/totw_modded/advancement/{kind}_tower.json'
-                    location = {'structure': f'totw_modded:{kind}'}
+                    location = {'structures': f'totw_modded:{kind}'}
                     criterion = {'trigger': 'minecraft:location', 'conditions': {'player': {'location': location}}}
-                    data = {'criteria': {kind: criterion}, 'parent': 'totw_modded:root'}
-                    archive.writestr(path, json.dumps(data))
-                    location['structures'] = location.pop('structure')
-                    expected[path] = data
+                    archive.writestr(path, json.dumps({'criteria': {kind: criterion}, 'parent': 'totw_modded:root'}))
             digest = hashlib.sha256(jar.read_bytes()).hexdigest()
             jar.rename(root / '.release-cache' / digest)
             lock = root / 'pack.lock.json'
             data = json.loads(lock.read_bytes())
-            data['files'].append({'side': 'both', 'path': 'mods/towers.jar', 'version': '1.1.5', 'sha256': digest,
+            data['files'].append({'side': 'both', 'path': 'mods/towers.jar', 'version': '1.1.6', 'sha256': digest,
                                   'source': {'provider': 'modrinth', 'project_id': '54eqfZSC',
-                                             'version_id': 'gmNDu7iI', 'url': 'https://cdn.modrinth.com/towers.jar'}})
+                                             'version_id': 'ptcTaPb3', 'url': 'https://cdn.modrinth.com/towers.jar'}})
             lock.write_text(json.dumps(data), encoding='utf-8')
             build_release.build()
-            for file, prefix in (('realms-beyond-v1.mrpack', 'overrides'), ('realms-beyond-server-v1.zip', 'overrides/server')):
+            for file in ('realms-beyond-v1.mrpack', 'realms-beyond-server-v1.zip'):
                 with ZipFile(dist / file) as archive:
-                    for path, advancement in expected.items():
-                        self.assertEqual(json.loads(archive.read(f'{prefix}/kubejs/{path}')), advancement)
+                    self.assertFalse(any('/data/totw_modded/advancement/' in name for name in archive.namelist()))
+            with ZipFile(jar, 'w') as archive:
+                location = {'structure': 'totw_modded:regular'}
+                criterion = {'trigger': 'minecraft:location', 'conditions': {'player': {'location': location}}}
+                archive.writestr('data/totw_modded/advancement/regular_tower.json',
+                                 json.dumps({'criteria': {'regular': criterion}}))
+            with self.assertRaisesRegex(ValueError, 'Unexpected structure condition'):
+                build_release.check_tower_advancements(data['files'], lambda entry: jar)
 
     def test_failed_release_replacement_restores_previous_assets(self):
         with self.offline_build() as (_, dist):
