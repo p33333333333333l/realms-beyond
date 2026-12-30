@@ -1,5 +1,6 @@
 package wanzi.compat;
 
+import io.github.profetgit.countryroads.world.RoadColumns;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -63,12 +64,15 @@ public final class RoadCanopy {
         for (var level : event.getServer().getAllLevels()) {
             var cuts = ICE_CUTS.remove(level);
             if (cuts == null) continue;
-            for (var pos : IceSpike.detached(cuts, p -> cell(level, p))) {
-                if (level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) {
-                    clearAttached(level, pos, Direction.UP);
-                    clearAttached(level, pos, Direction.DOWN);
+            var detached = IceSpike.detached(cuts, p -> cell(level, p));
+            RoadColumns.own(() -> {
+                for (var pos : detached) {
+                    if (level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) {
+                        clearAttached(level, pos, Direction.UP);
+                        clearAttached(level, pos, Direction.DOWN);
+                    }
                 }
-            }
+            });
         }
     }
 

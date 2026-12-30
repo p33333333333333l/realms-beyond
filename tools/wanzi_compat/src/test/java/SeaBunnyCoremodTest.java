@@ -733,6 +733,10 @@ public final class SeaBunnyCoremodTest {
         String desc = "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z";
         String wrapper = "(L" + level + ";" + desc.substring(1);
         var helper = read(mod, "wanzi/compat/RoadCanopy");
+        var clearIce = helper.methods.stream().filter(m -> m.name.equals("clearIce")).findFirst().orElseThrow();
+        check(Arrays.stream(clearIce.instructions.toArray()).anyMatch(i -> i instanceof MethodInsnNode call
+            && call.owner.equals("io/github/profetgit/countryroads/world/RoadColumns") && call.name.equals("own")
+            && call.desc.equals("(Ljava/lang/Runnable;)V")), "Ice removal must preserve Country Roads column flags");
         check(helper.methods.stream().anyMatch(m -> m.name.equals("setBlock") && m.desc.equals(wrapper)
             && (m.access & Opcodes.ACC_STATIC) != 0), "Missing canopy helper");
         var writes = new ArrayList<String>();
