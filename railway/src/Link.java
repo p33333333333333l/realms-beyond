@@ -43,7 +43,7 @@ public final class Link {
     private Map<net.minecraft.core.BlockPos,UUID> fixtures;
 
     private int idle, tries, waiting, remaining;
-    private boolean ready, restored, building, stopped, interrupted;
+    private boolean online, ready, restored, building, stopped, interrupted;
     private long revision;
     private int nextCheck, rechecks;
     private Bridge bridge;
@@ -92,7 +92,13 @@ public final class Link {
         if (server.getTickCount()%5==0) keepCabsLoaded(w,train);
         if (stopped) return;
         try {
-            if (server.getPlayerCount()!=0 || train==null || train.graph==null || train.getCurrentStation()==null || train.invalid || train.derailed
+            boolean occupied=server.getPlayerCount()!=0;
+            boolean switched=occupied!=online;
+            if (switched) {
+                online=occupied;
+                attempted.clear();
+            }
+            if (switched || train==null || train.graph==null || train.getCurrentStation()==null || train.invalid || train.derailed
                     || train.speed!=0 || train.targetSpeed!=0 || train.navigation.destination!=null || RouteNetwork.planning()) {
                 if (idle>0) inspected.clear();
                 patrol = true;
@@ -101,7 +107,7 @@ public final class Link {
                 if (idle != 0 && (pair != null || refresh != null)) {
                     interrupted = true;
                     if (refresh != null) refresh.release(w);
-                    log("pausing until empty and parked");
+                    log("pausing for traffic change");
                 }
                 idle = nextCheck = 0;
                 return;
@@ -130,6 +136,19 @@ public final class Link {
                 attempted.clear();
                 inspected.clear();
                 patrol = revisit = true;
+            }
+            if (online && pair==null) {
+                if (idle%100==0 && !NetworkBuild.isRunning() && !NetworkRepair.isRunning() && InfiniteRailwaysChunkLoader.heldChunkCount(w)==0) {
+                    for (var entry:saved.getAllRoutes().entrySet()) {
+                        var line=entry.getValue();
+                        if (line.tier()!=LineTier.MAIN || !line.result().reached() || !Bend.nearby(w,saved,line.result())) continue;
+                        if (!Bend.queued(saved,line.result()) && attempted.stream().noneMatch(p -> p.key()==entry.getKey())) {
+                            select(w,train,saved);
+                            break;
+                        }
+                    }
+                }
+                return;
             }
             if (pair==null && refresh==null && patrol) {
                 if (bridge==null) {
@@ -186,6 +205,9 @@ public final class Link {
                 }
             } else if (building) {
                 if (idle%20==0) build(w,saved);
+            } else if (online && !Bend.nearby(w,saved,route)) {
+                attempted.remove(pair);
+                clear();
             } else {
                 plan(w,saved);
             }
@@ -222,7 +244,7 @@ public final class Link {
         }
         revision = ChunkRouteIndex.revision();
         var stops=Stations.stops(saved,train);
-        for (var stop:stops) {
+        if (!online) for (var stop:stops) {
             var info=stop.info();
             int count=Stations.registered(info);
             if (count>=info.layout().tracks().size()*2 || !inspected.add(com.infiniterailways.graph.NodeGraph.identity(stop.node()))) continue;
@@ -233,13 +255,14 @@ public final class Link {
         }
         var candidates = Stations.candidates(saved,stops);
         for (var candidate : candidates) {
+            var prior = saved.getAllRoutes().get(candidate.key());
+            if (online && (prior==null || !prior.result().reached() || !Bend.nearby(w,saved,prior.result()))) continue;
             if (!attempted.add(candidate)) continue;
             pair = candidate;
             log("checking " + pair.from().name() + " -> " + pair.to().name()+" "+pair.a()+" "+pair.b());
             survey = new Survey();
             survey.protectBuilds();
             survey.protectSignals();
-            var prior = saved.getAllRoutes().get(pair.key());
             if (prior != null && prior.result().reached()) {
                 route = prior.result();
             } else {
@@ -261,7 +284,7 @@ public final class Link {
         }
     }
 
-    private void plan(ServerLevel w, RouteSavedData saved) {
+    private void plan(ServerLevel w, RouteSavedData saved) throws Exception {
         if (revision != ChunkRouteIndex.revision() || !stations.equals(saved.getDoneStations())) {
             if (work!=null && !work.isDone()) return;
             work = null;
@@ -302,6 +325,20 @@ public final class Link {
         if (!survey.ready(w)) return;
         var prior = saved.getAllRoutes().get(pair.key());
         boolean existing = prior!=null && prior.result().reached();
+        if (online && (!existing || prior.result()!=route || NetworkBuild.isRunning() || NetworkRepair.isRunning())) {
+            clear();
+            return;
+        }
+        if (existing && Bend.interrupted(saved,route) && Bend.queued(saved,route)) {
+            log("retrying bend after pending construction");
+            attempted.remove(pair);
+            clear();
+            return;
+        }
+        if (online && bend!=null) {
+            survey.protectBuilds();
+            survey.protectSignals();
+        }
         int hits = survey.conflicts();
         log("survey " + (++tries) + " points="+route.path().size()+" conflicts="+hits);
         if (hits!=0) {
@@ -313,7 +350,7 @@ public final class Link {
                     clear();
                 } else {
                     survey.begin(w,bend.replacement());
-                    survey.checkInterior(route.path().subList(bend.start(),bend.start()+3),false);
+                    survey.checkInterior(route.path().subList(bend.start(),bend.end()+1),false);
                     survey.checkInterior(bend.replacement(),bend.replacement().size()>5);
                 }
                 return;
@@ -327,6 +364,10 @@ public final class Link {
             clear();
             return;
         }
+        if (online && bend==null) {
+            clear();
+            return;
+        }
         fixtures = Refresh.signals();
         if (bend!=null) {
             if (!bend.available(saved,route)) {
@@ -336,7 +377,7 @@ public final class Link {
             }
             route=bend.publish(w,saved,pair.key(),prior);
         }
-        active = route.path();
+        active = bend==null ? route.path() : bend.replacement();
         if (!existing) {
             var a = pair.a();
             var b = pair.b();
@@ -349,7 +390,7 @@ public final class Link {
 
     private void build(ServerLevel w, RouteSavedData saved) throws Exception {
         int missing = 0;
-        var path = route.path();
+        var path = active;
         for (int i=1; i<path.size(); i++) {
             var a = path.get(i-1);
             var b = path.get(i);
@@ -361,7 +402,7 @@ public final class Link {
             remaining = missing;
             waiting = 0;
         }
-        if (missing==0) refresh = new Refresh(w,bend==null ? path : bend.replacement(),pair,fixtures);
+        if (missing==0) refresh = new Refresh(w,path,pair,fixtures);
         else if (++waiting>180) {
             log("construction deferred: "+missing+" segments left");
             revisit=true;

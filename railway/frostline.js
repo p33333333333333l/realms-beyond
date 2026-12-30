@@ -81,7 +81,7 @@ function frostContinue(server) {
             job.wait = 0
             frostTransfer = job
         }
-        passenger.tell(frostText('bound', '下一站：').append(String(trip.first().destination.name)))
+        passenger.tell(frostText('bound', '下一站：').append(frostStationName(trip.first().destination)))
         return
     }
     passenger.tell(frostText('lost', '线路有变，请重新选站。'))
@@ -89,9 +89,8 @@ function frostContinue(server) {
 NativeEvents.onEvent('net.neoforged.neoforge.event.tick.ServerTickEvent$Post', event => {
     if (frostTransfer) frostContinue(event.getServer())
 })
-function frostStations(train) {
-    let groups = [], platforms = []
-    let journeys = new FrostJourneys(train)
+function frostPlatforms() {
+    let platforms = []
     let networks = FrostCreate.RAILWAYS.trackNetworks.values().iterator()
     while (networks.hasNext()) {
         let graph = networks.next()
@@ -104,17 +103,27 @@ function frostStations(train) {
             platforms.push({graph:graph, point:point, x:x, y:y, z:z, name:name})
         }
     }
+    return platforms
+}
+function frostStationName(point, platforms) {
+    let name = String(point.name)
+    if (name !== 'Track Station') return name
+    let pos = point.getBlockEntityPos()
+    let x = pos.getX(), y = pos.getY(), z = pos.getZ()
+    let named = (platforms || frostPlatforms()).find(other => {
+        if (other.y !== y || other.name === 'Track Station') return false
+        let dx = Math.abs(other.x-x), dz = Math.abs(other.z-z)
+        return (dx === 81 && (dz === 0 || dz === 6)) || (dz === 81 && (dx === 0 || dx === 6))
+            || (dx === 6 && dz === 0) || (dz === 6 && dx === 0)
+    })
+    return named ? named.name : '未命名站'
+}
+function frostStations(train) {
+    let groups = [], platforms = frostPlatforms()
+    let journeys = new FrostJourneys(train)
     for (let stop of platforms) {
-        let x = stop.x, y = stop.y, z = stop.z, point = stop.point, name = stop.name
-        if (name === 'Track Station') {
-            let named = platforms.find(other => {
-                if (other.y !== y || other.name === 'Track Station') return false
-                let dx = Math.abs(other.x-x), dz = Math.abs(other.z-z)
-                return (dx === 81 && (dz === 0 || dz === 6)) || (dz === 81 && (dx === 0 || dx === 6))
-                    || (dx === 6 && dz === 0) || (dz === 6 && dx === 0)
-            })
-            name = named ? named.name : '未命名站'
-        }
+        let x = stop.x, y = stop.y, z = stop.z, point = stop.point
+        let name = frostStationName(point, platforms)
         let hub = groups.find(h => h.name === name && Math.abs(y - h.y) < 6 && (x-h.x)*(x-h.x)+(z-h.z)*(z-h.z) <= 96*96)
         if (!hub) {
             hub = { x:x, y:y, z:z, name:name, count:0, id:'', distance:0, here:false }
@@ -224,7 +233,7 @@ NativeEvents.onEvent('net.neoforged.neoforge.event.entity.player.PlayerInteractE
             if (trip.changes()) {
                 frostTransfer = {train:car.trainId, passenger:player.uuid, driver:String(snow.uuid),
                     id:id, platformName:target.platformName, via:String(trip.first().destination.id), changes:trip.changes(), wait:0}
-                player.tell(frostText('via', '途中自动换向，请保持就座。下一站：').append(String(trip.first().destination.name)))
+                player.tell(frostText('via', '途中自动换向，请保持就座。下一站：').append(frostStationName(trip.first().destination)))
             } else player.tell(frostText('bound', '下一站：').append(target.name))
             return
         }

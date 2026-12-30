@@ -1,4 +1,7 @@
 import argparse
+import io
+from pathlib import Path
+import zlib
 
 
 def dimension(data, index):
@@ -136,6 +139,28 @@ def verify(before, after, bridge=None, destination=None, via=None):
     return len(registered), len(signals(after))
 
 
+def verify_track_ticks(chunk, cx, cz):
+    if (chunk['xPos'], chunk['zPos']) != (cx, cz) or chunk['Status'] != 'minecraft:full':
+        raise ValueError(f'未取得完整区块：{cx} {cz}')
+    pending = [tuple(int(tick[k]) for k in 'xyz') for tick in chunk['block_ticks'] if tick['i'] == 'create:track']
+    if pending:
+        raise ValueError(f'区块 {cx} {cz} 仍有 {len(pending)} 处铁轨待更新：{pending[:5]}')
+
+
+def read_chunk(after, cx, cz):
+    import nbtlib
+    region = Path(after).resolve().parents[1] / 'region' / f'r.{cx // 32}.{cz // 32}.mca'
+    with region.open('rb') as source:
+        source.seek(4 * (cx % 32 + 32 * (cz % 32)))
+        offset = int.from_bytes(source.read(3), 'big')
+        sectors = int.from_bytes(source.read(1), 'big')
+        source.seek(4096 * offset)
+        size = int.from_bytes(source.read(4), 'big')
+        if offset < 2 or not 1 < size <= 4096 * sectors - 4 or source.read(1) != b'\x02':
+            raise ValueError(f'找不到区块 {cx} {cz} 或压缩格式不是 zlib')
+        return nbtlib.File.parse(io.BytesIO(zlib.decompress(source.read(size - 1))))
+
+
 if __name__ == '__main__':
     import nbtlib
     parser = argparse.ArgumentParser()
@@ -144,9 +169,13 @@ if __name__ == '__main__':
     parser.add_argument('bridge', type=int, nargs='*')
     parser.add_argument('--destination', help='需要整站并入主网的原有车站名')
     parser.add_argument('--via', help='主网必须登记的换向站名')
+    parser.add_argument('--track-chunk', type=int, nargs=2, action='append', default=[], metavar=('CX', 'CZ'),
+                        help='复查主世界指定区块内的铁轨计划刻，可重复指定')
     args = parser.parse_args()
     if len(args.bridge) not in (0, 5):
         parser.error('直桥参数应为：起点X 高度 起点Z 终点X 终点Z')
     count, total = verify(nbtlib.load(args.before)['data'], nbtlib.load(args.after)['data'],
                           bridge=args.bridge or None, destination=args.destination, via=args.via)
+    for cx, cz in args.track_chunk:
+        verify_track_ticks(read_chunk(args.after, cx, cz), cx, cz)
     print(f'主网 {count} 个站台，全网 {total} 个信号，原车仍在原站台')

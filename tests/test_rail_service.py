@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from railway.check import verify
+from railway.check import verify, verify_track_ticks
 
 
 class RailServiceTest(unittest.TestCase):
@@ -98,6 +98,15 @@ class RailServiceTest(unittest.TestCase):
             end['D'] = 1
         with self.assertRaisesRegex(ValueError, '信号'):
             verify(self.before, self.after)
+
+    def test_pending_track_update_at_view_edge(self):
+        chunk = {'xPos': 48, 'zPos': -160, 'Status': 'minecraft:full', 'block_ticks': [{'i': 'minecraft:water'}]}
+        verify_track_ticks(chunk, 48, -160)
+        with self.assertRaisesRegex(ValueError, '完整区块'):
+            verify_track_ticks(chunk, 49, -160)
+        chunk['block_ticks'].append({'i': 'create:track', 'x': 770, 'y': 74, 'z': -2559, 't': -199})
+        with self.assertRaisesRegex(ValueError, '铁轨待更新'):
+            verify_track_ticks(chunk, 48, -160)
 
     def test_empty_one_block_bridge(self):
         self.after['RailGraphs'][0]['Nodes'] = []

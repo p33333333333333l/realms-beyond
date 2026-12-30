@@ -74,7 +74,7 @@ final class Refresh {
 
     Refresh(ServerLevel world, List<Waypoint> path, Stations.Pair pair, Map<BlockPos,UUID> prior) throws Exception {
         this.prior=prior;
-        platform = new Platform(pair);
+        platform = world.getServer().getPlayerCount()==0 ? new Platform(pair) : null;
 
         var chunks = new LinkedHashSet<ChunkPos>();
         station(chunks,pair.from().info());
@@ -125,8 +125,8 @@ final class Refresh {
         for (int i=0; i<12 && reads.size()<32 && !inspect.isEmpty(); i++) {
             var pos = inspect.remove();
             var chunk = source.getChunkNow(pos.x,pos.z);
-            if (chunk==null) reads.put(pos,source.chunkMap.read(pos));
-            else if (chunk.getBlockTicks() instanceof LevelChunkTicks<Block> ticks && ticks.getAll().anyMatch(t -> t.type() instanceof TrackBlock)) updates.add(pos);
+            if (chunk!=null && chunk.getBlockTicks() instanceof LevelChunkTicks<Block> ticks && ticks.getAll().anyMatch(t -> t.type() instanceof TrackBlock)) updates.add(pos);
+            else reads.put(pos,source.chunkMap.read(pos));
         }
         return inspect.isEmpty() && reads.isEmpty();
     }

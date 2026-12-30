@@ -182,8 +182,8 @@ public final class Survey {
 
     private void add(Site site) {
         var box = site.box;
-        for (int x=(box.minX()-16)>>4; x<=(box.maxX()+16)>>4; x++) {
-            for (int z=(box.minZ()-16)>>4; z<=(box.maxZ()+16)>>4; z++) {
+        for (int x=(box.minX()-width)>>4; x<=(box.maxX()+width)>>4; x++) {
+            for (int z=(box.minZ()-width)>>4; z<=(box.maxZ()+width)>>4; z++) {
                 sites.computeIfAbsent(new ChunkPos(x,z),k -> new ArrayList<>()).add(site);
             }
         }
