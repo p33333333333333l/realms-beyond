@@ -235,6 +235,9 @@ def main():
         body = code.partition(f"boolean {method}(")[2].split("\n\n")[0]
         if "Method setBlockWithBoundaryChecks:" not in body:
             parser.error(f"recheck RailClearing: {method} no longer uses the guarded writer")
+    writer = code.partition("boolean setBlockWithBoundaryChecks(")[2].split("\n\n")[0]
+    if writer.count("ServerLevel.setBlock:") != 1:
+        parser.error("recheck the rail ice cut: expected one guarded level write")
     if "void clearContainerContents(" not in code:
         parser.error("recheck RailClearing before updating Railways Untold")
     code = subprocess.check_output([java_home / "bin/javap", "-p", "-c", "-classpath", cache_path(emoji),
@@ -263,6 +266,12 @@ def main():
         subprocess.run([java, "-classpath", runtime_path, "wanzi.compat.mixin.MusicStartTest"], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "wanzi.compat.FountainTimingTest"], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "wanzi.compat.StationTitleTest"], cwd=work, check=True)
+        args_file = patched_jar(libraries, "server").with_name("unix_args.txt")
+        legacy, = (line.split("=", 1)[1] for line in args_file.read_text().splitlines()
+                   if line.startswith("-DlegacyClassPath="))
+        game_path = legacy.replace("libraries/", f"{libraries}/")
+        subprocess.run([java, "-classpath", runtime_path + os.pathsep + game_path, "wanzi.compat.IceSpikeTest"],
+                       cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "wanzi.compat.CarolScoreTest"], cwd=work, check=True)
         subprocess.run([java, "-classpath", runtime_path, "SeaBunnyCoremodTest",
                         mod, *map(cache_path, inputs), *anchors, *scripts.values()], cwd=work, check=True)

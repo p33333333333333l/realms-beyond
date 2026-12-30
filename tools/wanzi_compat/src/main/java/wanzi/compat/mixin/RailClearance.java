@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import wanzi.compat.RoadCanopy;
 
 @Mixin(value = TrackBed.class, remap = false)
 abstract class RailClearance {
@@ -41,8 +42,9 @@ abstract class RailClearance {
                 nest.emptyAllLivingFromHive(null, state, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
                 if (!nest.isEmpty()) continue;
             }
-            if (level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)
-                    && y == ceiling && state.is(BlockTags.LOGS)
+            if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) continue;
+            if (state.is(Blocks.PACKED_ICE)) RoadCanopy.iceCut(level, pos);
+            if (y == ceiling && state.is(BlockTags.LOGS)
                     && state.getOptionalValue(BlockStateProperties.AXIS).orElse(null) == Direction.Axis.Y) trunk = state;
         }
     }

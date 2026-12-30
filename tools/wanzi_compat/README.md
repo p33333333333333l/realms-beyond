@@ -28,6 +28,8 @@ python3 -B tools/wanzi_compat/test.py --java-home "$JAVA_HOME" --libraries "$SER
 
 升级 Country Roads 时，测试核对 `TreeClear` 的三处写入和 `Canvas.live` 的两处写入都经过 [RoadCanopy](src/main/java/wanzi/compat/RoadCanopy.java)，还原这五处调用后，两个类应与上游一致。升级 No Man’s Land 时另查冰锥的 `vertical_direction` 和支撑条件，在隔离服复测[雪林小径](../../README.md#道路补绘)。
 
+[冰刺测试](src/test/java/IceSpikeTest.java)核对跨区块断口、侧向支撑、冰根、回填和大冰体保护。升级 Railways Untold 时，确认两个清障入口仍通过同一处 `ServerLevel.setBlock` 写入。用施工前副本分别重放小径和[双轨弯道](../../README.md#infinite-railways)，保存后核对悬空残段、附着物和两股轨道。
+
 [中文站名测试](src/test/java/StationTitleTest.java)在六类群系反复使用同一个随机输入，核对重名和词库耗尽后的编号。升级铁路模组后，另查新站的四个站台是否同名，保存重开后是否仍能从地图选站。
 
 [圣诞列车过道](src/main/java/wanzi/compat/Gangway.java)按三节车厢、相邻锚点相距 11 格的布局处理。更新机械动力时，核对车厢同步计数、客户端碰撞时机和 `canCollideWith` 过滤。只在过道地板支撑本地玩家时跳过同车重复碰撞，车外仍按原规则处理。用独立客户端连专服副本，从起步走到下一站，核对客户端位置和服务端生命值。在两处接缝折返，经过弯道和坡道，逐刻检查脚下地板。停稳后从侧门上下车；坐下、飞行或旁观时不应受到过道限制。

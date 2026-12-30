@@ -3250,13 +3250,13 @@
   },
   {
    "side": "both",
-   "path": "mods/wanzi-compat-1.7.5.jar",
-   "sha256": "f0255865524c04239b760cbfbf7c0afedac03b3e6b99e970bbf0cca53c18fc17",
-   "version": "1.7.5",
+   "path": "mods/wanzi-compat-1.7.6.jar",
+   "sha256": "3a5cd35b86f2cb768994e006afd0407126c844b16791adb861d8ec60c61dbef8",
+   "version": "1.7.6",
    "source": {
     "provider": "bundled",
     "build_tool": "tools/wanzi_compat/build.py",
-    "sha512": "e17ca6d320024bd8e062bd5724bc8cb2ac467ce77cd6483117a037a391235cd88f2ad1c179127614322074c1ec6a265eb8672312db26a188d14423932dead7f2"
+    "sha512": "406fe721401f3fe1fe2a5edd2d6ddf4bd8485ae59ee25e4666b47e4df7de412d3135020fcd211989f5adca576548d94784ed4062c38c4ab62f23bd54ae4b444c"
    }
   },
   {

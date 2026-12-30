@@ -4,14 +4,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import wanzi.compat.RoadCanopy;
 
 @Mixin(targets = "com.vodmordia.railwaysuntold.util.block.ChunkSafeBlockAccess", remap = false)
 abstract class RailClearing {
@@ -21,6 +24,15 @@ abstract class RailClearing {
         if (chunk.hasAnyStructureReferences() && !chunk.getBlockState(pos).isAir() && insideBuilding(level, chunk, pos)) {
             result.setReturnValue(false);
         }
+    }
+
+    @Redirect(method = "setBlockWithBoundaryChecks", at = @At(value = "INVOKE", target =
+            "Lnet/minecraft/server/level/ServerLevel;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"))
+    private static boolean clearIce(ServerLevel level, BlockPos pos, BlockState replacement, int flags) {
+        boolean ice = replacement.isAir() && level.getBlockState(pos).is(Blocks.PACKED_ICE);
+        boolean changed = level.setBlock(pos, replacement, flags);
+        if (changed && ice) RoadCanopy.iceCut(level, pos);
+        return changed;
     }
 
     @Inject(method = "clearContainerContents", at = @At("HEAD"), cancellable = true)
